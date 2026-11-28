@@ -170,6 +170,13 @@ func shows_penis() -> bool:
 	return enabled and _view != null and _view.shown > 0.0 and _view._with_penis
 
 
+## For other plugins: a condom's neck as the cutaway pulls it tight between his glans and where her ring holds its
+## sack this tick ([penis-local x per sample, y of one side, y of the other]; [] while none shows): the condoms plugin
+## draws its neck so (the cutaway bends what is drawn along him round her throat; it is straight in the picture).
+func neck_shape() -> Array:
+	return _view.neck_shape() if enabled and _view != null and _view.shown > 0.0 else []
+
+
 ## The cutaway shows with him in it (not her mouth alone, after he pulled out).
 func _showing() -> bool:
 	return _view != null and _view.shown > 0.0 and not _view.mouth_only

@@ -21,11 +21,14 @@ const RING_MAX := 6.5      # half thickness of the rim while it is still rolled 
 const BULB_R := 35.0       # radius of the cum bulb at the end of the sack when it is full (it grows no more)
 const BULB_MIN := 4.0      # ... with the first drop in it
 const LEVEL := 1.5        # the cum in it lies below a flat level this many bulb radii above its bulb's middle
+const CORNER_GAP := 2.5   # ... and below the corners where the sack leaves his glans by this many web radii (WEB;
+                           #   at least half a bulb radius below its middle: a little one is never empty)
 const BULB_HEFT := 25.0    # with this radius (half full) it weighs, holds her and stretches as much as it gets: its
                            #   heft (a bigger one only grows, heavier up to MASS_MAX, and stays stuck longer)
 const MASS_MAX := 1.5      # its weight, of a half full one's, at most (step_sack's mass; full: 2)
 const SACK_L := 45.0       # the teardrop's neck (tip to the round bottom's middle, past 1.3 x its radius), full
 const TIP_POLY_R := 130.0  # the sack is joined to the outline within this of the tip (past cut_r and the sack)
+const ART_NEAR := 90.0     # its outline this far back from his tip goes to the x-ray (Him.tipExtra "art")
 const WEB := 0.12         # the latex web in the corners where the sack meets the sleeve: radius, share of the bulb's
 const WEB_MIN := 2.0       # ... and at least this
 const TEAR_K := 1.25       # the teardrop's flare: higher keeps the neck thin longer and widens it later
@@ -1182,10 +1185,22 @@ func _inside_shape() -> PackedVector2Array:
 	var top := PackedVector2Array()
 	var bot := PackedVector2Array()
 	var n := prof.size()
-	if _neck_tan.size() == 2:   # its neck leaves his glans along its curves
+	var from := 0   # prof from here on
+	var nk := _xray_neck()
+	if nk.size() == 3 and (nk[0] as PackedFloat32Array).size() >= 2:
+		# the x-ray pulls its neck tight round her mouth (straight in the picture, not along him): its sides as there,
+		# from his glans to the sack, then the sack as it is
+		var xs: PackedFloat32Array = nk[0]
+		for k in xs.size():
+			top.append(Vector2(xs[k], nk[1][k]))
+			bot.append(Vector2(xs[k], nk[2][k]))
+		var x_end := xs[xs.size() - 1]
+		while from < n and tip_x - PROF_STEP * from > x_end - PROF_STEP * 0.5:
+			from += 1
+	elif _neck_tan.size() == 2:   # its neck leaves his glans along its curves
 		top.append_array(_neck_top if not _neck_top.is_empty() else PackedVector2Array([_neck_tan[0]]))
 		bot.append_array(_neck_bot if not _neck_bot.is_empty() else PackedVector2Array([_neck_tan[1]]))
-	for i in n:
+	for i in range(from, n):
 		var x := tip_x + 3.0 - PROF_STEP * i if i == 0 and _neck_tan.is_empty() else tip_x - PROF_STEP * i   # (starts
 		top.append(Vector2(x, tip_y - prof[i]))   # inside the glans)
 		bot.append(Vector2(x, tip_y + prof[i]))
@@ -1216,6 +1231,11 @@ func tip_extra() -> Array:
 			for q: Vector2 in side[0]:
 				var rr := minf(absf(q.y - tip_y), EXTRA_R)
 				out.append({"x": q.x, "y": q.y + float(side[1]) * rr, "r": rr})
+	if mouth_state == 2:   # and its outline on his glans as drawn ("art", side -1 top, 1 bottom, 0 the tip point): the
+		for k in _outline.size():   # x-ray pulls its neck round that (his width table is only rough at his tip)
+			var q := _outline[k]
+			if q.x < tip_x + ART_NEAR:
+				out.append({"x": q.x, "y": q.y, "r": 0.0, "art": true, "side": signi(k - _ti)})
 	return out
 
 
@@ -1454,6 +1474,12 @@ func _frame() -> void:
 		var ps := 0.0
 		for w in prof:
 			ps += w
+		var nk := _xray_neck()   # (and its neck as the x-ray pulls it)
+		if nk.size() == 3:
+			for y in nk[1]:
+				ps += y
+			for y in nk[2]:
+				ps += y
 		key.z += ps * 0.1
 	var now := Time.get_ticks_usec()
 	if not _bulb_need:
@@ -1465,6 +1491,12 @@ func _frame() -> void:
 	_drawn_us = now
 	_bulb_need = false
 	draw_bulb(_bulb_args[0], _bulb_args[1], _bulb_args[2], _bulb_args[3], pe, dn, sq, hn, lt, mouth_state == 2, sh)
+
+
+## The x-ray plugin's tight neck this tick (its neck_shape), or [].
+static func _xray_neck() -> Array:
+	var xr = Extensions.get_extension("xray")   # (untyped: its own method)
+	return xr.neck_shape() if xr != null and xr.enabled and xr.has_method(&"neck_shape") else []
 
 
 ## The x-ray plugin shows his penis in her mouth now (with the sack drawn on it).
@@ -1581,6 +1613,8 @@ func draw_bulb(r: float, col: Color, alpha: float, cum: Color, pe: Vector2, down
 	# the cum: what of it lies below a flat level (LEVEL) above the bulb's middle
 	var side := Vector2(-down.y, down.x) * 400.0
 	var lv := pe - down * r * LEVEL
+	if not pressed:   # but never up into the corners where the sack leaves his glans: below the lowest, clear of its web
+		lv = pe - down * maxf(-0.5 * r, minf(r * LEVEL, _corner_h(sack, pe, -down) - CORNER_GAP * maxf(WEB_MIN, r * WEB)))
 	var below := PackedVector2Array([lv - side, lv + side, lv + side + down * 400.0, lv - side + down * 400.0])
 	var rip := lerpf(_rip0, _rip1, _jet_f) * RIPPLE_A * r   # (rippling: how high its waves are now)
 	if rip > 0.05 and not pressed and not from_lip:
@@ -1815,6 +1849,32 @@ static func _poly(pts: PackedVector2Array, cols: PackedColorArray, idx: PackedIn
 		cols.append(c)
 	for k in tri:
 		idx.append(o + k)
+
+
+## How high (along up, from pe) the lowest point is where the sack's outline goes into his glans (_tip_poly); INF: none.
+func _corner_h(sack: PackedVector2Array, pe: Vector2, up: Vector2) -> float:
+	var h := INF
+	var n := sack.size()
+	if n < 3 or _tip_poly.size() < 3:
+		return h
+	var ins := []
+	ins.resize(n)
+	for i in n:
+		ins[i] = Geometry2D.is_point_in_polygon(sack[i], _tip_poly)
+	for i in n:
+		var j := (i + 1) % n
+		if ins[i] == ins[j]:
+			continue
+		var a := sack[i] if ins[i] else sack[j]   # (inside)
+		var b := sack[j] if ins[i] else sack[i]   # (outside)
+		for _k in 8:   # (where it crosses, by halving)
+			var m := (a + b) * 0.5
+			if Geometry2D.is_point_in_polygon(m, _tip_poly):
+				a = m
+			else:
+				b = m
+		h = minf(h, (b - pe).dot(up))
+	return h
 
 
 ## The cum pool q into a mesh: shaded down to its bottom, a light line along its level lv.
