@@ -130,9 +130,11 @@ godot --headless --fixed-fps 30 --path game --log-file "$LOGS/godot_condom.log" 
 	--mods-dir="$WORK/mods_def" --driver=res://debug/condom_checks.gd > "$WORK/condom_checks.log" 2>&1 &
 condom_pid=$!
 # Body positions (game/debug/positions_checks.gd): every shipped position file (Mods/Positions) reads and writes
-# back, animtools' version rules, names, ATV_defaultsdt = the game's default, applied and cleared.
+# back, animtools' version rules, names, ATV_defaultsdt = the game's default, applied and cleared. With the test-only
+# positions (tests/positions/animtools: the partials and an Other position, not shipped) among them.
 mkdir -p "$WORK/save_pos" "$WORK/mods_pos/Positions"
 cp -r Mods/Positions/animtools "$WORK/mods_pos/Positions/"
+cp -r tests/positions/animtools/. "$WORK/mods_pos/Positions/animtools/"
 godot --headless --fixed-fps 30 --path game --log-file "$LOGS/godot_pos.log" -- --deterministic --seed=1 --save-dir="$WORK/save_pos" 	--mods-dir="$WORK/mods_pos" --driver=res://debug/positions_checks.gd > "$WORK/positions_checks.log" 2>&1 &
 pos_pid=$!
 # Rule checks (tools/rules_checks.sh: ported rules pinned to the ActionScript) and FlashBitmapData's fast paths

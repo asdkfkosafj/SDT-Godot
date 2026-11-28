@@ -1,6 +1,7 @@
 extends RefCounted
-## Checks of the positions extension (animtools' body positions, stage 1; tools/regress.sh copies Mods/Positions into
-## the mods folder): every shipped position file reads, writes back to the same values (unknown lines kept), each of
+## Checks of the positions extension (animtools' body positions, stage 1; tools/regress.sh copies Mods/Positions and the
+## test-only ones in tests/positions/animtools into the mods folder): every shipped position file reads, writes back to
+## the same values (unknown lines kept), each of
 ## animtools' version rules, finding positions by the names dialogues and codes use, ATV_defaultsdt (tests/positions)
 ## giving exactly the game's default animation, applying a position, and the game's default coming back (cleared,
 ## and the extension switched off).
@@ -114,7 +115,7 @@ func _file_checks() -> void:
 	var names: PackedStringArray = x.library.names
 	var shipped := Array(names).filter(func(n): return n.begins_with("animtools/"))
 	var partials := shipped.filter(func(n): return Position.is_partial_name(n))
-	_check("74 shipped positions and 4 partials found", shipped.size() == 78 and partials.size() == 4,
+	_check("74 positions and 4 partials found (73 shipped, the rest from tests/positions)", shipped.size() == 78 and partials.size() == 4,
 		"%d, %d partial" % [shipped.size(), partials.size()])
 	var bad := []
 	var unknown := []
