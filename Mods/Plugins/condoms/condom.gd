@@ -233,8 +233,13 @@ func attach(penis: FlashDisplayObject, art: FlashDisplayObject) -> void:
 		penis.setChildIndex(tipline, mini(penis.numChildren - 1, penis.getChildIndex(sprite) + 1))
 	# the sack: above her head, moved with his penis (he is below her head while his penis is not out over her face,
 	# but the sack outside her mouth is always in front of her: lying on her chin it shows): in the front layer where
-	# the game puts him when his penis is out, right above him then (under her right arm, front hair and his arm)
+	# the game puts him when his penis is out, right above him then (under her right arm, front hair and his arm).
+	# Where his tip cannot reach her mouth (a body position that is not oral: Her.mouthContact), right above him in his
+	# own layer: what covers his penis there (her body, going in behind her) covers it too.
 	var host: FlashSprite = g.frontLayer if g.frontLayer != null else penis.parent
+	if g.him != null and g.him.parent != null and g.her != null and Hooks.has_value(&"Her.mouthContact") \
+			and not Hooks.value(&"Her.mouthContact", g.her, true):
+		host = g.him.parent
 	var fresh := bulb.parent != host
 	if fresh and bulb.parent != null:
 		bulb.parent.removeChild(bulb)
