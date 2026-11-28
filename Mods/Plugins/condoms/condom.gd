@@ -128,6 +128,9 @@ var _art: FlashDisplayObject
 var _outline := PackedVector2Array()   # the latex's outline as last drawn (rim, top, round the tip, bottom, rim)
 var _arc := PackedFloat32Array()       # along the outline from the glans tip
 var _ti := 0                           # the outline's point at the glans tip
+var _art_of := PackedVector2Array()    # the _outline its sides for the x-ray (_art_top, _art_bot: tip_extra) are of
+var _art_top := PackedVector2Array()
+var _art_bot := PackedVector2Array()
 var _tip_poly := PackedVector2Array()  # the outline within TIP_POLY_R of the tip, closed across the penis
 var sack_p := Vector2()                # the bulb's middle, stage coordinates (step_sack)
 var sack_v := Vector2()                # its speed, stage pixels per tick
@@ -1187,7 +1190,7 @@ func _inside_shape() -> PackedVector2Array:
 	var n := prof.size()
 	var from := 0   # prof from here on
 	var nk := _xray_neck()
-	if nk.size() == 3 and (nk[0] as PackedFloat32Array).size() >= 2:
+	if nk.size() == 4 and (nk[0] as PackedFloat32Array).size() >= 2:
 		# the x-ray pulls its neck tight round her mouth (straight in the picture, not along him): its sides as there,
 		# from his glans to the sack, then the sack as it is
 		var xs: PackedFloat32Array = nk[0]
@@ -1231,11 +1234,19 @@ func tip_extra() -> Array:
 			for q: Vector2 in side[0]:
 				var rr := minf(absf(q.y - tip_y), EXTRA_R)
 				out.append({"x": q.x, "y": q.y + float(side[1]) * rr, "r": rr})
-	if mouth_state == 2:   # and its outline on his glans as drawn ("art", side -1 top, 1 bottom, 0 the tip point): the
-		for k in _outline.size():   # x-ray pulls its neck round that (his width table is only rough at his tip)
-			var q := _outline[k]
-			if q.x < tip_x + ART_NEAR:
-				out.append({"x": q.x, "y": q.y, "r": 0.0, "art": true, "side": signi(k - _ti)})
+	if mouth_state == 2 and _neck_n > 0:   # and, while her ring grips its neck, its outline on his glans as drawn
+		if _art_of != _outline:   # ("art"): the x-ray pulls the neck round that (his width table is rough at his tip)
+			_art_of = _outline
+			_art_top = PackedVector2Array()
+			_art_bot = PackedVector2Array()
+			for k in _outline.size():   # (each side up to the tip point, which both have)
+				var q := _outline[k]
+				if q.x < tip_x + ART_NEAR:
+					if k <= _ti:
+						_art_top.append(q)
+					if k >= _ti:
+						_art_bot.append(q)
+		out.append({"x": tip_x, "y": tip_y, "r": 0.0, "art": true, "top": _art_top, "bot": _art_bot})
 	return out
 
 
@@ -1475,11 +1486,8 @@ func _frame() -> void:
 		for w in prof:
 			ps += w
 		var nk := _xray_neck()   # (and its neck as the x-ray pulls it)
-		if nk.size() == 3:
-			for y in nk[1]:
-				ps += y
-			for y in nk[2]:
-				ps += y
+		if nk.size() == 4:
+			ps += float(nk[3])
 		key.z += ps * 0.1
 	var now := Time.get_ticks_usec()
 	if not _bulb_need:
@@ -1857,16 +1865,29 @@ func _corner_h(sack: PackedVector2Array, pe: Vector2, up: Vector2) -> float:
 	var n := sack.size()
 	if n < 3 or _tip_poly.size() < 3:
 		return h
-	var ins := []
-	ins.resize(n)
-	for i in n:
-		ins[i] = Geometry2D.is_point_in_polygon(sack[i], _tip_poly)
-	for i in n:
-		var j := (i + 1) % n
-		if ins[i] == ins[j]:
-			continue
-		var a := sack[i] if ins[i] else sack[j]   # (inside)
-		var b := sack[j] if ins[i] else sack[i]   # (outside)
+	var pairs := []   # [inside point, outside point] round each place it goes in
+	if Geometry2D.is_point_in_polygon(sack[0], _tip_poly):   # (it starts and ends in his glans: walk in from both ends)
+		var f := 1
+		while f < n and Geometry2D.is_point_in_polygon(sack[f], _tip_poly):
+			f += 1
+		if f >= n:
+			return h
+		var l := n - 1
+		while l > f and Geometry2D.is_point_in_polygon(sack[l], _tip_poly):
+			l -= 1
+		pairs = [[sack[f - 1], sack[f]], [sack[(l + 1) % n], sack[l]]]
+	else:   # (joined with another shape: anywhere)
+		var ins := []
+		ins.resize(n)
+		for i in n:
+			ins[i] = Geometry2D.is_point_in_polygon(sack[i], _tip_poly)
+		for i in n:
+			var j := (i + 1) % n
+			if ins[i] != ins[j]:
+				pairs.append([sack[i], sack[j]] if ins[i] else [sack[j], sack[i]])
+	for pr in pairs:
+		var a: Vector2 = pr[0]   # (inside)
+		var b: Vector2 = pr[1]   # (outside)
 		for _k in 8:   # (where it crosses, by halving)
 			var m := (a + b) * 0.5
 			if Geometry2D.is_point_in_polygon(m, _tip_poly):

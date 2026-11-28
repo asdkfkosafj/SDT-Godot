@@ -215,6 +215,7 @@ var _a1 := PackedFloat32Array()
 var _nk_i0 := -1                     # a condom's neck pulled tight (_taut_neck): its first sample (-1: none this tick),
 var _nk_lo := PackedFloat32Array()   # and its two sides' offsets from there (as _e0 / _e1), to its end in the sack
 var _nk_hi := PackedFloat32Array()
+var _nk_shape := []                  # neck_shape() as made this tick: [xs, ya, yb, a sum of ys (it changed)]
 var _mid := PackedFloat32Array()     # past what sits on his tip, her throat's middle off the centre line (the stomach's
                                      # pipe follows it); 0 elsewhere
 var _m0 := 0                         # her mouth's pocket: from this sample (her lips)
@@ -537,6 +538,7 @@ func _close_gate(her: Her) -> void:
 ## plugin draws its neck from these (neck_shape).
 func _taut_neck() -> void:
 	_nk_i0 = -1
+	_nk_shape = []
 	if not _with_penis or _grip_f < 0.0 or _a0.size() != _path.size():
 		return
 	var it := int(_inside / STEP)        # his tip
@@ -590,28 +592,63 @@ func _taut_neck() -> void:
 		sides.append([d, lo, hi])
 	var d0: PackedFloat32Array = sides[0][0]
 	var d1: PackedFloat32Array = sides[1][0]
-	for _pass in NECK_SMOOTH:   # its stiffness: round where it bends, a little into a wall it wraps, never into him
-		var c0 := d0.duplicate()
-		var c1 := d1.duplicate()
+	# its stiffness: round where it bends, a little into a wall it wraps, never into him (each side's limits per sample
+	# once; the passes read one pair of buffers and write the other)
+	var min0 := PackedFloat32Array()
+	var max0 := PackedFloat32Array()
+	var min1 := PackedFloat32Array()
+	var max1 := PackedFloat32Array()
+	min0.resize(kb)
+	max0.resize(kb)
+	min1.resize(kb)
+	max1.resize(kb)
+	for k in range(1, kb):
+		var i := ia + k
+		var art := not is_nan(_a0[i])
+		min0[k] = _e0[i] + NECK_IN - NECK_PRESS
+		max0[k] = _a0[i] if art else INF
+		min1[k] = _a1[i] if art else -INF
+		max1[k] = _e1[i] - NECK_IN + NECK_PRESS
+	var c0 := d0.duplicate()
+	var c1 := d1.duplicate()
+	for _pass in NECK_SMOOTH:
 		for k in range(1, kb):
-			var i := ia + k
-			var v0 := (c0[k - 1] + 2.0 * c0[k] + c0[k + 1]) * 0.25
-			var v1 := (c1[k - 1] + 2.0 * c1[k] + c1[k + 1]) * 0.25
-			v0 = maxf(v0, _e0[i] + NECK_IN - NECK_PRESS)
-			v1 = minf(v1, _e1[i] - NECK_IN + NECK_PRESS)
-			if not is_nan(_a0[i]):
-				v0 = minf(v0, _a0[i])
-				v1 = maxf(v1, _a1[i])
+			var v0 := minf(maxf((c0[k - 1] + 2.0 * c0[k] + c0[k + 1]) * 0.25, min0[k]), max0[k])
+			var v1 := maxf(minf((c1[k - 1] + 2.0 * c1[k] + c1[k + 1]) * 0.25, max1[k]), min1[k])
 			if v1 - v0 < NECK_GAP:
 				var m := (v0 + v1) * 0.5
 				v0 = m - NECK_GAP * 0.5
 				v1 = m + NECK_GAP * 0.5
 			d0[k] = v0
 			d1[k] = v1
+		var t0 := c0
+		c0 = d0
+		d0 = t0
+		var t1 := c1
+		c1 = d1
+		d1 = t1
+	d0 = c0   # (the last pass's)
+	d1 = c1
 	_nk_i0 = ia
 	_nk_lo = d0
 	_nk_hi = d1
 	var to_y := 1.0 / (_side * _wid_scale)
+	var xs := PackedFloat32Array()   # for the condom's drawing (neck_shape), once a tick
+	var ya_s := PackedFloat32Array()
+	var yb_s := PackedFloat32Array()
+	xs.resize(n)
+	ya_s.resize(n)
+	yb_s.resize(n)
+	var sum := 0.0
+	for k in n:
+		var i := ia + k
+		xs[k] = _x_lips - minf(i * STEP, _drawn) / _len_scale
+		var a := d0[k] * to_y
+		var b := d1[k] * to_y
+		ya_s[k] = minf(a, b)
+		yb_s[k] = maxf(a, b)
+		sum += a + b
+	_nk_shape = [xs, ya_s, yb_s, sum]
 	for k in range(1, kb):   # her walls give way where it presses, and his render is taken out to it
 		var i := ia + k
 		_e0[i] = minf(_e0[i], d0[k] - NECK_LINE)
@@ -655,12 +692,15 @@ func _pull_string(i0: int, lo: PackedFloat32Array, hi: PackedFloat32Array) -> Pa
 	var ri := 0
 	var k := 1
 	var guard := 0
+	# (the sides' turns written out: (b - a).cross(c - a) > 0 with c left of the way from a to b; a call to a helper per
+	# test cost more than the test)
 	while k < n and guard < n * n:
 		guard += 1
 		var l := lefts[k]
 		var r := rights[k]
-		if _tri2(apex, pr, r) <= 0.0:   # the right side closes in
-			if apex.is_equal_approx(pr) or _tri2(apex, pl, r) > 0.0:
+		var vr := r - apex
+		if (pr - apex).cross(vr) >= 0.0:   # the right side closes in
+			if apex.is_equal_approx(pr) or (pl - apex).cross(vr) < 0.0:
 				pr = r
 				ri = k
 			else:   # right past left: the left corner is on the way
@@ -670,8 +710,9 @@ func _pull_string(i0: int, lo: PackedFloat32Array, hi: PackedFloat32Array) -> Pa
 				pr = apex
 				k = li + 1
 				continue
-		if _tri2(apex, pl, l) >= 0.0:   # the left side closes in
-			if apex.is_equal_approx(pl) or _tri2(apex, pr, l) < 0.0:
+		var vl := l - apex
+		if (pl - apex).cross(vl) <= 0.0:   # the left side closes in
+			if apex.is_equal_approx(pl) or (pr - apex).cross(vl) > 0.0:
 				pl = l
 				li = k
 			else:
@@ -700,11 +741,6 @@ static func _art_y(pts: PackedVector2Array, s: float) -> float:
 	return lerpf(pts[lo].y, pts[hi].y, clampf((s - pts[lo].x) / d, 0.0, 1.0) if d > 0.0 else 0.0)
 
 
-## Twice the signed area of a, b, c (the funnel algorithm's sign: > 0 with c right of the way from a to b).
-static func _tri2(a: Vector2, b: Vector2, c: Vector2) -> float:
-	return -(b - a).cross(c - a)
-
-
 ## Where `line` crosses the normal of each of the n samples from i0 on: its offsets there (NAN where it does not).
 func _offsets_on(i0: int, n: int, line: PackedVector2Array) -> PackedFloat32Array:
 	var d := PackedFloat32Array()
@@ -730,22 +766,10 @@ func _offsets_on(i0: int, n: int, line: PackedVector2Array) -> PackedFloat32Arra
 
 
 ## A condom's neck pulled tight this tick (_taut_neck), for its drawing: [penis-local x per sample from where it lies
-## on his glans to the sack, the y of its side nearer his -y, of its other side], or [] (none).
+## on his glans to the sack, the y of its side nearer his -y, of its other side, a sum of the ys (changes as it
+## does)], or [] (none). Made once a tick; read-only.
 func neck_shape() -> Array:
-	if _nk_i0 < 0 or not _with_penis:
-		return []
-	var xs := PackedFloat32Array()
-	var ya := PackedFloat32Array()
-	var yb := PackedFloat32Array()
-	var to_y := 1.0 / (_side * _wid_scale)
-	for k in _nk_lo.size():
-		var i := _nk_i0 + k
-		xs.append(_x_lips - minf(i * STEP, _drawn) / _len_scale)
-		var a := _nk_lo[k] * to_y
-		var b := _nk_hi[k] * to_y
-		ya.append(minf(a, b))
-		yb.append(maxf(a, b))
-	return [xs, ya, yb]
+	return _nk_shape if _nk_i0 >= 0 and _with_penis else []
 
 
 ## How far along the centre line her throat is closed past him (_outline): past his bare tip once it has closed over
@@ -939,13 +963,11 @@ func update_shape(want: bool, keep_mouth := false) -> void:
 			if not c.get("art", false):
 				_extra.append(c)
 				continue
-			var q := Vector2((_x_lips - float(c["x"])) * _len_scale, float(c["y"]))
-			if int(c["side"]) <= 0:
-				_art_top.append(q)
-			if int(c["side"]) >= 0:
-				_art_bot.append(q)
-		_art_top.sort()
-		_art_bot.sort()
+			var to_s := Transform2D(Vector2(-_len_scale, 0.0), Vector2(0.0, 1.0), Vector2(_x_lips * _len_scale, 0.0))
+			_art_top = to_s * (c["top"] as PackedVector2Array)   # (x to the sample position, y as it is)
+			_art_bot = to_s * (c["bot"] as PackedVector2Array)
+			_art_top.sort()
+			_art_bot.sort()
 		_close = CLOSE_SOFT if not _extra.is_empty() else CLOSE_LEN
 		var ahead := 0.0   # how far that reaches past his tip point (penis-local)
 		for c in _extra:

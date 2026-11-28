@@ -33,8 +33,9 @@ static func build(spec: Dictionary, on_hover: Callable) -> Control:
 	var row: BoxContainer
 	# (a slider or a dropdown: its label always on a line of its own, the control below at full width; all alike, short
 	# label or long)
+	var dropdown := t == "choice" and _is_dropdown(spec)   # (its options read once: they can be a folder listing)
 	var wide: bool = spec.get("wide", spec.get("label", "") != "" and (t in ["chips", "note", "custom", "actions", "slider",
-		"pick"] or (t == "choice" and _is_dropdown(spec))))
+		"pick"] or dropdown))
 	if t in ["note"] or (t in ["actions", "custom", "chips"] and spec.get("label", "") == ""):
 		row = VBoxContainer.new()
 		wide = true
@@ -58,7 +59,7 @@ static func build(spec: Dictionary, on_hover: Callable) -> Control:
 		"toggle":
 			ctl = _toggle(spec, refreshers)
 		"choice":
-			ctl = _choice(spec, refreshers)
+			ctl = _choice(spec, refreshers, dropdown)
 		"pick":
 			ctl = _pick(spec, refreshers, wide)
 		"slider":
@@ -229,8 +230,8 @@ static func _is_dropdown(spec: Dictionary) -> bool:
 	return spec.get("dropdown", false) or opts.size() > 4 or not opts.all(func(o): return str(o).length() <= 12)
 
 
-static func _choice(spec: Dictionary, refreshers: Array) -> Control:
-	if not _is_dropdown(spec):
+static func _choice(spec: Dictionary, refreshers: Array, dropdown: bool) -> Control:
+	if not dropdown:
 		var opts := _options(spec)
 		var h := HBoxContainer.new()
 		h.add_theme_constant_override("separation", 1)
