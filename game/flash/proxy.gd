@@ -364,6 +364,7 @@ static func update_for(obj: FlashDisplayObject) -> void:
 		obj.get_parent().remove_child(obj)
 	obj._proxy = null
 	var inner: CanvasItem = obj
+	var clip: FlashRectClip = null
 	if need_group:
 		var g := old_group if old_group != null else FlashGroupProxy.new()
 		g.configure(obj)
@@ -394,6 +395,7 @@ static func update_for(obj: FlashDisplayObject) -> void:
 			Flash.register_mask_proxy(rc)
 			rc.content_parent().add_child(inner)
 			rc.refresh()
+			clip = rc
 			inner._proxy = rc
 			inner = rc
 		else:
@@ -430,3 +432,5 @@ static func update_for(obj: FlashDisplayObject) -> void:
 		obj._flash_parent._sync_tree()
 	elif outer_parent != null:
 		outer_parent.add_child(outer)
+	if clip != null:   # it left the tree and came back: it glides on from the tick before
+		clip.resume_glide()

@@ -17,6 +17,9 @@ var _holder := Node2D.new()
 var _size_from := Vector2.ZERO  # the clip's size at the tick before and at this one: it glides between them with its
 var _size_to := Vector2.ZERO    # position (_process); else a rect that grows or shrinks while it moves (his penis mask
 var _sized := false             # when the x-ray gives it back) is drawn at the old place with the new size for a tick
+var _pos_from := Vector2.ZERO   # its position and size at the tick before (resume_glide; a reset of the
+var _size_prev := Vector2.ZERO  # interpolation as it enters the tree again does not change these)
+var _tick := -1                 # the tick of the last refresh (a second one in a tick keeps the glide's start)
 
 
 func _init() -> void:
@@ -42,9 +45,13 @@ func refresh() -> void:
 		base = cont.flash_global_transform()
 	var m := base.affine_inverse() * _mask_obj.flash_global_transform()
 	var r := m * _local_rect
+	if _tick != Flash.tick_count:
+		_tick = Flash.tick_count
+		_size_from = _size_to if _sized and smooth else r.size
+		_pos_from = position if _sized else r.position
+		_size_prev = _size_from
 	position = r.position
 	_holder.position = -r.position
-	_size_from = _size_to if _sized and smooth else r.size
 	_size_to = r.size
 	_sized = true
 	size = _size_to
@@ -61,6 +68,30 @@ func _notification(what: int) -> void:
 		_size_from = _size_to
 		size = _size_to
 		set_process(false)
+
+
+## After the runtime took this clip out of the tree and put it back in a tick (FlashProxy.update_for: a group inside it
+## made or removed), the clip and its content holder glide on from where they were at the tick before. Without this,
+## one of them glides and the other jumps: a move of the mask that tick (his penis mask as the x-ray gives it back) put
+## his penis that far off for the rest of the tick.
+func resume_glide() -> void:
+	if not smooth or not is_inside_tree() or _tick != Flash.tick_count:
+		return
+	var xf := get_transform()
+	var from := xf
+	from.origin = _pos_from
+	_glide(get_canvas_item(), FlashGroupProxy._drawn_xf(self, from), FlashGroupProxy._drawn_xf(self, xf))
+	_glide(_holder.get_canvas_item(), Transform2D(0.0, -_pos_from), _holder.transform)
+	_size_from = _size_prev
+	if _size_from != _size_to:
+		size = _size_from.lerp(_size_to, Engine.get_physics_interpolation_fraction())
+		set_process(true)
+
+
+static func _glide(ci: RID, from: Transform2D, to: Transform2D) -> void:
+	RenderingServer.canvas_item_set_transform(ci, from)
+	RenderingServer.canvas_item_reset_physics_interpolation(ci)
+	RenderingServer.canvas_item_set_transform(ci, to)
 
 
 ## Rect of an opaque, unrotated rectangle mask in its own space, or an empty Rect2 if the mask is anything else.
