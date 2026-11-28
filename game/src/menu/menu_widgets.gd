@@ -24,13 +24,17 @@ extends RefCounted
 ## Optional for all: visible() -> bool, enabled() -> bool, wide (label above the control).
 
 const ROW_H := 18
+const ROW_GAP := 7   # between a card's option rows (a thin line in its middle: _draw_divider)
 const CONTROL_W := 120
 
 
 static func build(spec: Dictionary, on_hover: Callable) -> Control:
 	var t: String = spec.get("type", "note")
 	var row: BoxContainer
-	var wide: bool = spec.get("wide", t in ["chips", "note", "custom", "actions"] and spec.get("label", "") != "")
+	# (a slider or a dropdown: its label always on a line of its own, the control below at full width; all alike, short
+	# label or long)
+	var wide: bool = spec.get("wide", spec.get("label", "") != "" and (t in ["chips", "note", "custom", "actions", "slider",
+		"pick"] or (t == "choice" and _is_dropdown(spec))))
 	if t in ["note"] or (t in ["actions", "custom", "chips"] and spec.get("label", "") == ""):
 		row = VBoxContainer.new()
 		wide = true
@@ -56,7 +60,7 @@ static func build(spec: Dictionary, on_hover: Callable) -> Control:
 		"choice":
 			ctl = _choice(spec, refreshers)
 		"pick":
-			ctl = _pick(spec, refreshers)
+			ctl = _pick(spec, refreshers, wide)
 		"slider":
 			ctl = _slider(spec, refreshers)
 		"actions":
@@ -106,7 +110,27 @@ static func build(spec: Dictionary, on_hover: Callable) -> Control:
 		for r in refreshers:
 			r.call())
 	row.set_meta("spec", spec)
+	row.draw.connect(_draw_divider.bind(row))
+	row.tree_entered.connect(func():   # (the line comes and goes as rows above it are shown and hidden)
+		var p := row.get_parent()
+		if p is Container and not p.sort_children.is_connected(row.queue_redraw):
+			p.sort_children.connect(row.queue_redraw))
 	return row
+
+
+## A thin line in the gap above a row whose nearest shown row above is another option (none under a card's title).
+static func _draw_divider(row: Control) -> void:
+	var p := row.get_parent()
+	if p == null:
+		return
+	for i in range(row.get_index() - 1, -1, -1):
+		var c := p.get_child(i) as Control
+		if c == null or not c.visible:
+			continue
+		if c.has_meta("spec"):
+			var y := -0.5 * float((p as Control).get_theme_constant("separation"))
+			row.draw_line(Vector2(0, y), Vector2(row.size.x, y), MenuTheme.LINE, 1.0)
+		return
 
 
 ## A one-line row whose label does not fit beside its control: the label on its own line, the control below it at
@@ -199,10 +223,15 @@ static func _toggle(spec: Dictionary, refreshers: Array) -> Control:
 	return b
 
 
-static func _choice(spec: Dictionary, refreshers: Array) -> Control:
+## A choice shown as a list (else as a row of buttons: a few short options).
+static func _is_dropdown(spec: Dictionary) -> bool:
 	var opts := _options(spec)
-	var short := opts.size() <= 4 and opts.all(func(o): return str(o).length() <= 12)
-	if short and not spec.get("dropdown", false):
+	return spec.get("dropdown", false) or opts.size() > 4 or not opts.all(func(o): return str(o).length() <= 12)
+
+
+static func _choice(spec: Dictionary, refreshers: Array) -> Control:
+	if not _is_dropdown(spec):
+		var opts := _options(spec)
 		var h := HBoxContainer.new()
 		h.add_theme_constant_override("separation", 1)
 		var group := ButtonGroup.new()
@@ -262,13 +291,13 @@ static func _keep_on_screen(pop: Window) -> void:
 	pop.position = p
 
 
-static func _pick(spec: Dictionary, refreshers: Array) -> Control:
+static func _pick(spec: Dictionary, refreshers: Array, wide: bool) -> Control:
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override("separation", 1)
 	var prev := _icon_button("‹", "Previous")
 	var next := _icon_button("›", "Next")
 	var ob := _dropdown(CONTROL_W - 34)
-	if spec.get("wide", false):   # label above: the list takes the row (long mod names)
+	if wide:   # label above: the list takes the row (long mod names)
 		ob.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	ob.resized.connect(_fit_text.bind(ob))
 	# options are read only when needed (they can mean a folder listing): when the list opens, and when the

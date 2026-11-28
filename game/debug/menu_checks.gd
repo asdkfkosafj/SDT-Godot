@@ -234,20 +234,26 @@ func _control_checks() -> void:
 		and g.inGameMenu.moddingMenu.saveDataTF.text == le.text, le.text.left(40))
 	code_row.queue_free()
 
-	# a label that does not fit beside its control: a slider goes below it, a toggle's label wraps; short ones stay
+	# sliders and dropdowns: the label always on a line of its own (short or long); other controls: a label that does
+	# not fit beside its control goes above it (a toggle's label wraps), short ones stay on one line
 	var fits := []
+	var opts := ["One", "Two", "Three", "Four", "Five"]
 	for spec in [{"type": "slider", "label": "Short", "get": func(): return 0.5, "set": func(_v): pass},
-			{"type": "slider", "label": "A long slider label that cannot fit", "get": func(): return 0.5, "set": func(_v): pass},
+			{"type": "pick", "label": "Short", "options": opts, "index": func(): return 0, "pick": func(_i): pass},
+			{"type": "choice", "label": "Short", "options": opts, "get": func(): return "One", "set": func(_v): pass},
+			{"type": "text", "label": "Short", "get": func(): return "", "set": func(_v): pass},
+			{"type": "text", "label": "A long text field label that cannot fit", "get": func(): return "", "set": func(_v): pass},
 			{"type": "toggle", "label": "A long toggle label that cannot fit at all", "get": func(): return true, "set": func(_v): pass}]:
 		var r := MenuWidgets.build(spec, func(_s): pass)
 		menu.add_child(r)
 		r.size = Vector2(200, MenuWidgets.ROW_H)
-		MenuWidgets._fit(r, r.get_child(1), spec["type"])
+		if not r is VBoxContainer:   # (a row of two lines from the start fits as it is)
+			MenuWidgets._fit(r, r.get_child(1), spec["type"])
 		var l: Label = r.get_child(0).get_child(0)
 		fits.append([r.vertical, l.autowrap_mode != TextServer.AUTOWRAP_OFF])
 		r.free()
-	_check("long labels: two lines / wrapped, short ones one line", fits == [[false, false], [true, false], [false, true]],
-		str(fits))
+	_check("labels: sliders and dropdowns on two lines; long ones two lines / wrapped, short ones one line",
+		fits == [[true, false], [true, false], [true, false], [false, false], [true, false], [false, true]], str(fits))
 
 
 ## Behaviour's cards fold (MenuFold): all open at first; the button and a click on the heading; the state kept; none

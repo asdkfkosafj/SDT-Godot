@@ -45,7 +45,7 @@ static func reset(specs: Array) -> void:
 static func card(h: HBoxContainer, hl: Label, cv: VBoxContainer, sec: Dictionary, grp: Dictionary, specs: Array,
 		refresh_all: Callable) -> VBoxContainer:
 	var body := VBoxContainer.new()
-	body.add_theme_constant_override("separation", 3)
+	body.add_theme_constant_override("separation", MenuWidgets.ROW_GAP)
 	cv.add_child(body)
 	var fold := MenuWidgets._icon_button("▾", "Show or hide this card's settings.")
 	fold.size_flags_vertical = Control.SIZE_SHRINK_BEGIN   # (a heading whose tag wrapped is two lines high)

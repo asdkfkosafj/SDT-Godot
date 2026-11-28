@@ -701,7 +701,7 @@ func _pump(view: Control, budget: int) -> bool:
 func _make_card(view: Control, grp: Dictionary, specs: Array, sec: Dictionary) -> VBoxContainer:
 	var card := PanelContainer.new()
 	var cv := VBoxContainer.new()
-	cv.add_theme_constant_override("separation", 3)
+	cv.add_theme_constant_override("separation", MenuWidgets.ROW_GAP)
 	card.add_child(cv)
 	var h := HBoxContainer.new()
 	# title, count and tag wrap (the tag goes to a second line) instead of widening the dock past the window
