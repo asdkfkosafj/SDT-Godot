@@ -884,6 +884,12 @@ func _editor_start() -> void:
 	ed.begin()
 	_check("editor: opens on the current position", ed.editing and ed.base_name == "animtools/Anal/ATV_doggy_hard"
 		and ed.values["positiontype"] == 3.0)
+	var m := SDTMenu.instance
+	if m != null:
+		var on_edit: bool = m.section == ed.SECTION
+		m._back.pressed.emit()
+		_check("editor: Back goes to the Positions page, not Mods", on_edit and m.section == "positions", m.section)
+		m.open_menu(ed.SECTION)
 	_ed_anim = x._anim
 	ed.set_value("hertweenstarty", ed.values["hertweenstarty"] + 50.0)
 	ed.commit()

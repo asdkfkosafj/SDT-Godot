@@ -344,7 +344,7 @@ func _build() -> void:
 	_back = Button.new()
 	_back.text = "‹ Back"
 	_back.focus_mode = Control.FOCUS_NONE
-	_back.pressed.connect(func(): show_section("mods"))
+	_back.pressed.connect(func(): show_section(_find_section(section).get("parent", "mods")))   # the page it opened from
 	top.add_child(_back)
 	_heading = Label.new()
 	_heading.add_theme_font_size_override("font_size", MenuTheme.TITLE - 1)
