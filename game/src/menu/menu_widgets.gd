@@ -367,6 +367,7 @@ static func _icon_button(text: String, tip: String) -> Button:
 	b.custom_minimum_size = Vector2(16, 16)
 	b.focus_mode = Control.FOCUS_NONE
 	b.add_theme_stylebox_override("normal", MenuTheme.box(MenuTheme.FIELD, MenuTheme.LINE, 4, 3, 0))
+	MenuTheme.pad_states(b, 3, 0)
 	return b
 
 

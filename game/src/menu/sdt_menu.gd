@@ -433,6 +433,10 @@ func _layout() -> void:
 	var rh := r.duplicate()
 	rh.bg_color = MenuTheme.CARD
 	_tab.add_theme_stylebox_override("hover", rh)
+	var rp := r.duplicate()   # (the theme's pressed look pads more: the top letter had no room)
+	rp.bg_color = MenuTheme.ACCENT
+	_tab.add_theme_stylebox_override("pressed", rp)
+	_tab.add_theme_stylebox_override("hover_pressed", rp)
 	_tab.anchor_top = 0.5
 	_tab.anchor_bottom = 0.5
 	_tab.offset_top = -_tab_height() / 2.0

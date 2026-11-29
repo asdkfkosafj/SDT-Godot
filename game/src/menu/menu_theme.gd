@@ -47,6 +47,18 @@ static func box(bg: Color, border := Color(0, 0, 0, 0), radius := 4, pad_h := 6,
 	return s
 
 
+## The theme's other button states (hover, pressed, ...) with `b`'s own padding: a small button keeps its text when
+## the mouse is on it or it is pressed (the theme's states pad 6 x 2, more than an icon button has room for).
+static func pad_states(b: Button, pad_h: int, pad_v: int) -> void:
+	for st in ["hover", "pressed", "hover_pressed", "disabled", "focus"]:
+		var s: StyleBox = get_theme().get_stylebox(st, "Button").duplicate()
+		s.content_margin_left = pad_h
+		s.content_margin_right = pad_h
+		s.content_margin_top = pad_v
+		s.content_margin_bottom = pad_v
+		b.add_theme_stylebox_override(st, s)
+
+
 static func get_theme() -> Theme:
 	if _theme != null:
 		return _theme
