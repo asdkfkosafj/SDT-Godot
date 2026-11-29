@@ -106,6 +106,16 @@ func _enable() -> void:
 	hook_after(&"Her.gulp", func(_c): _swallowed(_in_mouth_before - g.her.cumInMouth))
 	hook_after(&"Her.fillMouth", func(c): _cum_in(c.args[0] if not c.args.is_empty() else false))
 	on_late_tick(_tick)
+	perf_tag(_perf_tag)
+
+
+## For the log: which parts show ("x-ray", "x-ray+stomach", "stomach").
+func _perf_tag() -> String:
+	if _view == null:
+		return ""
+	var mouth: bool = _view.shown > 0.0
+	var belly: bool = _stomach != null and _stomach.shown > 0.0
+	return ("x-ray+stomach" if belly else "x-ray") if mouth else ("stomach" if belly else "")
 
 
 func _disable() -> void:

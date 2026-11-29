@@ -61,8 +61,32 @@ static func start() -> void:
 	instance.name = "SDTMenu"   # named: an auto-generated name would shift the numbering of the game's nodes
 	Flash.add_child(instance)
 	Flash.mouse_blocker = instance.blocks_mouse
+	Flash.perf_state = SDTMenu.perf_tags
 	instance._add_classic_button()
 	instance.apply_mode()
+
+
+## What shows besides the game, for the log's PERF and HITCH lines (Flash.perf_state): the open menu page
+## ("menu:her", "menu:search"), the developer panel, the other panels, the classic menu, "paused", and the
+## extensions' tags (SDTExtension.perf_tag, e.g. "x-ray").
+static func perf_tags() -> PackedStringArray:
+	var tags := PackedStringArray()
+	if instance != null and instance.is_open:
+		tags.append("menu:search" if instance.query != "" else "menu:" + instance.section)
+	if dev != null and dev.is_open:
+		tags.append("dev:search" if dev.query != "" else "dev:" + dev.section)
+	if CharactersPanel.instance != null and CharactersPanel.instance.is_open:
+		tags.append("characters")
+	if HotkeyPanel.instance != null and HotkeyPanel.instance.is_open:
+		tags.append("hotkeys")
+	if DialogueEditorPanel.instance != null and DialogueEditorPanel.instance.is_open:
+		tags.append("dialogue editor")
+	if g.inGameMenu != null and g.inGameMenu.menuOpen:
+		tags.append("classic menu")
+	if g.gamePaused:
+		tags.append("paused")
+	Extensions.add_perf_tags(tags)
+	return tags
 
 
 ## The classic menu's way back: a "New menu" button in its Options tab, under Mirrored (a copy of the Clear All

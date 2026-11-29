@@ -51,6 +51,7 @@ func _passed_out(call: Hooks.Call) -> void:
 | Call | What it does |
 |---|---|
 | `on_tick(fn)` / `on_late_tick(fn)` | `fn()` every game tick (30 per second), before the game's tick / after the game's logic. Extensions run in load order. |
+| `perf_tag(fn)` | For the log: `fn() -> String` gives a short tag ("x-ray") while something the extension draws shows, else "". PERF lines give the share of frames with each tag, HITCH lines the tags of that frame. Called once a frame: keep it cheap. |
 | `hook_before(name, fn, priority, target)` / `hook_after(...)` | `fn(call)` around a game method, see Hooks below. |
 | `setting(key, default, info)` | Declares a setting. Type from the default (bool, int, float, String, Color); `info`: `label`, `desc`, `min`, `max`, `step`, `options`, `group` (a heading on the extension's settings page). |
 | `get_setting(key)` / `set_setting(key, value)` | Read / change (saved immediately, then `_setting_changed(key, value)` is called). |

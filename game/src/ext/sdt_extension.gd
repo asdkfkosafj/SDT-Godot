@@ -84,6 +84,12 @@ func on_late_tick(fn: Callable) -> void:
 	Extensions._add_tick(self, fn, true)
 
 
+## For the log: `fn` returns a short tag ("x-ray") while something this extension draws shows, else "". PERF lines
+## give the share of frames with each tag, HITCH lines the tags of that frame. Called once a frame: keep it cheap.
+func perf_tag(fn: Callable) -> void:
+	Extensions._perf_tags.append([self, fn])
+
+
 ## Runs `fn(call: Hooks.Call)` before the game method `name` ("Class.method"); see Hooks.
 func hook_before(name: StringName, fn: Callable, priority := 0, target: Object = null) -> void:
 	_check_point(name, false)

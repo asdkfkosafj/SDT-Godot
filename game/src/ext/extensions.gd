@@ -82,6 +82,7 @@ static var started := false
 static var _config: ConfigFile = null
 static var _ticks: Array = []        # [extension, Callable], before the game's tick
 static var _late_ticks: Array = []   # [extension, Callable], after it
+static var _perf_tags: Array = []    # [extension, Callable() -> String] (SDTExtension.perf_tag)
 static var _installed := false
 static var _events: Dictionary = {}   # event name -> [[extension, Callable]]
 static var _widgets: Array = []      # [extension, FlashDisplayObject]
@@ -232,6 +233,7 @@ static func _disable(ext: SDTExtension) -> void:
 		_events[name] = _events[name].filter(func(e): return e[0] != ext)
 	_ticks = _ticks.filter(func(t): return t[0] != ext)
 	_late_ticks = _late_ticks.filter(func(t): return t[0] != ext)
+	_perf_tags = _perf_tags.filter(func(t): return t[0] != ext)
 	var prev := enter(ext.id)
 	ext._disable()
 	leave(prev)
@@ -248,6 +250,7 @@ static func shutdown() -> void:
 	by_id.clear()
 	_ticks.clear()
 	_late_ticks.clear()
+	_perf_tags.clear()
 	_events.clear()
 	Hotkeys.clear()
 	_widgets.clear()
@@ -453,6 +456,14 @@ static func _install_tick() -> void:
 	# total of the ext:<id>.late_tick entries it also lists)
 	Flash.tick_before.append(Callable(Extensions, &"_ext_ticks"))
 	Flash.tick_after.append(Callable(Extensions, &"_ext_late_ticks"))
+
+
+## The extensions' tags for the log (SDTExtension.perf_tag), added to `tags`.
+static func add_perf_tags(tags: PackedStringArray) -> void:
+	for t in _perf_tags:
+		var s: String = t[1].call()
+		if s != "":
+			tags.append(s)
 
 
 static func _ext_ticks() -> void:

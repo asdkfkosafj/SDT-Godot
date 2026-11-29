@@ -616,8 +616,33 @@ static func _render_scale_pct() -> int:
 # Every PERF_SECONDS of play, one "PERF" line: frame rate, slow frames, tick and render time, worst frame, so a
 # steady low frame rate (no single frame slow enough for a HITCH line) shows in the log too.
 var PERF_SECONDS := 30.0   # --perf-seconds=N to change the interval
-var _perf := {"frames": 0, "us": 0, "slow": 0, "tick_us": 0, "ticks": 0, "draw_us": 0, "worst": 0, "start": 0}
+var _perf := {"frames": 0, "us": 0, "slow": 0, "tick_us": 0, "ticks": 0, "draw_us": 0, "worst": 0, "start": 0,
+	"state": {}}
 var _perf_listeners: Dictionary = {}   # script (or "ext:<id>.tick") -> usec in the current PERF window
+## What shows besides the game, for PERF lines (the share of frames) and HITCH lines: short tags such as "menu:her",
+## "paused", "x-ray". Set by the game (SDTMenu.start); "unfocused" is added here. A log from someone else's computer
+## then tells a slow menu page from a slow scene.
+var perf_state := Callable()
+var _headless := DisplayServer.get_name() == "headless"   # no window focus there
+
+
+func _state_tags() -> PackedStringArray:
+	var tags: PackedStringArray = perf_state.call() if perf_state.is_valid() else PackedStringArray()
+	if not get_window().has_focus() and not _headless:
+		tags.append("unfocused")
+	return tags
+
+
+## "menu:her 40 %, paused 40 %" (most frames first), or "game only".
+static func _state_shares(counts: Dictionary, frames: int) -> String:
+	if counts.is_empty():
+		return "game only"
+	var keys := counts.keys()
+	keys.sort_custom(func(a, b): return counts[a] > counts[b])
+	var parts := PackedStringArray()
+	for k in keys:
+		parts.append("%s %d %%" % [k, roundi(100.0 * counts[k] / maxi(1, frames))])
+	return ", ".join(parts)
 
 
 ## A callback's name for PERF / HITCH lines: its method, or for a lambda the file of the script it is in (Godot names
@@ -649,8 +674,11 @@ func _perf_top(ticks: int) -> String:
 	return ", ".join(parts)
 
 
-func _perf_frame(total: int, ph: Dictionary, now: int) -> void:
+func _perf_frame(total: int, ph: Dictionary, now: int, tags: PackedStringArray) -> void:
 	var pf := _perf
+	var counts: Dictionary = pf["state"]
+	for t in tags:
+		counts[t] = counts.get(t, 0) + 1
 	if pf["start"] == 0:
 		pf["start"] = now
 		# the listener times count every tick, but the window's ticks only from here: drop the ticks before it (the
@@ -673,8 +701,10 @@ func _perf_frame(total: int, ph: Dictionary, now: int) -> void:
 			(now - pf["start"]) / 1000000.0, n / ((now - pf["start"]) / 1000000.0), pf["us"] / 1000.0 / n, pf["slow"], n,
 			pf["tick_us"] / 1000.0 / maxi(1, pf["ticks"]), pf["ticks"], pf["draw_us"] / 1000.0 / n, pf["worst"] / 1000.0]
 			+ ("; render scale %d %%" % _render_scale_pct() if _render_scale_pct() != 100 else "")
+			+ "; state: " + _state_shares(counts, n)
 			+ "; per tick: " + _perf_top(pf["ticks"]))
-		_perf = {"frames": 0, "us": 0, "slow": 0, "tick_us": 0, "ticks": 0, "draw_us": 0, "worst": 0, "start": now}
+		_perf = {"frames": 0, "us": 0, "slow": 0, "tick_us": 0, "ticks": 0, "draw_us": 0, "worst": 0, "start": now,
+			"state": {}}
 		_perf_listeners = {}
 
 
@@ -696,8 +726,10 @@ func _end_frame() -> void:
 	if prev_end == 0 or ph.has("skip"):
 		return
 	var total := now - prev_end
+	var tags := PackedStringArray()
 	if tick_count > 60:
-		_perf_frame(total, ph, now)
+		tags = _state_tags()
+		_perf_frame(total, ph, now, tags)
 	# phase durations in order; missing phases (no tick this frame) are skipped
 	var parts: Array = []
 	var last := prev_end
@@ -730,6 +762,8 @@ func _end_frame() -> void:
 			line += "; waited %.1f ms for pictures" % (wait_us / 1000.0)
 		if not _active_channels.is_empty():
 			line += "; %d sounds playing" % _active_channels.size()
+		if not tags.is_empty():
+			line += "; state: " + ", ".join(tags)
 		if not notes.is_empty():
 			line += "; " + str(notes)
 		print(line)
