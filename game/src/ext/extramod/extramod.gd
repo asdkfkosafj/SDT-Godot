@@ -89,7 +89,6 @@ var _eye_masks := false        # a mod brings its own eyelid masks
 var _eye_set := false
 var _hide := {}                # what is hidden: "jaw", "upperlip", "brows", "headtan", "upperlipstick", ...
 var _lower_lipsticks: Array = []
-var _lip_offset := 0           # her lip / jaw frames: 81 per skin
 ## Every ExtraMod mod placed: {"pkg": its LoadedModPackage, "type", "flags": {flag: value}}, replayed when one of them
 ## is taken off alone (the others keep what they need hidden)
 var _records: Array = []
@@ -137,7 +136,6 @@ func _enable() -> void:
 	_register("BodyEye", EYE_PARTS)
 	for t in OTHER_TYPES:
 		_register(t, OTHER_TYPES[t])
-	_lip_offset = g.characterControl.currentSkin * 81
 	hook_after(&"CustomElementLoader.addStaticModElement", func(h): _placed(h.args[0]))
 	hook_after(&"CustomElementLoader.clearInstancedMods", func(_h): _reset())
 	hook_after(&"Her.updateEyes", func(_h): _follow_eyes())
@@ -392,6 +390,10 @@ func _head_placed(m: Dictionary, parts: Dictionary) -> void:
 			her.head.jawBack.visible = false   # direct: replaced by a mod's art
 		if parts.has("upperlip"):
 			_hide["upperlip"] = true
+		_hide_face()
+	# port: a mod's own lipstick replaces hers, also from an item without hideVanillaFace (a mod's bigger lower
+	# lip: her thin lipstick stayed under the mod's one, its edge showing where the two lips differ)
+	if parts.has("upperlipstick") or parts.has("lowerlipstick"):
 		if parts.has("upperlipstick"):
 			_hide["upperlipstick"] = true
 		if parts.has("lowerlipstick"):
@@ -584,8 +586,7 @@ func _body_event(ev: String) -> void:
 	body.hide_vanilla()
 
 
-func _skin_changed(skin: int) -> void:
-	_lip_offset = skin * 81
+func _skin_changed(_skin: int) -> void:
 	_set_skin_frames()
 	_hide_face()
 	if body != null and body.on:
@@ -682,6 +683,10 @@ func _follow_eyes() -> void:
 
 
 ## After her lips update: the mod's jaw follows hers (position and frame), the upper lip her lip shape.
+## Frames: her lipstick shows frame upper + 2 (81 frames), her jaw frame lower + Her.lipSkinOffset (2 + 80 per skin,
+## 321 frames). A mod's upper lip and jaw with a frame per skin (more than 81) have the jaw's layout; with 81 frames,
+## the lipstick's. (The upper lip followed her lip outline + 81 per skin: on the light skin it was 2 frames behind
+## the mod's lipstick, so the lipstick did not sit on the lips.)
 func _follow_mouth() -> void:
 	var her = g.her
 	var head = her.head
@@ -690,8 +695,9 @@ func _follow_mouth() -> void:
 			"upperlip":
 				_frame(p, head.face.currentFrame)
 				var shape = _child(p, "shape")
-				if shape != null:
-					_frame(shape, head.face.lipOutline.currentFrame + _lip_offset)
+				if shape is FlashMovieClip:
+					var top: int = her.topLipstickContainer.topLipstick.currentFrame   # upper + 2
+					_frame(shape, top - 2 + her.lipSkinOffset if shape.totalFrames > 81 else top)
 					_tan_child(shape)
 			"upperlipstick":
 				_frame(p, her.topLipstickContainer.currentFrame)
@@ -703,7 +709,7 @@ func _follow_mouth() -> void:
 			"jaw":
 				if c.has("jaw"):
 					c["jaw"].transform = head.jaw.transform
-				_frame(p, head.jaw.currentFrame - _lip_offset if p.totalFrames < 82 else head.jaw.currentFrame)
+				_frame(p, head.jaw.currentFrame - her.lipSkinOffset + 2 if p.totalFrames < 82 else head.jaw.currentFrame)
 				_tan_child(p)
 
 
