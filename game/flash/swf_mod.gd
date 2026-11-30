@@ -175,12 +175,73 @@ static func stop_all() -> void:
 	for kind in 2:
 		for t in _threads[kind]:
 			_work[kind].post()
+	for t in _save_threads:
+		_save_work.post()
 	for kind in 2:
 		for t in _threads[kind]:
 			t.wait_to_finish()
 		_threads[kind].clear()
 		_queues[kind].clear()
+	for t in _save_threads:
+		t.wait_to_finish()
+	_save_threads.clear()
 	_jobs.clear()
+
+
+## Saving a converted image (edge fill, then lossless WebP) is most of a conversion's time, so it runs on a few
+## threads of its own, shared by all conversions, while the conversion renders the next shapes. A conversion has at
+## most SAVE_AHEAD images waiting (the rendered images of a big mod would fill gigabytes otherwise) and waits for
+## its last ones before it writes library.json. The files are the same as when saved one after another.
+static var save_threads: int = clampi(OS.get_processor_count() - 2, 1, 12)
+const SAVE_AHEAD := 24
+static var _save_queue: Array = []   # [image, file path, the conversion's Semaphore (posted when saved)]
+static var _save_threads: Array = []
+static var _save_work := Semaphore.new()
+static var _save_lock := Mutex.new()
+
+
+## Queues an image to save; `batch` is the conversion's {"done": Semaphore, "n": images queued and not waited for}.
+static func _save_async(image: Image, path: String, batch: Dictionary) -> void:
+	if batch["n"] >= SAVE_AHEAD:
+		batch["done"].wait()
+		batch["n"] -= 1
+	_save_lock.lock()
+	if stop_converting:   # the save threads stop (or stopped): nothing would save it
+		_save_lock.unlock()
+		return
+	batch["n"] += 1
+	_save_queue.push_back([image, path, batch["done"]])
+	if _save_threads.size() < save_threads:
+		var t := Thread.new()
+		t.start(_save_main, Thread.PRIORITY_LOW)
+		_save_threads.append(t)
+	_save_lock.unlock()
+	_save_work.post()
+
+
+## Waits until every image the conversion queued is saved.
+static func _save_wait(batch: Dictionary) -> void:
+	while batch["n"] > 0:
+		batch["done"].wait()
+		batch["n"] -= 1
+
+
+static func _save_main() -> void:
+	while true:
+		_save_work.wait()
+		_save_lock.lock()
+		var job = _save_queue.pop_front() if not _save_queue.is_empty() else null
+		var stop := job == null and stop_converting   # (under the lock: _save_async queues nothing after this)
+		_save_lock.unlock()
+		if stop:
+			return
+		if job == null:
+			continue
+		if not stop_converting:
+			var image: Image = job[0]
+			image.fix_alpha_edges()
+			image.save_webp(job[1])
+		job[2].post()
 
 
 ## Starts converting these mod files now, all at once and ahead of the scan (her character's mods, as soon as her
@@ -343,10 +404,9 @@ static func convert_swf(bytes: PackedByteArray, out_dir: String, scale: float) -
 	# what Godot's importer does for the game's own art, done once here instead of at every load: transparent pixels
 	# take their neighbours' colour, so filtering draws no dark seams where two pieces meet. Lossless WebP keeps those
 	# pixels exactly.
+	var batch := {"done": Semaphore.new(), "n": 0}
 	var save := func(r: Dictionary, img_name: String) -> void:
-		var image: Image = r["image"]
-		image.fix_alpha_edges()
-		image.save_webp(out_dir.path_join("shapes/%s.webp" % img_name))
+		_save_async(r["image"], out_dir.path_join("shapes/%s.webp" % img_name), batch)
 	var render := func(cid: int, ratio: int, img_name: String) -> Dictionary:
 		var r: Dictionary = swf.render(cid, ratio, scale, COSTUME_FILL_GROW if fills.has(cid) else 0.0)
 		if r.is_empty() or r["empty"]:
@@ -372,6 +432,7 @@ static func convert_swf(bytes: PackedByteArray, out_dir: String, scale: float) -
 		return entry
 	for cid in all_chars:
 		if stop_converting:
+			_save_wait(batch)
 			return false
 		var t: String = all_chars[cid]["type"]
 		var id := int(cid)
@@ -412,6 +473,9 @@ static func convert_swf(bytes: PackedByteArray, out_dir: String, scale: float) -
 				chars[str(id)] = {"t": "font", "name": ""}
 			"button":
 				chars[str(id)] = {"t": "empty"}
+	_save_wait(batch)
+	if stop_converting:
+		return false   # (its images may be missing: no library.json, so it is converted again)
 	var hf := FileAccess.open(out_dir.path_join("hitmasks.bin"), FileAccess.WRITE)
 	hf.store_buffer(blob)
 	hf.close()
