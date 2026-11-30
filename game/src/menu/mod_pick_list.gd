@@ -250,11 +250,9 @@ static func _fill(tree: Tree) -> void:
 		else:
 			it.set_icon(0, ic[1])
 		it.set_text(0, e["title"])
-		var tip: String = e["title"] + "
-" + e["path"]
+		var tip: String = e["title"] + "\n" + e["path"]
 		if cat != null and e.get("moved", false):
-			it.set_text(1, "moved")
-			it.set_custom_color(1, MenuTheme.PLUGIN)
+			_note(it, "moved")
 			tip += "\nMoved here from %s." % ModCatalog.target_label(cat.auto_id(e))
 		it.set_tooltip_text(0, tip)
 		it.set_tooltip_text(1, tip)
@@ -283,13 +281,38 @@ static func _folder_text(f: TreeItem) -> void:
 	f.set_text(0, ("▸ " if f.collapsed else "▾ ") + str(f.get_metadata(0)["folder"]).to_upper())
 
 
-## The current choice's tick (one choice) or each mod's switch (several on).
+## The right column: "moved", or "converting..." while a mod put on waits for its conversion.
+static func _note(it: TreeItem, text: String) -> void:
+	it.set_text(1, text)
+	it.set_custom_color(1, MenuTheme.ACCENT if text == "converting…" else MenuTheme.PLUGIN)
+
+
+## The current choice's tick (one choice) or each mod's switch (several on), and the "converting..." notes.
 static func _marks(tree: Tree, st: Dictionary) -> void:
 	var root := tree.get_root()
 	if root == null:
 		return
 	var ic := _icon_set()
 	var cat = g.modCatalog
+	var conv: bool = cat != null and cat.has_converting()
+	if conv or st.get("conv", false):
+		if conv != st.get("conv", false):   # the column widens for the note while one shows
+			var w := 46
+			if conv:
+				var font := tree.get_theme_font("font")
+				w = maxi(w, int(font.get_string_size("converting…", HORIZONTAL_ALIGNMENT_LEFT, -1,
+					MenuTheme.FONT_SIZE).x) + 10)
+			tree.set_column_custom_minimum_width(1, w)
+		st["conv"] = conv
+		for f in root.get_children():
+			for it in f.get_children():
+				var md = it.get_metadata(0)
+				if md is Dictionary and md.has("entry"):
+					var e: Dictionary = md["entry"]
+					var want := "converting…" if conv and cat.is_converting(e) else (
+						"moved" if e.get("moved", false) else "")
+					if it.get_text(1) != want:
+						_note(it, want)
 	if _toggles():
 		for f in root.get_children():
 			for it in f.get_children():

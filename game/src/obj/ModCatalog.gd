@@ -149,6 +149,7 @@ func _tick() -> void:
 			Flash.remove_enter_frame(self, _tick)
 			_sync_loaded()
 			_scanned = true
+			_start_refresh()
 			_total = 0
 			for w in _wanted:
 				find_named(w[0], w[1], w[2])
@@ -164,6 +165,8 @@ func _step(path: String) -> bool:
 	var cat := _read_catalog(dir)
 	if not cat.is_empty():
 		_add(path, cat)
+		if int(cat.get("converter", 0)) != FlashSwfMod.CONVERTER_VERSION:
+			_stale.append([path, dir])   # converted by an older converter, maybe: redone in the background
 		return true
 	if FlashSwfMod.is_converted(dir):
 		_inspect(path, bytes)
@@ -195,16 +198,32 @@ func shutdown() -> void:
 	_queue.clear()
 
 
-## The scan's progress, for the loading notice: {finished, done, total, converting: file names}.
+## What the loading notice shows: {finished (nothing left to show), scanned, done, total, converting: file names,
+## pending: [title, start msec] of the mods put on that wait for their conversion, refresh_done, refresh_total}.
 func progress() -> Dictionary:
 	var names: Array = FlashSwfMod.converting_names()
-	return {"finished": _scanned, "done": _total - _queue.size() - _waiting.size() - _converting.size(), "total": _total,
-		"converting": names}
+	var pending: Array = []
+	for k in _pending:
+		pending.append([_pending[k][0]["title"], _pending[k][2]])
+	return {"finished": _scanned and _pending.is_empty() and not _refresh_ticking, "scanned": _scanned,
+		"done": _total - _queue.size() - _waiting.size() - _converting.size(), "total": _total, "converting": names,
+		"pending": pending, "refresh_done": _refresh_done,
+		"refresh_total": _refresh_done + _stale.size() + _refreshing.size()}
 
 
-## Puts up the "Loading mods" notice for the scan just started (it shows itself only if the scan takes a while).
-func _show_notice() -> void:
-	if _total == 0 or (_notice != null and is_instance_valid(_notice)):
+## Whether the entry was put on and waits for its mod's conversion (the lists say "converting...").
+func is_converting(e: Dictionary) -> bool:
+	return not _pending.is_empty() and _pending.has(_pending_key(e))
+
+
+func has_converting() -> bool:
+	return not _pending.is_empty()
+
+
+## Puts up the loading notice: for the scan just started (it shows itself only if the scan takes a while), or
+## (always) for a mod put on that converts first, or for the old mods converted again in the background.
+func _show_notice(always := false) -> void:
+	if (_total == 0 and not always) or (_notice != null and is_instance_valid(_notice)):
 		return
 	_notice = preload("res://src/menu/mod_load_notice.gd").new()
 	_notice.name = "ModLoadNotice"   # named: an auto-generated name would shift the numbering of the game's nodes
@@ -230,11 +249,67 @@ func _inspect(path: String, bytes: PackedByteArray) -> void:
 	var cat := catalog_of(root)
 	if root != null:
 		root.queue_free()
-	var f := FileAccess.open(mod.library.path.path_join("catalog.json"), FileAccess.WRITE)
+	cat["converter"] = FlashSwfMod.CONVERTER_VERSION
+	_write_catalog(mod.library.path, cat)
+	_add(path, cat)
+
+
+static func _write_catalog(dir: String, cat: Dictionary) -> void:
+	var f := FileAccess.open(dir.path_join("catalog.json"), FileAccess.WRITE)
 	if f != null:
 		f.store_string(JSON.stringify(cat))
 		f.close()
-	_add(path, cat)
+
+
+## Mods whose catalog is from an older converter: [path, cache dir]. After the scan they are converted again on the
+## background threads, a few at a time, so putting one on later does not wait for its conversion (an old conversion
+## stays usable for the catalog: the items and their types do not change). The catalog then gets the converter's
+## version (so the check is once per mod).
+var _stale: Array = []
+var _refreshing: Array = []   # [path, cache dir] converting now
+var _refresh_done := 0        # done since this refresh started (the notice's count)
+var _refresh_ticking := false
+const REFRESH_AT_ONCE := 2
+
+
+func _start_refresh() -> void:
+	if _stale.is_empty() or _refresh_ticking or not FlashSwfMod.async_conversion:
+		return
+	_refresh_ticking = true
+	_refresh_done = 0
+	Flash.add_enter_frame(self, _refresh_tick)
+	_show_notice(true)
+
+
+func _refresh_tick() -> void:
+	for r in _refreshing.duplicate():
+		if not FlashSwfMod.converting(r[1]):
+			_refreshing.erase(r)
+			_stamp(r[1])
+			_refresh_done += 1
+	if _refreshing.size() < REFRESH_AT_ONCE and not _stale.is_empty():
+		var s: Array = _stale.pop_front()
+		if FlashSwfMod.is_converted(s[1]):
+			_stamp(s[1])
+			_refresh_done += 1
+		else:
+			var bytes := FileAccess.get_file_as_bytes(s[0])
+			if not bytes.is_empty():
+				FlashSwfMod.convert_async(bytes, s[0])
+				_refreshing.append(s)
+	if _stale.is_empty() and _refreshing.is_empty():
+		_refresh_ticking = false
+		Flash.remove_enter_frame(self, _refresh_tick)
+
+
+## The conversion in `dir` is the current converter's now: its catalog says so.
+func _stamp(dir: String) -> void:
+	if not FlashSwfMod.is_converted(dir):
+		return
+	var cat := _read_catalog(dir)
+	if not cat.is_empty():
+		cat["converter"] = FlashSwfMod.CONVERTER_VERSION
+		_write_catalog(dir, cat)
 
 
 ## What a mod's root holds (its items, their types and slots), as catalog.json keeps it.
@@ -369,6 +444,8 @@ static func _refind(list: Array, old: Dictionary) -> int:
 
 ## Whether the entry's mod is on (some of its items are placed).
 func is_applied(e: Dictionary) -> bool:
+	if not _pending.is_empty() and _pending.has(_pending_key(e)):
+		return true
 	for lm in g.customElementLoader.instancedModElements:
 		if lm.sourcePackage != null and _same_path(lm.sourcePackage.filePath.get_slice("|", 0), e["path"]):
 			return true
@@ -381,6 +458,7 @@ static func _same_path(a: String, b: String) -> bool:
 
 ## Takes off one entry's mod (its own items only, other mods of the same types stay).
 func remove_entry(e: Dictionary) -> void:
+	_pending.erase(_pending_key(e))
 	_kill_from(e["path"], [])
 	g.inGameMenu.charStoring.populateMods()
 
@@ -904,9 +982,55 @@ static func _relative(path: String) -> String:
 
 ## Applies one catalog entry like loading its mod would (only that item).
 func apply(e: Dictionary) -> void:
-	var cel := g.customElementLoader
 	var full := Flash.resolve_content_path(e["path"])
 	var bytes := FileAccess.get_file_as_bytes(full)
+	# a mod whose conversion is missing or from an older converter: converted on a thread first (on the main thread
+	# that was a freeze of up to 40 s for a big ExtraMod mod); it goes on when done (_pending_tick)
+	if FlashSwfMod.async_conversion and FlashSwfMod.is_swf(bytes):
+		var dir := FlashSwfMod.convert_async(bytes, full, true)
+		if FlashSwfMod.converting(dir):
+			var k := _pending_key(e)
+			_pending[k] = [e, dir, _pending[k][2] if _pending.has(k) else Time.get_ticks_msec()]
+			_show_notice(true)
+			if not _pending_ticking:
+				_pending_ticking = true
+				Flash.add_enter_frame(self, _pending_tick)
+			return
+	_apply_now(e, bytes, full)
+
+
+## Entries put on while their mod converts: "<path>|<items>" -> [entry, cache dir, start msec]. They count as on
+## (is_applied).
+var _pending: Dictionary = {}
+var _pending_ticking := false
+
+
+static func _pending_key(e: Dictionary) -> String:
+	return "%s|%s" % [e["path"], str(e["items"])]
+
+
+func _pending_tick() -> void:
+	for k in _pending.keys():
+		var p: Array = _pending[k]
+		if FlashSwfMod.converting(p[1]):
+			continue
+		_pending.erase(k)
+		var e: Dictionary = p[0]
+		var now := find(e["path"], e["items"])   # (the lists may have been built again meanwhile)
+		_apply_now(now if not now.is_empty() else e)
+		if g.saveData != null:
+			g.saveData.saveCharData()   # her code has it now
+		return   # one per frame
+	if _pending.is_empty():
+		_pending_ticking = false
+		Flash.remove_enter_frame(self, _pending_tick)
+
+
+func _apply_now(e: Dictionary, bytes := PackedByteArray(), full := "") -> void:
+	var cel := g.customElementLoader
+	if full == "":
+		full = Flash.resolve_content_path(e["path"])
+		bytes = FileAccess.get_file_as_bytes(full)
 	var mod := FlashSwfMod.load_mod(bytes, full) if not bytes.is_empty() else null
 	if mod == null:
 		push_warning("Mod not found: %s" % e["path"])
@@ -975,6 +1099,7 @@ static func _applied_items(e: Dictionary) -> Array:
 
 ## Removes an applied entry (its mod type's instanced elements, and its own companions).
 func remove(e: Dictionary) -> void:
+	_pending.erase(_pending_key(e))
 	var cel := g.customElementLoader
 	if e.get("moved", false):   # its type is another list's: only this mod's items (a hat made as hair keeps her hair)
 		_kill_from(e["path"], e["modTypes"])

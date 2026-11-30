@@ -3,6 +3,8 @@ extends CanvasLayer
 ## at the mods folders ("Loading mods 37 / 142"), with the name of a mod being converted for the first time (the slow
 ## part). It sits on the side away from the menu, shows only if the scan takes longer than SHOW_AFTER (a collection
 ## that is all cached and small never shows it), and fades out and frees itself when the scan is done.
+## After the scan it also shows a mod put on that converts first ("Putting on X", the seconds it has waited) and the
+## mods from an older converter converted again in the background ("Updating old mods 3 / 37", small line only).
 
 const SHOW_AFTER := 0.5   # seconds
 const FADE := 0.4         # seconds
@@ -47,13 +49,33 @@ func _process(delta: float) -> void:
 	if _age < SHOW_AFTER:
 		return
 	_pill.modulate.a = minf(1.0, _pill.modulate.a + delta / FADE)
-	_count.text = "Loading mods  %d / %d" % [p["done"], p["total"]]
+	var main := ""
+	var detail := ""
 	var converting: Array = p["converting"]
-	_detail.visible = not converting.is_empty()
-	if _detail.visible:
-		_detail.text = "Converting %s%s" % [converting[0],
-			(" (+%d)" % (converting.size() - 1)) if converting.size() > 1 else ""]
+	var pending: Array = p["pending"]
+	if not p["scanned"]:
+		main = "Loading mods  %d / %d" % [p["done"], p["total"]]
+		if not converting.is_empty():
+			detail = "Converting %s%s" % [converting[0], _more(converting.size())]
+		elif not pending.is_empty():
+			detail = "Putting on %s%s" % [pending[0][0], _more(pending.size())]
+	elif not pending.is_empty():
+		var first := Time.get_ticks_msec()
+		for q in pending:
+			first = mini(first, q[1])
+		main = "Putting on %s%s" % [pending[0][0], _more(pending.size())]
+		detail = "Converting the mod first, %d s" % ((Time.get_ticks_msec() - first) / 1000)
+	elif p["refresh_total"] > 0:
+		detail = "Updating old mods  %d / %d" % [p["refresh_done"], p["refresh_total"]]
+	_count.text = main
+	_count.visible = main != ""
+	_detail.text = detail
+	_detail.visible = detail != ""
 	_place()
+
+
+static func _more(n: int) -> String:
+	return " (+%d)" % (n - 1) if n > 1 else ""
 
 
 ## Bottom corner on the side away from the menu.

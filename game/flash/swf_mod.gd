@@ -75,7 +75,10 @@ static var _lock := Mutex.new()      # the queues and the jobs' "done"
 ## Starts converting a mod on a converter thread unless it is converted or converting already; returns its cache
 ## dir. urgent: a mod the player waits for (her character's) goes ahead of the scan of the whole collection.
 static func convert_async(bytes: PackedByteArray, source_path: String, urgent := false) -> String:
-	var dir := cache_root.path_join(_sha256(bytes))
+	var digest := _sha256(bytes)
+	var dir := cache_root.path_join(digest)
+	if _loaded.has(digest):   # loaded already: converted
+		return dir
 	if _jobs.has(dir):
 		if urgent:   # queued by the scan and not started yet: it moves to the urgent threads
 			_lock.lock()
@@ -204,8 +207,11 @@ static func _loader_prepare(path: String, bytes: PackedByteArray) -> Callable:
 static func is_converted(dir: String) -> bool:
 	if not FileAccess.file_exists(dir.path_join("library.json")):
 		return false
-	var info = JSON.parse_string(FileAccess.get_file_as_string(dir.path_join("library.json")))
-	return info != null and int(info.get("converterVersion", 0)) == CONVERTER_VERSION
+	# (not parsed: a big mod's library is megabytes of JSON, and this is asked each time a mod is put on)
+	var text := FileAccess.get_file_as_string(dir.path_join("library.json"))
+	var key := '"converterVersion":%d' % CONVERTER_VERSION
+	var at := text.find(key)
+	return at >= 0 and at + key.length() < text.length() and text[at + key.length()] in [",", "}"]
 
 
 ## Converts (or reuses the cached conversion of) a SWF and loads it as a library.

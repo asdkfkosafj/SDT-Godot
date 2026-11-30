@@ -63,7 +63,16 @@ static func _refresh(box: VBoxContainer, list_key: String, on_toggle: Callable, 
 			row.add_child(l)
 			row.add_child(b)
 			row.set_meta("switch", b)
+			row.set_meta("label", l)
 			box.add_child(row)
+	var conv: bool = cat != null and cat.has_converting()
 	for i in list.size():
-		var b: CheckButton = box.get_child(i).get_meta("switch")
+		var row := box.get_child(i)
+		var b: CheckButton = row.get_meta("switch")
 		b.set_pressed_no_signal(cat.is_applied(list[i]))
+		if conv or box.get_meta("conv", false):   # a mod put on that waits for its conversion
+			var l: Label = row.get_meta("label")
+			var want: String = list[i]["title"] + ("  · converting…" if conv and cat.is_converting(list[i]) else "")
+			if l.text != want:
+				l.text = want
+	box.set_meta("conv", conv)
