@@ -89,6 +89,39 @@ static func _with(spec: Dictionary, extra: Dictionary) -> Dictionary:
 	return spec
 
 
+## The list page of a costume slot (ModPickList).
+static func _element_list(label: String, helper: Callable) -> Dictionary:
+	var parent := _list_parent("clothes")
+	return {"title": label, "parent": parent,
+		"builtins": func(): return helper.call().elementNameList,
+		"entries": func(): return helper.call().modEntries,
+		"index": func():
+			var h: CharacterElementHelper = helper.call()
+			return h.elementNameList.size() + h.modEntryIndex if h.modEntryIndex >= 0 else h.selection,
+		"pick": func(i: int):
+			var h: CharacterElementHelper = helper.call()
+			var cur: int = h.elementNameList.size() + h.modEntryIndex if h.modEntryIndex >= 0 else h.selection
+			h._step(i - cur)}
+
+
+## The page a list page goes back to: the one it was opened from (a list opened from a list: that one's).
+static func _list_parent(default: String) -> String:
+	var m: SDTMenu = SDTMenu.instance
+	if m == null:
+		return default
+	if m.section == ModPickList.SECTION:
+		return str(m._find_section(ModPickList.SECTION).get("parent", default))
+	return m.section if m.query == "" else default
+
+
+## An on / off mod list's page (ModPickList): Body mods, Body pieces.
+static func _switch_list(label: String, key: String) -> Dictionary:
+	var parent := _list_parent("her")
+	return {"title": label, "parent": parent,
+		"entries": func(): return g.modCatalog.picker_entries.get(key, []) if g.modCatalog else [],
+		"toggle": _toggle_body}
+
+
 ## A costume slot (CharacterElementHelper): the list (built-in items, then clothing mods) and its colours.
 static func element(label: String, tip: String, helper: Callable, alpha := false) -> Array:
 	var out: Array = []
@@ -102,7 +135,8 @@ static func element(label: String, tip: String, helper: Callable, alpha := false
 		func(i: int):
 			var h: CharacterElementHelper = helper.call()
 			var cur: int = h.elementNameList.size() + h.modEntryIndex if h.modEntryIndex >= 0 else h.selection
-			h._step(i - cur), {"keywords": "clothes costume", "wide": true}))
+			h._step(i - cur), {"keywords": "clothes costume", "wide": true,
+			"list": func(): return _element_list(label, helper)}))
 	# a worn mod without colourable parts gets the whole-piece tint and opacity instead of the colours
 	var whole := func(): return helper.call().canTintWhole()
 	var vis1 := func(): return helper.call().haveRGBFill and helper.call().inUse() and not whole.call()
@@ -134,7 +168,14 @@ static func element(label: String, tip: String, helper: Callable, alpha := false
 
 static func sections() -> Array:
 	return [_her(), _clothes(), _him(), _scene(), _positions(), _positions_edit(), _behaviour(), _effects(), _dialogue(),
-		_mods(), _settings(), _help()]
+		_mods(), _settings(), _help(), _mod_list_page()]
+
+
+## The page a picker's list button opens (ModPickList): its built-in items and mods by folder, with a search. Hidden;
+## its name and Back page are set when it opens.
+static func _mod_list_page() -> Dictionary:
+	return {"id": ModPickList.SECTION, "name": "Mods", "hidden": true, "parent": "clothes", "search": false, "groups": [
+		{"title": "", "controls": [{"type": "custom", "label": "", "tip": ModPickList.HELP, "build": ModPickList.build}]}]}
 
 
 ## The body positions page (the built-in positions extension fills it; its button shows only while that is on). The
@@ -206,7 +247,8 @@ static func _her() -> Dictionary:
 				func(): g.her._penisControl.mbDefaultPenisWidthClicked(), {"visible": func(): return g.her._penisControl.currentPenisID != 0}),
 			{"type": "custom", "label": "Body mods", "wide": true, "keywords": "body mod thighs breasts shape",
 				"tip": "Mods that change her body (thicker thighs, other breasts...) from Mods/Clothing. Several can be on.",
-				"build": func(): return ModSwitchList.build(ModCatalog.BODY_MODS_LIST, _toggle_body, "None found in Mods/Clothing.")},
+				"build": func(): return ModSwitchList.build(ModCatalog.BODY_MODS_LIST, _toggle_body, "None found in Mods/Clothing.",
+					_switch_list.bind("Body mods", ModCatalog.BODY_MODS_LIST))},
 		]},
 		{"title": "Arms", "controls": [
 			arrows("Left arm", "Where she keeps her left arm.", func(): return Her.armPositionsFor(true),
@@ -222,7 +264,14 @@ static func _her() -> Dictionary:
 				func(): return _m().charNames.size() + _m().hairModIndex if _m().hairModIndex >= 0 else cc.call().currentHair,
 				func(i: int):
 					var cur: int = _m().charNames.size() + _m().hairModIndex if _m().hairModIndex >= 0 else cc.call().currentHair
-					_m()._stepHair(i - cur)),
+					_m()._stepHair(i - cur),
+				{"list": func(): return {"title": "Hairstyle", "parent": "her",
+					"builtins": func(): return _m().charNames,
+					"entries": func(): return g.modCatalog.hair_entries if g.modCatalog else [],
+					"index": func(): return _m().charNames.size() + _m().hairModIndex if _m().hairModIndex >= 0 else cc.call().currentHair,
+					"pick": func(i: int):
+						var cur: int = _m().charNames.size() + _m().hairModIndex if _m().hairModIndex >= 0 else cc.call().currentHair
+						_m()._stepHair(i - cur)}}),
 		]},
 		{"title": "Colours", "controls": [
 			hsl("Hair tint", "Shifts the hair's hue, saturation, lightness and contrast.", func(): return cc.call().hairHSL,
@@ -311,7 +360,8 @@ static func _clothes() -> Dictionary:
 		{"title": "Body pieces", "controls": [
 			{"type": "custom", "label": "Body pieces", "wide": true, "keywords": "moreclothing body armband",
 				"tip": "Clothing worn besides the slots above (MoreClothing's body slot): an armband, a harness... Several can be on. A mod goes here when Mods/Clothing/names.txt names it with \"> body\".",
-				"build": func(): return ModSwitchList.build(ModCatalog.BODY_LIST, _toggle_body, "None (see the tip).")},
+				"build": func(): return ModSwitchList.build(ModCatalog.BODY_LIST, _toggle_body, "None (see the tip).",
+					_switch_list.bind("Body pieces", ModCatalog.BODY_LIST))},
 		]},
 		{"title": "Piercings", "controls": pierce},
 		{"title": "Tan lines", "controls": [

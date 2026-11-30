@@ -1254,12 +1254,16 @@ func _stepHair(d: int) -> void:
 	var i: int = max(0, min(n + mods.size() - 1, cur + d))
 	if i == cur and i >= n:
 		return
+	if hairModIndex >= 0 and hairModIndex < mods.size() and mods[hairModIndex].get("moved", false):
+		g.modCatalog.remove(mods[hairModIndex])   # port: a mod moved here (a hat made as a hair accessory) is not hair
 	if i < n:
 		hairModIndex = -1
 		g.characterControl.setHair(i)
 		updateHairList()
 	else:
 		_wearHairMod(mods[i - n])
+	if g.modCatalog:
+		g.modCatalog.check_worn()
 	g.saveData.saveCharData()
 
 

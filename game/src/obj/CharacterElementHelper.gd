@@ -281,6 +281,7 @@ func _step(d: int) -> void:
 		g.modCatalog.apply(modEntries[i - n])
 		modEntryIndex = i - n
 		updateMenuList.call(modEntries[i - n]["title"])
+	g.modCatalog.check_worn()   # a mod moved to another slot may have come off with this one's type
 	g.saveData.saveCharData()
 
 

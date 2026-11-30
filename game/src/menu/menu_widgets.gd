@@ -8,7 +8,8 @@ extends RefCounted
 ##   toggle   get() -> bool, set(bool)
 ##   choice   options (Array or Callable -> Array of String), get() -> String, set(String). Up to 4 short options
 ##            show as buttons, more as a dropdown.
-##   pick     options, index() -> int, pick(i): a dropdown with previous / next arrows (costume slots, hair, ...)
+##   pick     options, index() -> int, pick(i): a dropdown (costume slots, hair, ...); with list() -> a ModPickList
+##            config, a button that opens that list page instead
 ##   slider   get() -> float, set(float), min / max (default 0..1), step, release() when let go, reset() for the
 ##            reset button, format(v) -> String for the value label
 ##   actions  buttons: Array of [text, Callable]
@@ -295,9 +296,9 @@ static func _keep_on_screen(pop: Window) -> void:
 static func _pick(spec: Dictionary, refreshers: Array, wide: bool) -> Control:
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override("separation", 1)
-	var prev := _icon_button("‹", "Previous")
-	var next := _icon_button("›", "Next")
-	var ob := _dropdown(CONTROL_W - 34)
+	if spec.has("list"):   # its own page (ModPickList): search, folders, Move to; no arrows
+		return _pick_list(spec, refreshers, wide, h)
+	var ob := _dropdown(CONTROL_W)
 	if wide:   # label above: the list takes the row (long mod names)
 		ob.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	ob.resized.connect(_fit_text.bind(ob))
@@ -325,29 +326,47 @@ static func _pick(spec: Dictionary, refreshers: Array, wide: bool) -> Control:
 		var i: int = spec["index"].call()
 		ob.select(i if i < ob.item_count else -1))
 	ob.item_selected.connect(func(i: int): spec["pick"].call(i); shown[0] = -2; show.call())
-	prev.pressed.connect(func():
-		var i: int = spec["index"].call()
-		if i > 0:
-			spec["pick"].call(i - 1)
-		shown[0] = -2
-		show.call())
-	next.pressed.connect(func():
-		names[0] = _options(spec)
-		var i: int = spec["index"].call()
-		if i < names[0].size() - 1:
-			spec["pick"].call(i + 1)
-		shown[0] = -2
-		show.call())
-	h.add_child(prev)
 	h.add_child(ob)
-	h.add_child(next)
+	refreshers.append(show)
+	return h
+
+
+## A pick whose button opens its list page (spec "list" -> a ModPickList config) instead of a dropdown.
+static func _pick_list(spec: Dictionary, refreshers: Array, wide: bool, h: HBoxContainer) -> Control:
+	var ob := Button.new()
+	ob.theme_type_variation = "OptionButton"   # looks like the dropdowns
+	ob.custom_minimum_size.x = CONTROL_W
+	ob.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	ob.icon_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	ob.clip_text = true
+	ob.focus_mode = Control.FOCUS_NONE
+	ob.icon = MenuTheme.get_theme().get_icon("arrow", "OptionButton")
+	if wide:
+		ob.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	ob.resized.connect(_fit_text.bind(ob))
+	var shown := [-2, ""]
+	var show := func():
+		var i: int = spec["index"].call()
+		if i == shown[0]:
+			return
+		shown[0] = i
+		var names := _options(spec)   # (a costume slot's names: a short list in memory)
+		var t := str(names[i]) if i >= 0 and i < names.size() else ""
+		if ob.text != t:
+			ob.text = t
+			ob.tooltip_text = t + "
+Click for the list: search, folders, and right-click a mod to move it."
+			_fit_text(ob)
+	ob.pressed.connect(func(): ModPickList.open(spec["list"].call()))
+	ob.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	h.add_child(ob)
 	refreshers.append(show)
 	return h
 
 
 ## Long names (mods: "ThickerThighs Over-Knee Socks Squish") wrap onto a second line in the list button instead of
 ## being cut; shorter ones stay on one line.
-static func _fit_text(ob: OptionButton) -> void:
+static func _fit_text(ob: Button) -> void:
 	if ob.size.x <= 0:
 		return   # fitted once it has its size (resized)
 	var font := ob.get_theme_font("font")

@@ -188,7 +188,7 @@ func _make_sections() -> Array:
 
 
 func _search_pool() -> Array:
-	return sections + MenuSchema.extension_pages()
+	return sections.filter(func(sec): return sec.get("search", true)) + MenuSchema.extension_pages()
 
 
 func _home() -> String:
@@ -212,6 +212,8 @@ func _pauses() -> bool:
 
 
 func _default_help() -> String:
+	if section == ModPickList.SECTION and query == "":
+		return ModPickList.HELP
 	return DEFAULT_HELP
 
 
@@ -361,7 +363,7 @@ func _build() -> void:
 	v.add_child(_line())
 	_help = Label.new()
 	_help.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_help.custom_minimum_size = Vector2(WIDTH - 16, 34)
+	_help.custom_minimum_size = Vector2(WIDTH - 16, 0)   # as tall as its text (one line for a short tip)
 	_help.add_theme_color_override("font_color", MenuTheme.MUTED)
 	_help.add_theme_font_size_override("font_size", MenuTheme.SMALL + 1)
 	v.add_child(_margin(_help, 8, 5, 8, 6))
@@ -380,6 +382,11 @@ func _build() -> void:
 	_layout()
 	_dock.visible = false
 	_tab.visible = false
+
+
+## The height the page content has on screen (a page with its own scrolling list fills it: ModPickList).
+func content_height() -> float:
+	return _scroll.size.y if _scroll != null else 0.0
 
 
 ## Popups that do not belong to a row (lists, dialogs); closed with the menu.
@@ -657,6 +664,7 @@ func _show() -> void:
 	for v in _content.get_children():
 		v.visible = v == view
 	_rows = view.get_meta("rows")
+	_show_help(null)   # the new page's own help, not the last row pointed at on the old one
 	pause_setting_changed()
 	_pump(view, BUILD_BUDGET_US)
 	var nav_id: String = s.get("parent", s.get("id", "")) if query == "" else ""
@@ -747,6 +755,7 @@ func _make_card(view: Control, grp: Dictionary, specs: Array, sec: Dictionary) -
 	if grp["owner"] != "":
 		title.add_child(MenuWidgets.tag(grp["owner"]))
 	cv.add_child(h)
+	h.visible = str(grp["title"]) != "" or grp["owner"] != ""   # a page of one control (ModPickList): no heading
 	view.add_child(card)
 	if sec.has("fold"):
 		return MenuFold.card(h, hl, cv, sec, grp, specs, _refresh_rows)
@@ -828,7 +837,11 @@ func _show_help(spec) -> void:
 		return
 	var who := " (%s)" % spec["owner"] if spec.get("owner", "") != "" else ""
 	var tip := str(spec.get("tip", ""))
-	_help.text = "%s%s%s" % [spec.get("label", ""), who, ": " + tip if tip != "" else ""]
+	var label := str(spec.get("label", ""))
+	if label == "" and who == "":   # a control without a label (a page's own list): its tip alone
+		_help.text = tip if tip != "" else _default_help()
+		return
+	_help.text = "%s%s%s" % [label, who, ": " + tip if tip != "" else ""]
 
 
 # ---------------------------------------------------------------- every frame

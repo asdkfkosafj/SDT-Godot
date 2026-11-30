@@ -6,20 +6,34 @@ extends RefCounted
 ## in its menus (the mods she wears are part of her character, restored at the next start).
 
 
-## A "custom" control spec's build(): the list, refreshed while the menu is open.
-static func build(list_key: String, on_toggle: Callable, empty_text := "None found in Mods/Clothing.") -> Control:
+## A "custom" control spec's build(): the list, refreshed while the menu is open. page(): a ModPickList config, for
+## the "Open list" button under the rows (the list with search and folders) and the rows' right-click menu (Move to).
+static func build(list_key: String, on_toggle: Callable, empty_text := "None found in Mods/Clothing.",
+		page := Callable()) -> Control:
+	var outer := VBoxContainer.new()
+	outer.add_theme_constant_override("separation", 3)
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 2)
-	box.set_meta("refresh", _refresh.bind(box, list_key, on_toggle, empty_text))
+	outer.add_child(box)
+	if page.is_valid():
+		var b := Button.new()
+		b.text = "Open list ›"
+		b.tooltip_text = "All of them with a search and their folders. Right-click a mod to move it to another list."
+		b.focus_mode = Control.FOCUS_NONE
+		b.size_flags_horizontal = Control.SIZE_SHRINK_END
+		b.pressed.connect(func(): ModPickList.open(page.call()))
+		outer.add_child(b)
+	outer.set_meta("refresh", _refresh.bind(box, list_key, on_toggle, empty_text))
 	_refresh(box, list_key, on_toggle, empty_text)
-	return box
+	return outer
 
 
 static func _refresh(box: VBoxContainer, list_key: String, on_toggle: Callable, empty_text: String) -> void:
 	var cat = g.modCatalog
 	var list: Array = cat.picker_entries.get(list_key, []) if cat != null else []
-	if box.get_meta("count", -1) != list.size():
-		box.set_meta("count", list.size())
+	var sig := "%d|%d" % [list.size(), cat.moves_serial if cat != null else 0]
+	if box.get_meta("sig", "") != sig:
+		box.set_meta("sig", sig)
 		for ch in box.get_children():
 			ch.queue_free()
 			box.remove_child(ch)
@@ -38,6 +52,14 @@ static func _refresh(box: VBoxContainer, list_key: String, on_toggle: Callable, 
 			var b := CheckButton.new()
 			b.focus_mode = Control.FOCUS_NONE
 			b.toggled.connect(func(on: bool): on_toggle.call(on, e); g.saveData.saveCharData())
+			row.mouse_filter = Control.MOUSE_FILTER_PASS
+			row.gui_input.connect(func(ev: InputEvent):   # right-click: the mod's menu (Move to)
+				if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_RIGHT:
+					var on: bool = g.modCatalog.is_applied(e)
+					ModPickList.entry_menu(e, func(): on_toggle.call(not g.modCatalog.is_applied(e), e); g.saveData.saveCharData(),
+						on, true, null)
+					row.accept_event())
+			l.mouse_filter = Control.MOUSE_FILTER_PASS
 			row.add_child(l)
 			row.add_child(b)
 			row.set_meta("switch", b)

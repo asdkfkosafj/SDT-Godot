@@ -17,6 +17,10 @@ extends RefCounted
 ## "<file> = <name>" or "<file> = <name> > <slot>" (the slot's picker shows it instead, e.g. "> earring" for an
 ## earring made as a hair accessory; "> body": MoreClothing's body slot, the "Body pieces" list in Clothes, where
 ## several can be on); "#" starts a comment.
+##
+## Order: every list is sorted by folder, then by name (_insert_sorted). The player can move an entry to another list
+## (the mod lists' right-click "Move to", ModPickList): kept in port.cfg, applied when the entries are made
+## (_apply_moves). A moved mod is still the same mod: its art goes where its own type puts it.
 const BODY_LIST := "body"
 ## Mods of body parts only (ThickerThighs, HardBod, breast mods): the "Body mods" list in Her > Body. A body part that
 ## comes with clothing stays a companion of the clothing's picker entry.
@@ -110,7 +114,7 @@ func _scan(dir: String) -> void:
 			var e := {"path": _relative(dir.path_join(f)), "image": true, "items": [], "modTypes": [],
 				"title": f.get_basename().replace("_", " ").strip_edges(), "picker": "bg"}
 			entries.append(e)
-			bg_entries.append(e)
+			_insert_sorted(bg_entries, e, "bg")
 		elif ext in IMAGE_EXTENSIONS and dir.begins_with(Flash.mods_dir("Hair")):
 			# image hairs: put on like the vanilla "Import hair" (CustomElementLoader.tryToLoadHairFile)
 			var named: Array = _names.get(dir.path_join(f).to_lower(), ["", ""])
@@ -119,7 +123,7 @@ func _scan(dir: String) -> void:
 				"names": [g.dataName(f.get_basename())] + ([g.dataName(named[0])] if named[0] != "" else []),
 				"named": named[0] != ""}
 			entries.append(e)
-			hair_entries.append(e)
+			_insert_sorted(hair_entries, e, "hair")
 	for sub in d.get_directories():
 		_scan(dir.path_join(sub))
 
@@ -299,11 +303,15 @@ func _rebuild_all() -> void:
 	for h in helpers:
 		cur_helper[h] = _at(h.modEntries, h.modEntryIndex)
 		h.modEntries.clear()
+	var images: Array = entries.filter(func(e): return e.get("image", false))   # (from _scan, not in _seen)
 	entries = []
 	hair_entries.clear()
 	bg_entries.clear()
 	for k in picker_entries:
 		picker_entries[k] = []
+	for e in images:
+		entries.append(e)
+		_insert_sorted(hair_entries if e["picker"] == "hair" else bg_entries, e, null)
 	for s in _seen:
 		_add(s[0], s[1], null, false)
 	if menu != null:
@@ -416,7 +424,7 @@ func _add_entries(path: String, cat: Dictionary, only_key = null, remember := tr
 		e["items"].append(int(it["item"]))
 		if not e["modTypes"].has(it["modType"]):
 			e["modTypes"].append(it["modType"])
-	groups = _merge_costume_groups(_merge_pickers(groups))
+	groups = _apply_moves(rel, _merge_costume_groups(_merge_pickers(groups)))
 	for gr in groups:
 		var key = gr[0]
 		var e: Dictionary = gr[1]
@@ -433,8 +441,9 @@ func _add_entries(path: String, cat: Dictionary, only_key = null, remember := tr
 		else:
 			e["helper"] = key
 			list = key.modEntries
-		list.append(e)
-		_dedupe(list, e)
+		_insert_sorted(list, e, key)
+		if _dedupe(list, e):   # names changed to file names: their places too
+			_resort(list, key)
 
 
 ## picker_merge: a mod's entry for one list joins its entry for another.
@@ -492,13 +501,233 @@ static func _slot_rank(e: Dictionary) -> int:
 
 ## Mods of a set often share their name (ThickerThighs' variants are all "Thicker Thighs"): in one list, those show
 ## their file names instead.
-static func _dedupe(list: Array, e: Dictionary) -> void:
+static func _dedupe(list: Array, e: Dictionary) -> bool:
 	var name: String = e.get("modName", e["title"])
+	var changed := false
 	for o in list:
 		if o != e and o.get("modName", o["title"]) == name:   # the mod's own name, not a title changed already
 			for x in [o, e]:
-				if not x.get("named", false):   # a names.txt name stays
+				if not x.get("named", false) and x["title"] != _file_title(x["path"]):   # a names.txt name stays
 					x["title"] = _file_title(x["path"])
+					changed = true
+	return changed
+
+
+## Sorts a list again (titles changed), its current choice kept.
+func _resort(list: Array, key) -> void:
+	var menu = g.inGameMenu
+	var cur := {}
+	if key is CharacterElementHelper:
+		cur = _at(list, key.modEntryIndex)
+	elif key is String and key == "hair" and menu != null:
+		cur = _at(list, menu.hairModIndex)
+	list.sort_custom(_sorts_before)
+	if key is CharacterElementHelper and not cur.is_empty():
+		key.modEntryIndex = list.find(cur)
+	elif key is String and key == "hair" and menu != null and not cur.is_empty():
+		menu.hairModIndex = list.find(cur)
+
+
+## Each list is in folder order, then by name (natural order, case ignored): the menus show a mod collection sorted,
+## not in the order the scan happened to find the mods. `key` is the list's picker key: its current choice is an
+## index into the list and moves with it.
+func _insert_sorted(list: Array, e: Dictionary, key) -> void:
+	var lo := 0
+	var hi := list.size()
+	while lo < hi:
+		var mid := (lo + hi) >> 1
+		if _sorts_before(list[mid], e):
+			lo = mid + 1
+		else:
+			hi = mid
+	list.insert(lo, e)
+	if key is CharacterElementHelper:
+		if key.modEntryIndex >= lo:
+			key.modEntryIndex += 1
+	elif key is String and (key == "hair" or key == "bg") and g.inGameMenu != null:
+		if key == "hair" and g.inGameMenu.hairModIndex >= lo:
+			g.inGameMenu.hairModIndex += 1
+		elif key == "bg" and g.inGameMenu.bgModIndex >= lo:
+			g.inGameMenu.bgModIndex += 1
+
+
+## A's folder before B's, or the same folder and A's name first.
+static func _sorts_before(a: Dictionary, b: Dictionary) -> bool:
+	var fa: String = a["path"].get_base_dir()
+	var fb: String = b["path"].get_base_dir()
+	var c := fa.naturalnocasecmp_to(fb)
+	if c != 0:
+		return c < 0
+	c = str(a["title"]).naturalnocasecmp_to(str(b["title"]))
+	return c < 0 if c != 0 else a["path"].naturalnocasecmp_to(b["path"]) < 0
+
+
+## The folder an entry's file is in, as the mod lists show it: "Clothing › Skirts" (the Mods folder left out).
+static func folder_label(e: Dictionary) -> String:
+	var dir: String = e["path"].get_base_dir().replace("\\", "/")
+	var at := dir.to_lower().find("mods/")
+	if at == 0 or (at > 0 and dir[at - 1] == "/"):
+		dir = dir.substr(at + 5)
+	return " › ".join(dir.split("/", false)) if dir != "" else "Mods"
+
+
+# ---------------------------------------------------------------- moving a mod to another list
+
+## Lists a mod can be moved to (the mod lists' right-click "Move to"): [id, menu name]. The id is the one a
+## names.txt slot uses ("> top"): "<id>Control" is the costume slot in CharacterControl, "body" and "bodymods" are the
+## Body pieces and Body mods lists, "hair" the hairstyle picker, "overtop" TemplateExtension's slot.
+const MOVE_TARGETS := [["headwear", "Headwear"], ["eyewear", "Eyewear"], ["earring", "Earrings"], ["collar", "Collar"],
+	["gag", "Gag"], ["top", "Top"], ["overtop", "Over top"], ["bra", "Bra"], ["armwear", "Armwear"], ["cuffs", "Cuffs"],
+	["bottoms", "Bottoms"], ["panties", "Panties"], ["legwear", "Legwear"], ["legwearB", "Second legwear"],
+	["footwear", "Footwear"], ["ankleCuffs", "Ankle cuffs"], ["hair", "Hairstyle"], [BODY_LIST, "Body pieces"],
+	[BODY_MODS_LIST, "Body mods"]]
+## The player's moves, kept in port.cfg [mod_menus] moves: lower-case mod path -> {list id it was in -> list id}.
+const MOVES_CFG := "mod_menus"
+var _moves = null
+## Goes up on every move (the mod lists build their rows again).
+var moves_serial := 0
+
+
+func _moves_now() -> Dictionary:
+	if _moves == null:
+		var v = PortSettings.get_value(MOVES_CFG, "moves", {})
+		_moves = v.duplicate(true) if v is Dictionary else {}
+	return _moves
+
+
+## The picker key of a move target (a costume element helper, or a list key), null if it is not there now (the
+## over-top slot needs TemplateExtension).
+func target(id: String):
+	if id == "hair" or id == BODY_LIST or id == BODY_MODS_LIST:
+		return id
+	if id == "overtop":
+		var h = g.customElementLoader.modTargetHelpers.get("CostumeOverTop") if g.customElementLoader else null
+		return h.characterElementHelper if h != null and h.hasCostumeHelper else null
+	var c = g.characterControl.get(id + "Control") if g.characterControl != null and id != "" else null
+	return c if c is CharacterElementHelper else null
+
+
+## The move target id of a picker key ("" for lists a mod cannot be moved from, e.g. ExtraMod's face lists).
+func key_id(key) -> String:
+	for t in MOVE_TARGETS:
+		if is_same(target(t[0]), key):
+			return t[0]
+	return ""
+
+
+static func target_label(id: String) -> String:
+	for t in MOVE_TARGETS:
+		if t[0] == id:
+			return t[1]
+	return id
+
+
+## The list id an entry is in now, and the one the mod's own type puts it in.
+func list_id(e: Dictionary) -> String:
+	return key_id(e["helper"]) if e.has("helper") else key_id(e.get("picker", ""))
+
+
+func auto_id(e: Dictionary) -> String:
+	return e.get("auto", list_id(e))
+
+
+## The player's moves for one mod: its groups go to the lists they were moved to (two that land in one list become
+## one entry). Every moved entry keeps its own list's id as "auto".
+func _apply_moves(rel: String, groups: Array) -> Array:
+	var mv: Dictionary = _moves_now().get(rel.to_lower(), {})
+	if mv.is_empty():
+		return groups
+	var out: Array = []
+	for gr in groups:
+		var from := key_id(gr[0])
+		var to = target(str(mv.get(from, ""))) if from != "" and mv.has(from) else null
+		if to != null and not is_same(to, gr[0]):
+			gr[1]["auto"] = from
+			gr[1]["moved"] = true
+			gr[0] = to
+		var same = null
+		for o in out:
+			if is_same(o[0], gr[0]):
+				same = o
+		if same == null:
+			out.append(gr)
+			continue
+		var e: Dictionary = same[1]
+		e["items"].append_array(gr[1]["items"])
+		e["items"].sort()
+		for t in gr[1]["modTypes"]:
+			if not e["modTypes"].has(t):
+				e["modTypes"].append(t)
+		e["moved"] = e.get("moved", false) or gr[1].get("moved", false)
+	return out
+
+
+## Moves an entry to the list `to` (its own list's id: back where its type puts it). Kept in port.cfg. A mod she
+## wears stays on and becomes the new list's choice (what that list had on comes off, as when picking it there).
+func move(e: Dictionary, to: String) -> void:
+	var from := auto_id(e)
+	if from == "" or target(to) == null:
+		return
+	var key: String = e["path"].to_lower()
+	var all := _moves_now()
+	var mv: Dictionary = all.get(key, {}).duplicate()
+	if to == from:
+		mv.erase(from)
+	else:
+		mv[from] = to
+	if mv.is_empty():
+		all.erase(key)
+	else:
+		all[key] = mv
+	PortSettings.set_value(MOVES_CFG, "moves", all.duplicate(true))
+	var worn := _is_choice(e)
+	_rebuild_all()
+	moves_serial += 1
+	var ne := find(e["path"], e["items"])
+	if ne.is_empty() or not worn:
+		return
+	if ne.has("helper"):
+		var h: CharacterElementHelper = ne["helper"]
+		if h.modEntryIndex >= 0 and h.modEntryIndex < h.modEntries.size() and h.modEntries[h.modEntryIndex] != ne:
+			remove(h.modEntries[h.modEntryIndex])
+		h.clearWholeTint()
+		h.findName("None")
+		h.modEntryIndex = h.modEntries.find(ne)
+		h.updateMenuList.call(ne["title"])
+	elif ne.get("picker") == "hair" and g.inGameMenu != null:
+		g.inGameMenu.hairModIndex = hair_entries.find(ne)
+		g.inGameMenu.customMenu.mlHair.itemLabel.text = ne["title"]
+	if g.saveData != null:
+		g.saveData.saveCharData()
+
+
+## Whether the entry is its list's current choice (or on, in an on / off list).
+func _is_choice(e: Dictionary) -> bool:
+	if e.has("helper"):
+		var h: CharacterElementHelper = e["helper"]
+		return h.modEntryIndex >= 0 and h.modEntryIndex < h.modEntries.size() and h.modEntries[h.modEntryIndex] == e
+	if e.get("picker") == "hair":
+		return g.inGameMenu != null and _at(hair_entries, g.inGameMenu.hairModIndex) == e
+	return is_applied(e)
+
+
+## After a picker changed: a moved mod shares its type with the slot it came from, so putting something on there can
+## take it off. Its list then shows its own item again instead of the mod.
+func check_worn() -> void:
+	if _moves_now().is_empty():
+		return
+	for t in MOVE_TARGETS:
+		var h = target(t[0])
+		if h is CharacterElementHelper and h.modEntryIndex >= 0 and h.modEntryIndex < h.modEntries.size() \
+				and h.modEntries[h.modEntryIndex].get("moved", false) and not is_applied(h.modEntries[h.modEntryIndex]):
+			h.modEntryIndex = -1
+			h.updateMenuList.call()
+	var menu = g.inGameMenu
+	if menu != null and menu.hairModIndex >= 0:
+		var e := _at(hair_entries, menu.hairModIndex)
+		if e.get("moved", false) and not is_applied(e):
+			menu.hairModIndex = -1
+			menu.updateHairList()
 
 
 ## Reads a folder's names.txt (see the top of this file).
@@ -711,7 +940,10 @@ static func _applied_items(e: Dictionary) -> Array:
 ## Removes an applied entry (its mod type's instanced elements, and its own companions).
 func remove(e: Dictionary) -> void:
 	var cel := g.customElementLoader
-	cel.clearModTypes(e["modTypes"])
+	if e.get("moved", false):   # its type is another list's: only this mod's items (a hat made as hair keeps her hair)
+		_kill_from(e["path"], e["modTypes"])
+	else:
+		cel.clearModTypes(e["modTypes"])
 	var types: Array = e.get("companionTypes", [])
 	if types.is_empty():
 		return
