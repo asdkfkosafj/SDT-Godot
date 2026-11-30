@@ -164,9 +164,10 @@ func beingUsed() -> bool:
 	return selectedName != "None"
 
 
-## Port: a built-in item or a clothing mod is worn (a mod sets the built-in item to "None").
+## Port: a built-in item or a clothing mod is worn (a mod sets the built-in item to "None"), also one put on outside
+## the picker (its pieces are in this slot).
 func inUse() -> bool:
-	return beingUsed() or modEntryIndex >= 0
+	return beingUsed() or modEntryIndex >= 0 or not _modPieces().is_empty()
 
 
 ## Port (the Loader mod nooptionalcharcodes, built in): written even when the slot is empty (the game left these

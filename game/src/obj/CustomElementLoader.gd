@@ -149,9 +149,12 @@ func tryModLoadingInitHandler(e: FlashEvent) -> void:
 			if g.modCatalog:
 				g.modCatalog.mark_selected(loadingModPackage.filePath.get_slice("|", 0), loadingModPackage.items)
 	elif _p(content, "MOD_VERSION"):
+		var cat := ModCatalog.catalog_of(content) if g.modCatalog != null else {}
 		parseMod(content)
 		loadingModPackage.applyStatusString()
 		updateInstancedModElements()
+		if g.modCatalog != null:   # port: its pickers show it (ModCatalog.mark_whole)
+			g.modCatalog.mark_whole(loadingModPackage.filePath, cat)
 	loadingModPackage = null
 	tryToLoadNextMod()
 
@@ -208,8 +211,11 @@ func modDataInit(e: FlashEvent) -> void:
 	if _p(content, "MOD_VERSION"):
 		loadingModPackage.setModDetails(_p(content, "modName"), _p(content, "modCreator"))
 		loadingModPackage.filePathOkay = loadingModPackage.filePath != ""
+		var cat := ModCatalog.catalog_of(content) if g.modCatalog != null else {}
 		parseMod(content)
 		updateInstancedModElements()
+		if g.modCatalog != null:   # port: its pickers show it and offer its colours (ModCatalog.mark_whole)
+			g.modCatalog.mark_whole(loadingModPackage.filePath, cat)
 	loadingModPackage = null
 	loadNextModFile()
 

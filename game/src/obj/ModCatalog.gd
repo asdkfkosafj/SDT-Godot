@@ -227,6 +227,18 @@ func _inspect(path: String, bytes: PackedByteArray) -> void:
 	if mod == null:
 		return
 	var root = mod.instantiate_root()
+	var cat := catalog_of(root)
+	if root != null:
+		root.queue_free()
+	var f := FileAccess.open(mod.library.path.path_join("catalog.json"), FileAccess.WRITE)
+	if f != null:
+		f.store_string(JSON.stringify(cat))
+		f.close()
+	_add(path, cat)
+
+
+## What a mod's root holds (its items, their types and slots), as catalog.json keeps it.
+static func catalog_of(root) -> Dictionary:
 	var cat := {"version": CATALOG_VERSION, "items": []}
 	if root != null and root.get("MOD_VERSION") != null:
 		cat["modName"] = str(root.get("modName")) if root.get("modName") else ""
@@ -240,13 +252,33 @@ func _inspect(path: String, bytes: PackedByteArray) -> void:
 					"modType": ModTypes.LEASH if leash and str(m.get("modType")) == ModTypes.DYNAMIC_HAIR \
 						else CustomElementLoader.normalModType(str(m.get("modType"))),
 					"targetElement": str(m.get("targetElement")) if m.get("targetElement") else ""})
-	if root != null:
-		root.queue_free()
-	var f := FileAccess.open(mod.library.path.path_join("catalog.json"), FileAccess.WRITE)
-	if f != null:
-		f.store_string(JSON.stringify(cat))
-		f.close()
-	_add(path, cat)
+	return cat
+
+
+## A whole mod put on outside the pickers (Mods > Load mods > Mod..., a saved character's whole mod, a Loader mod
+## list): its entries become their lists' choices, so the pickers show it and offer its colours. A file outside the
+## Mods folders gets entries of its own from `cat` (catalog_of; kept for the session, listed as "Loaded by hand").
+func mark_whole(path: String, cat := {}) -> void:
+	path = path.get_slice("|", 0)
+	if path == "":
+		return
+	var rel := _relative(path)
+	var found := entries.filter(func(e): return not e.get("image", false) and _same_path(e["path"], rel))
+	if found.is_empty() and not cat.is_empty() and not cat.get("items", []).is_empty():
+		var c: Dictionary = cat.duplicate()
+		c["hand"] = true
+		_add(path, c)
+		found = entries.filter(func(e): return not e.get("image", false) and _same_path(e["path"], rel))
+	for e in found:
+		if not is_applied(e):
+			continue
+		if e.has("helper"):
+			var h: CharacterElementHelper = e["helper"]
+			h.modEntryIndex = h.modEntries.find(e)
+			h.updateMenuList.call(e["title"])
+		elif e.get("picker") == "hair" and g.inGameMenu != null:
+			g.inGameMenu.hairModIndex = hair_entries.find(e)
+			g.inGameMenu.customMenu.mlHair.itemLabel.text = e["title"]
 
 
 ## Adds a list for mods with items of `mod_types` (see picker_types), including mods already scanned. An entry
@@ -420,6 +452,8 @@ func _add_entries(path: String, cat: Dictionary, only_key = null, remember := tr
 		if e.is_empty():
 			e = {"path": rel, "items": [], "modTypes": [], "title": title, "modName": mod_name, "companions": companions,
 				"companionTypes": companion_types, "names": names, "named": named[0] != ""}
+			if cat.get("hand", false):
+				e["hand"] = true
 			groups.append([key, e])
 		e["items"].append(int(it["item"]))
 		if not e["modTypes"].has(it["modType"]):
@@ -564,6 +598,8 @@ static func _sorts_before(a: Dictionary, b: Dictionary) -> bool:
 
 ## The folder an entry's file is in, as the mod lists show it: "Clothing › Skirts" (the Mods folder left out).
 static func folder_label(e: Dictionary) -> String:
+	if e.get("hand", false):
+		return "Loaded by hand"
 	var dir: String = e["path"].get_base_dir().replace("\\", "/")
 	var at := dir.to_lower().find("mods/")
 	if at == 0 or (at > 0 and dir[at - 1] == "/"):
@@ -981,6 +1017,8 @@ func _sync_loaded() -> void:
 	for pkg in cel.loadedModPackages:
 		if not pkg.items.is_empty():
 			mark_selected(pkg.filePath.get_slice("|", 0), pkg.items)
+		elif pkg.filePath != "":
+			mark_whole(pkg.filePath)   # a whole mod (loaded by hand before): its pickers show it
 	if cel.customBGLoaded and cel.proxyBGPackage and cel.proxyBGPackage.hasFilePath():
 		mark_selected(cel.proxyBGPackage.path, [])
 	if cel.customHairLoaded and cel.proxyHairPackage and cel.proxyHairPackage.hasFilePath():
