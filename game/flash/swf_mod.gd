@@ -186,6 +186,9 @@ static func stop_all() -> void:
 		t.wait_to_finish()
 	_save_threads.clear()
 	_jobs.clear()
+	for dir in _preloads:
+		_preloads[dir]["thread"].wait_to_finish()
+	_preloads.clear()
 
 
 ## Rendering a shape and saving its image (edge fill, then lossless WebP) is nearly all of a conversion's time, so
@@ -259,24 +262,115 @@ static func prefetch(paths: Array) -> void:
 			convert_async(bytes, p, true)
 
 
-## FlashLoader preparer: a SWF mod that is not converted yet converts on a worker thread, and the Loader finishes
-## when it is done (port: converting on the main thread kept the screen black, 20 s and more for a big mod).
+## FlashLoader preparer: a SWF mod that is not converted yet converts on a worker thread, then is read there
+## (preload_async), and the Loader finishes when it is done (port: converting on the main thread kept the screen
+## black, 20 s and more for a big mod).
 static func _loader_prepare(path: String, bytes: PackedByteArray) -> Callable:
 	if not async_conversion or not is_swf(bytes):
 		return Callable()
 	var dir := convert_async(bytes, path, true)
-	return func(): return converting(dir)
+	return func():
+		if converting(dir):
+			return true
+		preload_async(dir, path)
+		return preloading(dir)
+
+
+static var _converted_dirs: Dictionary = {}   # dirs found converted (under _lock: preload threads ask too)
 
 
 ## True if 'dir' holds a conversion made by the current converter.
 static func is_converted(dir: String) -> bool:
+	_lock.lock()
+	var known := _converted_dirs.has(dir)
+	_lock.unlock()
+	if known:   # (a conversion is only redone when it is not current)
+		return true
 	if not FileAccess.file_exists(dir.path_join("library.json")):
 		return false
 	# (not parsed: a big mod's library is megabytes of JSON, and this is asked each time a mod is put on)
 	var text := FileAccess.get_file_as_string(dir.path_join("library.json"))
 	var key := '"converterVersion":%d' % CONVERTER_VERSION
 	var at := text.find(key)
-	return at >= 0 and at + key.length() < text.length() and text[at + key.length()] in [",", "}"]
+	var ok := at >= 0 and at + key.length() < text.length() and text[at + key.length()] in [",", "}"]
+	if ok:
+		_lock.lock()
+		_converted_dirs[dir] = true
+		_lock.unlock()
+	return ok
+
+
+## A converted mod's first use read its library.json (megabytes of JSON for a big ExtraMod mod) and decoded all its
+## pictures (instantiate_root): 50-150 ms on the main thread, a hitch at each mod put on. preload_async does both on
+## a thread of its own; the mod is taken in by preloading() once that is done (ModCatalog.apply and the Loader wait
+## for it a frame or a few). Not in headless runs (async_conversion): there it is read when it is used.
+static var _preloads: Dictionary = {}   # cache dir -> {"thread", "done" (set by the thread, under _lock), "lib", "abc", "name"}
+
+
+## Starts reading the converted mod in `dir` on a thread, unless it is loaded or being read already.
+static func preload_async(dir: String, source_path: String) -> void:
+	if not async_conversion or _loaded.has(dir.get_file()) or _preloads.has(dir) or stop_converting:
+		return
+	var job := {"done": false, "lib": null, "abc": [], "name": source_path}
+	var t := Thread.new()
+	job["thread"] = t
+	_preloads[dir] = job
+	t.start(_preload_main.bind(dir, job))
+
+
+static func _preload_main(dir: String, job: Dictionary) -> void:
+	if is_converted(dir):
+		var lib := FlashLibrary.load_from(dir)
+		if lib != null:
+			job["abc"] = _read_abc(dir)
+			lib.decode_all()   # (instantiate_root then finds them decoded)
+		job["lib"] = lib
+	_lock.lock()
+	job["done"] = true
+	_lock.unlock()
+
+
+## Whether the mod in `dir` is still being read (preload_async); a finished one is taken in here (once).
+static func preloading(dir: String) -> bool:
+	var job = _preloads.get(dir)
+	if job == null:
+		return false
+	_lock.lock()
+	var done: bool = job["done"]
+	_lock.unlock()
+	if not done:
+		return true
+	job["thread"].wait_to_finish()
+	_preloads.erase(dir)
+	if job["lib"] != null and not _loaded.has(dir.get_file()):
+		_register(dir.get_file(), job["lib"], job["abc"], job["name"])
+	return false
+
+
+## The mod's ABC blocks, parsed.
+static func _read_abc(dir: String) -> Array:
+	var out: Array = []
+	var i := 0
+	while FileAccess.file_exists(dir.path_join("abc_%d.bin" % i)):
+		var a := FlashAbc.parse(FileAccess.get_file_as_bytes(dir.path_join("abc_%d.bin" % i)))
+		if a != null:
+			out.append(a)
+		i += 1
+	return out
+
+
+static func _register(digest: String, lib: FlashLibrary, abcs: Array, source_path: String) -> FlashSwfMod:
+	Flash.add_library(lib)
+	var mod := FlashSwfMod.new()
+	_loaded[digest] = mod
+	mod.library = lib
+	lib.is_mod = true
+	lib.mod = mod
+	for a in abcs:
+		a.host = mod
+		a.source = source_path.get_file()
+		mod.abc.append(a)
+	return mod
 
 
 ## Converts (or reuses the cached conversion of) a SWF and loads it as a library.
@@ -287,29 +381,21 @@ static func load_mod(bytes: PackedByteArray, source_path: String = "") -> FlashS
 	var dir := cache_root.path_join(digest)
 	if _jobs.has(dir):
 		_wait_for(dir)   # converting on a thread, or waiting for one
+	if _preloads.has(dir):   # being read on its thread: it is taken in when done
+		while preloading(dir):
+			OS.delay_msec(1)
+		if _loaded.has(digest):
+			return _loaded[digest]
 	if not is_converted(dir):
 		var t0 := Time.get_ticks_msec()
 		if not convert_swf(bytes, dir, Flash.base_library.scale if Flash.base_library else 2.0):
 			push_error("SWF mod: could not convert %s" % source_path)
 			return null
 		print("SWF mod converted: %s (%d ms)" % [source_path.get_file() if source_path else digest, Time.get_ticks_msec() - t0])
-	var lib := Flash.load_library(dir)
+	var lib := FlashLibrary.load_from(dir)
 	if lib == null:
 		return null
-	var mod := FlashSwfMod.new()
-	_loaded[digest] = mod
-	mod.library = lib
-	lib.is_mod = true
-	lib.mod = mod
-	var i := 0
-	while FileAccess.file_exists(dir.path_join("abc_%d.bin" % i)):
-		var a := FlashAbc.parse(FileAccess.get_file_as_bytes(dir.path_join("abc_%d.bin" % i)))
-		if a != null:
-			a.host = mod
-			a.source = source_path.get_file()
-			mod.abc.append(a)
-		i += 1
-	return mod
+	return _register(digest, lib, _read_abc(dir), source_path)
 
 
 ## A converted library shipped with the game (art of a Loader mod, without its code): its symbols are created with

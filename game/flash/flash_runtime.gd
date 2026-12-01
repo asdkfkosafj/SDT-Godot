@@ -99,12 +99,17 @@ func load_library(dir: String) -> FlashLibrary:
 	var lib := FlashLibrary.load_from(dir)
 	if lib == null:
 		return null
+	add_library(lib)
+	return lib
+
+
+## Makes a library read with FlashLibrary.load_from known (FlashSwfMod reads mods' libraries on a thread).
+func add_library(lib: FlashLibrary) -> void:
 	libraries.append(lib)
 	var by_id := {}
 	for cls in lib.classes:
 		by_id[int(lib.classes[cls])] = cls.get_slice(".", cls.get_slice_count(".") - 1)
 	_lib_class_by_id[lib] = by_id
-	return lib
 
 
 # ---------------------------------------------------------------- classes & instantiation

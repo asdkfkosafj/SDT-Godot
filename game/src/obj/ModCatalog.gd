@@ -204,7 +204,8 @@ func progress() -> Dictionary:
 	var names: Array = FlashSwfMod.converting_names()
 	var pending: Array = []
 	for k in _pending:
-		pending.append([_pending[k][0]["title"], _pending[k][2]])
+		if FlashSwfMod.converting(_pending[k][1]):   # (not the ones only being read: a frame or a few)
+			pending.append([_pending[k][0]["title"], _pending[k][2]])
 	return {"finished": _scanned and _pending.is_empty() and not _refresh_ticking, "scanned": _scanned,
 		"done": _total - _queue.size() - _waiting.size() - _converting.size(), "total": _total, "converting": names,
 		"pending": pending, "refresh_done": _refresh_done,
@@ -213,11 +214,12 @@ func progress() -> Dictionary:
 
 ## Whether the entry was put on and waits for its mod's conversion (the lists say "converting...").
 func is_converting(e: Dictionary) -> bool:
-	return not _pending.is_empty() and _pending.has(_pending_key(e))
+	return not _pending.is_empty() and _pending.has(_pending_key(e)) \
+		and FlashSwfMod.converting(_pending[_pending_key(e)][1])
 
 
 func has_converting() -> bool:
-	return not _pending.is_empty()
+	return not _pending.is_empty() and _pending.values().any(func(p): return FlashSwfMod.converting(p[1]))
 
 
 ## Puts up the loading notice: for the scan just started (it shows itself only if the scan takes a while), or
@@ -984,13 +986,18 @@ func apply(e: Dictionary) -> void:
 	var full := Flash.resolve_content_path(e["path"])
 	var bytes := FileAccess.get_file_as_bytes(full)
 	# a mod whose conversion is missing or from an older converter: converted on a thread first (on the main thread
-	# that was a freeze of up to 40 s for a big ExtraMod mod); it goes on when done (_pending_tick)
+	# that was a freeze of up to 40 s for a big ExtraMod mod); a mod not used yet: read on a thread
+	# (FlashSwfMod.preload_async, 50-150 ms on the main thread). It goes on when done (_pending_tick).
 	if FlashSwfMod.async_conversion and FlashSwfMod.is_swf(bytes):
 		var dir := FlashSwfMod.convert_async(bytes, full, true)
-		if FlashSwfMod.converting(dir):
+		var conv := FlashSwfMod.converting(dir)
+		if not conv:
+			FlashSwfMod.preload_async(dir, full)
+		if conv or FlashSwfMod.preloading(dir):
 			var k := _pending_key(e)
-			_pending[k] = [e, dir, _pending[k][2] if _pending.has(k) else Time.get_ticks_msec()]
-			_show_notice(true)
+			_pending[k] = [e, dir, _pending[k][2] if _pending.has(k) else Time.get_ticks_msec(), full]
+			if conv:
+				_show_notice(true)
 			if not _pending_ticking:
 				_pending_ticking = true
 				Flash.add_enter_frame(self, _pending_tick)
@@ -998,8 +1005,8 @@ func apply(e: Dictionary) -> void:
 	_apply_now(e, bytes, full)
 
 
-## Entries put on while their mod converts: "<path>|<items>" -> [entry, cache dir, start msec]. They count as on
-## (is_applied).
+## Entries put on while their mod converts or is read: "<path>|<items>" -> [entry, cache dir, start msec, file]. They
+## count as on (is_applied).
 var _pending: Dictionary = {}
 var _pending_ticking := false
 
@@ -1012,6 +1019,9 @@ func _pending_tick() -> void:
 	for k in _pending.keys():
 		var p: Array = _pending[k]
 		if FlashSwfMod.converting(p[1]):
+			continue
+		FlashSwfMod.preload_async(p[1], p[3])   # (converted now)
+		if FlashSwfMod.preloading(p[1]):
 			continue
 		_pending.erase(k)
 		var e: Dictionary = p[0]
