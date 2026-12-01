@@ -1426,6 +1426,7 @@ void SWFFile::_bind_methods() {
 	ClassDB::bind_method(D_METHOD("get_abc_blocks"), &SWFFile::get_abc_blocks);
 	ClassDB::bind_method(D_METHOD("render", "id", "ratio", "scale", "grow"), &SWFFile::render, DEFVAL(0.0));
 	ClassDB::bind_method(D_METHOD("get_bitmap", "id"), &SWFFile::get_bitmap);
+	ClassDB::bind_method(D_METHOD("fix_alpha_edges", "image"), &SWFFile::fix_alpha_edges);
 	ClassDB::bind_method(D_METHOD("get_sound", "id"), &SWFFile::get_sound);
 	ClassDB::bind_method(D_METHOD("get_edit_text", "id"), &SWFFile::get_edit_text);
 	ClassDB::bind_method(D_METHOD("get_binary", "id"), &SWFFile::get_binary);
@@ -1884,6 +1885,7 @@ Array SWFFile::get_abc_blocks() const {
 }
 
 std::shared_ptr<Font> SWFFile::font(int id) {
+	std::lock_guard<std::mutex> guard(font_lock);
 	auto it = font_cache.find(id);
 	if (it != font_cache.end()) {
 		return it->second;
@@ -1926,6 +1928,68 @@ bool SWFFile::shape_for(int id, int ratio, Shape &out) {
 // and only from parts at least ~2n+1 pixels thick (straps, strings and lace stay as drawn). Used for the colour fills of
 // mod costume pieces: where a piece's edge lies exactly on her outline or on the next piece's edge, both edges are
 // partly transparent and what is underneath shows through as a light line; Flash's renderer shows much less of it.
+void SWFFile::fix_alpha_edges(const Ref<Image> &p_image) const {
+	if (p_image.is_null() || p_image->is_empty() || p_image->get_format() != Image::FORMAT_RGBA8) {
+		return;
+	}
+	// Godot's Image::fix_alpha_edges: each pixel below the threshold takes the colour of the nearest pixel at or
+	// above it within the radius (squared distance; on a tie the first in row order). The same search here, but only
+	// for pixels whose window holds such a pixel (counted with a summed-area table of the solid pixels).
+	const int R = 4, THRESHOLD = 20;
+	const int w = p_image->get_width(), h = p_image->get_height();
+	PackedByteArray src = p_image->get_data();
+	PackedByteArray dst = src;
+	const uint8_t *s = src.ptr();
+	uint8_t *d = dst.ptrw();
+	std::vector<int> sat((size_t)(w + 1) * (h + 1), 0);   // sat[(y) * (w + 1) + x] = solid pixels above-left of (x, y)
+	for (int y = 0; y < h; y++) {
+		int row = 0;
+		for (int x = 0; x < w; x++) {
+			row += s[((size_t)y * w + x) * 4 + 3] >= THRESHOLD ? 1 : 0;
+			sat[(size_t)(y + 1) * (w + 1) + x + 1] = sat[(size_t)y * (w + 1) + x + 1] + row;
+		}
+	}
+	bool changed = false;
+	for (int i = 0; i < h; i++) {
+		const int y0 = std::max(0, i - R), y1 = std::min(h - 1, i + R);
+		for (int j = 0; j < w; j++) {
+			if (s[((size_t)i * w + j) * 4 + 3] >= THRESHOLD) {
+				continue;
+			}
+			const int x0 = std::max(0, j - R), x1 = std::min(w - 1, j + R);
+			const int solid = sat[(size_t)(y1 + 1) * (w + 1) + x1 + 1] - sat[(size_t)y0 * (w + 1) + x1 + 1] -
+					sat[(size_t)(y1 + 1) * (w + 1) + x0] + sat[(size_t)y0 * (w + 1) + x0];
+			if (solid == 0) {
+				continue;
+			}
+			int best = 0x7FFFFFFF;
+			const uint8_t *c = nullptr;
+			for (int k = y0; k <= y1; k++) {
+				for (int l = x0; l <= x1; l++) {
+					const int dist = (i - k) * (i - k) + (j - l) * (j - l);
+					if (dist >= best) {
+						continue;
+					}
+					const uint8_t *p = s + ((size_t)k * w + l) * 4;
+					if (p[3] < THRESHOLD) {
+						continue;
+					}
+					best = dist;
+					c = p;
+				}
+			}
+			uint8_t *o = d + ((size_t)i * w + j) * 4;
+			o[0] = c[0];
+			o[1] = c[1];
+			o[2] = c[2];
+			changed = true;
+		}
+	}
+	if (changed) {
+		p_image->set_data(w, h, false, Image::FORMAT_RGBA8, dst);
+	}
+}
+
 static void grow_outward(std::vector<float> &img, int w, int h, int n) {
 	if (n <= 0) {
 		return;
@@ -2321,6 +2385,7 @@ Ref<Image> SWFFile::decode_bitmap(int id) {
 }
 
 Ref<Image> SWFFile::get_bitmap(int p_id) {
+	std::lock_guard<std::mutex> guard(bitmap_lock);
 	auto it = bitmap_cache.find(p_id);
 	if (it != bitmap_cache.end()) {
 		return it->second;

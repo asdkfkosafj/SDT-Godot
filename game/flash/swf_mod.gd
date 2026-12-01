@@ -188,29 +188,30 @@ static func stop_all() -> void:
 	_jobs.clear()
 
 
-## Saving a converted image (edge fill, then lossless WebP) is most of a conversion's time, so it runs on a few
-## threads of its own, shared by all conversions, while the conversion renders the next shapes. A conversion has at
-## most SAVE_AHEAD images waiting (the rendered images of a big mod would fill gigabytes otherwise) and waits for
-## its last ones before it writes library.json. The files are the same as when saved one after another.
+## Rendering a shape and saving its image (edge fill, then lossless WebP) is nearly all of a conversion's time, so
+## both run on a few threads of their own, shared by all conversions (SWFFile.render is thread-safe). A conversion
+## has at most SAVE_AHEAD shapes queued (so two conversions share the threads) and waits for its last ones before
+## it writes library.json. The files are the same as when made one after another.
 static var save_threads: int = clampi(OS.get_processor_count() - 2, 1, 12)
 const SAVE_AHEAD := 24
-static var _save_queue: Array = []   # [image, file path, the conversion's Semaphore (posted when saved)]
+static var _save_queue: Array = []   # [Callable, the conversion's Semaphore (posted when done)]
 static var _save_threads: Array = []
 static var _save_work := Semaphore.new()
 static var _save_lock := Mutex.new()
 
 
-## Queues an image to save; `batch` is the conversion's {"done": Semaphore, "n": images queued and not waited for}.
-static func _save_async(image: Image, path: String, batch: Dictionary) -> void:
+## Queues a job (render and save one shape) on the save threads; `batch` is the conversion's
+## {"done": Semaphore, "n": jobs queued and not waited for}.
+static func _save_async(job: Callable, batch: Dictionary) -> void:
 	if batch["n"] >= SAVE_AHEAD:
 		batch["done"].wait()
 		batch["n"] -= 1
 	_save_lock.lock()
-	if stop_converting:   # the save threads stop (or stopped): nothing would save it
+	if stop_converting:   # the save threads stop (or stopped): nothing would run it
 		_save_lock.unlock()
 		return
 	batch["n"] += 1
-	_save_queue.push_back([image, path, batch["done"]])
+	_save_queue.push_back([job, batch["done"]])
 	if _save_threads.size() < save_threads:
 		var t := Thread.new()
 		t.start(_save_main, Thread.PRIORITY_LOW)
@@ -238,10 +239,8 @@ static func _save_main() -> void:
 		if job == null:
 			continue
 		if not stop_converting:
-			var image: Image = job[0]
-			image.fix_alpha_edges()
-			image.save_webp(job[1])
-		job[2].post()
+			job[0].call()
+		job[1].post()
 
 
 ## Starts converting these mod files now, all at once and ahead of the scan (her character's mods, as soon as her
@@ -401,35 +400,17 @@ static func convert_swf(bytes: PackedByteArray, out_dir: String, scale: float) -
 
 	var fills := _costume_fill_shapes(chars, root)
 	var blob := PackedByteArray()
-	# what Godot's importer does for the game's own art, done once here instead of at every load: transparent pixels
-	# take their neighbours' colour, so filtering draws no dark seams where two pieces meet. Lossless WebP keeps those
-	# pixels exactly.
+	# Shapes are rendered and saved on the save threads (_render_job, one result Dictionary each); their entries and
+	# hit masks are put together here once all are done, in queue order, so library.json and hitmasks.bin are the
+	# same whatever the threads' timing. The entries get their places in `chars` now (null until then), in file order.
 	var batch := {"done": Semaphore.new(), "n": 0}
-	var save := func(r: Dictionary, img_name: String) -> void:
-		_save_async(r["image"], out_dir.path_join("shapes/%s.webp" % img_name), batch)
-	var render := func(cid: int, ratio: int, img_name: String) -> Dictionary:
-		var r: Dictionary = swf.render(cid, ratio, scale, COSTUME_FILL_GROW if fills.has(cid) else 0.0)
-		if r.is_empty() or r["empty"]:
-			return {}
-		save.call(r, img_name)
-		var entry := {"img": img_name, "x": r["x"], "y": r["y"], "w": r["w"], "h": r["h"],
-			"hm": [blob.size(), r["hw"], r["hh"]]}
-		if r.has("ma"):
-			entry["ma"] = r["ma"]
-		blob.append_array(r["hit"])
-		if fills.has(cid):
-			# as drawn, placed in an image the size of the grown one: the entry (bounds, hit mask) stays the same and
-			# only the picture changes, so a shape can never show one image at the other's position
-			var d: Dictionary = swf.render(cid, ratio, scale, 0.0)
-			if not d.is_empty() and not d["empty"]:
-				var grown: Image = r["image"]
-				var drawn: Image = d["image"]
-				var padded := Image.create_empty(grown.get_width(), grown.get_height(), false, drawn.get_format())
-				padded.blit_rect(drawn, Rect2i(Vector2i.ZERO, drawn.get_size()),
-					Vector2i(roundi((d["x"] - r["x"]) * scale), roundi((d["y"] - r["y"]) * scale)))
-				save.call({"image": padded}, img_name + DRAWN_SUFFIX)
-				entry["drawn"] = true
-		return entry
+	var pending: Array = []   # [where (chars or a morph's "ratios"), key, image name, result]
+	var queue_shape := func(where: Dictionary, key: String, cid: int, ratio: int, img_name: String) -> void:
+		var res := {}
+		where[key] = null
+		pending.append([where, key, img_name, res])
+		_save_async(_render_job.bind(swf, cid, ratio, scale, fills.has(cid), out_dir.path_join("shapes"), img_name,
+			res), batch)
 	for cid in all_chars:
 		if stop_converting:
 			_save_wait(batch)
@@ -438,14 +419,12 @@ static func convert_swf(bytes: PackedByteArray, out_dir: String, scale: float) -
 		var id := int(cid)
 		match t:
 			"shape", "text":
-				var e: Dictionary = render.call(id, -1, ("s%d" if t == "shape" else "t%d") % id)
-				chars[str(id)] = {"t": "empty"} if e.is_empty() else e.merged({"t": "shape"})
+				queue_shape.call(chars, str(id), id, -1, ("s%d" if t == "shape" else "t%d") % id)
 			"morph":
 				var entry := {"t": "morph", "ratios": {}}
-				for ratio in morph_uses.get(id, {0: true}):
-					var e: Dictionary = render.call(id, ratio, "m%d_%d" % [id, ratio])
-					entry["ratios"][str(ratio)] = null if e.is_empty() else e
 				chars[str(id)] = entry
+				for ratio in morph_uses.get(id, {0: true}):
+					queue_shape.call(entry["ratios"], str(ratio), id, ratio, "m%d_%d" % [id, ratio])
 			"edittext":
 				chars[str(id)] = swf.get_edit_text(id)
 			"bitmap":
@@ -476,7 +455,21 @@ static func convert_swf(bytes: PackedByteArray, out_dir: String, scale: float) -
 	_save_wait(batch)
 	if stop_converting:
 		return false   # (its images may be missing: no library.json, so it is converted again)
-	var hf := FileAccess.open(out_dir.path_join("hitmasks.bin"), FileAccess.WRITE)
+	for p in pending:
+		var r: Dictionary = p[3]
+		var e := {}
+		if not r.is_empty():
+			e = {"img": p[2], "x": r["x"], "y": r["y"], "w": r["w"], "h": r["h"], "hm": [blob.size(), r["hw"], r["hh"]]}
+			if r.has("ma"):
+				e["ma"] = r["ma"]
+			if r.has("drawn"):
+				e["drawn"] = true
+			blob.append_array(r["hit"])
+		if is_same(p[0], chars):
+			chars[p[1]] = {"t": "empty"} if e.is_empty() else e.merged({"t": "shape"})
+		else:
+			p[0][p[1]] = null if e.is_empty() else e
+	var hf :=FileAccess.open(out_dir.path_join("hitmasks.bin"), FileAccess.WRITE)
 	hf.store_buffer(blob)
 	hf.close()
 	var blocks: Array = swf.get_abc_blocks()
@@ -488,6 +481,35 @@ static func convert_swf(bytes: PackedByteArray, out_dir: String, scale: float) -
 	jf.store_string(JSON.stringify(lib))
 	jf.close()
 	return true
+
+
+## On a save thread: renders one shape (a morph at one ratio), saves its image(s) and puts the render's numbers
+## (x, y, w, h, hit, hw, hh, ma; "drawn" when a drawn copy was saved) into `res`, which stays empty for no image.
+static func _render_job(swf: Object, cid: int, ratio: int, scale: float, fill: bool, shapes_dir: String,
+		img_name: String, res: Dictionary) -> void:
+	var r: Dictionary = swf.render(cid, ratio, scale, COSTUME_FILL_GROW if fill else 0.0)
+	if r.is_empty() or r["empty"]:
+		return
+	var grown: Image = r["image"]
+	r.erase("image")
+	if fill:
+		# as drawn, placed in an image the size of the grown one: the entry (bounds, hit mask) stays the same and
+		# only the picture changes, so a shape can never show one image at the other's position
+		var d: Dictionary = swf.render(cid, ratio, scale, 0.0)
+		if not d.is_empty() and not d["empty"]:
+			var drawn: Image = d["image"]
+			var padded := Image.create_empty(grown.get_width(), grown.get_height(), false, drawn.get_format())
+			padded.blit_rect(drawn, Rect2i(Vector2i.ZERO, drawn.get_size()),
+				Vector2i(roundi((d["x"] - r["x"]) * scale), roundi((d["y"] - r["y"]) * scale)))
+			swf.fix_alpha_edges(padded)
+			padded.save_webp(shapes_dir.path_join(img_name + DRAWN_SUFFIX + ".webp"))
+			r["drawn"] = true
+	# what Godot's importer does for the game's own art, done once here instead of at every load: transparent pixels
+	# take their neighbours' colour, so filtering draws no dark seams where two pieces meet (SWFFile.fix_alpha_edges =
+	# Image.fix_alpha_edges, faster). Lossless WebP keeps those pixels exactly.
+	swf.fix_alpha_edges(grown)
+	grown.save_webp(shapes_dir.path_join(img_name + ".webp"))
+	res.merge(r)
 
 
 ## Ids of the characters placed (directly or in nested sprites) inside a sprite placed as rgbFill / rgbFill2.

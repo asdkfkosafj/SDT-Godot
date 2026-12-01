@@ -8,6 +8,7 @@
 
 #include <map>
 #include <memory>
+#include <mutex>
 #include <vector>
 
 using namespace godot;
@@ -44,8 +45,10 @@ class SWFFile : public RefCounted {
 	double width = 0, height = 0, fps = 0;
 	int frame_count = 0;
 	std::vector<uint8_t> jpeg_tables;
+	// render() may run on several threads at once (the mod converter's pool): the caches are filled under a lock
 	std::map<int, Ref<Image>> bitmap_cache;
 	std::map<int, std::shared_ptr<swf::Font>> font_cache;
+	std::mutex bitmap_lock, font_lock;
 
 	void index_tags();
 	Ref<Image> decode_bitmap(int id);
@@ -68,10 +71,14 @@ public:
 	Array get_timeline(int p_id) const;
 	// DoABC payloads (the ABC bytes, after the flags / name header)
 	Array get_abc_blocks() const;
+	// Thread-safe: several threads may render characters of one file at once.
 	// {image: Image, x, y, w, h (bounds in pixels), hit: PackedByteArray, hw, hh} or {} when empty; grow > 0 (in 1x
 	// pixels) grows the solid parts outward (see grow_outward) in an image padded by ceil(grow) on each side
 	Dictionary render(int p_id, int p_ratio, double p_scale, double p_grow = 0.0);
 	Ref<Image> get_bitmap(int p_id);
+	// Image.fix_alpha_edges with the same result (RGBA8 only), much faster on images with large transparent areas:
+	// a pixel with no pixel above the alpha threshold within the radius is skipped without a search.
+	void fix_alpha_edges(const Ref<Image> &p_image) const;
 	Dictionary get_sound(int p_id) const;
 	Dictionary get_edit_text(int p_id) const;
 	PackedByteArray get_binary(int p_id) const;
