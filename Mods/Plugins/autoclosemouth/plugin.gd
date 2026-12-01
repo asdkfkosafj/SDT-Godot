@@ -1,6 +1,6 @@
 extends SDTExtension
 ## Port of sby's autoclosemouthV10 Loader mod: she closes her mouth some time after the penis left it. The Behaviour >
-## Reactions toggle or a button by the mood selector (classic Scene menu) switches it on (green) and off per character;
+## Reactions toggle switches it on and off per character;
 ## saved in the character code as autoCloseMouth:CloseMouth / Normal, like the Loader mod. It closes her mouth through
 ## the value point Her.jawAngle, so her lips follow (the mod's "updatelips" setting is not needed).
 ## With the Positions extension, each position type can switch it on or off while such a position is shown (animtools'
@@ -22,7 +22,6 @@ var distcounter := 0
 var goclose := true
 var manual := false
 var closingmouth := false
-var _button: ExtButton
 
 
 func _init() -> void:
@@ -59,7 +58,6 @@ func _enable() -> void:
 	goclose = get_setting("manualstartsclosed")
 	manual = not get_setting("startauto")
 	on = get_setting("defaultmode")
-	_button = menu_button("sceneMenu", -330 + 100 + 1 + 22 + 22, 40, "ᾑ0", func(): on = not on; g.saveData.saveCharData())
 	on_late_tick(_tick)
 	menu_control("behaviour", "Reactions", MenuSchema.toggle("Close her mouth after sucking",
 		"She closes her mouth a while after the penis left it. Saved with the character.",
@@ -117,7 +115,6 @@ func _tick() -> void:
 				distcounter = 0
 			closepercent = 0
 			closingmouth = false
-	_button.set_color(0x00FF00 if on else 0xFFFFFF)
 
 
 ## Her mouth closed all the way: no licking head bob (the mod set the tongue's encouragement back to 0 afterwards)

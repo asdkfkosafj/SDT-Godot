@@ -1,7 +1,6 @@
 class_name DialogueEditorPanel
 extends CanvasLayer
-## Port addition: the dialogue editor of the new menu (Menu > Dialogue > Edit…; the classic menu keeps the game's
-## own DialogueEditor). A wide panel on the menu's side: line types on the left, the lines of one type (or every
+## Port addition: the dialogue editor of the new menu (Menu > Dialogue > Edit…). A wide panel on the menu's side: line types on the left, the lines of one type (or every
 ## line matching the search) in the middle, the selected lines' text and settings on the right, the dialogue log at
 ## the bottom. Typing "[" or "*" in a line offers the actions and wildcards (the game's, and the ones DialogueActions
 ## and its add-ons registered). Play hides the panel and plays the line in the game until the next click.

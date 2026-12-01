@@ -3,7 +3,7 @@ extends SDTExtension
 ## (and, as an option, with him in her mouth but not deep), garbled, with small mouth movements. Written from its
 ## documentation and behaviour. Off by default like the game (sby's Loader pack had "Gagged + mouth full").
 ##
-## Modes (buttons in the Options menu, Behaviour > Speech in the new menu, saved in the character code):
+## Modes (Behaviour > Speech in the menu, saved in the character code):
 ## - when gagged: off / on / on, also with him in her mouth while gagged
 ## - with him in her mouth (not deep, no gag): off / on
 ## While she speaks like this the dialogue variables gaggedialog_gagged and gaggedialog_mouthfull are 1 or 0.
@@ -28,8 +28,6 @@ var _plain: Array = []    # the line's words as written / garbled
 var _garbled: Array = []
 var _managing := false
 var _swapped := false
-var _gag_button: ExtButton = null
-var _mouth_button: ExtButton = null
 
 
 func _init() -> void:
@@ -61,8 +59,6 @@ func _enable() -> void:
 	hook_after(&"Dialogue.continueSpeaking", func(_c): _continue())
 	if get_setting("enablevanillasaving"):
 		charcode_field("gaggeddialog", _code, func(v, _l): _load_code(v), func(_l): _code_missing())
-	_gag_button = menu_button("optionsMenu", -55, -38, "😷", func(): set_gagged_mode((gagged_mode + 1) % 3))
-	_mouth_button = menu_button("optionsMenu", -72, -38, "😮", func(): set_in_mouth(not in_mouth))
 	menu_control("behaviour", "Speech", MenuSchema.choice("Speech when gagged",
 		"She can say her spoken lines with a gag on (garbled); \"+ mouth full\" also while gagged with him in her mouth.",
 		GAGGED_MODES, func(): return GAGGED_MODES[gagged_mode], func(v: String): set_gagged_mode(GAGGED_MODES.find(v)),
@@ -70,30 +66,19 @@ func _enable() -> void:
 	menu_control("behaviour", "Speech", MenuSchema.toggle("Speech with him in her mouth",
 		"She can say her spoken lines with him in her mouth (not deep), garbled, opening her mouth a little.",
 		func(): return in_mouth, func(on: bool): set_in_mouth(on)))
-	_refresh()
 
 
 func _defaults() -> void:
 	gagged_mode = maxi(0, GAGGED_MODES.find(get_setting("defaultmodegagged")))
 	in_mouth = get_setting("defaultmodeinmouth")
-	_refresh()
 
 
 func set_gagged_mode(m: int) -> void:
 	gagged_mode = clampi(m, 0, 2)
-	_refresh()
 
 
 func set_in_mouth(on: bool) -> void:
 	in_mouth = on
-	_refresh()
-
-
-func _refresh() -> void:
-	if _gag_button != null:
-		_gag_button.set_color([0xFFFFFF, 0x00FF00, 0xFFFF00][gagged_mode])
-	if _mouth_button != null:
-		_mouth_button.set_color(0x00FF00 if in_mouth else 0xFFFFFF)
 
 
 # ---------------------------------------------------------------- character code
@@ -115,7 +100,6 @@ func _load_code(v: String) -> void:
 		gagged_mode = i
 	if parts.size() > 1 and parts[1] in ["InMouthEnabled", "InMouthDisabled"]:
 		in_mouth = parts[1] == "InMouthEnabled"
-	_refresh()
 
 
 # ---------------------------------------------------------------- speaking

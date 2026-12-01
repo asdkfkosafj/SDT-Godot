@@ -8,7 +8,7 @@ extends SDTExtension
 ## dialogue variable "moremoods" and the character code field "moremoods".
 ##
 ## Files: mm_face.gd (eyebrows, eyelids, pupils, gaze, mouth), mm_behaviour.gd (breathing, pulling off, biting,
-## tongue, blushing, coughs, timer actions), mm_ui.gd (eye roll / eyelid / bite controls, the mood list).
+## tongue, blushing, coughs, timer actions), mm_ui.gd (eye roll / eyelid / bite controls).
 
 const MOODS := ["Normal", "Happy", "Angry", "Ahegao", "Upset", "Worried", "Aggressive", "Drugged", "Frightened",
 	"Spent", "Submissive", "Depressed", "Nervous", "Elated", "Disgusted", "Broken", "Excited", "Smug", "Horny", "Tease",
@@ -34,7 +34,6 @@ var can_speak_level := 10
 var random_timer := 0
 var lower_eyelid_level := 0.0
 
-var _label: ExtButton
 var face = null   # mm_face.gd
 
 const FaceScript := preload("res://src/ext/moremoods/mm_face.gd")
@@ -53,8 +52,6 @@ func _init() -> void:
 
 func _setup() -> void:
 	setting("alphabetizemoods", true, {"label": "Mood selector in alphabetical order"})
-	setting("addmenupopout", true, {"label": "Mood list when clicking the mood name"})
-	setting("closemenuonselect", false, {"label": "Close the mood list after picking a mood"})
 	setting("shufflemoods", true, {"label": "Shuffle picks the added moods too"})
 	setting("spenttongueout", true, {"label": "Spent: tongue always out"})
 	setting("asleepmouthshape", 2, {"label": "Asleep: mouth shape (0 normal, 1 happy, 2 angry)", "min": 0, "max": 2})
@@ -124,25 +121,20 @@ func _enable() -> void:
 	charcode_field("moremoods", func(): return mood_name, func(v, _l): _load_code_mood(v), Callable(), false)
 	if get_setting("enablevanillasavingeyeroll"):
 		charcode_field("eyeroll", func(): return "1" if face.eyeroll_enabled() else "0",
-			func(v, _l): face.eyeroll_mode = clampi(int(v.get_slice(",", 0)), 0, 2); _refresh_ui(),
+			func(v, _l): face.eyeroll_mode = clampi(int(v.get_slice(",", 0)), 0, 2),
 			func(_l): face.eyeroll_mode = get_setting("startingeyerollmode"))
 	if get_setting("enablevanillasavingeyelid"):
 		charcode_field("uppereyelidlimit", func(): return "%d,%.2f" % [face.eyelid_mode, face.eyelid_slider],
-			func(v, _l): face.eyelid_mode = clampi(int(v.get_slice(",", 0)), 0, 3); face.eyelid_slider = clampf(float(v.get_slice(",", 1)), 0, 1); _refresh_ui(),
+			func(v, _l): face.eyelid_mode = clampi(int(v.get_slice(",", 0)), 0, 3); face.eyelid_slider = clampf(float(v.get_slice(",", 1)), 0, 1),
 			func(_l): face.eyelid_mode = get_setting("startingeyelidmode"); face.eyelid_slider = get_setting("startingeyelidslider"))
 	if get_setting("enablevanillasavingbitemode"):
 		charcode_field("bitemode", func(): return "%d,%.2f" % [behaviour.bite_mode, behaviour.bite_slider],
-			func(v, _l): behaviour.bite_mode = clampi(int(v.get_slice(",", 0)), 0, 2); behaviour.bite_slider = clampf(float(v.get_slice(",", 1)), 0, 1); _refresh_ui(),
+			func(v, _l): behaviour.bite_mode = clampi(int(v.get_slice(",", 0)), 0, 2); behaviour.bite_slider = clampf(float(v.get_slice(",", 1)), 0, 1),
 			func(_l): behaviour.bite_mode = get_setting("startingbitemode"); behaviour.bite_slider = get_setting("startingbiteslider"))
-	menu_button("sceneMenu", -330 - 21, 40, "◄", func(): _cycle(-1), 20, 20)
-	_label = menu_button("sceneMenu", -330, 40, mood_name, func(): pass, 100, 20)
-	menu_button("sceneMenu", -330 + 100 + 1, 40, "►", func(): _cycle(1), 20, 20)
 	ui = UiScript.new(self)
-	ui.build()
+	ui.add_menu_controls()
 	mood_name = g.her.currentMood
-	_update_label()
 	_store_dialogue_var()
-	on_event("mods_loaded", func(): ui.refresh())
 
 
 func _disable() -> void:
@@ -150,8 +142,6 @@ func _disable() -> void:
 		Moods.selectable_provider = Callable()
 	if behaviour != null:
 		behaviour.remove()
-	if ui != null:
-		ui.remove()
 	# back to the vanilla mood underneath
 	var vanilla: String = g.her.currentMood
 	mood_name = vanilla
@@ -193,13 +183,7 @@ func set_mood(m: String) -> void:
 		always_tongue_out = false
 	if m != Her.ANGRY_MOOD:
 		her.clenchTeeth = false   # direct: a new mood lets go of her teeth (an event)
-	_update_label()
 	Moods.set_extended(m)
-
-
-func _refresh_ui() -> void:
-	if ui != null:
-		ui.refresh()
 
 
 ## Frames she has been biting (bite behaviour comes with the mood behaviours).
@@ -237,19 +221,3 @@ func selectable() -> Array:
 		list.sort()
 	return list
 
-
-func _cycle(dir: int) -> void:
-	var list := selectable()
-	if list.is_empty():
-		return
-	var i := list.find(mood_name)
-	if get_setting("alphabetizemoods"):
-		i = posmod(i + dir, list.size()) if i != -1 else 0
-	else:
-		i = clampi(i + dir, 0, list.size() - 1) if i != -1 else 0
-	g.her.setMood(list[i])
-
-
-func _update_label() -> void:
-	if _label != null:
-		_label.set_text(mood_name)

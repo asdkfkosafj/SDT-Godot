@@ -107,7 +107,7 @@ static func _vanilla_row() -> Control:
 	var van := HBoxContainer.new()
 	var vl := Label.new()
 	vl.text = "Vanilla mode"
-	vl.tooltip_text = "Switches every extension off and brings back the original menu: the game plays exactly like the original. Switch it off again in the original menu's Options tab."
+	vl.tooltip_text = "Switches every extension off: the game plays like the original."
 	vl.mouse_filter = Control.MOUSE_FILTER_PASS
 	vl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	van.add_child(vl)

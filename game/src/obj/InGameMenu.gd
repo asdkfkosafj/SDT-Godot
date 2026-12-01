@@ -782,7 +782,7 @@ func menuClicked(param1 = null):
 
 
 func toggleMenu(param1 = false, param2 = 1):
-	if SDTMenu.active():   # port addition: the new menu (SDTMenu) replaces this one unless Classic / Vanilla
+	if SDTMenu.active():   # port addition: the new menu (SDTMenu) replaces this one (never shown)
 		SDTMenu.instance.toggle_tab(param2)
 		return
 	if param2 == currentTab:

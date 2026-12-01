@@ -5,7 +5,7 @@ extends RefCounted
 ## game code stays as it is; a call from the panel passes that veto (other extensions' vetoes still apply).
 ## The rows come from ENTRIES: a new behaviour is one more entry.
 ##
-## Only while Developer mode is on (and not in Vanilla mode or with the classic menu): an observer on every hook
+## Only while Developer mode is on (and not in Vanilla mode): an observer on every hook
 ## point of the table notes each call and whether something vetoed it (Hooks.Call.cancelled_by), for the row's
 ## status, also while the panel is closed. Automation switched off is kept for the session; with "Remember" on (Panel
 ## tab) it is also kept in port.cfg and comes back at the next start. Developer mode off removes every veto and
@@ -139,7 +139,7 @@ static func call_now(hook: StringName, fn: Callable) -> void:
 	_allow.erase(hook)
 
 
-## Developer mode came on or went off (or Vanilla mode / the classic menu changed): add or remove the vetoes and
+## Developer mode came on or went off (or Vanilla mode changed): add or remove the vetoes and
 ## observers.
 static func sync(enabled: bool) -> void:
 	if enabled and not _loaded:

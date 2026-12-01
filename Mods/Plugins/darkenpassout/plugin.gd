@@ -1,13 +1,11 @@
 extends SDTExtension
 ## Port of sby's darkenpassoutV1 Loader mod: dark rings close in and the screen darkens as she starts to pass out.
-## A button next to the breath option of the classic menu's Options switches it on (green) and off; Behaviour >
-## Darkening has the switch and the settings.
+## Behaviour > Darkening has the switch and the settings.
 
 var on := true
 var _blackover: FlashSprite
 var _flash: ScreenEffects
 var _target := 0.0
-var _button: ExtButton
 
 
 func _init() -> void:
@@ -51,9 +49,8 @@ func _enable() -> void:
 	c.addChildAt(_flash, c.getChildIndex(g.screenEffects))
 	_flash.whiteout.alpha = get_setting("darkringalpha")
 	_match_screen()
-	_button = menu_button("optionsMenu", 90, -38, "☀", func(): _set_on(not on))
 	menu_control("behaviour", "Darkening", MenuSchema.toggle("Darken pass out", "Dark rings close in and the whole "
-		+ "screen darkens as she runs out of air (this character; also the ☀ button in the classic menu's Options).",
+		+ "screen darkens as she runs out of air (this character).",
 		func(): return on, _set_on))
 	for k in ["fadetarget", "fadepassouttarget", "darkringalpha", "darkringpulsealpha"]:
 		menu_control("behaviour", "Darkening", MenuSchema.setting_control(self, k, {"wide": true}))
@@ -84,7 +81,6 @@ func _tick() -> void:
 	_match_screen()
 	var her = g.her
 	if on:
-		_button.set_color(0x00FF00)
 		var perc: float = her.passOutFactor / her.passOutMax * 100.0
 		perc = perc * 2.0 if perc < 25.0 else perc * 2.0 / 3.0 + 100.0 / 3.0
 		_flash.showWhiteout(perc)
@@ -97,7 +93,6 @@ func _tick() -> void:
 				_flash.showPulse()
 				_flash.stopPulse()
 	else:
-		_button.set_color(0xFFFFFF)
 		_target = 0.0
 		_flash.whiteFlash.alpha = 0
 		_flash.showWhiteout(1)

@@ -85,7 +85,6 @@ static var _late_ticks: Array = []   # [extension, Callable], after it
 static var _perf_tags: Array = []    # [extension, Callable() -> String] (SDTExtension.perf_tag)
 static var _installed := false
 static var _events: Dictionary = {}   # event name -> [[extension, Callable]]
-static var _widgets: Array = []      # [extension, FlashDisplayObject]
 static var _da_addons: Array = []    # [extension, Callable(da)]: additions to DialogueActions (on_dialogueactions)
 static var _compiled: Dictionary = {}   # plugin script path -> GDScript (compile_script)
 
@@ -224,10 +223,6 @@ static func _disable(ext: SDTExtension) -> void:
 	var da: SDTExtension = by_id.get("dialogueactions")
 	if da != null and da != ext and da.enabled:
 		da.remove_owner(ext.id)
-	for w in _widgets.filter(func(x): return x[0] == ext):
-		if is_instance_valid(w[1]) and w[1]._flash_parent != null:
-			w[1]._flash_parent.removeChild(w[1])
-	_widgets = _widgets.filter(func(x): return x[0] != ext)
 	Hotkeys.remove_owner(ext.id)
 	for name in _events:
 		_events[name] = _events[name].filter(func(e): return e[0] != ext)
@@ -253,7 +248,6 @@ static func shutdown() -> void:
 	_perf_tags.clear()
 	_events.clear()
 	Hotkeys.clear()
-	_widgets.clear()
 	Hooks._hooks.clear()
 	CharCode._fields.clear()
 	CharCode._order.clear()
@@ -408,9 +402,6 @@ static func _add_da_addon(ext: SDTExtension, setup: Callable) -> void:
 static func da_addons() -> Array:
 	return _da_addons.filter(func(x): return x[0].enabled)
 
-
-static func _add_widget(ext: SDTExtension, w: FlashDisplayObject) -> void:
-	_widgets.append([ext, w])
 
 
 ## Calls every listener of event `name` (see EVENTS) with `args`.

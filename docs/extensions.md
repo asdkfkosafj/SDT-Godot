@@ -11,8 +11,8 @@ The game code in `game/src` is a 1:1 port of the original ActionScript. Features
 Both use the same API (`SDTExtension`). One switch, **Vanilla mode** (`--vanilla` on the command line), turns every
 extension off and gives the original game.
 
-Status: hooks, the extension base class, tick callbacks, events, settings, character code fields, classic menu
-buttons, controls in the new menu (with generated settings pages and the list of extensions), hotkeys, dialogue
+Status: hooks, the extension base class, tick callbacks, events, settings, character code fields, controls in the
+menu (with generated settings pages and the list of extensions), hotkeys, dialogue
 triggers / variables and plugin loading exist.
 
 Built in, each a reimplementation of the Loader mod of that name (id in brackets), written from its documentation
@@ -61,10 +61,6 @@ func _passed_out(call: Hooks.Call) -> void:
 | `charcode_field(key, get, set, reset, after_mods)` | A field in the character code, see below. |
 | `on_dialogueactions(setup)` | Dialogue triggers and variables, see [Dialogue triggers](#dialogue-triggers). |
 | `menu_control(section, group, spec)` | A control in the new in-game menu: `section` is `"her"`, `"clothes"`, `"him"`, `"scene"`, `"positions"` (shown while the positions extension is on; the game runs while it is open), `"behaviour"`, `"effects"`, `"dialogue"`, `"mods"` or `"settings"` (or `"dev_tools"`, `"dev_info"`, `"dev_panel"`: the developer panel, shown only in Developer mode); `group` an existing group of it (e.g. `"Face"`) or a new one. `spec` is a control spec (`MenuWidgets`: `type` toggle / choice / slider / actions / ..., `label`, `tip`, `get` / `set`, optional `visible()` / `enabled()`, `wide`, `after` = the label of the row to follow instead of the group's end); `MenuSchema.choice(...)` and friends build them. Tagged with the extension's name in the menu; removed when the extension is disabled. Settings declared with `setting()` get a page of their own automatically. |
-| `menu_button(menu, x, y, text, on_click)` | A small button in a game menu (`"optionsMenu"`, `"sceneMenu"`, ...), styled like the Loader's mod buttons; `set_color(0x00FF00)` shows a state. |
-| `menu_slider(menu, x, y, w, h, value, on_change)` | A slider (ExtSlider, value 0..1) in a game menu. |
-| `menu_label(menu, x, y, w, text)` | A text label in a game menu. |
-| `menu_add(menu, obj, x, y)` | Any display object (an ExtList, ...) in a game menu; removed when the extension is disabled. |
 | `on_key(keycode, fn, label, id = "")` | `fn()` when a key is pressed during play (Flash key codes; not while typing). It is a rebindable action in Settings › Hotkeys: `keycode` is the default (`\| Hotkeys.SHIFT / CTRL / ALT` for a combination, 0 for none), `label` names it there, `id` (default: the label) keeps the player's key when the label changes. Keys several actions share are marked there; all of them run. |
 
 Objects drawn as an offscreen group (Flash blend mode "layer", filters; him, for one) can be drawn again elsewhere:

@@ -584,11 +584,6 @@ static func _settings() -> Dictionary:
 				func(on: bool):
 					PortSettings.set_value("menu", "pause", on)
 					SDTMenu.instance.pause_setting_changed()),
-			toggle("Classic menu", "Use the original game's menu instead of this one (switch back in its Options tab).",
-				func(): return SDTMenu.classic(),
-				func(on: bool):
-					PortSettings.set_value("menu", "classic", on)
-					SDTMenu.instance.apply_mode()),
 			toggle("Developer mode", "A second panel with tools for testing and debugging, on the side opposite the menu. Its DEBUG tab shows when the mouse comes close to that edge.",
 				SDTMenu.dev_mode_enabled, SDTMenu.set_dev_mode, {"keywords": "debug developer tools"}),
 		]},

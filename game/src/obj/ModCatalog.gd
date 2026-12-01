@@ -460,7 +460,6 @@ static func _same_path(a: String, b: String) -> bool:
 func remove_entry(e: Dictionary) -> void:
 	_pending.erase(_pending_key(e))
 	_kill_from(e["path"], [])
-	g.inGameMenu.charStoring.populateMods()
 
 
 ## Adds a mod's items to the pickers they belong to (only_key: just to that extension list).
@@ -1058,7 +1057,6 @@ func _apply_now(e: Dictionary, bytes := PackedByteArray(), full := "") -> void:
 	pkg.modRoot = root
 	pkg.modItems = mods.duplicate()
 	cel.updateInstancedModElements()
-	g.inGameMenu.charStoring.populateMods()
 
 
 ## Frees what an entry's items take the place of, as the hair and clothes pickers do before they put a mod on: her

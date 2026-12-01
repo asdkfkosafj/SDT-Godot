@@ -2,7 +2,7 @@ extends SDTExtension
 ## Built-in reimplementation of the Loader mod charcodefilesaving (sby, V2): her character code saved to / loaded from
 ## a text file ("Code.txt"), and the whole character list exported to / imported from a text backup
 ## ("SDTTextBackup.txt", the mod's format: names, codes, thumbnails as hex, dialogues), in Mods > Character code /
-## Character list and as the mod's buttons in the classic Modding tab. Written from its source. Port fixes: an
+## Character list. Written from its source. Port fixes: an
 ## imported dialogue keeps its line breaks (the mod joined its lines), and Windows line endings are read (the mod's
 ## replace() calls threw their result away).
 
@@ -35,11 +35,6 @@ func _enable() -> void:
 	menu_control("mods", "Character list", MenuSchema.actions("", "", [
 		["Save as text…", save_text, "All stored characters (codes, thumbnails, dialogues) in one text file."],
 		["Load text…", load_text, "Adds the characters of such a text file (or replaces the list, see above)."]]))
-	# the mod's buttons in the classic Modding tab
-	menu_button("moddingMenu", -150, -18, "Save Code", save_code, 62, 16)
-	menu_button("moddingMenu", -84, -18, "Load Code", load_code, 62, 16)
-	menu_button("moddingMenu", 28, 40, "Save Text", save_text, 62, 16)
-	menu_button("moddingMenu", 94, 40, "Load Text", load_text, 62, 16)
 
 
 func save_code() -> void:

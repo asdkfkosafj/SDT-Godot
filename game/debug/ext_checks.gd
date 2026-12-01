@@ -1961,14 +1961,14 @@ func _plugin_checks() -> void:
 	dt.keyPressed(e)
 	g.inTextField = false
 	_check("plugin hotkey (not while typing)", ex.key_presses == 1, str(ex.key_presses))
-	_check("plugin menu button", ex.button != null and ex.button._flash_parent == g.inGameMenu.optionsMenu)
+	var has_control := func(): return SDTMenu._ext_controls.any(func(s): return s.get("owner", "") == "example")
+	_check("plugin menu control", has_control.call())
 	g.her.passOut()
 	_check("Her.passOut hook", ex.passouts == 1)
-	var b: ExtButton = ex.button
 	Extensions.set_enabled("example", false)
 	g.her.passOut()
 	dt.keyPressed(e)
-	_check("disabled plugin: button, hook and key removed", b._flash_parent == null and ex.passouts == 1 and ex.key_presses == 1)
+	_check("disabled plugin: control, hook and key removed", not has_control.call() and ex.passouts == 1 and ex.key_presses == 1)
 
 
 func _mood_checks() -> void:

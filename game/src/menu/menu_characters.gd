@@ -2,7 +2,7 @@ class_name MenuCharacters
 extends RefCounted
 ## Port addition (not in the original game): the character list of the new menu (SDTMenu), read from the classic
 ## character menu (CharacterMenu: the game's characters, then stored ones, in the player's order) and selected
-## through it, so C / X, stored characters and the classic menu keep working the same way.
+## through it, so C / X and stored characters keep working the same way.
 
 
 const FIRST_CHARACTER := 0   # the game's first character stays when the others are hidden
@@ -44,9 +44,9 @@ static func load_costume(i: int) -> void:
 	g.inGameMenu.onlyLoadCostume = false
 
 
-## Whether the game's own characters are hidden (Characters panel). The new menu only: the classic list shows them all.
+## Whether the game's own characters are hidden (Characters panel).
 static func hiding() -> bool:
-	return SDTMenu.active() and bool(PortSettings.get_value("characters", "hide_defaults", false))
+	return bool(PortSettings.get_value("characters", "hide_defaults", false))
 
 
 static func set_hiding(on: bool) -> void:

@@ -242,9 +242,9 @@ func _keep_layer() -> void:
 
 # ---------------------------------------------------------------- the mouse in pin mode
 
-## A press in pin mode (capture: before anything below the stage sees it): pins it, unless it is on the classic menu.
+## A press in pin mode (capture: before anything below the stage sees it): pins it.
 func _down(e: FlashEvent) -> void:
-	if not aiming or _on_menu(e.target):
+	if not aiming:
 		return
 	e.stopImmediatePropagation()
 	_eat_up = true
@@ -287,11 +287,3 @@ func _right_stage(e: FlashEvent) -> void:
 	if aiming and e.target == Flash.stage:
 		stop_aim()
 
-
-func _on_menu(t) -> bool:
-	var m = g.inGameMenu
-	while t != null:
-		if t == m:
-			return true
-		t = t.parent if t is FlashDisplayObject else null
-	return false

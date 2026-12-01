@@ -13,7 +13,7 @@ func _left() -> bool:
 
 
 func _enabled() -> bool:
-	return SDTMenu.active() and SDTMenu.dev_mode_enabled()
+	return SDTMenu.active() and not Extensions.vanilla_mode and SDTMenu.dev_mode_enabled()
 
 
 func _make_sections() -> Array:
@@ -48,7 +48,7 @@ func _default_help() -> String:
 	return DEV_HELP
 
 
-## Developer mode, Vanilla mode or the classic menu changed: hide the tab (and close) when it is off; the behaviour
+## Developer mode or Vanilla mode changed: hide the tab (and close) when it is off; the behaviour
 ## tabs' vetoes and observers, their hand settings and the event log (Tools > Log) only exist while it is on.
 func apply_mode() -> void:
 	DevBehaviour.sync(_enabled())
@@ -70,6 +70,6 @@ func _show_help(spec) -> void:
 	super(spec)
 
 
-## The classic menu's hotkeys and Options button belong to the menu.
+## The game's menu hotkeys belong to the menu.
 func toggle_tab(_tab_index: int) -> void:
 	pass

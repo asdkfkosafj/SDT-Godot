@@ -1,6 +1,6 @@
 extends RefCounted
 ## Checks of the new in-game menu (src/menu): every section builds, the controls change the game through the classic
-## menu's handlers (and the classic menu shows the same), settings (side, pause, classic menu), extension settings
+## menu's handlers (and the hidden classic menu shows the same), settings (side, pause), extension settings
 ## pages and controls added by extensions, the dialogue editor, the hotkey editor. Run by tools/regress.sh (main.gd
 ## --driver); prints "MENU CHECKS: n passed, m failed" and quits.
 
@@ -345,26 +345,17 @@ func _settings_checks() -> void:
 	pause["set"].call(true)
 	_check("pause on pauses", g.gamePaused)
 
-	var classic := _spec("settings", "Classic menu")
-	classic["set"].call(true)
-	_check("classic menu: new menu off", not SDTMenu.active() and not menu.is_open and g.inGameMenu.visible)
+	_check("no Classic menu setting", _spec("settings", "Classic menu").is_empty())
+	menu.close_menu()
 	g.inGameMenu.toggleMenu(true, 4)
-	_check("classic menu opens with O", g.inGameMenu.menuOpen and not menu.is_open)
-	menu.classic_button.dispatchEvent(FlashEvent.mouse(FlashEvent.CLICK))
-	_check("classic menu's New menu button", SDTMenu.active() and menu.is_open and not g.inGameMenu.visible
-		and not g.inGameMenu.menuOpen and not SDTMenu.classic(), "%s %s %s %s %s" % [SDTMenu.active(), menu.is_open,
-		g.inGameMenu.visible, g.inGameMenu.menuOpen, SDTMenu.classic()])
-	classic["set"].call(true)
-	g.inGameMenu.closeMenu()
-	classic["set"].call(false)
-	_check("back to the new menu", SDTMenu.active() and not g.inGameMenu.visible)
-
+	_check("the game's O key opens the menu, not the classic one", menu.is_open and menu.section == "settings"
+		and not g.inGameMenu.menuOpen and not g.inGameMenu.visible)
 	Extensions.set_vanilla_mode(true)
 	menu.apply_mode()
-	_check("Vanilla mode uses the classic menu", not SDTMenu.active() and g.inGameMenu.visible)
+	_check("Vanilla mode keeps the menu", SDTMenu.active() and menu.is_open and not g.inGameMenu.visible)
 	Extensions.set_vanilla_mode(false)
 	menu.apply_mode()
-	_check("leaving Vanilla mode brings it back", SDTMenu.active())
+	_check("leaving Vanilla mode", SDTMenu.active() and not g.inGameMenu.visible)
 
 
 ## Developer mode: off by default and never built then; a collapsed panel with the menu's layout on the other side;
@@ -634,17 +625,17 @@ func _extension_checks() -> void:
 	menu.build_now()
 	_check("moremoods settings page", menu._rows.size() > 20 and menu._heading.text != "", str(menu._rows.size()))
 	var mm: SDTExtension = Extensions.get_extension("moremoods")
-	var spec := MenuSchema.setting_control(mm, "closemenuonselect")
-	var before: bool = mm.get_setting("closemenuonselect")
+	var spec := MenuSchema.setting_control(mm, "alphabetizemoods")
+	var before: bool = mm.get_setting("alphabetizemoods")
 	spec["set"].call(not before)
-	_check("setting toggle changes the setting", mm.get_setting("closemenuonselect") == (not before))
+	_check("setting toggle changes the setting", mm.get_setting("alphabetizemoods") == (not before))
 	spec["set"].call(before)
 	var sl := MenuSchema.setting_control(mm, "biteoccurancedivisor")
 	sl["set"].call(500.0)
 	_check("setting slider", is_equal_approx(float(mm.get_setting("biteoccurancedivisor")), 500.0))
 	sl["set"].call(float(mm._settings["biteoccurancedivisor"]["default"]))
 
-	# moremoods' modes in Her > Face and Behaviour > Biting (the classic menu's u / eyelid / bite buttons)
+	# moremoods' modes in Her > Face and Behaviour > Biting
 	var roll := _spec("her", "Eye roll")
 	_check("eye roll control in Her", roll.get("group", "") == "Face" and roll.get("owner", "") == "moremoods")
 	var roll_before: int = mm.face.eyeroll_mode

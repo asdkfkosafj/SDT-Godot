@@ -4,10 +4,9 @@ extends CanvasLayer
 ## a list of sections, search, labelled controls and a help line for whatever the mouse is over; a MENU tab on the
 ## screen edge (shown when the mouse comes close) opens it.
 ##
-## It does not duplicate game logic: the controls (MenuSchema) call the classic menu's handlers (InGameMenu), which
-## stays the controller and is only hidden. The classic menu comes back with Settings > Menu > Classic menu, and
-## always in Vanilla mode. Extensions add controls with SDTExtension.menu_control() / menu_setting(); each
-## extension's settings also get a generated page (Mods > Extensions > Settings).
+## It does not duplicate game logic (yet): the controls (MenuSchema) call the classic menu's handlers (InGameMenu),
+## which stays the controller and is never shown. Extensions add controls with SDTExtension.menu_control() /
+## menu_setting(); each extension's settings also get a generated page (Mods > Extensions > Settings).
 
 const WIDTH := 290.0
 const NAV_W := 64.0
@@ -48,7 +47,6 @@ var _frame := 0
 const REFRESH_SECONDS := 0.1
 var _refresh_t := 0.0
 var _paused_by_menu := false
-var classic_button   # the classic menu's "New menu" button
 
 
 # ---------------------------------------------------------------- setup
@@ -62,12 +60,11 @@ static func start() -> void:
 	Flash.add_child(instance)
 	Flash.mouse_blocker = instance.blocks_mouse
 	Flash.perf_state = SDTMenu.perf_tags
-	instance._add_classic_button()
 	instance.apply_mode()
 
 
 ## What shows besides the game, for the log's PERF and HITCH lines (Flash.perf_state): the open menu page
-## ("menu:her", "menu:search"), the developer panel, the other panels, the classic menu, "paused", and the
+## ("menu:her", "menu:search"), the developer panel, the other panels, "paused", and the
 ## extensions' tags (SDTExtension.perf_tag, e.g. "x-ray").
 static func perf_tags() -> PackedStringArray:
 	var tags := PackedStringArray()
@@ -81,46 +78,12 @@ static func perf_tags() -> PackedStringArray:
 		tags.append("hotkeys")
 	if DialogueEditorPanel.instance != null and DialogueEditorPanel.instance.is_open:
 		tags.append("dialogue editor")
-	if g.inGameMenu != null and g.inGameMenu.menuOpen:
-		tags.append("classic menu")
 	if g.gamePaused:
 		tags.append("paused")
 	Extensions.add_perf_tags(tags)
 	return tags
 
 
-## The classic menu's way back: a "New menu" button in its Options tab, under Mirrored (a copy of the Clear All
-## button). It turns Classic menu and Vanilla mode off and opens the new menu.
-func _add_classic_button() -> void:
-	var om = g.inGameMenu.optionsMenu
-	var src = om.mbClearAll
-	var b = Flash.create_char(src._library, src._char_id)
-	om.addChild(b)
-	classic_button = b
-	var cb: Rect2 = om.cbMirrored.getBounds(om)
-	var bb: Rect2 = b.getBounds(b)
-	b.x = cb.position.x - bb.position.x
-	b.y = cb.end.y + 8 - bb.position.y
-	var label = b.labelContainer.buttonLabel
-	label.wordWrap = false
-	label.text = "New menu"
-	# the button is made wider for the longer label (the label is scaled back, so the text keeps its size)
-	var k := 1.6
-	var center: float = b.getBounds(b).get_center().x
-	b.scaleX = k
-	b.labelContainer.scaleX = 1.0 / k
-	b.labelContainer.x = center - label.textWidth / 2.0 / k - label.x / k - 2.0 / k
-	b.x += cb.position.x - b.getBounds(om).position.x
-	b.addEventListener(FlashEvent.CLICK, func(_e = null):
-		g.inGameMenu.closeMenu()
-		PortSettings.set_value("menu", "classic", false)
-		if Extensions.vanilla_mode:
-			Extensions.set_vanilla_mode(false)
-		apply_mode()
-		open_menu("settings"))
-
-
-## Whether the new menu replaces the classic one right now.
 ## See-through (the menualphatoggle extension): the panel's background at `bg_alpha`; the section buttons and the
 ## help line get boxes of their own, so they stay readable over the game.
 func set_see_through(on: bool, bg_alpha := 0.25) -> void:
@@ -137,12 +100,9 @@ func set_see_through(on: bool, bg_alpha := 0.25) -> void:
 		_help.remove_theme_stylebox_override("normal")
 
 
+## Whether the menu is there (from the end of DT.initGame on).
 static func active() -> bool:
-	return instance != null and not Extensions.vanilla_mode and not classic()
-
-
-static func classic() -> bool:
-	return bool(PortSettings.get_value("menu", "classic", false))
+	return instance != null
 
 
 ## Developer mode (Settings > Menu), off by default. Its panel (DevMenu) opens on the side opposite the menu.
@@ -155,9 +115,9 @@ static func set_dev_mode(on: bool) -> void:
 	_sync_dev()
 
 
-## Makes the developer panel the first time it is needed (never in Vanilla mode or with the classic menu).
+## Makes the developer panel the first time it is needed (never in Vanilla mode).
 static func _sync_dev() -> void:
-	if dev == null and instance != null and active() and dev_mode_enabled():
+	if dev == null and instance != null and not Extensions.vanilla_mode and dev_mode_enabled():
 		dev = DevMenu.new()
 		dev.name = "DevMenu"
 		Flash.add_child(dev)
@@ -251,7 +211,7 @@ func _ready() -> void:
 	layer = 50
 
 
-## The UI is built the first time the new menu is used (in Vanilla mode or with the classic menu it never is).
+## Builds the UI (once, at the start).
 func _ensure_built() -> void:
 	if _root != null:
 		return
@@ -466,22 +426,12 @@ func _place_tab() -> void:
 		_tab.offset_right = w - shown
 
 
-## Shows the new or the classic menu, as the settings say (after Vanilla mode or Classic menu changed).
+## Builds the menu and hides the classic one for good (at the start); again after Vanilla mode changed (the
+## developer panel goes or comes back).
 func apply_mode() -> void:
-	var on := active()
-	if on:
-		_ensure_built()
+	_ensure_built()
 	if g.inGameMenu != null:
-		if on and g.inGameMenu.menuOpen:
-			g.inGameMenu.closeMenu()
-			g.inGameMenu.finishSlideout()   # it is hidden: no need to watch it slide away
-		g.inGameMenu.visible = not on
-	if _root == null:
-		return
-	if not on:
-		if is_open:
-			close_menu()
-		_tab.visible = false
+		g.inGameMenu.visible = false
 	_layout()
 	_sync_dev()
 
@@ -522,7 +472,7 @@ func close_menu() -> void:
 	open_popups = 0
 
 
-## The classic menu's hotkeys and Options button (InGameMenu.toggleMenu / openMenu) land here.
+## The game's menu hotkeys (InGameMenu.toggleMenu / openMenu) land here.
 func toggle_tab(tab: int) -> void:
 	var sec: String = TAB_SECTIONS.get(tab, section)
 	if is_open and sec == section and query == "":

@@ -169,55 +169,6 @@ func on_dialogueactions(setup: Callable) -> void:
 	Extensions._add_da_addon(self, setup)
 
 
-## Adds a small button (ExtButton) to a game menu at (x, y): `menu` is the name of an InGameMenu member such as
-## "optionsMenu", "sceneMenu", "costumeMenu". `on_click()` runs when it is clicked. Removed when disabled.
-func menu_button(menu: String, x: float, y: float, text: String, on_click: Callable, w := 16.0, h := 16.0) -> ExtButton:
-	var parent = g.inGameMenu.get(menu) if g.inGameMenu != null else null
-	if not parent is FlashSprite:
-		push_error("extension %s: no menu '%s'" % [id, menu])
-		return null
-	var b := ExtButton.new(w, h, text)
-	b.x = x
-	b.y = y
-	b.on_click = guarded(on_click)
-	parent.addChild(b)
-	Extensions._add_widget(self, b)
-	return b
-
-
-## Adds any display object (an ExtSlider, ExtList, text field, ...) to a game menu at (x, y); removed when the
-## extension is disabled. Returns the object, or null if there is no such menu.
-func menu_add(menu: String, obj: FlashDisplayObject, x: float, y: float) -> FlashDisplayObject:
-	var parent = g.inGameMenu.get(menu) if g.inGameMenu != null else null
-	if not parent is FlashSprite:
-		push_error("extension %s: no menu '%s'" % [id, menu])
-		return null
-	obj.x = x
-	obj.y = y
-	parent.addChild(obj)
-	Extensions._add_widget(self, obj)
-	return obj
-
-
-## A slider (ExtSlider) in a game menu; `on_change(value)` while it is dragged.
-func menu_slider(menu: String, x: float, y: float, w: float, h: float, value: float, on_change: Callable) -> ExtSlider:
-	var sl := ExtSlider.new(w, h)
-	sl.set_value(value)
-	sl.on_change = guarded(on_change)
-	return menu_add(menu, sl, x, y)
-
-
-## A text label in a game menu.
-func menu_label(menu: String, x: float, y: float, w: float, text: String, size := 11.0, align := "left") -> FlashTextField:
-	var t := FlashTextField.new()
-	t.mouseEnabled = false
-	t.selectable = false
-	t._box = Rect2(0, 0, w, size + 8)
-	t.setTextFormat({"size": size, "align": align, "color": 0x000000})
-	t.text = text
-	return menu_add(menu, t, x, y)
-
-
 ## Adds a control to the new in-game menu (SDTMenu): `spec` is a control spec (MenuWidgets: type, label, tip, get /
 ## set, ...), shown in `section` ("her", "behaviour", "effects", ...) under `group` (one of the section's groups, such
 ## as "Face", or a new group), at the group's end or, with "after": "<label>", after that row. Tagged with the

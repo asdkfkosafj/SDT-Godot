@@ -211,7 +211,7 @@ alpha=1.000
 _had_offsets=false
 blendMode=normal
 _mask_hidden=false
-_gxf_epoch=43801
+_gxf_epoch=43784
 mouseX=-55.102
 mouseY=-398.791
 _gclean=false
@@ -315,7 +315,7 @@ alpha=1.000
 _had_offsets=false
 blendMode=layer
 _mask_hidden=false
-_gxf_epoch=43801
+_gxf_epoch=43784
 mouseX=-650.937
 mouseY=-292.379
 _gclean=false
@@ -1018,7 +1018,7 @@ root1 [FlashStage#-1] pos=(0.0,0.0) sc=(1.00,1.00) rot=0.0
           buttonPlay [MenuPlay#2460] f=1/1 pos=(350.0,427.1) sc=(1.00,1.00) rot=0.0 filters=1 node=/root/Main/StageLayer/Presentation/GameFrame/Stage/@Node2D@15/@Node2D@18/@Node2D@470/@Node2D@485/group_buttonPlay
              [FlashShape#2459] pos=(-108.3,-32.0) sc=(1.00,1.00) rot=0.0
              [FlashShape#2457] pos=(-62.1,0.0) sc=(0.97,4.25) rot=0.0
-           [FlashMovieClip#2469] f=1/1 a=0.67 pos=(541.5,292.4) sc=(1.00,1.00) rot=0.0 blend=overlay filters=1 node=/root/Main/StageLayer/Presentation/GameFrame/Stage/@Node2D@15/@Node2D@18/@Node2D@470/@Node2D@485/@Node2D@2705
+           [FlashMovieClip#2469] f=1/1 a=0.67 pos=(541.5,292.4) sc=(1.00,1.00) rot=0.0 blend=overlay filters=1 node=/root/Main/StageLayer/Presentation/GameFrame/Stage/@Node2D@15/@Node2D@18/@Node2D@470/@Node2D@485/@Node2D@2741
              [FlashShape#2468] pos=(0.0,0.0) sc=(1.00,1.00) rot=0.0
            [FlashShape#2461] pos=(550.7,583.0) sc=(1.00,1.00) rot=0.0
            [FlashMovieClip#2466] f=30/30 pos=(350.0,212.0) sc=(1.00,1.00) rot=0.0 filters=1 node=/root/Main/StageLayer/Presentation/GameFrame/Stage/@Node2D@15/@Node2D@18/@Node2D@470/@Node2D@485/group_
@@ -1035,7 +1035,7 @@ root1 [FlashStage#-1] pos=(0.0,0.0) sc=(1.00,1.00) rot=0.0
         tfContainer [FlashMovieClip#42] f=1/1 pos=(349.1,-49.0) sc=(1.00,1.00) rot=0.0 filters=1 node=/root/Main/StageLayer/Presentation/GameFrame/Stage/@Node2D@15/@Node2D@18/@Node2D@491/group_tfContainer
           dialogueField [FlashTextField#40] pos=(-247.0,-24.0) sc=(1.00,1.00) rot=0.0
            [FlashShape#41] pos=(0.0,0.0) sc=(1.00,1.00) rot=0.0
-       [InGameMenu#2836] f=1/1 pos=(0.0,830.0) sc=(1.00,1.00) rot=0.0
+       [InGameMenu#2836] f=1/1 HIDDEN pos=(0.0,830.0) sc=(1.00,1.00) rot=0.0
         menuDrawerLip [FlashMovieClip#2477] f=1/1 pos=(0.0,-230.0) sc=(1.00,1.00) rot=0.0
            [FlashShape#2471] pos=(350.0,-16.0) sc=(43.75,1.78) rot=0.0
           arrow [FlashMovieClip#2476] f=1/19 'Hidden' pos=(350.0,-16.0) sc=(1.00,1.00) rot=0.0
@@ -2198,11 +2198,6 @@ root1 [FlashStage#-1] pos=(0.0,0.0) sc=(1.00,1.00) rot=0.0
           cbSweat [MenuCheckboxWide#2624] f=1/5 'On' pos=(-30.0,-51.0) sc=(1.00,1.00) rot=0.0
              [FlashShape#2496] pos=(0.0,0.0) sc=(1.00,1.00) rot=0.0
              [FlashShape#2471] pos=(62.0,0.0) sc=(8.75,1.00) rot=0.0
-           [MenuButtonHalf#2698] f=1/3 'Up' pos=(-278.7,55.5) sc=(1.60,1.00) rot=0.0
-             [FlashShape#2692] pos=(0.0,0.0) sc=(1.00,1.00) rot=0.0
-            labelContainer [FlashMovieClip#2694] f=1/1 pos=(-5.3,1.0) sc=(0.63,1.00) rot=0.0
-              buttonLabel [FlashTextField#2693] pos=(-29.0,-8.0) sc=(1.00,1.00) rot=0.0
-             [FlashShape#2695] pos=(0.0,0.0) sc=(1.00,1.00) rot=0.0
         helpMenu [FlashMovieClip#2777] f=1/1 HIDDEN pos=(350.0,-98.0) sc=(1.00,1.00) rot=0.0
            [FlashShape#2740] pos=(0.0,0.0) sc=(1.00,1.00) rot=0.0
            [FlashShape#2741] pos=(-328.0,-77.0) sc=(1.00,1.00) rot=0.0

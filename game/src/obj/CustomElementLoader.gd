@@ -118,7 +118,8 @@ func tryToLoadNextMod() -> void:
 		tryingToLoadMod += 1
 	else:
 		blockSwfCharData = false
-		g.inGameMenu.charStoring.populateMods()
+		# (port: no charStoring.populateMods(): the classic store panel is never shown, MenuCharacters fills it
+		# before it saves a character)
 		readingMods = false
 		onlyLoadingCostume = false
 		CharCode.mods_loaded()   # HOOK port extension
@@ -182,8 +183,7 @@ func loadNextModFile() -> void:
 		loadingMod += 1
 	else:
 		blockSwfCharData = false
-		g.inGameMenu.charStoring.populateMods()
-		readingMods = false
+		readingMods = false   # (port: no charStoring.populateMods(), see above)
 		CharCode.mods_loaded()   # HOOK port extension
 
 
