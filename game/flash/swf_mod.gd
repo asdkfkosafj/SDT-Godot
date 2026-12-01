@@ -194,6 +194,7 @@ static func stop_all() -> void:
 ## it writes library.json. The files are the same as when made one after another.
 static var save_threads: int = clampi(OS.get_processor_count() - 2, 1, 12)
 const SAVE_AHEAD := 24
+const WEBP_METHOD_SETTING := "rendering/textures/webp_compression/compression_method"
 static var _save_queue: Array = []   # [Callable, the conversion's Semaphore (posted when done)]
 static var _save_threads: Array = []
 static var _save_work := Semaphore.new()
@@ -213,6 +214,10 @@ static func _save_async(job: Callable, batch: Dictionary) -> void:
 	batch["n"] += 1
 	_save_queue.push_back([job, batch["done"]])
 	if _save_threads.size() < save_threads:
+		if _save_threads.is_empty():
+			# the fastest lossless WebP method: encoding takes less than half the time, the files are about 13 % larger.
+			# Set while the game runs only (the editor's import of the game's own textures keeps project.godot's value).
+			ProjectSettings.set_setting(WEBP_METHOD_SETTING, 0)
 		var t := Thread.new()
 		t.start(_save_main, Thread.PRIORITY_LOW)
 		_save_threads.append(t)
