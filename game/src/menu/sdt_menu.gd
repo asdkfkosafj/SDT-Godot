@@ -47,6 +47,9 @@ var _frame := 0
 const REFRESH_SECONDS := 0.1
 var _refresh_t := 0.0
 var _paused_by_menu := false
+var _return_to: Array = []   # [section, scroll position]: the page a sub-page (a list, settings) was opened from
+var _restore_scroll := -1    # go_back: the position the page goes back to (-1: none) ...
+var _restore_section := ""   # ... on this page
 
 
 # ---------------------------------------------------------------- setup
@@ -298,6 +301,7 @@ func _build() -> void:
 	_scroll = ScrollContainer.new()
 	_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_scroll.get_v_scroll_bar().changed.connect(_on_scroll_bar_changed)
 	body.add_child(_scroll)
 	var cv := VBoxContainer.new()
 	cv.add_theme_constant_override("separation", 6)
@@ -306,7 +310,7 @@ func _build() -> void:
 	_back = Button.new()
 	_back.text = "‹ Back"
 	_back.focus_mode = Control.FOCUS_NONE
-	_back.pressed.connect(func(): show_section(_find_section(section).get("parent", "mods")))   # the page it opened from
+	_back.pressed.connect(go_back)
 	top.add_child(_back)
 	_heading = Label.new()
 	_heading.add_theme_font_size_override("font_size", MenuTheme.TITLE - 1)
@@ -482,10 +486,34 @@ func toggle_tab(tab: int) -> void:
 
 
 func show_section(sec: String) -> void:
+	var into_sub: bool = _find_section(sec).get("hidden", false) and not _find_section(section).get("hidden", false)
+	if _root != null and query == "" and into_sub:
+		_return_to = [section, _scroll.scroll_vertical]   # Back comes back to here
 	section = sec
 	query = ""
 	_search.text = ""
 	_show()
+
+
+## Back on a sub-page (a list, an extension's settings): the page it was opened from, scrolled to where it was.
+func go_back() -> void:
+	var parent: String = _find_section(section).get("parent", "mods")
+	var ret := _return_to
+	_return_to = []
+	show_section(parent)
+	if ret.size() != 2 or ret[0] != parent:
+		return
+	# the page's height reaches the scroll bar only when the containers sort (at the end of the frame, the first time
+	# with a height that is still too small): the position is set each time the bar changes, for a moment
+	_restore_scroll = ret[1]
+	_restore_section = parent
+	_scroll.scroll_vertical = ret[1]
+	Flash.get_tree().create_timer(0.25).timeout.connect(func(): _restore_scroll = -1)
+
+
+func _on_scroll_bar_changed() -> void:
+	if _restore_scroll >= 0 and query == "" and section == _restore_section:
+		_scroll.scroll_vertical = _restore_scroll
 
 
 ## The pause setting changed (or the page): pause or resume now if the menu is open. A page with "live" (Positions:
