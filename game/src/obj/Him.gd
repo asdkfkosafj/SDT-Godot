@@ -532,10 +532,19 @@ func updateArm() -> void:
 
 func givePleasure(amount: float) -> void:
 	var p := amount * 0.01 if amount > 0 else -amount * 0.01
-	pleasure = minf(ejacPleasure + 6.0, pleasure + p)
+	pleasure = minf(pleasureMax(), pleasure + p)
 	buildUp += p
 	if Hooks.has(&"Him.givePleasure"):   # HOOK
 		Hooks.after(&"Him.givePleasure", self, [amount])
+
+
+## Port: the most pleasure he can have (the game's ejacPleasure + 6). Held below ejacPleasure by the value point, he
+## cannot cum: no pulse, no whiteout, no pre-cum wait (an extension denying him).
+func pleasureMax() -> float:
+	var m := ejacPleasure + 6.0
+	if Hooks.has_value(&"Him.pleasureMax"):   # HOOK value point: the most pleasure he can have (ejacPleasure + 6; below ejacPleasure he cannot cum)
+		m = Hooks.value(&"Him.pleasureMax", self, m)
+	return m
 
 
 func smearLipstick(p: float, movement: float) -> void:
@@ -616,6 +625,8 @@ func move(p: float, mx: float, my: float) -> void:
 	if Hooks.has_value(&"Him.penisAngle"):   # HOOK value point: his penis's angle (penisTilt: before the -10..25 limit)
 		penis.rotation_degrees = Hooks.value(&"Him.penisAngle", self, penis.rotation_degrees)
 	currentBody.move(p, mx, my)
+	if Hooks.has_value(&"Him.pleasureMax"):   # port: also caps what set his pleasure directly (triggers, extensions)
+		pleasure = minf(pleasure, pleasureMax())
 	if pleasure >= ejacPleasure:
 		if maxPleasureTimer >= 60:
 			ejaculate()

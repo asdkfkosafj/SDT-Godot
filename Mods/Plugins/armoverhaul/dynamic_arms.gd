@@ -128,6 +128,8 @@ func _hand() -> float:
 ## The mod's hand job auto mode: an arm on him (dynamic arms on) turns auto mode on, in the mood's style; a negative
 ## hand job holds him down. When no arm is on him any more, auto mode is back to what it was.
 func hand_job_tick() -> void:
+	if g.automaticControl.has_driver():   # another extension drives the auto mode: it decides
+		return
 	var her: Her = g.her
 	var on_him: bool = x._left_name() == "Hand Job" or x._right_name() == "Hand Job"
 	var use: bool = mode != 0 and V["handJobUseAuto"] == 1

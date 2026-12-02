@@ -152,6 +152,7 @@ func step(_frame: int) -> void:
 				_tongueguard_checks()
 				_loadershortcuts_checks()
 				_pulloff_checks()
+				_scene_driver_checks()
 				_disable_checks()
 				_plugin_checks()
 				_guard_start()
@@ -2114,8 +2115,162 @@ func _disable_checks() -> void:
 	_check("no ticks while disabled", _ext.ticks == t)
 	Extensions.set_vanilla_mode(false)
 	_check("leaving vanilla mode re-enables", _ext.enabled and Hooks.has(&"Probe.calc"))
+	var ac = g.automaticControl
+	var mode0: Callable = ac.currentMode
+	_ext.drive_auto(func(): return Vector2.ZERO)
 	Extensions.set_enabled("test", false)
 	_check("disable", not _ext.enabled and not Hooks.has(&"Probe.calc"))
+	_check("disable hands the auto mode back", not ac.has_driver())
+	ac.currentMode = mode0
 	_check("disable removes the extension's value modifiers", not Hooks.has_value(&"T.ext"))
 	Extensions.remove("test")
 	_listener_obj.free()
+
+
+## Core additions for extensions that run the scene (e.g. a language-model plugin): the auto mode's driver slot, the
+## cap on his pleasure, the scene press gate, mouse blockers, the game's word actions by name, the list of triggers,
+## the line gate and muffled lines.
+func _scene_driver_checks() -> void:
+	var ac = g.automaticControl
+	var saved := [g.autoModeOn, g.handsOff, ac.currentMode, ac.lastMode, ac.lastPos, ac.transitioning, ac.nextModeTimer,
+		ac.modeRatio, ac.t]
+	g.handsOff = true   # (getPos: not her release handling)
+	ac._raw_pos = Vector2(0.2, 0.0)
+	var target := Vector2(1.0, 0.1)
+	var drives := [0]
+	var fn := func(): drives[0] += 1; return target
+	_check("driver set", _ext.drive_auto(fn) and ac.has_driver() and ac.driver_owner == "test")
+	_check("another extension cannot take the driver", not ac.set_driver(func(): return Vector2.ZERO, "other")
+		and ac.driver_owner == "test")
+	ac.clear_driver("other")
+	_check("another extension's clear leaves the driver", ac.has_driver())
+	var p1: Vector2 = ac.getPos()
+	_check("driver fades in from where she was", p1.is_equal_approx(Vector2(0.2, 0.0).lerp(target, 0.05)), str(p1))
+	for i in 19:
+		ac.getPos()
+	_check("driver fully in after 20 ticks", ac.lastPos.is_equal_approx(target) and drives[0] == 20, str(ac.lastPos))
+	g.autoModeOn = true
+	ac.ejaculate()
+	ac.dialogueStarting()
+	g.autoModeOn = false
+	ac.startAuto(ac.lastPos)
+	_check("startAuto, ejaculate and dialogueStarting keep the driver", ac.has_driver() and ac._driver_fade == 0.0
+		and ac._driver_from.is_equal_approx(target))
+	ac._driver_fade = 1.0
+	var mode_fn: Callable = ac.mode("shallowSlow")
+	_check("mode() by name", mode_fn.is_valid() and mode_fn.get_method() == &"shallowSlow")
+	g.autoModeOn = true
+	_ext.stop_driving()
+	var from: Vector2 = ac.lastMode.call() if ac.transitioning else ac.currentMode.call()
+	_check("stop_driving: the game's modes take over from where the driver left her",
+		not ac.has_driver() and ac.transitioning and from.is_equal_approx(target), "%s %s" % [ac.transitioning, from])
+	g.autoModeOn = false
+	g.handsOff = true   # (the game's next mode may have changed it)
+	_ext.drive_auto(func(): return "no position")
+	ac.getPos()
+	_check("a driver giving no position hands back", not ac.has_driver())
+	var gone := RefCounted.new()
+	_ext.drive_auto(Callable(gone, &"get_reference_count"))
+	gone = null
+	ac.getPos()
+	_check("a driver whose object went hands back", not ac.has_driver())
+	g.autoModeOn = saved[0]
+	g.handsOff = saved[1]
+	ac.currentMode = saved[2]
+	ac.lastMode = saved[3]
+	ac.lastPos = saved[4]
+	ac.transitioning = saved[5]
+	ac.nextModeTimer = saved[6]
+	ac.modeRatio = saved[7]
+	ac.t = saved[8]
+	# his pleasure cap
+	var him = g.him
+	var pl: float = him.pleasure
+	_check("pleasure cap: the game's by default", is_equal_approx(him.pleasureMax(), him.ejacPleasure + 6.0))
+	var mid := _ext.modify(&"Him.pleasureMax", {"op": "set", "value": him.ejacPleasure - 10.0})
+	him.givePleasure(100000.0)
+	_check("pleasure cap held below the edge: no more pleasure than that",
+		is_equal_approx(him.pleasure, him.ejacPleasure - 10.0), str(him.pleasure))
+	Hooks.remove_modifier(mid)
+	_check("pleasure cap lifted", is_equal_approx(him.pleasureMax(), him.ejacPleasure + 6.0))
+	him.pleasure = pl
+	# the scene press gate
+	var kids: Array = Flash.stage._children
+	var dt: DT = kids[0] if not kids.is_empty() and kids[0] is DT else null
+	if dt != null:
+		var presses := [0]
+		var stop_press := func(c): presses[0] += 1; c.cancel()
+		_ext.hook_before(&"DT.mousePressed", stop_press)
+		var released_before: bool = g.her.released
+		dt.mousePressed(FlashEvent.new("mouseDown"))
+		_check("a stopped press is marked", dt._press_stopped and presses[0] == 1)
+		dt.mouseReleased(FlashEvent.new("mouseUp"))
+		_check("its release does nothing in the scene, the next press is free", not dt._press_stopped
+			and g.her.released == released_before)
+		Hooks.remove(&"DT.mousePressed", stop_press)
+	else:
+		_check("press gate: DT found", false)
+	# mouse blockers
+	var menu = SDTMenu.instance
+	if menu != null:
+		var base: bool = menu.blocks_mouse()
+		SDTMenu.add_mouse_blocker(func(): return true, "test")
+		_check("a mouse blocker keeps the mouse from the scene", menu.blocks_mouse())
+		SDTMenu.remove_owner("test")
+		_check("its owner's controls gone: the blocker too", menu.blocks_mouse() == base)
+	# the game's word actions by name
+	var dc: Dialogue = g.dialogueControl
+	var sp := [dc.speaking, dc.waitingToContinue]
+	_check("runAction: a game action runs, the line state stays", dc.runAction("BLINK")
+		and [dc.speaking, dc.waitingToContinue] == sp)
+	_check("runAction: no such action", not dc.runAction("NO_SUCH_ACTION"))
+	# triggers with descriptions and owners
+	var da = Extensions.get_extension("dialogueactions")
+	if da != null and da.enabled:
+		da.run_addon("test", func(d): d.register_trigger("TEST_TRIGGER", 1, func(_a): pass, "a test trigger"))
+		var mine: Array = da.triggers().filter(func(t): return t["name"] == "TEST_TRIGGER")
+		_check("triggers(): name, arguments, description, owner", mine.size() == 1 and mine[0]["args"] == 1
+			and mine[0]["description"] == "a test trigger" and mine[0]["owner"] == "test", str(mine))
+		_check("triggers(): DialogueActions' own ones too", da.triggers().any(func(t): return t["owner"] == ""))
+		da.remove_owner("test")
+		_check("a trigger goes with its owner", not da.triggers().any(func(t): return t["name"] == "TEST_TRIGGER"))
+	# the line gate
+	var line := DialogueLine.new("Suck it slowly", {"style": "speak"})
+	var afters := [0]
+	var count_after := func(_c): afters[0] += 1
+	var stop_line := func(c): c.cancel()
+	_ext.hook_after(&"Dialogue.startSpeakingPhrase", count_after)
+	_ext.hook_before(&"Dialogue.startSpeakingPhrase", stop_line)
+	var was_speaking := dc.speaking
+	_check("line gate: a stopped line does not play", not dc.startSpeakingPhrase(line, "general")
+		and dc.speaking == was_speaking and afters[0] == 0)
+	Hooks.remove(&"Dialogue.startSpeakingPhrase", stop_line)
+	Hooks.remove(&"Dialogue.startSpeakingPhrase", count_after)
+	# muffled lines (gaggeddialog)
+	var gd = Extensions.get_extension("gaggeddialog")
+	var her = g.her
+	if gd != null and gd.enabled:
+		var modes := [gd.gagged_mode, gd.in_mouth, her.gagged, her.mouthFull, her.swallowing]
+		her.swallowing = false   # (left from the swallow checks)
+		gd.gagged_mode = 0
+		gd.in_mouth = false
+		her.gagged = false
+		gd.muffle(line)
+		_check("muffled line plays", dc.startSpeakingPhrase(line) and dc.speaking and gd._muffling)
+		var plain: String = " ".join(gd._plain.map(func(w): return w.word))
+		var garbled: String = " ".join(gd._garbled.map(func(w): return w.word))
+		_check("muffled line: garbled, whatever the modes", gd._managing and plain != garbled, garbled)
+		dc.interrupt()
+		her.mouthFull = true
+		_check("muffled line: goes on with him in her mouth", dc.waitingToContinue and her.canSpeak())
+		dc.stopSpeaking()
+		dc.startSpeakingPhrase(line)
+		dc.interrupt()
+		_check("a line not muffled waits while he is in her mouth", not gd._muffling and not her.canSpeak())
+		dc.stopSpeaking()
+		gd.gagged_mode = modes[0]
+		gd.in_mouth = modes[1]
+		her.gagged = modes[2]
+		her.mouthFull = modes[3]
+		her.swallowing = modes[4]
+		her.canSpeak()   # (clears gaggeddialog's line state)

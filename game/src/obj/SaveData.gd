@@ -112,7 +112,11 @@ func saveOptionsData() -> void:
 	if Hooks.has_value(&"SaveData.sceneZoom"):   # HOOK value point: the zoom saved with the options (g.sceneZoom; a temporary zoom keeps the player's)
 		d["sceneZoom"] = Hooks.value(&"SaveData.sceneZoom", self, g.sceneZoom)
 	d["autoMode"] = AutomaticControl.autoModeNameList[g.autoMode]
+	if Hooks.has_value(&"SaveData.autoMode"):   # HOOK value point: the auto mode saved with the options (g.autoMode; an extension driving it keeps the player's)
+		d["autoMode"] = AutomaticControl.autoModeNameList[clampi(Hooks.value(&"SaveData.autoMode", self, g.autoMode), 0, 3)]
 	d["himArmPos"] = Him.armPositions[g.him.currentArmPosition]
+	if Hooks.has_value(&"SaveData.himArmPos"):   # HOOK value point: his arm position saved with the options (currentArmPosition; an extension driving keeps the player's)
+		d["himArmPos"] = Him.armPositions[clampi(Hooks.value(&"SaveData.himArmPos", self, g.him.currentArmPosition), 0, Him.armPositions.size() - 1)]
 	d["himLeftArmPos"] = Him.leftArmPositions[g.him.currentLeftArmPosition]
 	d["invertControls"] = g.invertControls
 	d["screenShotScale"] = g.screenShotScale

@@ -29,6 +29,7 @@ var game = null   # da_game_triggers.gd
 var world = null  # da_world_triggers.gd
 var _triggers: Dictionary = {}   # name -> {arg_count: Callable}
 var _owned: Dictionary = {}      # extension id -> [[name, arg_count]]: triggers other extensions registered
+var _descriptions: Dictionary = {}   # "name/arg_count" -> what the trigger does (register_trigger's description)
 var _owner := ""                 # extension whose additions are being registered (run_addon)
 var _line_listeners: Array = []
 var _current_line := ""          # line type being chosen by sayRandomPhrase
@@ -101,6 +102,7 @@ func remove_owner(owner: String) -> void:
 	for t in _owned.get(owner, []):
 		if _triggers.has(t[0]):
 			_triggers[t[0]].erase(t[1])
+			_descriptions.erase("%s/%d" % [t[0], t[1]])
 			if _triggers[t[0]].is_empty():
 				_triggers.erase(t[0])
 	_owned.erase(owner)
@@ -108,17 +110,34 @@ func remove_owner(owner: String) -> void:
 		vars.remove_owner(owner)
 
 
-func register_trigger(name: String, arg_count: int, fn: Callable) -> void:
+## `description`: what the trigger does, in a few words (for lists of triggers, e.g. a tool offering them).
+func register_trigger(name: String, arg_count: int, fn: Callable, description := "") -> void:
 	if not _triggers.has(name):
 		_triggers[name] = {}
 	if _triggers[name].has(arg_count):
 		push_error("DialogueActions: trigger [%s] with %d arguments registered twice" % [name, arg_count])
 		return
 	_triggers[name][arg_count] = fn
+	if description != "":
+		_descriptions["%s/%d" % [name, arg_count]] = description
 	if _owner != "":
 		if not _owned.has(_owner):
 			_owned[_owner] = []
 		_owned[_owner].append([name, arg_count])
+
+
+## Every registered trigger: [{name, args (-1: any number), description, owner ("" = DialogueActions itself)}].
+func triggers() -> Array:
+	var owner_of := {}
+	for o in _owned:
+		for t in _owned[o]:
+			owner_of["%s/%d" % [t[0], t[1]]] = o
+	var out: Array = []
+	for name in _triggers:
+		for n in _triggers[name]:
+			var key := "%s/%d" % [name, n]
+			out.append({"name": name, "args": n, "description": _descriptions.get(key, ""), "owner": owner_of.get(key, "")})
+	return out
 
 
 func has_trigger(name: String, arg_count: int) -> bool:
@@ -235,7 +254,7 @@ func _tick() -> void:
 			var lines: Array = dc.library.getPhrases("start")
 			if lines.size() > 0:
 				var idx: int = dc.states["start"].randomPhrase(lines) if dc.states.has("start") else 0
-				dc.startSpeakingPhrase(lines[clampi(idx, 0, lines.size() - 1)])
+				dc.startSpeakingPhrase(lines[clampi(idx, 0, lines.size() - 1)], "start")
 			_start_pending = false
 			_clean_delay = CLEAN_INTERVAL
 		else:

@@ -445,12 +445,15 @@ func _sayRandomPhrase(stateName: String, reduceOthers: bool) -> void:
 		var idx: int = states[stateName].randomPhrase(playable)
 		var line: DialogueLine = playable[idx] if idx < playable.size() else null
 		if line:
+			var throat_before := firstThroatSpoken
 			if stateName == FIRST_THROAT and line.style == DialogueLine.SPEAKING_STYLE:
 				firstThroatSpoken = true
 			if reduceOthers:
 				reduceStates()
-			startSpeakingPhrase(line)
-			sayingState = stateName
+			if startSpeakingPhrase(line, stateName):
+				sayingState = stateName
+			else:   # port: an extension stopped the line: it was not spoken
+				firstThroatSpoken = throat_before
 			nextLineTimer = 0
 	else:
 		nextLineTimer = 0
@@ -548,9 +551,26 @@ func checkWordAction() -> void:
 		var h := Hooks.before(&"Dialogue.checkWordAction", self, [words[sayingWord].word])
 		if h.cancelled:
 			return
+	var wa := wordAction(str(words[sayingWord].action))
+	var action: Callable = wa[0]
+	var extraDelay: int = wa[1]
+	if action.is_valid():
+		pauseSpeakingForAction(extraDelay)
+		nextWord()
+		action.call()
+	else:
+		queuedPhrase = str(words[sayingWord].action)
+		states[QUEUED].maxBuild()
+		nextWord()
+
+
+## Port: the game's own word actions ([SWALLOW], [COUGH], [HOLD], ...) by name: [action, extra pause in ticks], an
+## invalid Callable when the name is none of them (checkWordAction then queues it as a line). One list for
+## checkWordAction and runAction.
+func wordAction(name: String) -> Array:
 	var action := Callable()
 	var extraDelay := 0
-	match words[sayingWord].action:
+	match name:
 		"SWALLOW":
 			action = func(): g.her.swallow(0, false)
 		"DROOL":
@@ -633,14 +653,17 @@ func checkWordAction() -> void:
 			action = g.him.ejaculate
 		"ADD_TEARS":
 			action = g.her.tears.addTears
-	if action.is_valid():
-		pauseSpeakingForAction(extraDelay)
-		nextWord()
-		action.call()
-	else:
-		queuedPhrase = str(words[sayingWord].action)
-		states[QUEUED].maxBuild()
-		nextWord()
+	return [action, extraDelay]
+
+
+## Port extension: runs one of the game's word actions now, outside a line (no pause of the line playing); false
+## when there is no such action.
+func runAction(name: String) -> bool:
+	var action: Callable = wordAction(name)[0]
+	if not action.is_valid():
+		return false
+	action.call()
+	return true
 
 
 func pauseSpeakingForAction(extra: int = 0) -> void:
@@ -665,7 +688,13 @@ func continueSpeaking() -> void:
 		Hooks.after(&"Dialogue.continueSpeaking", self, [])
 
 
-func startSpeakingPhrase(line: DialogueLine) -> void:
+## Port: `state` is the line type the line was chosen for ("" when it is played directly, e.g. the dialogue editor's
+## preview); false when an extension stopped it (the before-hook Dialogue.startSpeakingPhrase).
+func startSpeakingPhrase(line: DialogueLine, state := "") -> bool:
+	if Hooks.has(&"Dialogue.startSpeakingPhrase"):   # HOOK (can cancel: the line does not play; args: [line, state])
+		var h := Hooks.before(&"Dialogue.startSpeakingPhrase", self, [line, state])
+		if h.cancelled:
+			return false
 	var p: String = line.phrase
 	outputLog("Playing line \"" + p + "\"")
 	if line.style == DialogueLine.SPEAKING_STYLE:
@@ -715,7 +744,8 @@ func startSpeakingPhrase(line: DialogueLine) -> void:
 	typingDelay = 0
 	speaking = true
 	if Hooks.has(&"Dialogue.startSpeakingPhrase"):   # HOOK
-		Hooks.after(&"Dialogue.startSpeakingPhrase", self, [line])
+		Hooks.after(&"Dialogue.startSpeakingPhrase", self, [line, state])
+	return true
 
 
 func stopSpeaking() -> void:

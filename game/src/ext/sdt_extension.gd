@@ -84,6 +84,18 @@ func on_late_tick(fn: Callable) -> void:
 	Extensions._add_tick(self, fn, true)
 
 
+## Drives the game's auto mode: `fn() -> Vector2` gives the point she aims at each tick while auto mode is on, in
+## place of the game's own modes (AutomaticControl.set_driver: mode(name), aim_to(x)). False if another extension
+## drives already. Stops with stop_driving() or when this extension is switched off.
+func drive_auto(fn: Callable) -> bool:
+	return g.automaticControl.set_driver(fn, id) if g.automaticControl != null else false
+
+
+func stop_driving() -> void:
+	if g.automaticControl != null:
+		g.automaticControl.clear_driver(id)
+
+
 ## For the log: `fn` returns a short tag ("x-ray") while something this extension draws shows, else "". PERF lines
 ## give the share of frames with each tag, HITCH lines the tags of that frame. Called once a frame: keep it cheap.
 func perf_tag(fn: Callable) -> void:

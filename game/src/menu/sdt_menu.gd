@@ -16,6 +16,7 @@ const TAB_SECTIONS := {1: "her", 2: "clothes", 3: "mods", 4: "settings", 5: "hel
 static var instance: SDTMenu = null
 static var dev = null                  # the developer panel (DevMenu), made when Developer mode is first on
 static var _ext_controls: Array = []   # specs added by extensions: {"section", "group", "owner", ...}
+static var _mouse_blockers: Array = []   # [owner, fn() -> bool]: extensions' windows (add_mouse_blocker)
 static var open_popups := 0            # colour pickers etc. open (they block the scene's mouse input too)
 
 var is_open := false
@@ -881,6 +882,13 @@ func outside_click(event: InputEvent) -> bool:
 func blocks_mouse() -> bool:
 	if self == instance and dev != null and dev.blocks_mouse():   # Flash.mouse_blocker asks the menu only
 		return true
+	if self == instance:
+		for b in _mouse_blockers:
+			var prev := Extensions.enter(b[0])
+			var on: bool = b[1].is_valid() and b[1].call() == true
+			Extensions.leave(prev)
+			if on:
+				return true
 	if self == instance and DialogueEditorPanel.instance != null and DialogueEditorPanel.instance.blocks_mouse():
 		return true
 	if self == instance and HotkeyPanel.instance != null and HotkeyPanel.instance.blocks_mouse():
@@ -906,8 +914,15 @@ static func add_control(spec: Dictionary) -> void:
 		instance._show()
 
 
+## An extension's own panel or window keeps the mouse from the scene while `fn() -> bool` is true (the mouse is over
+## it): the scene does not follow the mouse or take clicks, as with the menu. Removed with the extension's controls.
+static func add_mouse_blocker(fn: Callable, owner: String) -> void:
+	_mouse_blockers.append([owner, fn])
+
+
 static func remove_owner(owner: String) -> void:
 	_ext_controls = _ext_controls.filter(func(s): return s.get("owner", "") != owner)
+	_mouse_blockers = _mouse_blockers.filter(func(b): return b[0] != owner)
 	_controls_version += 1
 	if instance != null and instance.is_open:
 		instance._show()

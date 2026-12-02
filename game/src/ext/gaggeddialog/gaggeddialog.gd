@@ -7,6 +7,7 @@ extends SDTExtension
 ## - when gagged: off / on / on, also with him in her mouth while gagged
 ## - with him in her mouth (not deep, no gag): off / on
 ## While she speaks like this the dialogue variables gaggedialog_gagged and gaggedialog_mouthfull are 1 or 0.
+## Port addition for other extensions: muffle(line) before playing a line makes it a muffled one whatever the modes.
 
 const GAGGED_MODES := ["Off", "Gagged", "Gagged + mouth full"]
 ## Garbling, applied in order to each spoken word: [from, to]
@@ -28,6 +29,9 @@ var _plain: Array = []    # the line's words as written / garbled
 var _garbled: Array = []
 var _managing := false
 var _swapped := false
+var _muffled: DialogueLine = null   # the line muffle() tagged, until it starts
+var _muffle_strong := false
+var _muffling := false    # a muffled line plays or waits to go on
 
 
 func _init() -> void:
@@ -55,7 +59,7 @@ func _enable() -> void:
 	hook_after(&"Her.checkMovementSounds", func(_c): _check_mouth())
 	modify(&"Her.speakingMouth", {"phase": Hooks.MOOD, "op": "fn", "when": func(_her): return _active(),
 		"fn": func(t, _her): return _speaking_mouth(t)})
-	hook_after(&"Dialogue.startSpeakingPhrase", func(_c): _line_started())
+	hook_after(&"Dialogue.startSpeakingPhrase", func(c): _line_started(c.args[0]))
 	hook_after(&"Dialogue.continueSpeaking", func(_c): _continue())
 	if get_setting("enablevanillasaving"):
 		charcode_field("gaggeddialog", _code, func(v, _l): _load_code(v), func(_l): _code_missing())
@@ -79,6 +83,14 @@ func set_gagged_mode(m: int) -> void:
 
 func set_in_mouth(on: bool) -> void:
 	in_mouth = on
+
+
+## For other extensions: call before playing `line` (Dialogue.startSpeakingPhrase). The line is garbled while she is
+## gagged or has him in her mouth (strongly garbled with `strong`), whatever the modes and the text setting, and goes
+## on with him in her mouth (he coming in only pauses it). Only the next start of that line counts.
+func muffle(line: DialogueLine, strong := false) -> void:
+	_muffled = line
+	_muffle_strong = strong
 
 
 # ---------------------------------------------------------------- character code
@@ -106,7 +118,7 @@ func _load_code(v: String) -> void:
 
 func _active() -> bool:
 	var her = g.her
-	return (gagged_mode > 0 and her.gagged) or (her.mouthFull and in_mouth)
+	return (gagged_mode > 0 and her.gagged) or (her.mouthFull and in_mouth) or (_muffling and (her.gagged or her.mouthFull))
 
 
 ## Her.canSpeak: also while gagged / with him in her mouth, in the chosen modes.
@@ -115,15 +127,16 @@ func _can_speak(c: Hooks.Call) -> void:
 	if not dc.speaking and not dc.waitingToContinue:
 		_swapped = false
 		_managing = false
+		_muffling = false
 	var mm = Extensions.get_extension("moremoods")
 	if mm != null and mm.enabled and mm.get("can_speak_level") == 5:
 		c.cancel(false)
 		return
-	if gagged_mode == 0 and not in_mouth:
+	if gagged_mode == 0 and not in_mouth and not _muffling:
 		return   # the game's rule
 	var her = g.her
-	var ok: bool = not her.speaking and (not her.mouthFull or in_mouth or (gagged_mode == 2 and her.gagged)) \
-		and (not her.gagged or gagged_mode > 0) and not her.held and not her.passedOut and not her.swallowing \
+	var ok: bool = not her.speaking and (_muffling or ((not her.mouthFull or in_mouth or (gagged_mode == 2 and her.gagged)) \
+		and (not her.gagged or gagged_mode > 0))) and not her.held and not her.passedOut and not her.swallowing \
 		and not her.clenchTeeth
 	if ok:
 		var st: Dictionary = dc.advancedController._dialogueDataStore
@@ -210,11 +223,17 @@ func _check_mouth() -> void:
 
 # ---------------------------------------------------------------- garbled text
 
-func _line_started() -> void:
+func _line_started(line: DialogueLine) -> void:
 	_swapped = false
+	_managing = false
+	_muffling = line != null and line == _muffled
+	_muffled = null
 	var dc = g.dialogueControl
+	_muffling = _muffling and dc.sayingSpeakingStyle
 	var mode: String = get_setting("enablejumbleddialog")
-	if mode == "As written" or (gagged_mode == 0 and not in_mouth) or not dc.sayingSpeakingStyle:
+	if _muffling:
+		mode = "Strongly garbled" if _muffle_strong else "Garbled"
+	if mode == "As written" or (gagged_mode == 0 and not in_mouth and not _muffling) or not dc.sayingSpeakingStyle:
 		return
 	var table: Array = JUMBLE_STRONG if mode == "Strongly garbled" else JUMBLE
 	_plain = dc.words.duplicate()

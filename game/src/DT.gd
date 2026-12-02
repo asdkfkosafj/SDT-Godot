@@ -326,7 +326,18 @@ func optionsClicked(_e = null) -> void:
 	inGameMenu.openMenu(true)
 
 
+## Port: the last press was stopped by an extension (DT.mousePressed): its release does nothing in the scene either,
+## so a press and its release always go together.
+var _press_stopped := false
+
+
 func mousePressed(e: FlashEvent) -> void:
+	_press_stopped = false
+	if Hooks.has(&"DT.mousePressed"):   # HOOK (can cancel: the press, and its release, do nothing in the scene)
+		var h := Hooks.before(&"DT.mousePressed", self, [e])
+		if h.cancelled:
+			_press_stopped = true
+			return
 	if g.gameRunning and not g.gamePaused:
 		her.mousePressed(e)
 		her.activeHold()
@@ -335,9 +346,10 @@ func mousePressed(e: FlashEvent) -> void:
 
 
 func mouseReleased(e: FlashEvent) -> void:
-	if g.gameRunning and not g.gamePaused:
+	if g.gameRunning and not g.gamePaused and not _press_stopped:
 		her.mouseReleased(e)
 		him.stopBMSpurt()
+	_press_stopped = false
 	inGameMenu.mouseReleased(e)
 
 

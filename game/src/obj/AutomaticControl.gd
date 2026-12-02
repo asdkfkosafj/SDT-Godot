@@ -46,6 +46,16 @@ var lastEjacMode: Callable
 var deepthroatTarget: float = 0.0
 var deepthroatProgress: float = 0.0
 var usingDeepSlow := false
+## Port extension: an extension can drive the auto mode (set_driver; SDTExtension.drive_auto): `driver()` gives the
+## position to aim at, like a mode, and replaces the game's own choice of modes (the mode timer, single actions, the
+## ejaculation and dialogue mode changes) while it is set. Her release handling, the off tilt and the hand job
+## mapping stay.
+var driver := Callable()
+var driver_owner := ""
+var _driver_from := Vector2.ZERO   # where she was when the driver took over: faded from over the first ticks
+var _driver_fade := 1.0
+var _driver_last := Vector2.ZERO   # where the driver left her (what the game's next mode fades from)
+var _raw_pos := Vector2.ZERO       # the last position before the hand job mapping
 var usingFullSlow := false
 
 
@@ -101,9 +111,86 @@ func resetSelfMode() -> void:
 	deepthroatProgress = currentPenisTipPos + 0.4
 
 
+## Port extension: whether an extension drives the auto mode now.
+func has_driver() -> bool:
+	return driver_owner != ""
+
+
+## Port extension: `fn() -> Vector2` drives the auto mode from now on (see `driver`); `owner` is the extension's id
+## (Extensions clears it when the extension is switched off). False if another extension drives already.
+## A driver resolves the built-in modes it uses once (mode(name)), not every tick. Its own moves follow the modes'
+## rules through aim_to(). When it stops using outsideLickBalls (which holds the mouse down), it calls
+## g.her.movementRelease().
+func set_driver(fn: Callable, owner: String) -> bool:
+	if owner == "":
+		push_error("AutomaticControl.set_driver: no owner")
+		return false
+	if driver_owner != "" and driver_owner != owner:
+		return false
+	driver = fn
+	driver_owner = owner
+	waitingForSingleAction = false   # a queued single action (oneDeep) would replace the mode when its fade ends
+	singleActionTimer = 0
+	singleActionTime = 0
+	transitioning = false
+	_driver_from = _raw_pos
+	_driver_fade = 0.0
+	if is_instance_valid(g.her):
+		g.her.movementRelease()   # (outsideLickBalls leaves the mouse held: his penis would stay out)
+	return true
+
+
+## Port extension: the game's own modes take over again (only from `owner`'s driver, when given), fading from where
+## the driver left her. An extension that also changed the auto settings puts those back first, then clears.
+func clear_driver(owner := "") -> void:
+	if driver_owner == "" or (owner != "" and owner != driver_owner):
+		return
+	driver = Callable()
+	driver_owner = ""
+	if g.autoModeOn and is_instance_valid(g.her):
+		_driver_last = _raw_pos
+		currentMode = _hold_driver_last   # what the next mode fades from
+		runRandomMode()
+	else:
+		currentMode = noMovement
+
+
+func _hold_driver_last() -> Vector2:
+	return _driver_last
+
+
+## Port extension: a built-in mode by its name ("shallowSlow", "holdDown", ...; MODE_NAMES), for a driver.
+func mode(name: String) -> Callable:
+	if not MODE_NAMES.has(name):
+		push_error("AutomaticControl.mode: no mode '%s'" % name)
+		return noMovement
+	return Callable(self, name)
+
+
+## (Not the single actions: oneDeep / singleDeepthroat end on the single action timer, which a driver does not run.)
+const MODE_NAMES := ["holdDown", "activeHoldDown", "offHold", "offHoldWithTongue", "fullSlow", "fullFast", "deepSlow",
+	"deepFast", "shallowSlow", "shallowMedium", "shallowFast", "mediumSlow", "mediumFast", "tipToDeepSlow",
+	"tipToDeepMedium", "tipToDeepFast", "fullSlam", "hiltMove", "tipHold", "outsideLickBalls", "shallowHold", "moveOff",
+	"noMovement"]
+
+
+## Port extension: a driver's own move, the way the modes do it: avoids his penis while it is out, else aims her
+## mouth at depth `x` (0: her lips at his tip's base position .. 1.2: all the way).
+func aim_to(x: float) -> Vector2:
+	if g.penisOut:
+		avoidPenisOut()
+		return currentPos
+	currentPos.x = x
+	adjustAim()
+	return currentPos
+
+
 func startAuto(p: Vector2) -> void:
 	t = 0
 	lastPos = p
+	if has_driver():   # port extension: the driver fades in from here
+		_driver_from = p
+		_driver_fade = 0.0
 	if g.autoModeOn:
 		match g.autoMode:
 			1:
@@ -122,7 +209,8 @@ func startAuto(p: Vector2) -> void:
 				g.him.setArmPosition(0)
 				randomMode = standardAuto
 				ejaculatingModes = normalEjacModes
-		runRandomMode()
+		if not has_driver():   # port extension: a driver keeps the auto mode (set_driver)
+			runRandomMode()
 		g.inGameMenu.updateHisArmList()
 	else:
 		g.him.resetArmPosition()
@@ -134,12 +222,12 @@ func runRandomMode() -> void:
 
 
 func dialogueStarting() -> void:
-	if randomMode == handsOffAuto:
+	if randomMode == handsOffAuto and not has_driver():   # (port extension: not while a driver is set)
 		handsOffAuto()
 
 
 func ejaculate() -> void:
-	if g.autoModeOn:
+	if g.autoModeOn and not has_driver():   # (port extension: not while a driver is set)
 		randomEjaculatingMode()
 
 
@@ -276,6 +364,8 @@ func getPos() -> Vector2:
 	if g.her.released and not g.handsOff:
 		lastPos.x = maxf(0.0, lastPos.x - 0.1)
 		lastPos.y *= 0.8
+	elif has_driver():   # port extension: an extension drives (set_driver)
+		_drive()
 	elif transitioning:
 		modeRatio += transitionSpeed
 		if modeRatio >= 1:
@@ -305,9 +395,29 @@ func getPos() -> Vector2:
 	else:
 		randomOffTilt()
 	deepthroatProgress = maxf(deepthroatProgress, lastPos.x)
+	_raw_pos = lastPos
 	if g.handJobMode:
 		lastPos.x = lastPos.x * 0.9 + 0.1
 	return lastPos
+
+
+## Port extension: one tick of the driver, as the extension's code (an error in it is put down to the extension).
+func _drive() -> void:
+	if not driver.is_valid():   # its object went: the game's modes take over smoothly
+		clear_driver()
+		return
+	var prev := Extensions.enter(driver_owner)
+	var r = driver.call()
+	Extensions.leave(prev)
+	if not r is Vector2:
+		push_error("auto mode driver of %s gave no position" % driver_owner)
+		clear_driver()
+		return
+	var p: Vector2 = r
+	if _driver_fade < 1.0:
+		_driver_fade = minf(1.0, _driver_fade + 0.05)
+		p = _driver_from.lerp(p, _driver_fade)
+	lastPos = p
 
 
 func adjustAim() -> void:

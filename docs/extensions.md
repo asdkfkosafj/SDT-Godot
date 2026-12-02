@@ -62,6 +62,7 @@ func _passed_out(call: Hooks.Call) -> void:
 | `on_dialogueactions(setup)` | Dialogue triggers and variables, see [Dialogue triggers](#dialogue-triggers). |
 | `menu_control(section, group, spec)` | A control in the new in-game menu: `section` is `"her"`, `"clothes"`, `"him"`, `"scene"`, `"positions"` (shown while the positions extension is on; the game runs while it is open), `"behaviour"`, `"effects"`, `"dialogue"`, `"mods"` or `"settings"` (or `"dev_tools"`, `"dev_info"`, `"dev_panel"`: the developer panel, shown only in Developer mode); `group` an existing group of it (e.g. `"Face"`) or a new one. `spec` is a control spec (`MenuWidgets`: `type` toggle / choice / slider / actions / ..., `label`, `tip`, `get` / `set`, optional `visible()` / `enabled()`, `wide`, `after` = the label of the row to follow instead of the group's end); `MenuSchema.choice(...)` and friends build them. Tagged with the extension's name in the menu; removed when the extension is disabled. Settings declared with `setting()` get a page of their own automatically. |
 | `on_key(keycode, fn, label, id = "")` | `fn()` when a key is pressed during play (Flash key codes; not while typing). It is a rebindable action in Settings › Hotkeys: `keycode` is the default (`\| Hotkeys.SHIFT / CTRL / ALT` for a combination, 0 for none), `label` names it there, `id` (default: the label) keeps the player's key when the label changes. Keys several actions share are marked there; all of them run. |
+| `drive_auto(fn)` / `stop_driving()` | Drives the auto mode, see [Running the scene](#running-the-scene). |
 
 Objects drawn as an offscreen group (Flash blend mode "layer", filters; him, for one) can be drawn again elsewhere:
 `FlashGroupProxy.of(obj)` is the object's group (or null), `render_texture()` its render (premultiplied alpha) and
@@ -72,6 +73,33 @@ resumes before the frame is drawn and the next read gets it, so read them every 
 leaves out of the on-screen drawing what lies inside rect `a` and outside rect `b` (each in the space `to_a` / `to_b`
 maps the object's local space to) while it stays in the render; `clear_cut()` undoes it. The x-ray plugin
 (`Mods/Plugins/xray`) uses them to show his whole penis inside her (API version 2).
+
+### Running the scene
+
+An extension that plays the scene itself (a scripted scene, a language model) uses these (API version 3):
+
+- `drive_auto(fn)`: while auto mode is on, `fn() -> Vector2` gives the point she aims at each tick (x: depth, 0 her
+  lips at his tip .. 1.2 all the way; y: tilt), in place of the game's choice of modes: the mode timer, single
+  actions and the mode changes on his climax and her lines stop; her release handling, the off tilt and the hand job
+  mapping stay. It fades in from where she was over 20 ticks, also after `startAuto`. False if another extension
+  drives already. `stop_driving()`, a driver whose object went, one that returns no `Vector2`, or the extension
+  switched off hand back to the game's modes, which fade from where the driver left her. Inside `fn`:
+  `g.automaticControl.mode(name)` is one of the game's modes as a Callable (`AutomaticControl.MODE_NAMES`; resolve
+  it once, not every tick), `aim_to(x)` a move of your own that follows the modes' rules (away from his penis while
+  it is out). After using `outsideLickBalls` (which holds the mouse down), call `g.her.movementRelease()`.
+  An extension that also changes the auto mode or his arm puts them back with the value points `SaveData.autoMode` /
+  `SaveData.himArmPos`, so the player's own choice is what is saved.
+- The value point `Him.pleasureMax`: held below `ejacPleasure` he cannot cum (edging).
+- The before-hook `DT.mousePressed` can stop a click in the scene; its release then does nothing there either.
+  `SDTMenu.add_mouse_blocker(fn, owner)`: while `fn() -> bool` is true (the mouse is over the extension's own panel)
+  the scene does not follow the mouse or take clicks, as with the menu; it goes with the extension's controls.
+- `g.dialogueControl.runAction(name)` runs one of the game's word actions (`SWALLOW`, `COUGH`, `BLINK`, ...) now,
+  outside a line; false when there is no such action. `wordAction(name)` gives `[action, extra pause]`.
+- `g.dialogueControl.startSpeakingPhrase(line, state)` plays a `DialogueLine`; its before-hook (args `[line, state]`,
+  `state` the line type it was chosen for, `""` when played directly) can stop any line, e.g. to keep her own
+  dialogue silent; it then returns false and the line counts as not spoken.
+- The built-in gaggeddialog's `muffle(line, strong)`, called before playing `line`: it is garbled while she is gagged
+  or has him in her mouth, whatever the player's modes, and goes on with him in her mouth.
 
 Settings and on/off choices are stored in `extensions.cfg` next to the save files. Test runs with `--save-dir` use
 their own copy.
@@ -155,6 +183,10 @@ func _enable() -> void:
 is removed when the extension is disabled. Arguments are split at `_`, so variable names used as arguments cannot
 contain `_`. Something registered later (e.g. from inside a trigger) goes in `da.run_addon(id, func(d): ...)` so
 it is removed with the extension too.
+
+`da.register_trigger(name, arg_count, fn, description)` takes an optional description of what the trigger does;
+`da.triggers()` lists every registered trigger as `{name, args, description, owner}` (`owner` `""`: DialogueActions'
+own), e.g. for a tool that offers them.
 
 ## Moods
 
@@ -408,6 +440,9 @@ The value points in the game, with the field that keeps the result for code that
 | `SceneLayer.rotation` | the scene's rotation in degrees (0), set on the scene layer and its outside layers (back, front, strands, cum, props) whenever the camera updates | `sceneLayer.rotation_degrees` |
 | `StrandControl.gravityDirection` | the way spit, drool and cum strands fall (`Vector2`, scene space; the game: `(0, 1)`), each strand tick; the strands die past the screen's bottom edge that way; body positions with turned gravity make it the screen's bottom | |
 | `Rope.gravityOffset` | the angle a hanging hair strand falls at, off straight down in scene space (degrees; the game: the hair's own `gOffset`), each rope tick; the rope is the object (also the dynamic hair extension's ropes); body positions with turned hair gravity turn it with the scene | `rope.gravityDirection` |
+| `SaveData.autoMode` | the auto mode the options save keeps (`g.autoMode`, 0..3); an extension driving keeps the player's | |
+| `SaveData.himArmPos` | his arm position the options save keeps (`him.currentArmPosition`); an extension driving keeps the player's | |
+| `Him.pleasureMax` | the most pleasure he can have (`ejacPleasure` + 6); held below `ejacPleasure` he cannot cum (no pulse, whiteout or pre-cum wait), also when something sets his pleasure directly | `him.pleasure` |
 | `SaveData.sceneZoom` | the zoom the options save keeps (`g.sceneZoom`); a temporary zoom (a body position's) keeps the player's | |
 | `IKController.parentRotation` | the rotation (rad) an IK's end joint turns against (its chain's parent's: his legs' him), every IK update; the IK is the object (body positions: his turn before a mirror, so his feet stay right when he is turned round) | |
 | `g.penisInFront` | whether he draws in front of her (the game: while his penis is out of her mouth), when his penis goes in or out and on `g.updatePenisLayer()`; body positions keep him behind her or in front | `him.parent` |

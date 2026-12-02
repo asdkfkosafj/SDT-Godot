@@ -71,7 +71,8 @@ const CONFIG_FILE := "extensions.cfg"
 ## plugin.cfg api_version, 1 when missing). Raise API_VERSION when adding to it: a plugin that uses the addition
 ## sets that number and an older game refuses it. Raise MIN_API_VERSION when changing or removing something
 ## plugins may use: plugins written for an older API are refused instead of failing during play.
-const API_VERSION := 2   # 2: FlashGroupProxy.of / render_texture / render_rect / set_cut, Presentation.field_fit
+const API_VERSION := 3   # 2: FlashGroupProxy.of / render_texture / render_rect / set_cut, Presentation.field_fit
+	# 3: drive_auto, Him.pleasureMax, DT.mousePressed, add_mouse_blocker, runAction, triggers(), the line gate, muffle
 const MIN_API_VERSION := 1
 
 static var all: Array[SDTExtension] = []
@@ -219,6 +220,8 @@ static func _disable(ext: SDTExtension) -> void:
 	CharCode.remove_owner(ext.id)
 	Moods.unregister_owner(ext.id)
 	SDTMenu.remove_owner(ext.id)
+	if g.automaticControl != null:
+		g.automaticControl.clear_driver(ext.id)
 	_da_addons = _da_addons.filter(func(x): return x[0] != ext)
 	var da: SDTExtension = by_id.get("dialogueactions")
 	if da != null and da != ext and da.enabled:
