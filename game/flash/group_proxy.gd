@@ -27,6 +27,7 @@ var _obj: FlashDisplayObject = null
 var _vp: SubViewport
 var _rect := Rect2()          # obj-local area captured
 var _px_scale := 1.0          # render-target pixels per obj-local unit
+var _ss := 1                  # render-target pixels per screen pixel along each axis (_supersample)
 var _margin := 0.0            # obj-local margin for filters
 var _mat := ShaderMaterial.new()
 ## The object's ColorMatrix filters are applied to the composite (a blended object's: see FlashProxy.update_for), not
@@ -60,6 +61,11 @@ static var moving := false
 ## (its enclosing group is looked up when needed). Kept up to date where materials and groups are made, so a tick
 ## only checks these few objects instead of walking the groups' trees.
 static var blending: Dictionary = {}
+## Masked ERASE objects (cutters, see FlashProxy._erase) -> true, from Flash.shape_material. A group they cut in is
+## rendered at a multiple of its screen resolution (_supersample).
+static var cutters: Dictionary = {}
+## Shape images are made at this many pixels per unit (FlashLibrary.scale of the game and of mods).
+const IMAGE_DENSITY := 2.0
 static var _scan_tick := -1
 static var _going: Dictionary = {}   # groups that go direct at the start of the next tick (_start_tick)
 static var _direct_groups: Dictionary = {}
@@ -141,7 +147,7 @@ func configure(obj: FlashDisplayObject) -> void:
 	# Flash fades the flattened group once; folded into each piece, overlaps were faded twice and showed as seams.
 	# A matrix that keeps alpha gives the same picture piece by piece, and the group can still be drawn directly.
 	_configure_matrix(obj, shader_filter == null and (BLEND_IDS.get(obj._blend_mode, 0) != 0
-		or (obj._blend_mode == "layer" and matrix_changes_alpha(obj))))
+		or matrix_changes_alpha(obj)))
 	Flash.register_group(self)
 
 
@@ -340,7 +346,15 @@ func update_layout() -> void:
 		var d := p0.floor() - p0
 		b.position += Vector2(d.x / screen.x.x, d.y / screen.y.y)
 		b.size -= Vector2(d.x / screen.x.x, d.y / screen.y.y)
-	var want := (b.size * sc).ceil()
+	var k := _supersample(sc)
+	var want := (b.size * sc * k).ceil()
+	if k > 1 and (want.x > MAX_SIZE or want.y > MAX_SIZE):
+		k = 1
+		want = (b.size * sc).ceil()
+	sc *= k
+	if _ss != k:
+		_ss = k
+		_mat.set_shader_parameter("ss", k)
 	if want.x > MAX_SIZE or want.y > MAX_SIZE:
 		sc *= minf(MAX_SIZE / want.x, MAX_SIZE / want.y)
 		want = (b.size * sc).ceil()
@@ -379,6 +393,25 @@ func update_layout() -> void:
 ## The target at the current MSAA level (after the setting changed).
 func refresh_msaa() -> void:
 	FlashProxy.set_msaa(_vp)
+
+
+## Render-target pixels per screen pixel (1, or 2 to 4 while a cutter shows in this unfiltered group; sc: screen
+## pixels per unit). A cutter's edges trace the edges of the pieces it cuts. Drawn at screen resolution, the shape
+## images (IMAGE_DENSITY) are shrunk through their mipmaps, whose texel grids differ from image to image by fractions
+## of a pixel, so the two edges no longer met and the cut piece's edge showed as a faint line. At the images' density
+## they meet as drawn; the group display averages each k x k block (box downsampling, as supersampling does).
+func _supersample(sc: Vector2) -> int:
+	if cutters.is_empty() or _mat.shader != DISPLAY_SHADER or int(_mat.get_shader_parameter("mode")) != 0:
+		return 1
+	var cut := false
+	for o in cutters.keys():
+		if not is_instance_valid(o):
+			cutters.erase(o)
+		elif not cut and o.is_visible_in_tree() and _enclosing(o) == self:
+			cut = true
+	if not cut:
+		return 1
+	return clampi(ceili(IMAGE_DENSITY / minf(sc.x, sc.y) - 0.001), 1, 4)
 
 
 ## Whether drawing the object directly gives the group's picture: it composites with the normal blend, unfiltered,

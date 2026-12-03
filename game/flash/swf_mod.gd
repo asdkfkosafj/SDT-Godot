@@ -12,18 +12,21 @@ static var cache_root := "user://modcache"
 ## WebP with their transparent edges already filled in (half the size of PNG, and no fix_alpha_edges when loading);
 ## 6: the colour fills also as drawn (an entry's "drawn" flag: the image <img><DRAWN_SUFFIX>); 7: shapes placed only
 ## as clip masks are rendered from their geometry (_clip_mask_shapes); 8: shapes drawn with the ALPHA blend mode keep
-## their coverage and their fill's alpha apart (_alpha_blend_shapes, an entry's "as" flag).
-const CONVERTER_VERSION := 8
+## their coverage and their fill's alpha apart (_blend_shapes "alpha", an entry's "as" flag); 9: shapes drawn with the
+## ERASE blend mode are grown like the colour fills they cut (_blend_shapes "erase").
+const CONVERTER_VERSION := 9
 ## Conversions by an older converter that stay current unless their library.json holds one of these texts (what that
 ## version changed matters only for them): version -> texts. Not every mod is converted again for a change few use.
-const STILL_CURRENT := {7: ['"bl":"alpha"']}
+const STILL_CURRENT := {7: ['"bl":"alpha"', '"bl":"erase"'], 8: ['"bl":"erase"']}
 ## Costume colour fills (the shapes inside sprites named rgbFill / rgbFill2) are grown outward by this many pixels
 ## (at 1x, solid parts only, see SWFFile.render): where a piece's edge lies exactly on her outline or on the next
 ## piece's edge, the two anti-aliased edges otherwise let what is underneath show through as a light line, much more
 ## than in Flash (whose renderer anti-aliases within a screen pixel; here the 2x textures are filtered down).
 ## They are also kept as drawn (entry "drawn": the image named with DRAWN_SUFFIX, same size and position): hair has no
 ## such seams, and its grown fills poke past the outline at the thin tips, so hair mods use those
-## (FlashLibrary.use_drawn_fills).
+## (FlashLibrary.use_drawn_fills). Shapes drawn with ERASE are grown (and kept as drawn) the same way: they cut those
+## fills (a rope's back strap erased where her near buttock covers it), and a grown fill's edge poked out past them
+## as a thin line.
 const COSTUME_FILL_GROW := 1.5
 const COSTUME_FILLS := ["rgbFill", "rgbFill2"]
 const DRAWN_SUFFIX := "d"
@@ -538,8 +541,9 @@ static func convert_swf(bytes: PackedByteArray, out_dir: String, scale: float) -
 	chars["0"] = root_sym   # the main timeline as a symbol, so it is created like any other
 
 	var fills := _costume_fill_shapes(chars, root)
+	fills.merge(_blend_shapes(chars, root, "erase"))
 	var clip_masks := _clip_mask_shapes(chars, root)
-	var alpha_shapes := _alpha_blend_shapes(chars, root)
+	var alpha_shapes := _blend_shapes(chars, root, "alpha")
 	var blob := PackedByteArray()
 	# Shapes are rendered and saved on the save threads (_render_job, one result Dictionary each); their entries and
 	# hit masks are put together here once all are done, in queue order, so library.json and hitmasks.bin are the
@@ -706,36 +710,38 @@ static func _clip_mask_shapes(chars: Dictionary, root: Dictionary) -> Dictionary
 	return out
 
 
-## Ids of the characters drawn only with the ALPHA blend mode (placed with it, or inside a sprite placed with it; not
-## also drawn without it, nor symbols created by code): their shapes are rendered with their coverage and their fill's
-## alpha apart (SWFFile.render alpha_split; the "alpha_split" shape shader). Clip masks among them keep the geometry.
-static func _alpha_blend_shapes(chars: Dictionary, root: Dictionary) -> Dictionary:
-	var in_alpha := {}
+## Ids of the characters drawn only with blend mode `blend` (placed with it, or inside a sprite placed with it; not
+## also drawn without it, nor symbols created by code). ALPHA: their shapes are rendered with their coverage and their
+## fill's alpha apart (SWFFile.render alpha_split; the "alpha_split" shape shader); clip masks among them keep the
+## geometry. ERASE: grown like the colour fills (COSTUME_FILL_GROW).
+static func _blend_shapes(chars: Dictionary, root: Dictionary, blend: String) -> Dictionary:
+	var in_blend := {}
 	var placers: Array = [[-1, root]]   # [id of the placing timeline (-1: the main timeline), timeline]
 	for k in chars:
 		if chars[k] is Dictionary and chars[k].has("places"):
 			placers.append([int(k), chars[k]])
 	for pl in placers:
 		for p in pl[1]["places"]:
-			if p.get("bl") == "alpha":
-				_reach(chars, int(p["c"]), in_alpha, true)
-	if in_alpha.is_empty():
-		return in_alpha
-	# drawn without ALPHA: placed (not with ALPHA) by the main timeline or by a sprite that is not only under ALPHA
+			if p.get("bl") == blend:
+				_reach(chars, int(p["c"]), in_blend, "")
+	if in_blend.is_empty():
+		return in_blend
+	# drawn without it: placed (not with it) by the main timeline or by a sprite that is not only under it
 	var normal := {}
 	for pl in placers:
-		if pl[0] < 0 or not in_alpha.has(pl[0]):
+		if pl[0] < 0 or not in_blend.has(pl[0]):
 			for p in pl[1]["places"]:
-				if p.get("bl") != "alpha":
-					_reach(chars, int(p["c"]), normal, false)
-	for cid in in_alpha.keys():
+				if p.get("bl") != blend:
+					_reach(chars, int(p["c"]), normal, blend)
+	for cid in in_blend.keys():
 		if normal.has(cid):
-			in_alpha.erase(cid)
-	return in_alpha
+			in_blend.erase(cid)
+	return in_blend
 
 
-## Adds cid and the characters its timeline places (all of them, or only those not placed with ALPHA) to `out`.
-static func _reach(chars: Dictionary, cid: int, out: Dictionary, through_alpha: bool) -> void:
+## Adds cid and the characters its timeline places (all of them, or only those not placed with blend mode `skip`) to
+## `out`.
+static func _reach(chars: Dictionary, cid: int, out: Dictionary, skip: String) -> void:
 	var todo: Array = [cid]
 	while not todo.is_empty():
 		var c: int = todo.pop_back()
@@ -745,7 +751,7 @@ static func _reach(chars: Dictionary, cid: int, out: Dictionary, through_alpha: 
 		var tl = chars.get(str(c))
 		if tl is Dictionary:
 			for p in tl.get("places", []):
-				if through_alpha or p.get("bl") != "alpha":
+				if skip == "" or p.get("bl") != skip:
 					todo.append(int(p["c"]))
 
 

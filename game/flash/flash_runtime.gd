@@ -454,7 +454,11 @@ func _physics_process(_delta: float) -> void:
 			if cb.get_argument_count() == 0:
 				cb.call()
 			else:
-				cb.call(FlashEvent.new(FlashEvent.ENTER_FRAME))
+				var ev := FlashEvent.new(FlashEvent.ENTER_FRAME)
+				if e[0] is FlashDisplayObject:   # (mod code reads event.currentTarget: the object listened on)
+					ev.target = e[0]
+					ev.currentTarget = e[0]
+				cb.call(ev)
 			var dt := Time.get_ticks_usec() - ts
 			var scr = e[0].get_script()   # per script totals for the PERF line
 			_perf_listeners[scr] = _perf_listeners.get(scr, 0) + dt
@@ -1092,6 +1096,12 @@ func shape_material(s: FlashShape) -> Material:
 			grouped = grouped or blend != "normal"
 			if first_group == null:
 				first_group = o._proxy as FlashGroupProxy
+		# A masked ERASE object: its mask proxy erases with the masked content (FlashProxy._erase), drawn plainly.
+		# The object counts as a blended piece of its group (the group keeps its render target while it shows).
+		if blend_open and blend == "normal" and o._blend_mode == "erase" and o._proxy is FlashProxy:
+			blend_open = false
+			FlashGroupProxy.note_blend(o, FlashGroupProxy._enclosing(o))
+			FlashGroupProxy.cutters[o] = true
 		if blend_open and blend == "normal" and o._blend_mode != "normal" and o._blend_mode != "layer":
 			blend = o._blend_mode
 		o = o._flash_parent

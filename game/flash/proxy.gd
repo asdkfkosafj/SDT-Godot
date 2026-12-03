@@ -15,6 +15,7 @@ extends Node2D
 const SCREEN_BLENDS := ["overlay", "hardlight", "screen", "lighten", "darken", "difference", "invert"]
 const GROUP_FILTERS := ["DropShadow", "Glow", "Blur", "Shader", "Bevel"]
 const DISPLAY_SHADER := preload("res://flash/shaders/mask_display.gdshader")
+const ERASE_SHADER := preload("res://flash/shaders/mask_erase.gdshader")
 const MAX_SIZE := 4096
 
 var _proxy: CanvasItem = null
@@ -26,6 +27,11 @@ var _mask_vp: SubViewport
 var _drawer: _MaskDrawer
 var _rect := Rect2()
 var _mat := ShaderMaterial.new()
+## Flash ERASE on the masked object itself (a mod's cutter: an erase clip masked by a shape that moves with another
+## body part, e.g. a rope's back strap hidden where her near buttock covers it). The content is drawn plainly
+## (Flash.shape_material leaves that blend to the proxy) and the proxy erases with it, masked, from the group it is
+## drawn in. 0: no erase, 1: erases, 2: draws nothing (no LAYER group above: Flash draws nothing).
+var _erase := 0
 
 
 ## Draws the mask object's shapes (in container space) inside the mask viewport.
@@ -173,6 +179,17 @@ func refresh() -> void:
 	if _mask_obj == null or not is_instance_valid(_mask_obj) or not is_inside_tree():
 		return
 	var on := FlashProxy.shown(self)
+	var erase := 0
+	if _wrapped != null and _wrapped._blend_mode == "erase":
+		erase = 1 if FlashProxy.in_group(_wrapped) else 2
+	if erase != _erase:
+		_erase = erase
+		_mat.shader = ERASE_SHADER if erase == 1 else DISPLAY_SHADER
+		_mat.set_shader_parameter("mask_tex", _mask_vp.get_texture())
+	if erase == 2:
+		on = false
+		_rect = Rect2()
+		queue_redraw()
 	_vp.render_target_update_mode = FlashProxy.target_mode(_vp, on)
 	# the mask's shapes are drawn at their tick positions (not interpolated): once per tick is enough
 	_mask_vp.render_target_update_mode = SubViewport.UPDATE_ONCE if on else SubViewport.UPDATE_DISABLED
@@ -199,6 +216,14 @@ func refresh() -> void:
 	if want.x > MAX_SIZE or want.y > MAX_SIZE:
 		sc *= minf(MAX_SIZE / want.x, MAX_SIZE / want.y)
 		want = (b.size * sc).ceil()
+	elif absf(screen.x.y) < 1e-4 and absf(screen.y.x) < 1e-4 and screen.x.x > 0.0 and screen.y.y > 0.0:
+		# unrotated, unflipped and not capped: the targets' pixels lie on the pixels they are drawn to, so the
+		# content is not resampled when drawn (half a pixel off, it was blurred: a masked eraser's edge no longer
+		# covered the edge it traces and left it as a faint line)
+		var p0 := (screen * b.position).floor()
+		var p1 := (screen * b.end).ceil()
+		b = Rect2(screen.affine_inverse() * p0, (p1 - p0) / sc)
+		want = (b.size * sc).round()
 	var cur := Vector2(_vp.size)
 	if want.x > cur.x or want.y > cur.y or want.x < cur.x * 0.5 or want.y < cur.y * 0.5:
 		var sz := Vector2i(mini(int(want.x * 1.15) + 2, MAX_SIZE), mini(int(want.y * 1.15) + 2, MAX_SIZE))
@@ -210,6 +235,16 @@ func refresh() -> void:
 	_mask_vp.canvas_transform = ct
 	_drawer.queue_redraw()
 	queue_redraw()
+
+
+## Whether an offscreen group (a LAYER container, FlashGroupProxy) is above obj: what ERASE / ALPHA cut.
+static func in_group(obj: FlashDisplayObject) -> bool:
+	var o := obj._flash_parent
+	while o != null:
+		if o._proxy is FlashGroupProxy:
+			return true
+		o = o._flash_parent
+	return false
 
 
 ## Both targets at the current MSAA level (after the setting changed).
@@ -412,6 +447,9 @@ static func update_for(obj: FlashDisplayObject) -> void:
 			inner = m
 	elif old_mask != null:
 		old_mask.queue_free()
+		if obj._blend_mode == "erase":   # no longer a masked eraser (Flash.shape_material)
+			FlashGroupProxy.blending.erase(obj)
+			FlashGroupProxy.cutters.erase(obj)
 	# Backdrop copy for blend modes that read what is behind the object.
 	var outer := obj._tree_node()
 	if SCREEN_BLENDS.has(obj._blend_mode) or (need_group and FlashGroupProxy.BLEND_IDS.has(obj._blend_mode)):

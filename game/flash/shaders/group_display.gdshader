@@ -3,6 +3,9 @@ render_mode blend_premul_alpha;
 // Draws an offscreen group's render target (premultiplied) and applies Flash filters:
 // Blur, DropShadow / Glow (outer, inner, knockout, hideObject). Offsets / sizes are in texture pixels.
 uniform int mode = 0;               // 0 passthrough, 1 blur, 2 shadow / glow
+// Render-target pixels per screen pixel along each axis (FlashGroupProxy._supersample, mode 0 only): each k x k block
+// is averaged.
+uniform int ss = 1;
 uniform vec2 blur_px = vec2(0.0);
 uniform float passes = 1.0;
 uniform vec2 offset_px = vec2(0.0);
@@ -73,7 +76,19 @@ void fragment() {
 		}
 	}
 	vec2 px = TEXTURE_PIXEL_SIZE;
-	vec4 c = texture(TEXTURE, UV);
+	vec4 c;
+	if (ss > 1) {
+		c = vec4(0.0);
+		float h = 0.5 * float(ss - 1);
+		for (int y = 0; y < ss; y++) {
+			for (int x = 0; x < ss; x++) {
+				c += texture(TEXTURE, UV + (vec2(float(x), float(y)) - h) * px);
+			}
+		}
+		c /= float(ss * ss);
+	} else {
+		c = texture(TEXTURE, UV);
+	}
 	vec4 r = c;
 	// Gaussian blur of the source (mode 1) or of the offset shadow source (mode 2); TEXTURE cannot be passed to a
 	// helper function, so the loop lives here.
