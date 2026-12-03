@@ -134,6 +134,9 @@ func tryModLoadingInitHandler(e: FlashEvent) -> void:
 	var content = e.target.content
 	if content is FlashDisplayObject:
 		loadingModPackage.modRoot = content   # port: kept until the package goes (its scripts keep running)
+		if _p(content, "MOD_VERSION"):   # what the Loader did to every mod package (its prepLoaderMod)
+			loadingModPackage.loaderStandIn = Extensions.loader_stand_in()
+			FlashSwfMod.run_package_code(content, loadingModPackage.loaderStandIn)
 	if _p(content, "MOD_VERSION") and not loadingModPackage.items.is_empty():
 		# items chosen from a picker (ModCatalog)
 		var mods = _p(content, "mods")

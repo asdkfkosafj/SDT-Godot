@@ -151,14 +151,14 @@ static func get_extension(ext_id: String) -> SDTExtension:
 	return by_id.get(ext_id)
 
 
-## What a mod package's initl(loader) gets as the Loader (FlashSwfMod.run_initl): the objects the extensions that are
-## on offer (SDTExtension.loader_comms), or null when none does (no Loader at all).
-static func loader_stand_in():
+## What a mod package's code gets as the Loader (FlashSwfMod.run_package_code), with the objects the extensions that
+## are on offer (SDTExtension.loader_comms). A new one for each package put on.
+static func loader_stand_in() -> FlashLoaderStandIn:
 	var out := {}
 	for ext in all:
 		if ext.enabled:
 			out.merge(ext.loader_comms())
-	return out if not out.is_empty() else null
+	return FlashLoaderStandIn.new(out)
 
 
 ## Whether the extension with this id is (or would be) enabled: the player's choice, else its default.

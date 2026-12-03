@@ -3,8 +3,9 @@ extends RefCounted
 ## ActionScript 3 bytecode (ABC, from DoABC tags) for SWF mods: a parser and a small interpreter for the code mods
 ## actually run - timeline frame scripts (the "frameN" methods Flash CS compiles them into), such as
 ## `this.modType = ModTypes.BOTTOMS` or `registerMod(Skirt); modName = "..."`, and a package's initl
-## (FlashSwfMod.run_initl). The SDT mod kit's own classes (SDTMods.ModPackage, ModTypes, ...) are implemented
-## natively by the game, not interpreted.
+## (FlashSwfMod.run_package_code: init() and initl(loader), with closures that keep their outer variables, the
+## mod's own classes' static methods, and per-frame listeners on FlashLoaderStandIn). The SDT mod kit's own classes
+## (SDTMods.ModPackage, ModTypes, ...) are implemented natively by the game, not interpreted.
 
 var strings: PackedStringArray = [""]
 var ints: Array = [0]
@@ -15,6 +16,7 @@ var ns_sets: Array = [[]]
 var multinames: Array = [{}]           # {kind, name, ns}
 var _mn_names: Array = []              # multiname index -> its name, or null for a run-time name (on the stack)
 var _found_methods: Dictionary = {}    # "class|name" -> find_method's answer (mod code asks each frame)
+var _class_objects: Dictionary = {}    # class name -> class_object
 var methods: Array = []                # {params, name}
 var bodies: Dictionary = {}            # method index -> {code: PackedByteArray, locals: int}
 var instances: Array = []              # {name, super, traits, iinit}
@@ -143,7 +145,7 @@ func _parse() -> bool:
 		_u30()  # init scope depth
 		_u30()  # max scope depth
 		var ln := _u30()
-		bodies[m] = {"code": _d.slice(_p, _p + ln), "locals": locals, "exc": []}
+		bodies[m] = {"code": _d.slice(_p, _p + ln), "locals": locals, "exc": [], "act": {}}
 		_p += ln
 		for k in _u30():
 			var from := _u30()
@@ -152,7 +154,9 @@ func _parse() -> bool:
 			_u30()  # exception type
 			_u30()  # variable name
 			bodies[m]["exc"].append([from, to, target])
-		_read_traits()
+		for t in _read_traits():   # the activation's variables (locals that closures share): name -> slot
+			if t.has("slot"):
+				bodies[m]["act"][t["name"]] = t["slot"]
 	return _p <= _d.size()
 
 
@@ -199,7 +203,7 @@ func _read_traits() -> Array:
 		t["kind"] = tt
 		match tt:
 			0, 6:
-				_u30()
+				t["slot"] = _u30()
 				_u30()
 				var vi := _u30()
 				if vi:
@@ -265,6 +269,19 @@ func slot_defaults(cls: String) -> Dictionary:
 	return out
 
 
+## True if cls or a superclass in this ABC declares the instance variable n (with or without a default).
+func declares(cls: String, n: String) -> bool:
+	var c := cls
+	var seen := {}
+	while class_by_name.has(c) and not seen.has(c):
+		seen[c] = true
+		for t in instances[class_by_name[c]]["traits"]:
+			if (t["kind"] == 0 or t["kind"] == 6) and t["name"] == n:
+				return true
+		c = instances[class_by_name[c]]["super"]
+	return false
+
+
 ## Static constants of a class (e.g. a mod's own compiled SDTMods.ModTypes).
 func static_consts(cls: String) -> Dictionary:
 	var out := {}
@@ -303,6 +320,42 @@ func find_method(cls: String, n: String) -> Array:
 		c = instances[class_by_name[c]]["super"]
 	_found_methods[ck] = found
 	return found
+
+
+## Static method trait of cls: its method index, or -1.
+func find_static_method(cls: String, n: String) -> int:
+	var ck := cls + "|static|" + n
+	var found = _found_methods.get(ck)
+	if found != null:
+		return found
+	found = -1
+	if class_by_name.has(cls):
+		for t in classes[class_by_name[cls]]["traits"]:
+			if t["name"] == n and t["kind"] == 1:
+				found = t["method"]
+				break
+	_found_methods[ck] = found
+	return found
+
+
+## The class object of cls (what its name means in code): its static variables (constants with their values, the
+## others null until its static initializer sets them), "__class__" and "__abc__". One per class, so the static
+## variables keep their values; the static initializer runs when it is first made.
+func class_object(cls: String) -> Dictionary:
+	var o = _class_objects.get(cls)
+	if o != null:
+		return o
+	o = {}
+	if class_by_name.has(cls):
+		for t in classes[class_by_name[cls]]["traits"]:
+			if t["kind"] == 0 or t["kind"] == 6:
+				o[t["name"]] = t.get("value")
+	o["__class__"] = cls
+	o["__abc__"] = self
+	_class_objects[cls] = o
+	if class_by_name.has(cls):
+		run(classes[class_by_name[cls]]["cinit"], o)
+	return o
 
 
 ## True if cls is (or extends) base within this ABC.
@@ -406,10 +459,21 @@ const _GROUP_OPS := [
 	[0x76, 0x81],
 	[0x77, 0x89],
 	[0x95],
+	[0x53],
+	[0x32],
+	[0x1E, 0x23],
+	[0xB3, 0xB1],
+	[0xB2],
+	[0x67],
+	[0xB4],
+	[0x03],
+	[0x1B],
 ]
 
 
-func run(mi: int, this_obj, args: Array = []):
+## `outer`: the scope chain a closure was made in (newfunction), where it finds the variables of the functions
+## around it.
+func run(mi: int, this_obj, args: Array = [], outer: Array = []):
 	if _freed(this_obj):
 		return null
 	var body: Dictionary = bodies.get(mi, {})
@@ -531,10 +595,12 @@ func run(mi: int, this_obj, args: Array = []):
 				12:  # 0x5D, 0x5E, 0x5F, 0x60 findpropstrict, findproperty, finddef, getlex
 					var r := _read_u30(code, pc)
 					pc = r[1]
-					var mn: Dictionary = multinames[r[0]]
-					var owner = _find(this_obj, String(mn.get("name", "")))
+					var nm := String(multinames[r[0]].get("name", ""))
+					var owner = _find_in_scopes(nm, scopes, outer)
+					if owner == null:
+						owner = _find(this_obj, nm)
 					if op == 0x60:
-						stack.append(_prop_get(owner, String(mn.get("name", ""))))
+						stack.append(_prop_get(owner, nm))
 					else:
 						stack.append(owner)
 				13:  # 0x80, 0x86 coerce, astype
@@ -652,13 +718,14 @@ func run(mi: int, this_obj, args: Array = []):
 					pc = _skip_u30(code, pc)
 					pc += 1
 					pc = _skip_u30(code, pc)
-				40:  # 0x57 newactivation (slots kept by index)
-					stack.append({})
-				41:  # 0x40 newfunction (no captured outer scope)
+				40:  # 0x57 newactivation (slots kept by index; "__slots__": the names, for closures)
+					stack.append({"__slots__": body["act"]})
+				41:  # 0x40 newfunction: a closure over the current scope chain (activations shared, not copied)
 					var r := _read_u30(code, pc)
 					pc = r[1]
 					var fm: int = r[0]
-					stack.append(func(e = null): return run(fm, this_obj, [] if e == null else [e]))
+					var chain: Array = outer + scopes
+					stack.append(func(...fargs: Array): return run(fm, this_obj, fargs, chain))
 				42:  # 0x25
 					var r := _read_u30(code, pc)
 					pc = r[1]
@@ -677,6 +744,62 @@ func run(mi: int, this_obj, args: Array = []):
 					var v = stack.pop_back()
 					stack.append("string" if v is String else "number" if (v is int or v is float) else "boolean" if v is bool \
 						else "undefined" if v == null else "object")
+				48:  # 0x53 applytype: Vector.<T> (`new <MovieClip>[a, b]`): an Array here
+					var r := _read_u30(code, pc)
+					pc = r[1]
+					stack.resize(stack.size() - r[0])   # the type parameters
+					stack.pop_back()   # Vector
+					stack.append({"__class__": "Vector"})
+				49:  # 0x32 hasnext2 (for-in / for-each: object and index registers)
+					var r := _read_u30(code, pc)
+					var r2 := _read_u30(code, r[1])
+					pc = r2[1]
+					var o = locals[r[0]]
+					var idx := int(_num(locals[r2[0]]))
+					if idx < _iter_keys(o).size():
+						locals[r2[0]] = idx + 1
+						stack.append(true)
+					else:
+						locals[r[0]] = null
+						stack.append(false)
+				50:  # 0x1E, 0x23 nextname, nextvalue
+					var idx := int(_num(stack.pop_back())) - 1
+					var o = stack.pop_back()
+					var keys := _iter_keys(o)
+					if idx < 0 or idx >= keys.size():
+						stack.append(null)
+					elif op == 0x1E:
+						stack.append(keys[idx])
+					else:
+						stack.append(o[keys[idx]] if (o is Array or o is Dictionary) else _prop_get(o, keys[idx]))
+				51:  # 0xB3, 0xB1 istypelate, instanceof
+					var t = stack.pop_back()
+					stack.append(_is_type(stack.pop_back(), t))
+				52:  # 0xB2 istype
+					var r := _read_u30(code, pc)
+					pc = r[1]
+					var nm := String(multinames[r[0]].get("name", ""))
+					stack.append(_is_type(stack.pop_back(), {"__class__": nm}))
+				53:  # 0x67 getouterscope
+					var r := _read_u30(code, pc)
+					pc = r[1]
+					stack.append(outer[r[0]] if r[0] < outer.size() else this_obj)
+				54:  # 0xB4 in
+					var o = stack.pop_back()
+					var k = stack.pop_back()
+					stack.append(_iter_keys(o).has(k) if not o is Object else _has(o, str(k)))
+				55:  # 0x03 throw: to the method's catch block, if any (lenient: else on)
+					stack.pop_back()
+					_thrown = "ABC: exception thrown in %s%s" % [methods[mi]["name"], _in()]
+				56:  # 0x1B lookupswitch
+					var dflt := _s24(code, pc)
+					var r := _read_u30(code, pc + 3)
+					var cases: int = r[0]
+					var idx := int(_num(stack.pop_back()))
+					var off := dflt
+					if idx >= 0 and idx <= cases:
+						off = _s24(code, r[1] + idx * 3)
+					pc = at + off
 				_:
 					_warn("ABC: unsupported instruction 0x%02x in %s%s; script stopped" % [op, methods[mi]["name"], _in()])
 					return null
@@ -784,6 +907,10 @@ static func _arith(op: int, a, b):
 
 
 static func _compare(op: int, a, b) -> bool:
+	if a is StringName:   # (a Godot name read by game code is text to the mod)
+		a = String(a)
+	if b is StringName:
+		b = String(b)
 	match op:
 		0xAB:
 			if (a is int or a is float) and (b is int or b is float):
@@ -868,6 +995,69 @@ static func _freed(v) -> bool:
 	return typeof(v) == TYPE_OBJECT and not is_instance_valid(v)
 
 
+## The scope object that holds variable n: an activation of a function around the code (a closure's outer
+## variables), or a class object whose static method or variable it is. null: none (then _find).
+func _find_in_scopes(n: String, scopes: Array, outer: Array):
+	for list in [scopes, outer]:
+		for i in range(list.size() - 1, -1, -1):
+			var s = list[i]
+			if s is Dictionary:
+				var sl = s.get("__slots__")
+				if sl != null:
+					if sl.has(n):
+						return s
+				elif s.has("__abc__") and (s.has(n) or s["__abc__"].find_static_method(s["__class__"], n) >= 0):
+					return s
+	return null
+
+
+## The keys a for-in / for-each loop goes over: an array's indexes, an object's own names.
+static func _iter_keys(o) -> Array:
+	if o is Array:
+		return range(o.size())
+	if o is Dictionary:
+		return o.keys().filter(func(k): return not (k is String and k.begins_with("__")))
+	if o is FlashMovieClip:
+		return o._dyn.keys()
+	return []
+
+
+## `v is T` for the Flash classes mods test (and the mod's own classes).
+static func _is_type(v, t) -> bool:
+	if v == null:
+		return false
+	var n := String(t["__class__"]) if t is Dictionary and t.has("__class__") else ""
+	match n.get_slice(".", n.get_slice_count(".") - 1):
+		"":
+			return true
+		"MovieClip":
+			return v is FlashMovieClip
+		"Sprite", "DisplayObjectContainer":
+			return v is FlashSprite
+		"DisplayObject", "InteractiveObject":
+			return v is FlashDisplayObject
+		"Array", "Vector":
+			return v is Array
+		"String":
+			return v is String
+		"Number":
+			return v is float or v is int
+		"int", "uint":
+			return v is int or (v is float and v == floorf(v))
+		"Boolean":
+			return v is bool
+		"Function":
+			return v is Callable
+		"Object":
+			return true
+		"Dictionary":
+			return v is Dictionary
+	if v is Object and v.has_meta(&"abc_class"):
+		var a: FlashAbc = v.get_meta(&"abc")
+		return a.extends_class(String(v.get_meta(&"abc_class")), n)
+	return false
+
+
 func _find(this_obj, n: String):
 	if _freed(this_obj):
 		return null
@@ -884,6 +1074,15 @@ func _prop_get(obj, key):
 	if obj is StringName and obj == _GLOBAL:
 		return host.abc_global(String(key)) if host != null else null
 	if obj is Dictionary:
+		var sl = obj.get("__slots__")
+		if sl != null:   # an activation: its variables by slot
+			var si = sl.get(str(key))
+			return obj.get(si) if si != null else null
+		if obj.has("__abc__") and not obj.has(str(key)):   # a static method, as a value
+			var smi: int = obj["__abc__"].find_static_method(obj["__class__"], str(key))
+			if smi >= 0:
+				var sa: FlashAbc = obj["__abc__"]
+				return func(...fa: Array): return sa.run(smi, obj, fa)
 		match obj.get("__host_object__"):
 			"Math":
 				if str(key) == "PI":
@@ -903,9 +1102,17 @@ func _prop_get(obj, key):
 		return obj[i] if i >= 0 and i < obj.size() else null
 	if obj is String:
 		return obj.length() if str(key) == "length" else null
+	if obj is Vector2:   # a Point
+		match str(key):
+			"x": return obj.x
+			"y": return obj.y
+			"length": return obj.length()
+		return null
 	if obj is Object:
 		var k := str(key)
 		if obj is FlashDisplayObject:
+			if k == "name":   # the instance name (the Godot node's name can differ, and is a StringName)
+				return obj.flash_name
 			if k == "transform":
 				return {"__host_object__": "transform", "obj": obj}
 			if k == "loaderInfo":
@@ -927,7 +1134,14 @@ func _prop_get(obj, key):
 				var mi: int = m[1]
 				if m[0] == 2:
 					return a.run(mi, obj)
-				return func(e = null): return a.run(mi, obj, [] if e == null else [e])
+				# one Callable per method and object, so that removeEventListener / removePost find it again
+				var bound: Dictionary = obj.get_meta(&"abc_bound") if obj.has_meta(&"abc_bound") else {}
+				var f = bound.get(mi)
+				if f == null:
+					f = func(...fa: Array): return a.run(mi, obj, fa)
+					bound[mi] = f
+					obj.set_meta(&"abc_bound", bound)
+				return f
 		return v
 	return null
 
@@ -940,6 +1154,12 @@ func _prop_set(obj, key, value) -> void:
 			"colorTransform": obj["obj"].colorTransform = value
 			"matrix": obj["obj"].matrix = value
 	elif obj is Dictionary:
+		var sl = obj.get("__slots__")
+		if sl != null:
+			var si = sl.get(str(key))
+			if si != null:
+				obj[si] = value
+			return
 		obj[str(key)] = value
 	elif obj is Array:
 		var i := int(_num(key))
@@ -957,11 +1177,64 @@ func _call(obj, n: String, args: Array):
 		return host.abc_call_global(n, args) if host != null else null
 	if obj is Dictionary and obj.has("__host_object__"):
 		return host.abc_call_object(obj, n, args) if host != null else null
+	if (n == "tryToSetFill" or n == "tryToSetFillChildren") and args.size() == 3 and args[1] is String 			and args[2] is FlashColorTransform and (args[0] == null or args[0] is FlashSprite):
+		# the game's own CharacterControl.tryToSetFill(Children), which mods copy (a package's own method, a static
+		# helper class): run natively, it is often their busiest per-frame code
+		CharacterControl.tryToSetFill(args[0], args[1], args[2])
+		return null
+	if obj is Dictionary:
+		if obj.has("__abc__"):   # a static method of the mod's own class
+			var smi: int = obj["__abc__"].find_static_method(obj["__class__"], n)
+			if smi >= 0:
+				return obj["__abc__"].run(smi, obj, args)
+		var df = _prop_get(obj, n)
+		if df is Callable and df.is_valid():
+			return df.callv(args)
+	if obj is Callable:
+		match n:
+			"apply":
+				return obj.callv(args[1] if args.size() > 1 and args[1] is Array else [])
+			"call":
+				return obj.callv(args.slice(1))
 	if obj is Array:
 		match n:
 			"push":
 				obj.append_array(args)
 				return obj.size()
+			"forEach":
+				if not args.is_empty() and args[0] is Callable:
+					for i in obj.size():
+						args[0].call(obj[i], i, obj)
+				return null
+			"indexOf":
+				return obj.find(args[0]) if not args.is_empty() else -1
+			"pop":
+				return obj.pop_back()
+			"shift":
+				return obj.pop_front()
+			"slice":
+				var a0 := int(_num(args[0])) if args.size() > 0 else 0
+				var a1: int = int(_num(args[1])) if args.size() > 1 else obj.size()
+				return obj.slice(a0, a1)
+			"concat":
+				var out: Array = obj.duplicate()
+				for v in args:
+					if v is Array:
+						out.append_array(v)
+					else:
+						out.append(v)
+				return out
+			"splice":
+				var at := int(_num(args[0])) if args.size() > 0 else 0
+				if at < 0:
+					at = maxi(0, obj.size() + at)
+				var cnt: int = int(_num(args[1])) if args.size() > 1 else obj.size() - at
+				var removed: Array = obj.slice(at, at + cnt)
+				for k in removed.size():
+					obj.remove_at(at)
+				for k in range(args.size() - 1, 1, -1):
+					obj.insert(at, args[k])
+				return removed
 			"join":
 				return (args[0] if not args.is_empty() else ",").join(PackedStringArray(obj.map(func(v): return _str(v))))
 		return null

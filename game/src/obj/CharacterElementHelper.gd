@@ -401,6 +401,10 @@ func _modPieces() -> Array:
 				targets[t] = true
 	var out: Array = []
 	for lm in cel.instancedModElements:
+		# another slot's piece drawn in this slot's container (a bikini's waistband strands in the bottoms layer) is
+		# not this slot's
+		if associatedModType != "" and lm.modType != associatedModType:
+			continue
 		var m = lm.modElement
 		if is_instance_valid(m) and m is FlashDisplayObject and targets.has(m.parent):
 			out.append(m)

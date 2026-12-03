@@ -31,7 +31,8 @@ const LEASH_LIST := "leash"
 const SCAN_FOLDERS := ["Clothing", "Hair", "Backgrounds"]
 const MOD_EXTENSIONS := ["swf", "mod"]   # .mod: a SWF under the Loader's other name for mods
 const IMAGE_EXTENSIONS := ["png", "jpg", "jpeg", "gif", "bmp"]
-const CATALOG_VERSION := 3   # 2: misspelt mod types normalised (CustomElementLoader.normalModType); 3: leashes
+const CATALOG_VERSION := 4   # 2: misspelt mod types normalised (CustomElementLoader.normalModType); 3: leashes;
+							 # 4: dynamic hair with a modTypeReplacer listed as that type, package constants read
 const HAIR_TYPES := [ModTypes.HAIR, ModTypes.DYNAMIC_HAIR]
 ## A mod with pieces for several costume slots (a vest with its shirt, sleeves and collar) is one option, in the
 ## first of these slots it has a piece for; its other pieces go on and off with it.
@@ -57,6 +58,9 @@ var _converting: Dictionary = {}  # cache dir -> [path, bytes] (the conversion r
 ## New mods handed to the converter at once (it runs FlashSwfMod.converter_threads of them, her mods first)
 var _slots: int = FlashSwfMod.converter_threads + 1
 var _waiting: Array = []          # [path, cache dir] of new mods waiting for a free conversion slot
+## Converted mods without a current catalog, read on a thread (FlashSwfMod.preload_async: their library.json and
+## pictures, 100-650 ms on the main thread for a big face mod) before their inspection: [path, cache dir, bytes]
+var _reading: Array = []
 ## Main-thread time per tick for reading cached catalogs (the file read and hash of each .swf are most of it)
 const TICK_BUDGET_US := 3000
 var _busy := false
@@ -130,13 +134,18 @@ func _scan(dir: String) -> void:
 
 ## Each tick: mods with a cached catalog are read for up to TICK_BUDGET_US (a small file each, so a collection that was
 ## seen before is done in a few frames); new mods are converted on worker threads (two at a time) and then inspected
-## on the main thread one per tick (their frame scripts must run to know what they contain).
+## on the main thread one per tick (their frame scripts must run to know what they contain), once they are read on a
+## thread (_reading).
 func _tick() -> void:
 	for dir in _converting.keys():
 		if not FlashSwfMod.converting(dir):
 			var job: Array = _converting[dir]
 			_converting.erase(dir)
-			_inspect(job[0], job[1])
+			_read([job[0], dir, job[1]])
+	for i in _reading.size():
+		if not FlashSwfMod.preloading(_reading[i][1]):
+			var job: Array = _reading.pop_at(i)
+			_inspect(job[0], job[2])
 			return
 	while not _waiting.is_empty() and _converting.size() < _slots:
 		_convert(_waiting.pop_front())
@@ -145,11 +154,10 @@ func _tick() -> void:
 		if not _step(_queue.pop_front()):
 			return
 	if _queue.is_empty() and _waiting.is_empty():
-		if _converting.is_empty():
+		if _converting.is_empty() and _reading.is_empty():
 			Flash.remove_enter_frame(self, _tick)
 			_sync_loaded()
 			_scanned = true
-			_start_refresh()
 			_total = 0
 			for w in _wanted:
 				find_named(w[0], w[1], w[2])
@@ -163,19 +171,36 @@ func _step(path: String) -> bool:
 		return true
 	var dir := FlashSwfMod.cache_root.path_join(FlashSwfMod._sha256(bytes))
 	var cat := _read_catalog(dir)
-	if not cat.is_empty():
+	var cv := int(cat.get("converter", 0)) if not cat.is_empty() else 0
+	if cv == FlashSwfMod.CONVERTER_VERSION:
 		_add(path, cat)
-		if int(cat.get("converter", 0)) != FlashSwfMod.CONVERTER_VERSION:
-			_stale.append([path, dir])   # converted by an older converter, maybe: redone in the background
 		return true
+	if FlashSwfMod.STILL_CURRENT.has(cv) and FlashSwfMod.is_converted(dir):
+		# by an older converter whose change does not touch this mod (FlashSwfMod.STILL_CURRENT): only stamped
+		cat["converter"] = FlashSwfMod.CONVERTER_VERSION
+		_write_catalog(dir, cat)
+		_add(path, cat)
+		return true
+	# a catalog from an older converter counts as none. A current conversion (e.g. one converted at start for her
+	# character) is only read again; an old one is converted again like a new mod, and convert_swf deletes it first
+	# on the converter thread (thousands of files: seconds on the main thread). Not deleted here: it can be loaded.
 	if FlashSwfMod.is_converted(dir):
-		_inspect(path, bytes)
-		return false
+		if _reading.size() >= _slots:
+			_queue.push_front(path)   # (a thread each: not a hundred at once after a converter change)
+			return false
+		_read([path, dir, bytes])
+		return true
 	if _converting.size() < _slots:
 		_convert([path, dir], bytes)
 	else:
 		_waiting.append([path, dir])   # not its bytes: a large new collection would hold them all in memory
 	return true
+
+
+## Starts reading a converted mod on a thread; it is inspected when that is done (in headless runs at once: no thread).
+func _read(job: Array) -> void:
+	FlashSwfMod.preload_async(job[1], job[0])
+	_reading.append(job)
 
 
 func _convert(job: Array, bytes := PackedByteArray()) -> void:
@@ -194,22 +219,23 @@ func _convert(job: Array, bytes := PackedByteArray()) -> void:
 func shutdown() -> void:
 	FlashSwfMod.stop_all()
 	_converting.clear()
+	_reading.clear()
 	_waiting.clear()
 	_queue.clear()
 
 
 ## What the loading notice shows: {finished (nothing left to show), scanned, done, total, converting: file names,
-## pending: [title, start msec] of the mods put on that wait for their conversion, refresh_done, refresh_total}.
+## pending: [title, start msec] of the mods put on that wait for their conversion}.
 func progress() -> Dictionary:
 	var names: Array = FlashSwfMod.converting_names()
 	var pending: Array = []
 	for k in _pending:
 		if FlashSwfMod.converting(_pending[k][1]):   # (not the ones only being read: a frame or a few)
 			pending.append([_pending[k][0]["title"], _pending[k][2]])
-	return {"finished": _scanned and _pending.is_empty() and not _refresh_ticking, "scanned": _scanned,
-		"done": _total - _queue.size() - _waiting.size() - _converting.size(), "total": _total, "converting": names,
-		"pending": pending, "refresh_done": _refresh_done,
-		"refresh_total": _refresh_done + _stale.size() + _refreshing.size()}
+	return {"finished": _scanned and _pending.is_empty(), "scanned": _scanned,
+		"done": _total - _queue.size() - _waiting.size() - _converting.size() - _reading.size(), "total": _total,
+		"converting": names,
+		"pending": pending}
 
 
 ## Whether the entry was put on and waits for its mod's conversion (the lists say "converting...").
@@ -263,57 +289,6 @@ static func _write_catalog(dir: String, cat: Dictionary) -> void:
 		f.close()
 
 
-## Mods whose catalog is from an older converter: [path, cache dir]. After the scan they are converted again on the
-## background threads, a few at a time, so putting one on later does not wait for its conversion (an old conversion
-## stays usable for the catalog: the items and their types do not change). The catalog then gets the converter's
-## version (so the check is once per mod).
-var _stale: Array = []
-var _refreshing: Array = []   # [path, cache dir] converting now
-var _refresh_done := 0        # done since this refresh started (the notice's count)
-var _refresh_ticking := false
-const REFRESH_AT_ONCE := 2
-
-
-func _start_refresh() -> void:
-	if _stale.is_empty() or _refresh_ticking or not FlashSwfMod.async_conversion:
-		return
-	_refresh_ticking = true
-	_refresh_done = 0
-	Flash.add_enter_frame(self, _refresh_tick)
-	_show_notice(true)
-
-
-func _refresh_tick() -> void:
-	for r in _refreshing.duplicate():
-		if not FlashSwfMod.converting(r[1]):
-			_refreshing.erase(r)
-			_stamp(r[1])
-			_refresh_done += 1
-	if _refreshing.size() < REFRESH_AT_ONCE and not _stale.is_empty():
-		var s: Array = _stale.pop_front()
-		if FlashSwfMod.is_converted(s[1]):
-			_stamp(s[1])
-			_refresh_done += 1
-		else:
-			var bytes := FileAccess.get_file_as_bytes(s[0])
-			if not bytes.is_empty():
-				FlashSwfMod.convert_async(bytes, s[0])
-				_refreshing.append(s)
-	if _stale.is_empty() and _refreshing.is_empty():
-		_refresh_ticking = false
-		Flash.remove_enter_frame(self, _refresh_tick)
-
-
-## The conversion in `dir` is the current converter's now: its catalog says so.
-func _stamp(dir: String) -> void:
-	if not FlashSwfMod.is_converted(dir):
-		return
-	var cat := _read_catalog(dir)
-	if not cat.is_empty():
-		cat["converter"] = FlashSwfMod.CONVERTER_VERSION
-		_write_catalog(dir, cat)
-
-
 ## What a mod's root holds (its items, their types and slots), as catalog.json keeps it.
 static func catalog_of(root) -> Dictionary:
 	var cat := {"version": CATALOG_VERSION, "items": []}
@@ -325,10 +300,29 @@ static func catalog_of(root) -> Dictionary:
 		for i in (mods.size() if mods is Array else 0):
 			var m = mods[i]
 			if m is FlashDisplayObject:
-				cat["items"].append({"item": i, "name": m.flash_name,
-					"modType": ModTypes.LEASH if leash and str(m.get("modType")) == ModTypes.DYNAMIC_HAIR \
-						else CustomElementLoader.normalModType(str(m.get("modType"))),
-					"targetElement": str(m.get("targetElement")) if m.get("targetElement") else ""})
+				var t := CustomElementLoader.normalModType(str(m.get("modType")))
+				if leash and t == ModTypes.DYNAMIC_HAIR:
+					t = ModTypes.LEASH
+				elif t == ModTypes.DYNAMIC_HAIR and m.get("modTypeReplacer") is String and m.modTypeReplacer != "":
+					# a dynamicHairExtender strand that is part of a costume (a bra's straps): it goes on and off with
+					# that costume, in its picker (dynamichair.gd gives the strand that type)
+					t = CustomElementLoader.normalModType(m.modTypeReplacer)
+				var it := {"item": i, "name": m.flash_name, "modType": t,
+					"targetElement": str(m.get("targetElement")) if m.get("targetElement") else ""}
+				var rgb_el := str(m.get("rgbElement")) if m.get("rgbElement") is String else ""
+				if t == ModTypes.DYNAMIC_HAIR and rgb_el.ends_with("Control") and rgb_el != "hairControl":
+					it["strap"] = true   # coloured like a costume (a top's straps): see below
+				cat["items"].append(it)
+		# strands coloured like a costume of the same mod go on and off with its costume entries (not the hair list)
+		# (with the helper strands they share links with: SHARED_ / CONSTRAINT_ pieces)
+		var costume: bool = cat["items"].any(func(it): return str(it["modType"]).begins_with("Costume"))
+		var straps: bool = costume and cat["items"].any(func(it): return it.get("strap", false))
+		for it in cat["items"]:
+			if not straps:
+				it.erase("strap")
+			elif it["modType"] == ModTypes.DYNAMIC_HAIR \
+					and (it["name"].begins_with("SHARED_") or it["name"].begins_with("CONSTRAINT_")):
+				it["strap"] = true
 	return cat
 
 
@@ -956,6 +950,8 @@ static func _file_title(path: String) -> String:
 
 ## The picker an item goes to: a costume element helper, "hair", or null (not selectable, e.g. Loader-only types).
 func _picker_key(it: Dictionary):
+	if it.get("strap", false):
+		return null   # comes with the mod's costume entries
 	var named = picker_types.get("%s/%s" % [it["modType"], it.get("name", "")])
 	if named != null:
 		return named
@@ -1048,8 +1044,10 @@ func _apply_now(e: Dictionary, bytes := PackedByteArray(), full := "") -> void:
 	var mods = root.get("mods") if root != null else null
 	if not mods is Array:
 		return
-	mod.run_initl(root, Extensions.loader_stand_in())
+	var loader := Extensions.loader_stand_in()
+	FlashSwfMod.run_package_code(root, loader)
 	var pkg := LoadedModPackage.new("swfMod")
+	pkg.loaderStandIn = loader
 	var items := _applied_items(e)
 	pkg.setFilePath("%s|%s" % [e["path"], "+".join(PackedStringArray(items.map(func(i): return str(i))))])
 	pkg.filePathOkay = true

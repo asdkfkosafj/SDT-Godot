@@ -42,8 +42,14 @@ func addChild(child: FlashDisplayObject) -> FlashDisplayObject:
 
 
 func addChildAt(child: FlashDisplayObject, index: int) -> FlashDisplayObject:
+	var moved := child._flash_parent != self
 	if child._flash_parent != null:
-		child._flash_parent._detach(child)
+		child._flash_parent._detach(child)   # (a timeline parent lets go of it by its depth)
+	if moved:
+		# put here by script: no longer a timeline object, so its depth in the timeline it came from (a mod piece's
+		# depth in its own file) does not put it under this container's clip masks (her panties' chest layer masks
+		# depths 5-17: a bikini's front piece from depth 10 of its mod vanished)
+		child._depth = -1
 	index = clampi(index, 0, _children.size())
 	# Fast path: a plain child appended on top of an up-to-date tree just goes to the end of the Godot children.
 	var append := index == _children.size() and not _tree_dirty and child._clip_depth == 0 \

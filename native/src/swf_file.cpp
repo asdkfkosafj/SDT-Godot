@@ -10,6 +10,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstring>
+#include <filesystem>
 #include <functional>
 
 using namespace godot;
@@ -1424,12 +1425,23 @@ void SWFFile::_bind_methods() {
 	ClassDB::bind_method(D_METHOD("get_scenes"), &SWFFile::get_scenes);
 	ClassDB::bind_method(D_METHOD("get_timeline", "id"), &SWFFile::get_timeline);
 	ClassDB::bind_method(D_METHOD("get_abc_blocks"), &SWFFile::get_abc_blocks);
-	ClassDB::bind_method(D_METHOD("render", "id", "ratio", "scale", "grow"), &SWFFile::render, DEFVAL(0.0));
+	ClassDB::bind_method(D_METHOD("render", "id", "ratio", "scale", "grow", "geometry", "alpha_split"), &SWFFile::render,
+			DEFVAL(0.0), DEFVAL(false), DEFVAL(false));
 	ClassDB::bind_method(D_METHOD("get_bitmap", "id"), &SWFFile::get_bitmap);
 	ClassDB::bind_method(D_METHOD("fix_alpha_edges", "image"), &SWFFile::fix_alpha_edges);
 	ClassDB::bind_method(D_METHOD("get_sound", "id"), &SWFFile::get_sound);
 	ClassDB::bind_method(D_METHOD("get_edit_text", "id"), &SWFFile::get_edit_text);
 	ClassDB::bind_method(D_METHOD("get_binary", "id"), &SWFFile::get_binary);
+	ClassDB::bind_method(D_METHOD("remove_tree", "path"), &SWFFile::remove_tree);
+}
+
+int64_t SWFFile::remove_tree(const String &p_path) const {
+	if (p_path.is_empty()) {
+		return -1;
+	}
+	std::error_code ec;
+	std::uintmax_t n = std::filesystem::remove_all(std::filesystem::u8path(p_path.utf8().get_data()), ec);
+	return ec ? -1 : (int64_t)n;
 }
 
 Error SWFFile::open(const PackedByteArray &p_bytes) {
@@ -2136,7 +2148,12 @@ static void grow_outward(std::vector<float> &img, int w, int h, int n) {
 	}
 }
 
-Dictionary SWFFile::render(int p_id, int p_ratio, double p_scale, double p_grow) {
+// p_geometry: the shape's coverage as the alpha, whatever its fills' alpha (a clip mask: Flash masks with the
+// geometry, so a mask filled with a gradient down to 0 % still masks fully).
+// p_alpha_split: the coverage as the alpha and the fills' own alpha as the colour (grey), for a shape drawn with the
+// ALPHA blend mode: Flash fades what lies under it by the fill's alpha where it covers, mix(1, fill alpha, coverage).
+// One alpha for both made its antialiased edges fade like a transparent fill: a light line along every edge.
+Dictionary SWFFile::render(int p_id, int p_ratio, double p_scale, double p_grow, bool p_geometry, bool p_alpha_split) {
 	Shape s;
 	if (!shape_for(p_id, p_ratio, s)) {
 		return Dictionary();
@@ -2154,6 +2171,21 @@ Dictionary SWFFile::render(int p_id, int p_ratio, double p_scale, double p_grow)
 	rasterize(s, r, [this](int bid) { return get_bitmap(bid); });
 	if (p_grow > 0) {
 		grow_outward(r.img, w, h, (int)std::lround(p_grow * p_scale));
+	}
+	if (p_geometry) {
+		for (size_t i = 0; i < (size_t)w * h; i++) {
+			float g = std::clamp(r.geo[i], 0.0f, 1.0f);
+			r.img[i * 4 + 0] = r.img[i * 4 + 1] = r.img[i * 4 + 2] = 0.0f;
+			r.img[i * 4 + 3] = g;
+		}
+	} else if (p_alpha_split) {
+		for (size_t i = 0; i < (size_t)w * h; i++) {
+			float g = std::clamp(r.geo[i], 0.0f, 1.0f);
+			float fa = g > 1e-6f ? std::clamp(r.img[i * 4 + 3] / g, 0.0f, 1.0f) : 0.0f;
+			// premultiplied by the coverage, as the rest of the image: unpremultiplied below to fa
+			r.img[i * 4 + 0] = r.img[i * 4 + 1] = r.img[i * 4 + 2] = fa * g;
+			r.img[i * 4 + 3] = g;
+		}
 	}
 
 	PackedByteArray px;

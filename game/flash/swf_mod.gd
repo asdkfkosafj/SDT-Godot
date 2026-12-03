@@ -10,8 +10,13 @@ static var cache_root := "user://modcache"
 ## Bump when the converter output changes, so cached conversions are redone.
 ## 2: "ma" (a shape's most opaque alpha, masks use the geometry); 3: COSTUME_FILL_GROW; 4: shape images are lossless
 ## WebP with their transparent edges already filled in (half the size of PNG, and no fix_alpha_edges when loading);
-## 6: the colour fills also as drawn (an entry's "drawn" flag: the image <img><DRAWN_SUFFIX>).
-const CONVERTER_VERSION := 6
+## 6: the colour fills also as drawn (an entry's "drawn" flag: the image <img><DRAWN_SUFFIX>); 7: shapes placed only
+## as clip masks are rendered from their geometry (_clip_mask_shapes); 8: shapes drawn with the ALPHA blend mode keep
+## their coverage and their fill's alpha apart (_alpha_blend_shapes, an entry's "as" flag).
+const CONVERTER_VERSION := 8
+## Conversions by an older converter that stay current unless their library.json holds one of these texts (what that
+## version changed matters only for them): version -> texts. Not every mod is converted again for a change few use.
+const STILL_CURRENT := {7: ['"bl":"alpha"']}
 ## Costume colour fills (the shapes inside sprites named rgbFill / rgbFill2) are grown outward by this many pixels
 ## (at 1x, solid parts only, see SWFFile.render): where a piece's edge lies exactly on her outline or on the next
 ## piece's edge, the two anti-aliased edges otherwise let what is underneath show through as a light line, much more
@@ -63,7 +68,10 @@ static var async_conversion: bool = DisplayServer.get_name() != "headless"
 ## How many mods convert at once in the background (the scan of the collection), and how many more for the mods the
 ## player waits for (her character's): those never wait behind a big mod of the collection.
 static var converter_threads: int = clampi(OS.get_processor_count() / 4, 2, 8)
-static var _jobs: Dictionary = {}    # cache dir -> {"name", "bytes", "scale", "done"}; done is set by its thread
+## cache dir -> {"name", "bytes", "scale", "done"}; done is set by its thread. Changed only under _lock: the
+## converter threads look jobs up in it (a Dictionary changed while another thread reads it corrupts memory: a scan
+## that queued and collected jobs while the threads ran crashed the game).
+static var _jobs: Dictionary = {}
 ## Per kind (0 background, 1 urgent): cache dirs waiting for a thread (next first), the threads, one semaphore post
 ## per queued job (and one per thread to stop them).
 static var _queues: Array = [[], []]
@@ -91,8 +99,11 @@ static func convert_async(bytes: PackedByteArray, source_path: String, urgent :=
 		return dir
 	if is_converted(dir):
 		return dir
-	_jobs[dir] = {"name": source_path.get_file() if source_path != "" else dir.get_file(), "bytes": bytes,
+	var job := {"name": source_path.get_file() if source_path != "" else dir.get_file(), "bytes": bytes,
 		"scale": Flash.base_library.scale if Flash.base_library else 2.0, "done": false}
+	_lock.lock()
+	_jobs[dir] = job
+	_lock.unlock()
 	_enqueue(dir, 1 if urgent else 0)
 	return dir
 
@@ -138,7 +149,9 @@ static func converting(dir: String) -> bool:
 	_lock.unlock()
 	if not done:
 		return true
+	_lock.lock()
 	_jobs.erase(dir)
+	_lock.unlock()
 	return false
 
 
@@ -154,7 +167,9 @@ static func _wait_for(dir: String) -> void:
 	if queued:
 		var job: Dictionary = _jobs[dir]
 		convert_swf(job["bytes"], dir, job["scale"])
+		_lock.lock()
 		_jobs.erase(dir)
+		_lock.unlock()
 		return
 	while converting(dir):
 		OS.delay_msec(5)
@@ -163,8 +178,10 @@ static func _wait_for(dir: String) -> void:
 ## File names of the mods converting or waiting now.
 static func converting_names() -> Array:
 	var names: Array = []
+	_lock.lock()
 	for dir in _jobs:
 		names.append(_jobs[dir]["name"])
+	_lock.unlock()
 	return names
 
 
@@ -290,14 +307,21 @@ static func is_converted(dir: String) -> bool:
 		return false
 	# (not parsed: a big mod's library is megabytes of JSON, and this is asked each time a mod is put on)
 	var text := FileAccess.get_file_as_string(dir.path_join("library.json"))
-	var key := '"converterVersion":%d' % CONVERTER_VERSION
-	var at := text.find(key)
-	var ok := at >= 0 and at + key.length() < text.length() and text[at + key.length()] in [",", "}"]
+	var ok := _has_version(text, CONVERTER_VERSION)
+	for v in STILL_CURRENT:
+		if not ok and _has_version(text, v):
+			ok = STILL_CURRENT[v].all(func(t: String): return text.find(t) < 0)
 	if ok:
 		_lock.lock()
 		_converted_dirs[dir] = true
 		_lock.unlock()
 	return ok
+
+
+static func _has_version(text: String, v: int) -> bool:
+	var key := '"converterVersion":%d' % v
+	var at := text.find(key)
+	return at >= 0 and at + key.length() < text.length() and text[at + key.length()] in [",", "}"]
 
 
 ## A converted mod's first use read its library.json (megabytes of JSON for a big ExtraMod mod) and decoded all its
@@ -398,6 +422,32 @@ static func load_mod(bytes: PackedByteArray, source_path: String = "") -> FlashS
 	return _register(digest, lib, _read_abc(dir), source_path)
 
 
+## Deletes the conversion in `dir` (a cache folder: <cache_root>/<SHA-256 of the mod>), e.g. one made by an older
+## converter. Anything else is left alone.
+static func delete_conversion(dir: String) -> void:
+	var digest := dir.get_file()
+	if dir.get_base_dir() != cache_root or digest.length() != 64 or not digest.is_valid_hex_number() \
+			or not DirAccess.dir_exists_absolute(dir):
+		return
+	_lock.lock()
+	_converted_dirs.erase(dir)
+	_lock.unlock()
+	# natively: Godot's DirAccess, made and dropped once per file (thousands) on several converter threads at once,
+	# corrupted the heap (garbage text in the log, then a crash); the loop below only for a native library without it
+	if ClassDB.class_has_method(&"SWFFile", &"remove_tree"):
+		var swf: Object = ClassDB.instantiate(&"SWFFile")
+		if swf.remove_tree(ProjectSettings.globalize_path(dir)) >= 0:
+			return
+	for sub in DirAccess.get_directories_at(dir):
+		var sd := dir.path_join(sub)
+		for f in DirAccess.get_files_at(sd):
+			DirAccess.remove_absolute(sd.path_join(f))
+		DirAccess.remove_absolute(sd)
+	for f in DirAccess.get_files_at(dir):
+		DirAccess.remove_absolute(dir.path_join(f))
+	DirAccess.remove_absolute(dir)
+
+
 ## A converted library shipped with the game (art of a Loader mod, without its code): its symbols are created with
 ## create(class name). Loaded once.
 static func load_art(dir: String) -> FlashSwfMod:
@@ -449,11 +499,9 @@ static func convert_swf(bytes: PackedByteArray, out_dir: String, scale: float) -
 	var swf: Object = ClassDB.instantiate(&"SWFFile")
 	if swf.open(bytes) != OK:
 		return false
+	delete_conversion(out_dir)   # an older conversion: nothing of it stays (other names, another format)
 	for sub in ["shapes", "sounds", "bitmaps", "binary"]:
 		DirAccess.make_dir_recursive_absolute(out_dir.path_join(sub))
-	# an older conversion's images (other names or another format) would stay behind otherwise
-	for f in DirAccess.get_files_at(out_dir.path_join("shapes")):
-		DirAccess.remove_absolute(out_dir.path_join("shapes").path_join(f))
 	var info: Dictionary = swf.get_info()
 	var lib := {"version": 1, "converterVersion": CONVERTER_VERSION, "width": info["width"], "height": info["height"],
 		"fps": info["fps"], "scale": scale, "classes": {}, "chars": {}, "imageFormat": "webp", "edgesFixed": true}
@@ -490,6 +538,8 @@ static func convert_swf(bytes: PackedByteArray, out_dir: String, scale: float) -
 	chars["0"] = root_sym   # the main timeline as a symbol, so it is created like any other
 
 	var fills := _costume_fill_shapes(chars, root)
+	var clip_masks := _clip_mask_shapes(chars, root)
+	var alpha_shapes := _alpha_blend_shapes(chars, root)
 	var blob := PackedByteArray()
 	# Shapes are rendered and saved on the save threads (_render_job, one result Dictionary each); their entries and
 	# hit masks are put together here once all are done, in queue order, so library.json and hitmasks.bin are the
@@ -501,7 +551,7 @@ static func convert_swf(bytes: PackedByteArray, out_dir: String, scale: float) -
 		where[key] = null
 		pending.append([where, key, img_name, res])
 		_save_async(_render_job.bind(swf, cid, ratio, scale, fills.has(cid), out_dir.path_join("shapes"), img_name,
-			res), batch)
+			res, clip_masks.has(cid), alpha_shapes.has(cid)), batch)
 	for cid in all_chars:
 		if stop_converting:
 			_save_wait(batch)
@@ -555,6 +605,8 @@ static func convert_swf(bytes: PackedByteArray, out_dir: String, scale: float) -
 				e["ma"] = r["ma"]
 			if r.has("drawn"):
 				e["drawn"] = true
+			if r.has("as"):
+				e["as"] = true
 			blob.append_array(r["hit"])
 		if is_same(p[0], chars):
 			chars[p[1]] = {"t": "empty"} if e.is_empty() else e.merged({"t": "shape"})
@@ -575,12 +627,22 @@ static func convert_swf(bytes: PackedByteArray, out_dir: String, scale: float) -
 
 
 ## On a save thread: renders one shape (a morph at one ratio), saves its image(s) and puts the render's numbers
-## (x, y, w, h, hit, hw, hh, ma; "drawn" when a drawn copy was saved) into `res`, which stays empty for no image.
+## (x, y, w, h, hit, hw, hh, ma; "drawn" when a drawn copy was saved, "as" for an alpha-split image) into `res`,
+## which stays empty for no image.
 static func _render_job(swf: Object, cid: int, ratio: int, scale: float, fill: bool, shapes_dir: String,
-		img_name: String, res: Dictionary) -> void:
-	var r: Dictionary = swf.render(cid, ratio, scale, COSTUME_FILL_GROW if fill else 0.0)
+		img_name: String, res: Dictionary, clip_mask := false, alpha_split := false) -> void:
+	var r: Dictionary
+	if clip_mask:
+		r = swf.render(cid, ratio, scale, 0.0, true)
+	elif alpha_split:
+		r = swf.render(cid, ratio, scale, 0.0, false, true)
+		fill = false   # (no grown colour fill: its colour is not drawn)
+	else:
+		r = swf.render(cid, ratio, scale, COSTUME_FILL_GROW if fill else 0.0)
 	if r.is_empty() or r["empty"]:
 		return
+	if alpha_split and not clip_mask:
+		r["as"] = true
 	var grown: Image = r["image"]
 	r.erase("image")
 	if fill:
@@ -621,6 +683,70 @@ static func _costume_fill_shapes(chars: Dictionary, root: Dictionary) -> Diction
 			for p in tl.get("places", []):
 				todo.append(int(p["c"]))
 	return found
+
+
+## Ids of the shapes placed only as timeline clip masks (never drawn): Flash masks with their geometry, so they are
+## rendered as coverage (a bikini's mask filled with a gradient from 0 to 50 % alpha masks fully, not fading it out).
+static func _clip_mask_shapes(chars: Dictionary, root: Dictionary) -> Dictionary:
+	var as_mask := {}
+	var drawn := {}
+	for tl in [root] + chars.values():
+		if not tl is Dictionary:
+			continue
+		for p in tl.get("places", []):
+			var c := int(p["c"])
+			if int(p.get("cd", 0)) > 0:
+				as_mask[c] = true
+			else:
+				drawn[c] = true
+	var out := {}
+	for c in as_mask:
+		if not drawn.has(c):
+			out[c] = true
+	return out
+
+
+## Ids of the characters drawn only with the ALPHA blend mode (placed with it, or inside a sprite placed with it; not
+## also drawn without it, nor symbols created by code): their shapes are rendered with their coverage and their fill's
+## alpha apart (SWFFile.render alpha_split; the "alpha_split" shape shader). Clip masks among them keep the geometry.
+static func _alpha_blend_shapes(chars: Dictionary, root: Dictionary) -> Dictionary:
+	var in_alpha := {}
+	var placers: Array = [[-1, root]]   # [id of the placing timeline (-1: the main timeline), timeline]
+	for k in chars:
+		if chars[k] is Dictionary and chars[k].has("places"):
+			placers.append([int(k), chars[k]])
+	for pl in placers:
+		for p in pl[1]["places"]:
+			if p.get("bl") == "alpha":
+				_reach(chars, int(p["c"]), in_alpha, true)
+	if in_alpha.is_empty():
+		return in_alpha
+	# drawn without ALPHA: placed (not with ALPHA) by the main timeline or by a sprite that is not only under ALPHA
+	var normal := {}
+	for pl in placers:
+		if pl[0] < 0 or not in_alpha.has(pl[0]):
+			for p in pl[1]["places"]:
+				if p.get("bl") != "alpha":
+					_reach(chars, int(p["c"]), normal, false)
+	for cid in in_alpha.keys():
+		if normal.has(cid):
+			in_alpha.erase(cid)
+	return in_alpha
+
+
+## Adds cid and the characters its timeline places (all of them, or only those not placed with ALPHA) to `out`.
+static func _reach(chars: Dictionary, cid: int, out: Dictionary, through_alpha: bool) -> void:
+	var todo: Array = [cid]
+	while not todo.is_empty():
+		var c: int = todo.pop_back()
+		if out.has(c):
+			continue
+		out[c] = true
+		var tl = chars.get(str(c))
+		if tl is Dictionary:
+			for p in tl.get("places", []):
+				if through_alpha or p.get("bl") != "alpha":
+					todo.append(int(p["c"]))
 
 
 static func _r6(v) -> float:
@@ -740,19 +866,26 @@ func _instantiate_root() -> FlashDisplayObject:
 	return instantiate(0)
 
 
-## The Loader calls a loaded mod package's initl(loader). Here it runs without the Loader: `loader` is null, or a
-## Dictionary of the objects the extensions offer in its place (Extensions.loader_stand_in, e.g. hairRGB_comm). The
-## mod's setup of its own display objects works (a mod masking one part's erase shape with another part); Loader
-## API calls (lProxy hooks, addEnterFramePersist, ...) and reads of l.g find nothing.
-func run_initl(root, loader = null) -> void:
+## What the Loader does to a mod package it loads (prepLoaderMod), before its items are put on: sets the Loader's
+## variables the package declares (loader, g, her, him, lProxy), then runs its init() and its initl(loader).
+## `loader` (Extensions.loader_stand_in) stands in for the Loader: per-frame listeners, unload functions and lProxy
+## hooks; the package's LoadedModPackage ends them when it goes. Loader API it does not have finds nothing (the
+## code carries on, as with a missing Loader).
+static func run_package_code(root, loader: FlashLoaderStandIn) -> void:
 	if root == null or not root.has_meta(&"abc"):
 		return
 	var a: FlashAbc = root.get_meta(&"abc")
-	var m := a.find_method(str(root.get_meta(&"abc_class", "")), "initl")
-	if not m.is_empty() and m[0] == 1:
-		FlashAbc.quiet = true
-		a.run(m[1], root, [loader])
-		FlashAbc.quiet = false
+	var cls := str(root.get_meta(&"abc_class", ""))
+	var vars := {"loader": loader, "g": g, "her": g.her, "him": g.him, "lProxy": loader.lProxy}
+	for k in vars:
+		if a.declares(cls, k):
+			root.set(k, vars[k])
+	FlashAbc.quiet = true
+	for n in ["init", "initl"]:
+		var m := a.find_method(cls, n)
+		if not m.is_empty() and m[0] == 1:
+			a.run(m[1], root, [] if n == "init" else [loader])
+	FlashAbc.quiet = false
 
 
 ## Creates symbol 'id' (what a timeline PlaceObject or `new Class()` does), then runs its frame-1 script.
@@ -771,9 +904,15 @@ func instantiate(id: int, parent = null, place: Dictionary = {}, pidx: int = -1,
 	var mc: FlashMovieClip = script.new() if script != null else FlashMovieClip.new()
 	Flash._pending_symbol = null
 	if a != null:
+		# a kit class keeps its own fields; the mod's additions to it (a package's `const elasticWaistband = true`,
+		# read by its frame script) take their compiled values like any class's
+		var own := {}
+		if KIT_CLASSES.has(cls):
+			for p in script.get_script_property_list():
+				own[p["name"]] = true
 		var defaults := a.slot_defaults(cls)
 		for k in defaults:
-			if not KIT_CLASSES.has(cls) and mc.get(k) == null:
+			if not own.has(k) and mc.get(k) == null:
 				mc.set(k, defaults[k])
 		mc.set_meta(&"abc", a)
 		mc.set_meta(&"abc_class", cls)
@@ -806,7 +945,8 @@ func abc_has_global(n: String) -> bool:
 	if _has_global.has(n):
 		return _has_global[n]
 	var found := n in ["trace", "ModTypes", "ModElements", "Math", "getDefinitionByName", "String", "Number", "int",
-		"uint", "Boolean", "Array", "Object", "isNaN", "Event", "MouseEvent", "Dictionary"] or _class_id(n) >= 0
+		"uint", "Boolean", "Array", "Object", "isNaN", "Event", "MouseEvent", "Dictionary", "BlendMode"] \
+		or FLASH_CLASSES.has(n) or _class_id(n) >= 0
 	if not found:
 		for a in abc:
 			if a.find_class(n) != "":
@@ -816,15 +956,25 @@ func abc_has_global(n: String) -> bool:
 	return found
 
 
+## Flash classes mod code names (`x is MovieClip`, `new Point(x, y)`): their class objects are {"__class__": name}.
+const FLASH_CLASSES := {"MovieClip": true, "Sprite": true, "DisplayObjectContainer": true, "DisplayObject": true,
+	"InteractiveObject": true, "Shape": true, "Point": true, "ColorTransform": true, "Function": true, "Vector": true}
+const BLEND_MODES := {"NORMAL": "normal", "LAYER": "layer", "MULTIPLY": "multiply", "SCREEN": "screen",
+	"LIGHTEN": "lighten", "DARKEN": "darken", "DIFFERENCE": "difference", "ADD": "add", "SUBTRACT": "subtract",
+	"INVERT": "invert", "ALPHA": "alpha", "ERASE": "erase", "OVERLAY": "overlay", "HARDLIGHT": "hardlight"}
+
+
 func abc_global(n: String):
 	# classes compiled into the mod (its own copy of the kit's ModTypes / ModElements included) come first
 	for a in abc:
 		var full := a.find_class(n)
 		if full != "":
-			var d := a.static_consts(full)
-			d["__class__"] = full
-			return d
+			return a.class_object(full)
+	if FLASH_CLASSES.has(n) or n in ["Array", "Object", "String", "Number", "int", "uint", "Boolean", "Dictionary"]:
+		return {"__class__": n}
 	match n:
+		"BlendMode":
+			return BLEND_MODES
 		"Event", "MouseEvent":
 			return FlashEvent.new("").get_script().get_script_constant_map()
 		"ModTypes":
@@ -890,6 +1040,17 @@ func abc_construct(n: String, args: Array):
 	match n:
 		"Array":
 			return args
+		"Point", "flash.geom.Point":
+			return Vector2(FlashAbc._num(args[0]) if args.size() > 0 else 0.0,
+				FlashAbc._num(args[1]) if args.size() > 1 else 0.0)
+		"MovieClip", "flash.display.MovieClip":
+			return FlashMovieClip.new()
+		"Sprite", "flash.display.Sprite":
+			return FlashSprite.new()
+		"Vector":   # applytype's Vector.<T>(length)
+			var v := []
+			v.resize(int(FlashAbc._num(args[0])) if not args.is_empty() else 0)
+			return v
 		"Object", "Dictionary", "flash.utils.Dictionary":
 			return {}
 		"ColorTransform", "flash.geom.ColorTransform":

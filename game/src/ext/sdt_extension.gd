@@ -67,7 +67,7 @@ func _setting_changed(_key: String, _value) -> void:
 
 ## Objects a Loader mod finds on the loader its package's initl(loader) gets, by name (e.g. "hairRGB_comm": mods
 ## made for the Loader mod hairRGB check for it and behave differently without it). Asked while this extension
-## is on, each time a mod package is put on (Extensions.loader_stand_in).
+## is on, each time a mod package is put on (Extensions.loader_stand_in, FlashLoaderStandIn).
 func loader_comms() -> Dictionary:
 	return {}
 

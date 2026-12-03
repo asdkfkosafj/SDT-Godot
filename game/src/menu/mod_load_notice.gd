@@ -65,8 +65,6 @@ func _process(delta: float) -> void:
 			first = mini(first, q[1])
 		main = "Putting on %s%s" % [pending[0][0], _more(pending.size())]
 		detail = "Converting the mod first, %d s" % ((Time.get_ticks_msec() - first) / 1000)
-	elif p["refresh_total"] > 0:
-		detail = "Updating old mods  %d / %d" % [p["refresh_done"], p["refresh_total"]]
 	_count.text = main
 	_count.visible = main != ""
 	_detail.text = detail

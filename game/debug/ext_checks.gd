@@ -325,20 +325,37 @@ func _template_checks() -> void:
 	_check("TemplateExtension on again", helpers.has("CostumeArmwear") and te._layers.size() == 8)
 
 
-## What mod packages' initl gets as the Loader: hairRGB's hairRGB_comm (hair mods made for it keep all their colour
+## What mod packages' code gets as the Loader (FlashLoaderStandIn): hairRGB's hairRGB_comm (hair mods made for it keep all their colour
 ## parts), with its first colour; nothing once hairRGB is off.
 func _loader_comm_checks() -> void:
 	var hr = Extensions.get_extension("hairrgb")
-	var l = Extensions.loader_stand_in()
-	_check("Loader stand-in: hairRGB_comm while hairRGB is on", l is Dictionary and l.has("hairRGB_comm")
-		and l["hairRGB_comm"].hairRGB.has("r"))
+	var l := Extensions.loader_stand_in()
+	_check("Loader stand-in: hairRGB_comm while hairRGB is on", l.hasOwnProperty("hairRGB_comm")
+		and l.get("hairRGB_comm").hairRGB.has("r"))
 	hr.set_colour(0, {"r": 10, "g": 20, "b": 30, "a": 1.0})
-	_check("hairRGB_comm.hairRGB is the first colour", l["hairRGB_comm"].hairRGB["g"] == 20 if l is Dictionary else false)
+	_check("hairRGB_comm.hairRGB is the first colour", l.get("hairRGB_comm").hairRGB["g"] == 20)
 	hr._reset()
 	hr._apply()
 	Extensions.set_enabled("hairrgb", false)
-	var off = Extensions.loader_stand_in()
-	_check("Loader stand-in: no hairRGB_comm with hairRGB off", off == null or not off.has("hairRGB_comm"))
+	var off := Extensions.loader_stand_in()
+	_check("Loader stand-in: no hairRGB_comm with hairRGB off", not off.hasOwnProperty("hairRGB_comm"))
+	# lProxy hooks on a game method (its hook point, for that object only) and enterFrame listeners, until unload
+	var bra: CharacterElementHelper = g.characterControl.braControl
+	var calls := [0, 0, 0]
+	var px = l.lProxy.createProxy(bra, "setFill")
+	px.addPost(func(): calls[0] += 1)
+	l.addEventListener("enterFrame", func(_e): calls[1] += 1)
+	var other = l.lProxy.createProxy(g.characterControl.pantiesControl, "setFill")
+	other.addPost(func(): calls[2] += 1)
+	bra.setFill(bra.rgb1, "rgbFill")
+	l._tick()
+	var before := calls.duplicate()
+	l.unload()
+	bra.setFill(bra.rgb1, "rgbFill")
+	g.characterControl.pantiesControl.setFill(g.characterControl.pantiesControl.rgb1, "rgbFill")
+	l._tick()
+	_check("Loader stand-in: lProxy post on its object, enterFrame; none after unload",
+		before == [1, 1, 0] and calls == [1, 1, 0], str([before, calls]))
 	Extensions.set_enabled("hairrgb", true)
 
 

@@ -15,6 +15,7 @@ const SHAPE_SHADERS := {
 	"multiply": preload("res://flash/shaders/shape_mul.gdshader"),
 	"erase": preload("res://flash/shaders/shape_erase.gdshader"),
 	"alpha": preload("res://flash/shaders/shape_alpha.gdshader"),
+	"alpha_split": preload("res://flash/shaders/shape_alpha_split.gdshader"),   # a mod shape's ALPHA ("as" entries)
 	"screen_read": preload("res://flash/shaders/shape_screen.gdshader"),
 	"none": preload("res://flash/shaders/shape_none.gdshader"),
 	"paint": preload("res://flash/shaders/shape_paint.gdshader"),
@@ -1123,6 +1124,8 @@ func shape_material(s: FlashShape) -> Material:
 		_painted[s] = paint_owner
 		_update_paint(s, pm, paint_owner)
 		return pm
+	if blend == "alpha" and s._entry.get("as", false):
+		blend = "alpha_split"   # its image holds the coverage and the fill's alpha apart
 	var key := "%s|%s|%s|%s" % [blend, off, cm if has_cm else "", cm_off if has_cm else ""]
 	var mat: ShaderMaterial = _material_pool.get(key)
 	if mat != null:

@@ -28,6 +28,8 @@ var items: Array = []
 ## Loader kept the whole mod; e.g. the shibari's rope ends follow the rope colour every frame). Freed with
 ## dispose_root() when the package goes.
 var modRoot = null
+## Port: what the package's code got as the Loader (FlashLoaderStandIn): its per-frame code and hooks end with it.
+var loaderStandIn: FlashLoaderStandIn = null
 var modItems: Array = []
 
 
@@ -68,6 +70,9 @@ func applyStatusString() -> void:
 
 
 func dispose_root() -> void:
+	if loaderStandIn != null:
+		loaderStandIn.unload()
+		loaderStandIn = null
 	if modRoot != null and is_instance_valid(modRoot):
 		if modRoot._flash_parent != null:   # a Loader's content
 			modRoot._flash_parent.removeChild(modRoot)

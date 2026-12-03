@@ -171,6 +171,13 @@ static func tryToSetFill(mc, fillName: String, ct: FlashColorTransform) -> void:
 
 
 static func tryToSetFillChildren(mc, fillName: String, ct: FlashColorTransform) -> void:
+	# a mod piece's fillOverrides ({"rgbFill2": "rgbFill3"}, set by its package's initl) send a colour to other parts
+	# of it: a bikini's second colour goes to its straps, not to its printed spots (dynamicHairExtender's fix of this
+	# function, which such mods count on)
+	if mc is FlashMovieClip and not mc._dyn.is_empty():
+		var ov = mc._dyn.get("fillOverrides")
+		if ov is Dictionary and ov.has(fillName):
+			fillName = str(ov[fillName])
 	for i in mc.numChildren:
 		var c = mc.getChildAt(i)
 		if c.flash_name == fillName:
@@ -444,9 +451,18 @@ func setBodyModSkin() -> void:
 func prepForBodyMod() -> void:
 	setBreasts()
 	setArmSkin()
-	g.her.torso.leg.highlights.visible = false
-	g.her.torso.backHighlight.visible = false
-	g.her.torso.backside.visible = false
+	# port fix: her highlights go only where a body mod replaces the skin under them (the game hid them for any body
+	# mod, e.g. a costume's shoulder skin pieces took the shine off her thigh, which Flash with the Loader still showed)
+	var parts := {}
+	for m in g.customElementLoader.instancedModElements:
+		if m.modType == ModTypes.BODY and m._mod != null and is_instance_valid(m._mod):
+			parts[m._mod.flash_name] = true
+	if parts.has("rightThigh"):
+		g.her.torso.leg.highlights.visible = false
+	if parts.has("back") or parts.has("backside"):
+		g.her.torso.backHighlight.visible = false
+	if parts.has("backside") or parts.has("rightThigh"):
+		g.her.torso.backside.visible = false
 	g.her.rightArmContainer.upperArmMask.visible = false
 	var hand = g.her.rightForeArmContainer.upperArm.foreArm.hand
 	var grip = hand.get("grip")   # not every hand frame has one
@@ -927,8 +943,12 @@ func setTopFill(c, n: String = "rgbFill") -> void:
 	# colour (rgbFill2, mods) only colours its own parts
 	if n == "rgbFill":
 		var cmf := FlashFilter.colorMatrix([1, 0, 0, 0, 1, 0, 1, 0, 0, 1, 0, 0, 1, 0, 1, 0, 0, 0, c.a, 0])
-		h.torso.topContainer.filters = [cmf]
-		h.torsoBackCostume.breastCostume.top.filters = [cmf]
+		# (port: not set again when it is the same: mods call this every frame, and a new filter rebuilds the
+		# containers' drawing)
+		for o in [h.torso.topContainer, h.torsoBackCostume.breastCostume.top]:
+			var cur: Array = o.filters
+			if cur.size() != 1 or not cmf.equals(cur[0]):
+				o.filters = [cmf]
 	tryToSetFill(h.torso.topContainer.breastTop, n, opaque)
 	tryToSetFill(h.torso.topContainer.chestTop, n, opaque)
 	tryToSetFill(h.torso.topContainer.backTop, n, opaque)

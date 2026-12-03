@@ -142,7 +142,9 @@ static func element(label: String, tip: String, helper: Callable, alpha := false
 	var vis1 := func(): return helper.call().haveRGBFill and helper.call().inUse() and not whole.call()
 	var vis2 := func():
 		var h: CharacterElementHelper = helper.call()
-		return h.haveRGBFill2 and h.inUse() and (not h.rgbFill2ForMods or h.modEntryIndex >= 0) and not whole.call()
+		# mods' second colour: also for a mod piece put on from another slot's entry (a bikini's bottoms with its top)
+		return h.haveRGBFill2 and h.inUse() and (not h.rgbFill2ForMods or h.modEntryIndex >= 0 \
+			or not h._modPieces().is_empty()) and not whole.call()
 	alpha = alpha or CharacterElementHelper.all_alpha
 	out.append({"type": "colors", "label": label + " colours", "tip": "", "keywords": "clothes costume colour",
 		"visible": func(): return vis1.call() or vis2.call(), "colors": [

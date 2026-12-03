@@ -137,7 +137,11 @@ func configure(obj: FlashDisplayObject) -> void:
 				continue
 			_apply_filter(f)
 			_passthrough = false
-	_configure_matrix(obj, shader_filter == null and BLEND_IDS.get(obj._blend_mode, 0) != 0)
+	# A LAYER container whose matrix changes alpha (a see-through top: overlapping opaque pieces faded by the matrix).
+	# Flash fades the flattened group once; folded into each piece, overlaps were faded twice and showed as seams.
+	# A matrix that keeps alpha gives the same picture piece by piece, and the group can still be drawn directly.
+	_configure_matrix(obj, shader_filter == null and (BLEND_IDS.get(obj._blend_mode, 0) != 0
+		or (obj._blend_mode == "layer" and matrix_changes_alpha(obj))))
 	Flash.register_group(self)
 
 
@@ -146,6 +150,16 @@ static func has_color_matrix(obj: FlashDisplayObject) -> bool:
 	for f in obj._filters:
 		if f is FlashFilter and f.type == "ColorMatrix" and f.matrix.size() >= 20:
 			return true
+	return false
+
+
+## True if one of `obj`'s ColorMatrix filters gives an alpha other than the source alpha.
+static func matrix_changes_alpha(obj: FlashDisplayObject) -> bool:
+	for f in obj._filters:
+		if f is FlashFilter and f.type == "ColorMatrix" and f.matrix.size() >= 20:
+			var m: Array = f.matrix
+			if m[15] != 0.0 or m[16] != 0.0 or m[17] != 0.0 or m[18] != 1.0 or m[19] != 0.0:
+				return true
 	return false
 
 

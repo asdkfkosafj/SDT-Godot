@@ -74,7 +74,8 @@ public:
 	// Thread-safe: several threads may render characters of one file at once.
 	// {image: Image, x, y, w, h (bounds in pixels), hit: PackedByteArray, hw, hh} or {} when empty; grow > 0 (in 1x
 	// pixels) grows the solid parts outward (see grow_outward) in an image padded by ceil(grow) on each side
-	Dictionary render(int p_id, int p_ratio, double p_scale, double p_grow = 0.0);
+	Dictionary render(int p_id, int p_ratio, double p_scale, double p_grow = 0.0, bool p_geometry = false,
+			bool p_alpha_split = false);
 	Ref<Image> get_bitmap(int p_id);
 	// Image.fix_alpha_edges with the same result (RGBA8 only), much faster on images with large transparent areas:
 	// a pixel with no pixel above the alpha threshold within the radius is skipped without a search.
@@ -82,4 +83,8 @@ public:
 	Dictionary get_sound(int p_id) const;
 	Dictionary get_edit_text(int p_id) const;
 	PackedByteArray get_binary(int p_id) const;
+	// Deletes the folder at p_path (an absolute OS path) and everything in it; the number of files and folders
+	// removed, -1 on an error. With the OS's own calls: Godot's DirAccess, used for the ten thousand files of an old
+	// conversion on several converter threads at once, corrupted the heap (Windows, Godot 4.7).
+	int64_t remove_tree(const String &p_path) const;
 };
