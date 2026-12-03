@@ -339,6 +339,8 @@ func updatePenis() -> void:
 		penis.gotoAndStop(g.himSkinType + penisNameList[currentPenisID])
 	penis.wet.gotoAndStop(penisNameList[currentPenisID])
 	penis.lipstickElements.lipstickMask.gotoAndStop(penisNameList[currentPenisID])
+	if Hooks.has(&"Him.updatePenis"):   # HOOK
+		Hooks.after(&"Him.updatePenis", self, [])
 
 
 func _applyPenisScale() -> void:

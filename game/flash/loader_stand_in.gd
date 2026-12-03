@@ -5,20 +5,40 @@ extends RefCounted
 ## package goes, so its per-frame code and hooks stop with its items. (The Loader ran a mod's unload functions only
 ## when all mods were cleared: a costume swapped for another kept its per-frame code running.)
 ##
-## What it offers of the Loader's API: addEventListener / removeEventListener for "enterFrame" (run each game tick),
-## registerUnloadFunction, unloadMod (nothing to do: the Loader went on to its next queued mod), getLoaderClass for
-## Modules.lProxy (hooks on game methods, through the port's hook points: Hooks), the variables g / her / him, and
+## What it offers of the Loader's API: addEventListener / removeEventListener for "enterFrame" and addEnterFrame /
+## removeEnterFrame (run each game tick), registerUnloadFunction, unloadMod (nothing to do: the Loader went on to its
+## next queued mod), loadManual / loadManualIndex / loadCustomFull (a display object of the mod put into the game's;
+## it comes off with the package), getLoaderClass for Modules.lProxy (hooks on game methods, through the port's hook points: Hooks),
+## lDOM / eDOM getDefinition (the Loader's and the game's classes: GAME_CLASSES), the variables g / her / him, and
 ## the objects extensions offer by name (SDTExtension.loader_comms, e.g. hairRGB_comm). Anything else is null.
+## Game state Loader code mods replace (RESTORED, keep_game_state) is put back when the package goes.
 
 var comms: Dictionary
 var lProxy := LProxyClass.new()   # Modules.lProxy (the class mods get from getLoaderClass or their lProxy variable)
 var _frame: Array[Callable] = []
 var _unload: Array[Callable] = []
 var _ended := false
+## The package being put on (LoadedModPackage): loadManual's pieces count as its items.
+var package = null
+var _saved: Array = []   # [object, property, value] of RESTORED at the start
+## The game's classes mods may ask the game's ApplicationDomain (eDOM) for: name -> GDScript class.
+const GAME_CLASSES := {"obj.him.Penis": "res://src/obj/him/Penis.gd"}
+## Game state Loader code mods set (a penis mod: his penis width profile): object path -> properties.
+const RESTORED := {"him": ["penisType1", "penisType2", "penisTypes"]}
 
 
 func _init(p_comms: Dictionary = {}) -> void:
 	comms = p_comms
+
+
+## For a Loader code mod (ModCatalog: one at a time puts on): RESTORED as it is now goes back when the package goes.
+func keep_game_state() -> void:
+	for o in RESTORED:
+		var obj = g.get(o) if g != null else null
+		if obj != null:
+			for k in RESTORED[o]:
+				var v = obj.get(k)
+				_saved.append([obj, k, v.duplicate() if v is Array else v])
 
 
 func _get(property: StringName):
@@ -29,6 +49,8 @@ func _get(property: StringName):
 			return g.her
 		&"him":
 			return g.him
+		&"lDOM", &"eDOM":   # the Loader's and the game's ApplicationDomain (getDefinition)
+			return self
 	return comms.get(String(property))
 
 
@@ -52,6 +74,59 @@ func removeEventListener(type, fn, _capture = false) -> void:
 		Flash.remove_enter_frame(self, _tick)
 
 
+func addEnterFrame(fn) -> void:
+	addEventListener("enterFrame", fn)
+
+
+func removeEnterFrame(fn) -> void:
+	removeEventListener("enterFrame", fn)
+
+
+## The Loader's loadManual: puts a display object of the mod into one of the game's (at `index`: loadManualIndex).
+## It counts as the package's item (a LoadedMod of type ModCatalog.CODE_TYPE), so it comes off with the package.
+func loadManual(o, parent, index = -1) -> void:
+	if _ended or not o is FlashDisplayObject or not parent is FlashSprite:
+		return
+	var i := int(FlashAbc._num(index)) if index != null else -1
+	if i >= 0:
+		parent.addChildAt(o, mini(i, parent.numChildren))
+	else:
+		parent.addChild(o)
+	if package != null:
+		var lm := LoadedMod.new(package, {"modType": ModCatalog.CODE_TYPE}, o)
+		g.customElementLoader.instancedModElements.append(lm)
+		package.addElement(lm)
+
+
+func loadManualIndex(o, parent, index) -> void:
+	loadManual(o, parent, maxi(0, int(FlashAbc._num(index))))
+
+
+## The Loader's loadCustomFull(object, "<file>|<path>", "x:..;y:..;r:..;a:.."): loadManual into the game object at
+## <path> ("Her.torso.chestUnderCostume": from her, him or g), placed by the settings (r: rotation in degrees).
+func loadCustomFull(o, where, settings = "") -> void:
+	var path := str(where).get_slice("|", 1) if str(where).contains("|") else str(where)
+	var parts := path.split(".", false)
+	if parts.is_empty():
+		return
+	var target = {"her": g.her, "him": g.him, "g": g}.get(parts[0].to_lower())
+	for i in range(1, parts.size()):
+		target = target.get(parts[i]) if target is Object else null
+	if not target is FlashSprite:
+		if not FlashAbc.quiet:
+			push_warning("Loader mod: loadCustomFull target not found: %s" % path)
+		return
+	if o is FlashDisplayObject:
+		for kv in str(settings).split(";", false):
+			var v := FlashAbc._num(kv.get_slice(":", 1))
+			match kv.get_slice(":", 0).strip_edges():
+				"x": o.x = v
+				"y": o.y = v
+				"r": o.rotation_degrees = v
+				"a": o.alpha = v
+	loadManual(o, target)
+
+
 func registerUnloadFunction(fn) -> void:
 	if fn is Callable and not _ended:
 		_unload.append(fn)
@@ -61,8 +136,31 @@ func unloadMod() -> void:
 	pass
 
 
+## lDOM.getDefinition / hasDefinition (lDOM is this stand-in): the Loader's classes mods ask for.
+func getDefinition(n) -> Variant:
+	return getLoaderClass(n)
+
+
+func hasDefinition(n) -> bool:
+	return getLoaderClass(n) != null
+
+
 func getLoaderClass(n) -> Variant:
-	return lProxy if str(n) == "Modules.lProxy" else null
+	if str(n) == "Modules.lProxy":
+		return lProxy
+	return {"__class__": str(n)} if GAME_CLASSES.has(str(n)) else null
+
+
+## `new` of a GAME_CLASSES class (FlashSwfMod.abc_construct).
+static func construct(n: String, args: Array):
+	if not GAME_CLASSES.has(n):
+		return null
+	var cls: GDScript = load(GAME_CLASSES[n])
+	match args.size():
+		0: return cls.new()
+		1: return cls.new(args[0])
+		2: return cls.new(args[0], args[1])
+	return cls.new(args[0], args[1], args[2])
 
 
 func registerToRemove(_o = null) -> void:
@@ -81,6 +179,11 @@ func unload() -> void:
 	_frame.clear()
 	Flash.remove_enter_frame(self, _tick)
 	lProxy.restoreProxies(true)
+	for s in _saved:
+		if is_instance_valid(s[0]) and s[0].get(s[1]) != s[2]:
+			s[0].set(s[1], s[2])
+	if g.him != null and is_instance_valid(g.him) and _saved.any(func(s): return s[0] == g.him):
+		g.him.currentPenis = g.him.penisTypes[g.him.currentPenisID]
 
 
 func _tick() -> void:

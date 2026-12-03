@@ -477,6 +477,8 @@ static func _color(spec: Dictionary, refreshers: Array) -> Control:
 	b.custom_minimum_size = Vector2(30, 16)
 	b.focus_mode = Control.FOCUS_NONE
 	b.tooltip_text = spec.get("label", "")
+	if spec.has("label_fn"):   # a swatch whose colour is chosen when shown (MenuSchema._guests)
+		refreshers.append(func(): b.tooltip_text = spec["label_fn"].call())
 	var sw := ColorRect.new()
 	sw.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	sw.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -490,7 +492,8 @@ static func _color(spec: Dictionary, refreshers: Array) -> Control:
 	b.pressed.connect(func():
 		var pop := PopupPanel.new()
 		var cp := ColorPicker.new()
-		cp.edit_alpha = spec.get("alpha", true)
+		var a = spec.get("alpha", true)
+		cp.edit_alpha = a.call() if a is Callable else a
 		cp.presets_visible = false
 		cp.color_modes_visible = false
 		cp.color = to_color.call(spec["get"].call())

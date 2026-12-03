@@ -394,6 +394,21 @@ static func _warn(msg: String) -> void:
 var source := ""         # the mod's file name, for warnings
 var _thrown := ""         # a call failed (Flash would throw a TypeError): caught by the method's try block, if any
 var host: Object = null   # resolves globals / classes: host.abc_global(name) -> value, host.abc_construct(name, args)
+## Property names whose reads on host objects are noted (watch_reads): name -> true. Empty: nothing is noted.
+static var _watched: Dictionary = {}
+## What this code read of the watched names: name -> {object: true} (CharacterElementHelper: which slots' colours a
+## package's code colours its pieces with).
+var watched_reads: Dictionary = {}
+
+
+## The colour parts (rgbFill...) this code set a colour transform on: object -> true (a dress whose bottoms follow
+## its top's colour: the bottoms' own colour does nothing there, CharacterElementHelper.modFillLive).
+var coloured: Dictionary = {}
+
+
+## Notes from now on which host objects interpreted code reads property `n` of (watched_reads).
+static func watch_reads(n: String) -> void:
+	_watched[n] = true
 
 
 ## Runs method 'mi' with 'this' and returns its result. Unsupported instructions abort the method with a warning.
@@ -729,7 +744,8 @@ func run(mi: int, this_obj, args: Array = [], outer: Array = []):
 				42:  # 0x25
 					var r := _read_u30(code, pc)
 					pc = r[1]
-					stack.append(r[0] - 0x10000 if r[0] & 0x8000 else r[0])
+					var v: int = r[0] & 0xFFFF   # (a negative value is written as 30 bits: only its low 16 count)
+					stack.append(v - 0x10000 if v & 0x8000 else v)
 				43:  # 0x28
 					stack.append(NAN)
 				44:  # 0x49 constructsuper
@@ -1094,6 +1110,9 @@ func _prop_get(obj, key):
 			"loaderInfo":
 				if str(key) == "applicationDomain":
 					return {"__host_object__": "appdomain"}
+			"ApplicationDomain":
+				if str(key) == "currentDomain":
+					return {"__host_object__": "appdomain"}
 		return obj.get(str(key))
 	if obj is Array:
 		if str(key) == "length":
@@ -1117,6 +1136,8 @@ func _prop_get(obj, key):
 				return {"__host_object__": "transform", "obj": obj}
 			if k == "loaderInfo":
 				return {"__host_object__": "loaderInfo"}
+		if _watched.has(k):
+			watched_reads.get_or_add(k, {})[obj] = true
 		var kind := _kind(obj, k)
 		# a named child (MainHair, outline, ...) comes before a method of that name; a property comes first (obj.get
 		# finds a child through _get only when the class has no property of that name)
@@ -1151,7 +1172,11 @@ func _prop_set(obj, key, value) -> void:
 		return
 	if obj is Dictionary and obj.get("__host_object__") == "transform":
 		match str(key):
-			"colorTransform": obj["obj"].colorTransform = value
+			"colorTransform":
+				var o = obj["obj"]
+				o.colorTransform = value
+				if o.flash_name.begins_with("rgbFill"):   # (an SDT costume's colour parts: rgbFill, rgbFill2)
+					coloured[o] = true
 			"matrix": obj["obj"].matrix = value
 	elif obj is Dictionary:
 		var sl = obj.get("__slots__")
@@ -1264,6 +1289,11 @@ func _call(obj, n: String, args: Array):
 
 
 func _construct(obj, n: String, args: Array):
-	if host != null:
-		return host.abc_construct(n, args)
-	return null
+	if host == null:
+		return null
+	# `new this.Cls(...)`: a class object kept in a variable (a game class from the Loader's eDOM.getDefinition)
+	if obj is Object and is_instance_valid(obj):
+		var v = obj.get(n)
+		if v is Dictionary and v.has("__class__"):
+			n = String(v["__class__"])
+	return host.abc_construct(n, args)

@@ -25,6 +25,12 @@ const BODY_LIST := "body"
 ## Mods of body parts only (ThickerThighs, HardBod, breast mods): the "Body mods" list in Her > Body. A body part that
 ## comes with clothing stays a companion of the clothing's picker entry.
 const BODY_MODS_LIST := "bodymods"
+## Loader code mods (no items: a MainTimeline whose initl(loader) does it all, e.g. his penis art): Mods > Loader
+## code mods, switches. Their code runs with the Loader stand-in (FlashLoaderStandIn); what it puts into the game
+## (loadManual) is the package's items, of CODE_TYPE. They stay on across characters (kept in port.cfg).
+const CODE_LIST := "loadercode"
+const CODE_TYPE := "LoaderCode"
+const CODE_CFG := "mod_menus"
 ## Clothes > Head and neck > Leash: dynamic hair strands hanging from her collar (is_leash). One at a time.
 const LEASH_LIST := "leash"
 
@@ -76,6 +82,7 @@ func start() -> void:
 	picker_entries[BODY_LIST] = []
 	picker_entries[BODY_MODS_LIST] = []
 	picker_entries[LEASH_LIST] = []
+	picker_entries[CODE_LIST] = []
 	picker_types[ModTypes.LEASH] = LEASH_LIST
 	for sub in SCAN_FOLDERS:
 		_scan(Flash.mods_dir(sub))
@@ -159,6 +166,7 @@ func _tick() -> void:
 			_sync_loaded()
 			_scanned = true
 			_total = 0
+			_apply_remembered_code()
 			for w in _wanted:
 				find_named(w[0], w[1], w[2])
 			_wanted.clear()
@@ -172,7 +180,8 @@ func _step(path: String) -> bool:
 	var dir := FlashSwfMod.cache_root.path_join(FlashSwfMod._sha256(bytes))
 	var cat := _read_catalog(dir)
 	var cv := int(cat.get("converter", 0)) if not cat.is_empty() else 0
-	if cv == FlashSwfMod.CONVERTER_VERSION:
+	# (a catalog without items from before Loader code mods were looked for is inspected again)
+	if cv == FlashSwfMod.CONVERTER_VERSION and (cat.has("code") or not cat.get("items", []).is_empty()):
 		_add(path, cat)
 		return true
 	if FlashSwfMod.STILL_CURRENT.has(cv) and FlashSwfMod.is_converted(dir):
@@ -323,6 +332,9 @@ static func catalog_of(root) -> Dictionary:
 			elif it["modType"] == ModTypes.DYNAMIC_HAIR \
 					and (it["name"].begins_with("SHARED_") or it["name"].begins_with("CONSTRAINT_")):
 				it["strap"] = true
+	if cat["items"].is_empty():   # a Loader code mod: CODE_LIST
+		var a = root.get_meta(&"abc") if root != null and root.has_meta(&"abc") else null
+		cat["code"] = a != null and not a.find_method(str(root.get_meta(&"abc_class", "")), "initl").is_empty()
 	return cat
 
 
@@ -455,6 +467,8 @@ static func _same_path(a: String, b: String) -> bool:
 ## Takes off one entry's mod (its own items only, other mods of the same types stay).
 func remove_entry(e: Dictionary) -> void:
 	_pending.erase(_pending_key(e))
+	if e.get("code", false):
+		_remember_code(e, false)
 	_kill_from(e["path"], [])
 
 
@@ -492,6 +506,14 @@ func _add_entries(path: String, cat: Dictionary, only_key = null, remember := tr
 	if named[0] != "":
 		names.append(g.dataName(named[0]))
 		title = named[0]   # the pickers show the names.txt name
+	if cat.get("code", false):
+		if only_key == null or is_same(only_key, CODE_LIST):
+			var c := {"path": rel, "items": [], "modTypes": [CODE_TYPE], "title": title, "modName": mod_name,
+				"companions": [], "companionTypes": [], "names": names, "named": named[0] != "", "code": true,
+				"picker": CODE_LIST}
+			entries.append(c)
+			_insert_sorted(picker_entries[CODE_LIST], c, CODE_LIST)
+		return
 	var moved = g.characterControl.get(named[1] + "Control") if named[1] != "" else null
 	# one option per picker: the mod's items for that picker are applied together
 	var groups: Array = []   # [picker key, entry]
@@ -1041,6 +1063,9 @@ func _apply_now(e: Dictionary, bytes := PackedByteArray(), full := "") -> void:
 		push_warning("Mod not found: %s" % e["path"])
 		return
 	var root = mod.instantiate_root()
+	if e.get("code", false):
+		_apply_code(e, root)
+		return
 	var mods = root.get("mods") if root != null else null
 	if not mods is Array:
 		return
@@ -1055,16 +1080,75 @@ func _apply_now(e: Dictionary, bytes := PackedByteArray(), full := "") -> void:
 	cel.loadedModPackages.append(pkg)
 	cel.loadingModPackage = pkg
 	cel.blockSwfCharData = true
+	var chosen = _chosen_in(e)
 	for i in items:
 		if i < mods.size():
 			cel.parseMod(mods[i])
 	cel.blockSwfCharData = false
 	cel.loadingModPackage = null
+	if chosen != null:   # (its pieces set the slot to "None" first, as with the Loader: a choice made while it was
+		chosen.modEntryIndex = chosen.modEntries.find(e)   # read on a thread must stay, not show "None")
+		chosen.updateMenuList.call(e["title"])
 	# The mod stays loaded as with the Loader (its scripts run), until its package goes: then the root and the items
 	# not placed are freed.
 	pkg.modRoot = root
 	pkg.modItems = mods.duplicate()
 	cel.updateInstancedModElements()
+
+
+## The slot whose current choice is `e` (picked, or a saved character's), or null.
+func _chosen_in(e: Dictionary):
+	var h = e.get("helper")
+	if not h is CharacterElementHelper or h.modEntryIndex < 0 or h.modEntryIndex >= h.modEntries.size():
+		return null
+	var c: Dictionary = h.modEntries[h.modEntryIndex]
+	return h if c == e or (_same_path(c["path"], e["path"]) and c["items"] == e["items"]) else null
+
+
+## Puts on a Loader code mod (CODE_LIST): runs its initl with the stand-in; its package holds what that put into
+## the game, or a placeholder item.
+func _apply_code(e: Dictionary, root) -> void:
+	var cel := g.customElementLoader
+	if root == null:
+		return
+	var pkg := LoadedModPackage.new("swfMod")
+	pkg.loaderCode = true
+	pkg.setFilePath(e["path"])   # (not saved with her: filePathOkay stays false)
+	pkg.setModDetails(e["modName"], "")
+	pkg.modRoot = root
+	var loader := Extensions.loader_stand_in()
+	loader.package = pkg
+	loader.keep_game_state()
+	pkg.loaderStandIn = loader
+	cel.loadedModPackages.append(pkg)
+	FlashSwfMod.run_package_code(root, loader)
+	if not pkg.hasInstancedMods():   # code only (hooks, per-frame code): a placeholder keeps the package on
+		var lm := LoadedMod.new(pkg, {"modType": CODE_TYPE}, null)
+		cel.instancedModElements.append(lm)
+		pkg.addElement(lm)
+	_remember_code(e, true)
+
+
+## Keeps which Loader code mods are on (port.cfg), to put them on again at the next start.
+func _remember_code(e: Dictionary, on: bool) -> void:
+	var on_list: Array = PortSettings.get_value(CODE_CFG, "code_on", [])
+	var k: String = e["path"].to_lower()
+	if on == on_list.has(k):
+		return
+	on_list = on_list.duplicate()
+	if on:
+		on_list.append(k)
+	else:
+		on_list.erase(k)
+	PortSettings.set_value(CODE_CFG, "code_on", on_list)
+
+
+## Puts on the Loader code mods that were on last time (after the scan).
+func _apply_remembered_code() -> void:
+	var on_list: Array = PortSettings.get_value(CODE_CFG, "code_on", [])
+	for e in picker_entries[CODE_LIST]:
+		if on_list.has(e["path"].to_lower()) and not is_applied(e):
+			apply(e)
 
 
 ## Frees what an entry's items take the place of, as the hair and clothes pickers do before they put a mod on: her
@@ -1126,6 +1210,7 @@ func remove(e: Dictionary) -> void:
 ## those mods replaced (as clearing mods does: her own skin parts after a body mod).
 func _kill_from(path: String, types: Array) -> void:
 	var cel := g.customElementLoader
+	var worn := _worn_packages()
 	var resets: Dictionary = {}
 	var i := 0
 	while i < cel.instancedModElements.size():
@@ -1140,6 +1225,26 @@ func _kill_from(path: String, types: Array) -> void:
 	cel.updateInstancedModElements()
 	for fn in resets:
 		fn.call()
+	_put_back(worn, path)
+
+
+## The loaded packages with pieces on, and their entries: [[package, entry], ...].
+func _worn_packages() -> Array:
+	var out: Array = []
+	for pkg in g.customElementLoader.loadedModPackages:
+		if pkg.hasInstancedMods():
+			out.append([pkg, entry_of(pkg)])
+	return out
+
+
+## Puts on again the entries of `worn` (_worn_packages) other than the mod at `path` that lost all their pieces
+## meanwhile. Port: a mod's unload code may reset her (a feet mod's calls setSkin, which takes off every body mod,
+## a thighs mod too); with the Loader, taking a mod off reloaded all the others anyway.
+func _put_back(worn: Array, path: String) -> void:
+	for w in worn:
+		var e: Dictionary = w[1]
+		if not e.is_empty() and not _same_path(e["path"], path) and not w[0].hasInstancedMods() and not is_applied(e):
+			apply(e)
 
 
 ## Marks items restored before the scan finished (saved character loaded at startup) as their pickers' options.
@@ -1173,6 +1278,26 @@ func mark_selected(path: String, items: Array) -> void:
 	else:
 		g.inGameMenu.hairModIndex = hair_entries.find(e)
 		g.inGameMenu.customMenu.mlHair.itemLabel.text = e["title"]
+
+
+## The slot helper the entry a loaded package was put on from is listed under (CharacterElementHelper.colourHome),
+## or null (a whole package, hair, a body piece).
+func entry_helper(pkg: LoadedModPackage) -> Object:
+	return entry_of(pkg).get("helper")
+
+
+## The entry a loaded package was put on from ({}: a whole package). Kept on the package once found (or when it has
+## no items).
+func entry_of(pkg: LoadedModPackage) -> Dictionary:
+	if pkg.has_meta(&"entry"):
+		return pkg.get_meta(&"entry")
+	var items: Array = pkg.items   # (put on by _apply_now: only in its file path)
+	if items.is_empty() and pkg.filePath.contains("|"):
+		items = Array(pkg.filePath.get_slice("|", 1).split("+")).map(func(v): return int(v))
+	var e := find(pkg.filePath.get_slice("|", 0), items) if not items.is_empty() else {}
+	if not e.is_empty() or items.is_empty():
+		pkg.set_meta(&"entry", e)
+	return e
 
 
 ## Finds the entry for a saved "<path>|<items>" (to show it as selected when a saved character restores it).

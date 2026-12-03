@@ -96,6 +96,7 @@ const HOOKS := {
 	&"Him.setBody": true,
 	&"Him.setLeftArmPosition": true,
 	&"Him.smearLipstick": true,
+	&"Him.updatePenis": true,
 	&"IKController.newTarget": true,
 	&"IKController.tap": true,
 	&"InGameMenu.closeMenu": true,

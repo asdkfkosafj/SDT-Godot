@@ -44,6 +44,7 @@ var wholeAlpha := 1.0
 var _tinted: Array = []
 var _tintableFor: Array = []
 var _tintable := false
+var _codeOnly := false
 
 
 func _init(names: Array, selecter: Callable = Callable(), filler: Callable = Callable(), finder: Callable = Callable()) -> void:
@@ -269,10 +270,11 @@ func _step(d: int) -> void:
 	if i == cur and i >= n:
 		return
 	clearWholeTint()
+	var worn := _wornModEntry()
 	if associatedModType:
 		g.customElementLoader.clearModTypes([associatedModType])
-	if modEntryIndex >= 0 and modEntryIndex < modEntries.size():
-		g.modCatalog.remove(modEntries[modEntryIndex])
+	if not worn.is_empty():
+		g.modCatalog.remove(worn)
 	modEntryIndex = -1
 	if i < n:
 		select(i)
@@ -284,6 +286,26 @@ func _step(d: int) -> void:
 		updateMenuList.call(modEntries[i - n]["title"])
 	g.modCatalog.check_worn()   # a mod moved to another slot may have come off with this one's type
 	g.saveData.saveCharData()
+
+
+## Port: the catalog entry of the mod worn in this slot, also when the slot does not know it (modEntryIndex -1: put
+## on by a saved character or from another list), so that its other items (a dress's skirt and legs) come off with it.
+func _wornModEntry() -> Dictionary:
+	if modEntryIndex >= 0 and modEntryIndex < modEntries.size():
+		return modEntries[modEntryIndex]
+	var cel = g.customElementLoader
+	if cel == null or g.modCatalog == null:
+		return {}
+	var mine := _modPieces()
+	if mine.is_empty():
+		return {}
+	for pkg in cel.loadedModPackages:
+		for lm in pkg.modElements:
+			if lm.active and mine.has(lm.modElement):
+				var e: Dictionary = g.modCatalog.entry_of(pkg)
+				if e.get("helper") == self:   # (a bikini's bottoms worn here from the Bra list: its top stays)
+					return e
+	return {}
 
 
 ## Port: puts on a catalog entry as this slot's choice (as stepping to it does), with the code's colours.
@@ -335,14 +357,117 @@ func setFill(c, fillName: String) -> void:
 			Hooks.after(&"CharacterElementHelper.setFill", self, [c, fillName])
 
 
-## Port: a mod is worn in this slot and none of its pieces has rgbFill or rgbFill2 parts (the menu then offers the
-## whole-piece tint instead of the colours). Cached until the slot's mod pieces change.
+## Port: a mod is worn in this slot, none of its pieces has rgbFill or rgbFill2 parts (the menu then offers the
+## whole-piece tint instead of the colours), and no package's code colours them (codeColours). Cached until the
+## slot's mod pieces change.
 func canTintWhole() -> bool:
 	var pieces := _modPieces()
 	if pieces != _tintableFor:
 		_tintableFor = pieces
-		_tintable = not pieces.is_empty() and not pieces.any(_hasFillParts)
+		var plain := not pieces.is_empty() and not pieces.any(_hasFillParts)
+		_codeOnly = plain and bool(_codeColours().get("pieces", false))
+		_tintable = plain and not _codeOnly
 	return _tintable
+
+
+## Port: the worn mod's pieces in this slot have no rgbFill parts and a package's code colours them (with the colours
+## it reads, codeReads): this slot's colours show only where that code reads them.
+func codeColoursPieces() -> bool:
+	canTintWhole()
+	return _codeOnly
+
+
+## Port: whether this slot's colour `fill` ("rgbFill" / "rgbFill2") reaches a worn mod piece: one has a part of that
+## name whose colour no package's code sets itself (FlashAbc.coloured: a dress's bottoms copy its top's colour).
+func modFillLive(fill: String) -> bool:
+	_codeColours()
+	if not _live.has(fill):
+		var parts: Array = []
+		for p in _modPieces():
+			_namedParts(p, fill, parts)
+		_live[fill] = parts.any(func(o): return not _setByCode.any(func(d: Dictionary): return d.has(o)))
+	return _live[fill]
+
+
+## Port: a worn mod package's code reads this slot's colour `key` ("rgb1" / "rgb2"): it colours its own parts with
+## it (a bodysuit's seams and shading from the Bra colours), so the menu shows that colour.
+func codeReads(key: String) -> bool:
+	return bool(_codeColours().get(key, false))
+
+
+var _codeFor := -1
+var _code: Dictionary = {}
+var _home: CharacterElementHelper = null
+var _setByCode: Array = []   # FlashAbc.coloured of the worn packages with code
+var _live: Dictionary = {}    # modFillLive's answers this tick
+
+
+## Port: the slot whose menu row shows this slot's colours: the one the worn mod's catalog entry is listed under when
+## a worn package has pieces here or its code reads this slot's colours (a bodysuit picked as a top: its seam
+## colours are the Bra slot's, shown with the top); otherwise this slot. Once a tick.
+func colourHome() -> CharacterElementHelper:
+	_codeColours()
+	return _home if _home != null else self
+
+
+## What the worn mod packages do with this slot, once a tick: {rgb1, rgb2: a package's code reads that colour
+## (FlashAbc.watched_reads, noted since setupCodeReads); pieces: a package whose code reads some slot's colour owns a
+## piece here}, and _home (colourHome).
+func _codeColours() -> Dictionary:
+	if _codeFor == Flash.tick_count:
+		return _code
+	_codeFor = Flash.tick_count
+	_code = {}
+	_home = null
+	_setByCode = []
+	_live = {}
+	var cel = g.customElementLoader
+	if cel == null:
+		return _code
+	var mine := _modPieces()
+	for pkg in cel.loadedModPackages:
+		var worn := false
+		var here := false
+		for lm in pkg.modElements:
+			if lm.active and is_instance_valid(lm.modElement):
+				worn = true
+				here = here or mine.has(lm.modElement)
+		if not worn:
+			continue
+		var reads: Dictionary = {}
+		if pkg.loaderStandIn != null and is_instance_valid(pkg.modRoot) and pkg.modRoot.has_meta(&"abc"):
+			reads = pkg.modRoot.get_meta(&"abc").watched_reads
+			var set_by: Dictionary = pkg.modRoot.get_meta(&"abc").coloured
+			if not set_by.is_empty() and not _setByCode.has(set_by):
+				_setByCode.append(set_by)
+		var read := false
+		for k in ["rgb1", "rgb2"]:
+			if reads.get(k, {}).has(self):
+				_code[k] = true
+				read = true
+		if here and not reads.is_empty():
+			_code["pieces"] = true
+		if (here or read) and _home == null and g.modCatalog != null:
+			var h = g.modCatalog.entry_helper(pkg)
+			if h is CharacterElementHelper:
+				_home = h
+	return _code
+
+
+## Notes which slots' colours mod package code reads (codeReads). Once, at start.
+static func setupCodeReads() -> void:
+	FlashAbc.watch_reads("rgb1")
+	FlashAbc.watch_reads("rgb2")
+
+
+static func _namedParts(mc, n: String, out: Array) -> void:
+	if not mc is FlashSprite:
+		return
+	for i in mc.numChildren:
+		var c = mc.getChildAt(i)
+		if c.flash_name == n:
+			out.append(c)
+		_namedParts(c, n, out)
 
 
 func isWholeTinted() -> bool:

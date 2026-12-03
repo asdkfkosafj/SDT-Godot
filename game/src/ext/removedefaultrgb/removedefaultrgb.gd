@@ -17,8 +17,10 @@ func _init() -> void:
 
 
 func _setup() -> void:
-	setting("keep", false, {"label": "Keep colours when changing items",
-		"desc": "Collars, cuffs, footwear and headwear keep your colours instead of an item's own (school shoes, cat ears...)."})
+	setting("keep", false, {"label": "Keep colours on items with their own",
+		"desc": "Only some built-in items have their own colour: school shoes, high heels, the gem choker, the tie, "
+			+ "the shirt cuffs, cat ears, bat wings, the circlet, the caps, the crown and the ox horns. With this "
+			+ "on, they keep your colours. All other items, mods too, always keep your colours."})
 
 
 func _enable() -> void:

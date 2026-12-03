@@ -31,6 +31,8 @@ var modRoot = null
 ## Port: what the package's code got as the Loader (FlashLoaderStandIn): its per-frame code and hooks end with it.
 var loaderStandIn: FlashLoaderStandIn = null
 var modItems: Array = []
+## Port: a Loader code mod (ModCatalog.CODE_LIST): it stays on when her mods are cleared (a character loaded).
+var loaderCode := false
 
 
 func _init(pDataName: String, src: FlashFileReference = null) -> void:
@@ -73,6 +75,12 @@ func dispose_root() -> void:
 	if loaderStandIn != null:
 		loaderStandIn.unload()
 		loaderStandIn = null
+	# port: its code's methods it gave the game as listeners go with it (a breast mod's breast size listener, called
+	# after its pieces were freed). The Loader kept them, harmless there: the pieces lived on off stage.
+	if modRoot != null and is_instance_valid(modRoot) and modRoot.has_meta(&"abc_bound") and g.characterControl != null:
+		for f in modRoot.get_meta(&"abc_bound").values():
+			g.characterControl.breastSizeChangeListeners.erase(f)
+			g.characterControl.braChangeListeners.erase(f)
 	if modRoot != null and is_instance_valid(modRoot):
 		if modRoot._flash_parent != null:   # a Loader's content
 			modRoot._flash_parent.removeChild(modRoot)

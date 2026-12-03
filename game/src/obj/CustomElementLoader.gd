@@ -316,6 +316,25 @@ func placeElements(container, targets: Dictionary, setTargetFrame: bool = false)
 		i += 1
 
 
+## Port: sends the parts that worn body mods replace (overwrite) to their "None" frame again, as placing them did;
+## true if any body mod is worn. For CharacterControl.setSkin without clearing mods.
+func reframeBodyMods() -> bool:
+	var any := false
+	for lm: LoadedMod in instancedModElements:
+		var m = lm.modElement
+		if lm.modType != ModTypes.BODY or m == null or not is_instance_valid(m):
+			continue
+		any = true
+		var target = m.parent
+		if not lm.overwrite or target == null:
+			continue
+		if target == g.her.backModContainer:
+			g.her.torso.back.gotoAndStop("None")
+		elif target is FlashMovieClip and target.has_label("None"):
+			target.gotoAndStop("None")
+	return any
+
+
 func addDummyMod(m) -> void:
 	var nm := LoadedMod.new(loadingModPackage, _settings(m), null)
 	instancedModElements.append(nm)
@@ -342,6 +361,8 @@ func clearSwfModClicked(_e = null) -> void:
 func clearInstancedMods() -> void:
 	var resets: Dictionary = {}
 	for m in instancedModElements:
+		if m.modType == ModCatalog.CODE_TYPE:
+			continue   # port: Loader code mods are not hers (Mods > Loader code mods)
 		if g.inGameMenu.onlyLoadingCostume:
 			if m.modType.to_lower().contains("costume"):
 				resets[getResetFunction(m.modType)] = true
@@ -355,7 +376,7 @@ func clearInstancedMods() -> void:
 	for pkg in loadedModPackages:   # port: mods taken off stop their scripts (costume-only clears keep the others')
 		if not pkg.hasInstancedMods():
 			pkg.dispose_root()
-	loadedModPackages = []
+	loadedModPackages = loadedModPackages.filter(func(p): return p.loaderCode)
 	if Hooks.has(&"CustomElementLoader.clearInstancedMods"):   # HOOK
 		Hooks.after(&"CustomElementLoader.clearInstancedMods", self, [])
 
@@ -400,13 +421,13 @@ func _noop() -> void:
 
 
 func checkLoadedModPackages() -> void:
-	var i := 0
-	while i < loadedModPackages.size():
-		if not loadedModPackages[i].hasInstancedMods() and loadedModPackages[i] != loadingModPackage:
-			loadedModPackages[i].dispose_root()   # port: its scripts stop with it
-			loadedModPackages.remove_at(i)
-			continue
-		i += 1
+	var gone := loadedModPackages.filter(func(p): return not p.hasInstancedMods() and p != loadingModPackage)
+	for p in gone:
+		loadedModPackages.erase(p)
+	# port: its scripts stop with it. Out of the list first: a mod's unload code can put on or take off pieces, which
+	# checks the list again (it removed past the end of it).
+	for p in gone:
+		p.dispose_root()
 
 
 func clearModTypes(types: Array) -> void:

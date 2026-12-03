@@ -41,9 +41,13 @@ func kill() -> void:
 			_mod.removeEventListener("toggled", costumeElementToggled)
 			_mod.kill()
 		elif not (_mod is FlashSound):
-			_mod.parent.removeChild(_mod)
+			if _mod.parent != null:   # (a Loader code mod's piece may have been taken out by its code)
+				_mod.parent.removeChild(_mod)
 			if _mod is FlashDisplayObject:
 				Flash.dispose_later(_mod)
 		_active = false
 		_mod = null
+		_sourceModPackage.removeElement(self)
+	elif _active and _modType == ModCatalog.CODE_TYPE:   # port: a Loader code mod's placeholder (ModCatalog._apply_code)
+		_active = false
 		_sourceModPackage.removeElement(self)

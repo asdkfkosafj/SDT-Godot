@@ -123,7 +123,59 @@ static func _switch_list(label: String, key: String) -> Dictionary:
 
 
 ## A costume slot (CharacterElementHelper): the list (built-in items, then clothing mods) and its colours.
-static func element(label: String, tip: String, helper: Callable, alpha := false) -> Array:
+## How many colours of other slots a slot's row can hold (_guests).
+const GUEST_COLOURS := 6
+
+
+## Whether slot h's colour `fill` ("rgbFill" / "rgbFill2") does something on what she wears there. A worn mod
+## without colourable parts gets the whole-piece tint instead; a colour a worn mod's code colours its own parts with
+## shows as well (a bodysuit's seams from the Bra colour); a mod's colours only with parts they colour.
+static func _colour_shows(h: CharacterElementHelper, fill: String) -> bool:
+	var first := fill == "rgbFill"
+	if not (h.haveRGBFill if first else h.haveRGBFill2):
+		return false
+	if h.codeReads("rgb1" if first else "rgb2"):
+		return true
+	if not h.inUse() or h.canTintWhole() or h.codeColoursPieces():
+		return false
+	# her built-in item uses it (the game's items have no second colour in some slots), or a worn mod piece has a part
+	# it colours that the mod's code does not colour itself
+	return h.beingUsed() and (first or not h.rgbFill2ForMods) or h.modFillLive(fill) \
+		or h._modPieces().is_empty() and h.modEntryIndex >= 0 and h.modEntryIndex < h.modEntries.size() \
+			and not h.modEntries[h.modEntryIndex].get("moved", false)   # (a moved mod's pieces are in its own slot)
+
+
+## Whether slot h's colours show in its own row: not when the worn item that uses them is listed under another of
+## `slots` (they show there, _guests), unless h's own built-in item is on too.
+static func _colours_home(h: CharacterElementHelper, slots: Array) -> bool:
+	var home := h.colourHome()
+	return home == h or h.beingUsed() or not slots.any(func(s): return s[1].call() == home)
+
+
+static var _guest_cache: Dictionary = {}
+
+
+## The colours of other `slots` shown in slot x's row: the worn item listed under x uses them (its pieces are there
+## or its code reads them). [[label, helper, fill, alpha], ...], once a tick per slot.
+static func _guests(x: CharacterElementHelper, slots: Array) -> Array:
+	var c = _guest_cache.get(x)
+	if c != null and c[0] == Flash.tick_count:
+		return c[1]
+	var out: Array = []
+	for s in slots:
+		var y: CharacterElementHelper = s[1].call()
+		if y == null or y == x or y.colourHome() != x:
+			continue
+		for f in [["rgbFill", " colour"], ["rgbFill2", " second colour"]]:
+			if _colour_shows(y, f[0]):
+				out.append([s[0] + f[1], y, f[0], s[2] or CharacterElementHelper.all_alpha])
+	_guest_cache[x] = [Flash.tick_count, out]
+	return out
+
+
+## A costume slot (CharacterElementHelper): the list (built-in items, then clothing mods) and its colours. `slots`
+## ([label, helper, alpha] of the page's slots): a worn item's colours from those slots show with it (_guests).
+static func element(label: String, tip: String, helper: Callable, alpha := false, slots: Array = []) -> Array:
 	var out: Array = []
 	out.append(pick(label, tip,
 		func():
@@ -139,19 +191,32 @@ static func element(label: String, tip: String, helper: Callable, alpha := false
 			"list": func(): return _element_list(label, helper)}))
 	# a worn mod without colourable parts gets the whole-piece tint and opacity instead of the colours
 	var whole := func(): return helper.call().canTintWhole()
-	var vis1 := func(): return helper.call().haveRGBFill and helper.call().inUse() and not whole.call()
-	var vis2 := func():
-		var h: CharacterElementHelper = helper.call()
-		# mods' second colour: also for a mod piece put on from another slot's entry (a bikini's bottoms with its top)
-		return h.haveRGBFill2 and h.inUse() and (not h.rgbFill2ForMods or h.modEntryIndex >= 0 \
-			or not h._modPieces().is_empty()) and not whole.call()
+	var vis1 := func(): return _colour_shows(helper.call(), "rgbFill") and _colours_home(helper.call(), slots)
+	var vis2 := func(): return _colour_shows(helper.call(), "rgbFill2") and _colours_home(helper.call(), slots)
 	alpha = alpha or CharacterElementHelper.all_alpha
+	var colors: Array = [
+		colour(label + " colour", "", func(): return helper.call().rgb1, func(c, f): helper.call().setFill(c, f),
+			"rgbFill", alpha, {"visible": vis1}),
+		colour(label + " second colour", "", func(): return helper.call().rgb2, func(c, f): helper.call().setFill(c, f),
+			"rgbFill2", alpha, {"visible": vis2})]
+	var guests := func(): return _guests(helper.call(), slots) if not slots.is_empty() else []
+	for i in (GUEST_COLOURS if not slots.is_empty() else 0):
+		var guest := func(): var gs: Array = guests.call(); return gs[i] if i < gs.size() else null
+		colors.append({"type": "color", "label": "", "release": _save_char,
+			"label_fn": func(): var gc = guest.call(); return gc[0] if gc != null else "",
+			"alpha": func(): var gc = guest.call(); return gc[3] if gc != null else true,
+			"visible": func(): return guest.call() != null,
+			"get": func():
+				var gc = guest.call()
+				if gc == null:
+					return null
+				return gc[1].rgb1 if gc[2] == "rgbFill" else gc[1].rgb2,
+			"set": func(c: Dictionary):
+				var gc = guest.call()
+				if gc != null:
+					gc[1].setFill(c, gc[2])})
 	out.append({"type": "colors", "label": label + " colours", "tip": "", "keywords": "clothes costume colour",
-		"visible": func(): return vis1.call() or vis2.call(), "colors": [
-			colour(label + " colour", "", func(): return helper.call().rgb1, func(c, f): helper.call().setFill(c, f),
-				"rgbFill", alpha, {"visible": vis1}),
-			colour(label + " second colour", "", func(): return helper.call().rgb2, func(c, f): helper.call().setFill(c, f),
-				"rgbFill2", alpha, {"visible": vis2})]})
+		"visible": func(): return vis1.call() or vis2.call() or not guests.call().is_empty(), "colors": colors})
 	out.append(_with(hsl(label + " tint", "This mod has no colourable parts: shifts the whole piece's hue, saturation, lightness and contrast.",
 		func(): return helper.call().wholeHSL,
 		func(c): var h: CharacterElementHelper = helper.call(); h.setWholeTint(c, h.wholeAlpha),
@@ -331,25 +396,36 @@ static func _leash_title(title: String) -> String:
 
 static func _clothes() -> Dictionary:
 	var cc := func(): return g.characterControl
+	# [label, helper, alpha]: a worn item's colours from any of these slots show with it (element, _guests)
+	var slots: Array = []
+	for e in [["Headwear", "headwearControl", false], ["Eyewear", "eyewearControl", false],
+			["Earrings", "earringControl", false], ["Collar", "collarControl", false], ["Gag", "gagControl", false],
+			["Top", "topControl", true], ["Bra", "braControl", false], ["Armwear", "armwearControl", false],
+			["Cuffs", "cuffsControl", false], ["Bottoms", "bottomsControl", false], ["Panties", "pantiesControl", false],
+			["Legwear", "legwearControl", true], ["Second legwear", "legwearBControl", true],
+			["Footwear", "footwearControl", false], ["Ankle cuffs", "ankleCuffsControl", false],
+			["Tongue", "tonguePiercingControl", false], ["Nipples", "nipplePiercingControl", false],
+			["Belly", "bellyPiercingControl", false]]:
+		slots.append([e[0], func(): return cc.call().get(e[1]), e[2]])
 	var head: Array = []
 	for e in [["Headwear", "headwearControl"], ["Eyewear", "eyewearControl"], ["Earrings", "earringControl"],
 			["Collar", "collarControl"], ["Gag", "gagControl"]]:
-		head.append_array(element(e[0], "", func(): return cc.call().get(e[1])))
+		head.append_array(element(e[0], "", func(): return cc.call().get(e[1]), false, slots))
 		if e[0] == "Collar":
 			head.append(_leash())
 			head.append(_leash_colour())
 	var upper: Array = []
 	for e in [["Top", "topControl", true], ["Bra", "braControl", false], ["Armwear", "armwearControl", false],
 			["Cuffs", "cuffsControl", false]]:
-		upper.append_array(element(e[0], "", func(): return cc.call().get(e[1]), e[2]))
+		upper.append_array(element(e[0], "", func(): return cc.call().get(e[1]), e[2], slots))
 	var lower: Array = []
 	for e in [["Bottoms", "bottomsControl", false], ["Panties", "pantiesControl", false], ["Legwear", "legwearControl", true],
 			["Second legwear", "legwearBControl", true], ["Footwear", "footwearControl", false],
 			["Ankle cuffs", "ankleCuffsControl", false]]:
-		lower.append_array(element(e[0], "", func(): return cc.call().get(e[1]), e[2]))
+		lower.append_array(element(e[0], "", func(): return cc.call().get(e[1]), e[2], slots))
 	var pierce: Array = []
 	for e in [["Tongue", "tonguePiercingControl"], ["Nipples", "nipplePiercingControl"], ["Belly", "bellyPiercingControl"]]:
-		pierce.append_array(element(e[0], "", func(): return cc.call().get(e[1])))
+		pierce.append_array(element(e[0], "", func(): return cc.call().get(e[1]), false, slots))
 	var tan := func(): return g.her.tan
 	return {"id": "clothes", "name": "Clothes", "groups": [
 		{"title": "Outfit", "controls": [
@@ -538,6 +614,12 @@ static func _mods() -> Dictionary:
 				["Mod…", func(): g.customElementLoader.browseModClicked()],
 				["Hair…", func(): g.customElementLoader.browseCustomHairClicked()],
 				["Background…", func(): g.customElementLoader.browseCustomBackgroundClicked()]], {"keywords": "import swf"}),
+		]},
+		{"title": "Loader code mods", "controls": [
+			{"type": "custom", "label": "", "wide": true, "keywords": "loader code mod script penis",
+				"tip": "Mods made for the Loader that work by code (other art for his penis...), from the Mods folders. "
+					+ "They stay on for every character. One that needs a part of the Loader the game does not have does nothing.",
+				"build": func(): return ModSwitchList.build(ModCatalog.CODE_LIST, _toggle_body, "None in the Mods folders.")},
 		]},
 		{"title": "Character code", "controls": [
 			_with({"type": "text", "label": "Code", "placeholder": "paste a character code",

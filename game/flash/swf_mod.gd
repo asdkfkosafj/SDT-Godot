@@ -950,8 +950,9 @@ func _class_id(n: String) -> int:
 func abc_has_global(n: String) -> bool:
 	if _has_global.has(n):
 		return _has_global[n]
-	var found := n in ["trace", "ModTypes", "ModElements", "Math", "getDefinitionByName", "String", "Number", "int",
-		"uint", "Boolean", "Array", "Object", "isNaN", "Event", "MouseEvent", "Dictionary", "BlendMode"] \
+	var found := n in ["trace", "ModTypes", "ModElements", "Math", "ApplicationDomain", "getDefinitionByName", "String",
+		"Number", "int", "uint", "Boolean", "Array", "Object", "isNaN", "Event", "MouseEvent", "Dictionary",
+		"BlendMode"] \
 		or FLASH_CLASSES.has(n) or _class_id(n) >= 0
 	if not found:
 		for a in abc:
@@ -989,6 +990,8 @@ func abc_global(n: String):
 			return ModElements.new().get_script().get_script_constant_map()
 		"Math":
 			return {"__host_object__": "Math"}
+		"ApplicationDomain":   # ApplicationDomain.currentDomain (FlashAbc._prop_get): the mod's own classes
+			return {"__host_object__": "ApplicationDomain"}
 	var id := _class_id(n)
 	if id >= 0:
 		return {"__class__": n}
@@ -1066,6 +1069,8 @@ func abc_construct(n: String, args: Array):
 				v[i] = FlashAbc._num(args[i])
 			return FlashColorTransform.from_array(v)
 	var id := _class_id(n)
+	if id < 0 and FlashLoaderStandIn.GAME_CLASSES.has(n):   # the game's class, from the Loader's eDOM
+		return FlashLoaderStandIn.construct(n, args)
 	if id < 0:
 		if not FlashAbc.quiet:
 			push_warning("SWF mod: cannot construct %s" % n)

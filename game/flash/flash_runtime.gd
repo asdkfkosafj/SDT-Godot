@@ -451,7 +451,7 @@ func _physics_process(_delta: float) -> void:
 		var cb: Callable = e[1]
 		if cb.is_valid():
 			var ts := Time.get_ticks_usec()
-			if cb.get_argument_count() == 0:
+			if cb.get_argument_count() == 0 and not cb.get_object() is FlashAbc:   # (mod code: (...args), wants it)
 				cb.call()
 			else:
 				var ev := FlashEvent.new(FlashEvent.ENTER_FRAME)

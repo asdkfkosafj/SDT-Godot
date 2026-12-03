@@ -91,6 +91,7 @@ var waitingToSetHeadwearPosition := false
 
 
 func _init() -> void:
+	CharacterElementHelper.setupCodeReads()   # port: menu colours for mods that colour themselves
 	currentHair = currentChar
 	hairHSL = blankHSL
 	skinHSL = blankHSL
@@ -468,9 +469,13 @@ func prepForBodyMod() -> void:
 	var grip = hand.get("grip")   # not every hand frame has one
 	# port fix: only a body mod with its own right hand hides her fingers around him (the game hid them for any body
 	# mod, e.g. thighs, until her arm moved)
-	if grip and g.customElementLoader.instancedModElements.any(func(m): return m.modType == ModTypes.BODY 			and m._mod != null and is_instance_valid(m._mod) and m._mod._flash_parent == hand):
+	if grip and g.customElementLoader.instancedModElements.any(func(m): return m.modType == ModTypes.BODY \
+			and m._mod != null and is_instance_valid(m._mod) and m._mod._flash_parent == hand):
 		grip.visible = false
 	g.her.tan.hideForMods()
+	# port fix: a body mod's breasts send hers to the "None" frame, whose placement hides her nipples (parked off the
+	# stage). Mods with their own nipples copy that visibility (shown unless a bra is on), so it is set again here.
+	g.her.breastCostumeChanged()
 
 
 func setSkin(id: int, clearMods: bool = true) -> void:
@@ -516,7 +521,13 @@ func setSkin(id: int, clearMods: bool = true) -> void:
 	h.tan.updateSkin(skinNameList[id])
 	h.penisControl.updatePenis()
 	g.strandControl.checkElementAnchors(h.torso.midLayer.rightBreast)
+	# port fix: body mods still on keep her own parts under them hidden (taking off one of several, e.g. a breast mod,
+	# resets her skin: her calves were drawn again under a feet mod's)
+	if not clearMods and g.customElementLoader != null and g.customElementLoader.reframeBodyMods():
+		prepForBodyMod()
 	setBodyModSkin()   # port fix, see setBodyModSkin
+	if braControl != null and topControl != null:
+		h.breastCostumeChanged()   # port fix: her breasts back from a body mod's "None" frame show her nipples under a bra
 	if Hooks.has(&"CharacterControl.setSkin"):   # HOOK
 		Hooks.after(&"CharacterControl.setSkin", self, [id, clearMods])
 
