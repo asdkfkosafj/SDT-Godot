@@ -202,6 +202,16 @@ func _disable() -> void:
 	c.clear()
 
 
+## For other extensions: the containers beside her own parts that hold mod parts of her skin (jaw, upper lip,
+## eyelids). Her other skin mod parts are inside her own parts.
+func skin_containers() -> Array:
+	var out: Array = []
+	for n in ["jaw", "upperlip", "overjaw", "uppereyelid", "lowereyelid"]:
+		if c.has(n) and is_instance_valid(c[n]):
+			out.append(c[n])
+	return out
+
+
 func _register(type: String, parts: Dictionary) -> void:
 	var d := {}
 	for p in parts:

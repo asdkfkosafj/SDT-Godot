@@ -447,6 +447,11 @@ func _skin_parts() -> Array:
 		out.append([n, "body"])
 	for n in [her.rightArmContainer.upperArm, fore, fore.hand]:
 		out.append([n, "arm"])
+	# face mods (ExtraMod) put her jaw, upper lip and eyelids in containers beside her own parts
+	var em = Extensions.by_id.get("extramod")
+	if em != null and em.enabled and em.has_method("skin_containers"):
+		for n in em.skin_containers():
+			out.append([n, "body"])
 	return out
 
 
