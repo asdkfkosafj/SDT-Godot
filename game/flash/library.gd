@@ -23,7 +23,7 @@ var image_format := "png"
 var edges_fixed := false
 var _cutouts: Dictionary = {}    # char id -> has_cutout result
 var drawn_fills := false         # use_drawn_fills has run
-var _drawn_imgs: Dictionary = {} # images whose drawn file shape_path picks then
+var _drawn_imgs: Dictionary = {} # images whose drawn file shape_path picks (use_drawn_fills, _mark_layered_fills)
 
 var _textures: Dictionary = {}
 var _decoded: Dictionary = {}    # img -> Image, ready for get_texture (decode_all)
@@ -64,12 +64,100 @@ static func load_from(dir: String) -> FlashLibrary:
 	lib.fps = data.get("fps", 30.0)
 	lib.image_format = str(data.get("imageFormat", "png"))
 	lib.edges_fixed = bool(data.get("edgesFixed", false))
+	lib._mark_layered_fills()
 	return lib
+
+
+## Mods: a piece (a sprite) whose colour fills are layered, one drawn on top of another and (90 % of its bounds)
+## inside the lower one's (a rope's coloured strands over its dark rope body), shows all its colour fills as drawn.
+## Grown (FlashSwfMod.COSTUME_FILL_GROW), the fills made the piece thicker and the upper fill covered the detail of
+## the lower one (the rope's twist lines). The growth is for single fills whose edge meets her outline or the next
+## piece.
+func _mark_layered_fills() -> void:
+	var bounds := {}
+	for k in chars:
+		var c = chars[k]
+		if not c is Dictionary or not c.has("frames") or not c.has("places"):
+			continue
+		var places: Array = c["places"]
+		for frame in c["frames"]:
+			var fills: Array = []   # [depth, place] of the colour fills, bottom first
+			for e in frame:
+				var p: Dictionary = places[int(e[1])]
+				if str(p.get("n", "")) in FlashSwfMod.COSTUME_FILLS:
+					fills.append([int(e[0]), p])
+			if fills.size() < 2:
+				continue
+			fills.sort_custom(func(a, b): return a[0] < b[0])
+			var layered := false
+			for i in fills.size():
+				var low := _place_bounds(fills[i][1], bounds).grow(2.0)
+				if not low.has_area():
+					continue
+				for j in range(i + 1, fills.size()):
+					var up := _place_bounds(fills[j][1], bounds)
+					if up.has_area() and low.intersection(up).get_area() >= 0.9 * up.get_area():
+						layered = true
+						break
+				if layered:
+					break
+			if layered:   # (with the cutters among its pieces, grown like the fills they cut)
+				for f in fills:
+					_mark_drawn(int(f[1]["c"]), {})
+				for p in places:
+					if p.get("bl") == "erase":
+						_mark_drawn(int(p["c"]), {})
+
+
+## Bounds of a placed symbol in its parent's space (from the shape entries; empty for none).
+func _place_bounds(p: Dictionary, cache: Dictionary) -> Rect2:
+	var b := _char_bounds(int(p["c"]), cache)
+	var m = p.get("m")
+	if m == null or not b.has_area():
+		return b
+	return Transform2D(Vector2(m[0], m[1]), Vector2(m[2], m[3]), Vector2(m[4], m[5])) * b
+
+
+func _char_bounds(id: int, cache: Dictionary) -> Rect2:
+	if cache.has(id):
+		return cache[id]
+	cache[id] = Rect2()   # cycles
+	var c := get_char(id)
+	var b := Rect2()
+	if c.has("img"):
+		b = Rect2(c["x"], c["y"], c["w"], c["h"])
+	elif c.get("t") == "morph":
+		for r in c["ratios"].values():
+			if r is Dictionary and r.has("img"):
+				var rb := Rect2(r["x"], r["y"], r["w"], r["h"])
+				b = rb if not b.has_area() else b.merge(rb)
+	for p in c.get("places", []):
+		var pb := _place_bounds(p, cache)
+		if pb.has_area():
+			b = pb if not b.has_area() else b.merge(pb)
+	cache[id] = b
+	return b
+
+
+## The drawn images of symbol id's shapes (and of the shapes it places) are the ones shown.
+func _mark_drawn(id: int, seen: Dictionary) -> void:
+	if seen.has(id):
+		return
+	seen[id] = true
+	var c := get_char(id)
+	if c.get("drawn", false) and c.has("img"):
+		_drawn_imgs[c["img"]] = true
+	elif c.get("t") == "morph":
+		for r in c["ratios"].values():
+			if r is Dictionary and r.get("drawn", false):
+				_drawn_imgs[r["img"]] = true
+	for p in c.get("places", []):
+		_mark_drawn(int(p["c"]), seen)
 
 
 ## The file of a shape image.
 func shape_path(img: String) -> String:
-	if drawn_fills and _drawn_imgs.has(img):
+	if _drawn_imgs.has(img):
 		img += FlashSwfMod.DRAWN_SUFFIX
 	return path.path_join("shapes/%s.%s" % [img, image_format])
 
