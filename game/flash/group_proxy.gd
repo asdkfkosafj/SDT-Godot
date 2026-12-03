@@ -143,9 +143,10 @@ func configure(obj: FlashDisplayObject) -> void:
 				continue
 			_apply_filter(f)
 			_passthrough = false
-	# A LAYER container whose matrix changes alpha (a see-through top: overlapping opaque pieces faded by the matrix).
-	# Flash fades the flattened group once; folded into each piece, overlaps were faded twice and showed as seams.
-	# A matrix that keeps alpha gives the same picture piece by piece, and the group can still be drawn directly.
+	# A container whose matrix changes alpha (a see-through top: overlapping opaque pieces faded by the matrix). Flash
+	# applies a filter to the flattened object, whatever its blend mode; folded into each piece, overlaps were faded
+	# twice and showed as seams. A matrix that keeps alpha gives the same picture piece by piece, and the group can
+	# still be drawn directly.
 	_configure_matrix(obj, shader_filter == null and (BLEND_IDS.get(obj._blend_mode, 0) != 0
 		or matrix_changes_alpha(obj)))
 	Flash.register_group(self)

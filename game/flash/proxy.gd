@@ -368,6 +368,10 @@ static func update_for(obj: FlashDisplayObject) -> void:
 	if not need_group and obj is FlashSprite and FlashGroupProxy.BLEND_IDS.has(obj._blend_mode) \
 			and FlashGroupProxy.has_color_matrix(obj):
 		need_group = true
+	# Any container whose matrix changes alpha (a see-through top: overlapping opaque pieces faded by the matrix), as
+	# Flash fades the flattened object once: piece by piece, overlaps were faded twice and showed as seams.
+	if not need_group and obj is FlashSprite and FlashGroupProxy.matrix_changes_alpha(obj):
+		need_group = true
 	if Flash.debug_no_groups:
 		need_group = false
 	var need_mask := obj._mask != null and not Flash.debug_no_masks
