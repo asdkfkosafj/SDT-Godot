@@ -174,15 +174,12 @@ func initMenu() -> void:
 		{"r": 22, "g": 8, "b": 0, "a": 1}, {"r": 82, "g": 0, "b": 6, "a": 1}, {"r": 255, "g": 126, "b": 167, "a": 1},
 		{"r": 0, "g": 26, "b": 114, "a": 1}, {"r": 63, "g": 118, "b": 162, "a": 1}, {"r": 238, "g": 242, "b": 245, "a": 1},
 		{"r": 27, "g": 29, "b": 29, "a": 1}, {"r": 0, "g": 0, "b": 0, "a": 1}, {"r": 255, "g": 255, "b": 255, "a": 1}]
-	_bodyMenu.mlSkin.leftArrow.addEventListener(FlashEvent.CLICK, hisSkinLeftClicked)
-	_bodyMenu.mlSkin.rightArrow.addEventListener(FlashEvent.CLICK, hisSkinRightClicked)
 	topControl.registerMenuList(_bodyMenu.mlTop)
 	topControl.registerRGBButton(_bodyMenu.rgbTop, hisSwatch, 489, false)
 	bottomsControl.registerMenuList(_bodyMenu.mlBottoms)
 	bottomsControl.registerRGBButton(_bodyMenu.rgbBottoms, hisSwatch, 489, false)
 	footwearControl.registerMenuList(_bodyMenu.mlFootwear)
 	footwearControl.registerRGBButton(_bodyMenu.rgbFootwear, hisSwatch, 489, false)
-	updateSkinList()
 	topControl.select(1)
 	bottomsControl.select(1)
 	footwearControl.select(1)
@@ -227,18 +224,18 @@ func setupAnimation() -> void:
 	leftArmIK.newSegments(_him.leftArmContainer.arm, _him.leftArmContainer.arm.foreArm, _him.leftArmContainer.arm.foreArm.hand)
 
 
-func hisSkinLeftClicked(_e = null) -> void:
-	setSkin(maxi(0, mini(skinNameList.size() - 1, currentSkinID - 1)))
+## His skin, chosen by the player (the character's): clamped, set, saved.
+func chooseSkin(i: int) -> void:
+	setSkin(clampi(i, 0, skinNameList.size() - 1))
 	g.saveData.saveCharData()
+
+
+func hisSkinLeftClicked(_e = null) -> void:
+	chooseSkin(currentSkinID - 1)
 
 
 func hisSkinRightClicked(_e = null) -> void:
-	setSkin(maxi(0, mini(skinNameList.size() - 1, currentSkinID + 1)))
-	g.saveData.saveCharData()
-
-
-func updateSkinList() -> void:
-	_bodyMenu.mlSkin.itemLabel.text = skinNameList[currentSkinID]
+	chooseSkin(currentSkinID + 1)
 
 
 func setSkin(id: int) -> void:
@@ -254,7 +251,6 @@ func setSkin(id: int) -> void:
 	g.him.rightLeg.gotoAndStop(g.himSkinType)
 	g.him.rightLeg.calf.gotoAndStop(g.himSkinType)
 	g.him.rightLeg.calf.foot.gotoAndStop(g.himSkinType)
-	updateSkinList()
 
 
 static func _fill(c) -> FlashColorTransform:

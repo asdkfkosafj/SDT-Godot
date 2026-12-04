@@ -358,8 +358,6 @@ func _tick_growth() -> void:
 		var him = g.him
 		var v: float = (him.currentPenisLengthScale - Him.MIN_PENIS_SIZE) / (Him.MAX_PENIS_SIZE - Him.MIN_PENIS_SIZE)
 		him.setPenisLength(v + PENIS_STEP * signi(gr["his_penis"]))
-		g.inGameMenu.updatePenisLengthSlider()
-		g.inGameMenu.updatePenisWidthSlider()
 		gr["his_penis"] -= signi(gr["his_penis"])
 	if gr["her_penis"] != 0:
 		var pc = g.her._penisControl
@@ -373,6 +371,4 @@ func _tick_growth() -> void:
 		var him = g.him
 		var v: float = (him.currentBallSize - Him.MIN_BALL_SIZE) / (Him.MAX_BALL_SIZE - Him.MIN_BALL_SIZE)
 		him.setBallSize(v + PENIS_STEP * signi(gr["his_balls"]))
-		g.inGameMenu.updateBallSizeSlider()
-		g.inGameMenu.updateBallsList()
 		gr["his_balls"] -= signi(gr["his_balls"])

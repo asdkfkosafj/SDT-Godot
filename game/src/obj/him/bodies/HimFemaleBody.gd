@@ -26,7 +26,6 @@ func loadDataPairs(pairs: Array) -> void:
 				setSkin(int(pair[1]))
 			"hisBreasts":
 				setBreasts(maxi(1, mini(149, int(pair[1]))))
-				updateBreastSlider()
 			"hisFootwear":
 				femaleFootwearControl.loadDataString(pair[1])
 
@@ -61,12 +60,6 @@ func initMenu() -> void:
 		{"r": 22, "g": 8, "b": 0, "a": 1}, {"r": 82, "g": 0, "b": 6, "a": 1}, {"r": 255, "g": 126, "b": 167, "a": 1},
 		{"r": 0, "g": 26, "b": 114, "a": 1}, {"r": 63, "g": 118, "b": 162, "a": 1}, {"r": 238, "g": 242, "b": 245, "a": 1},
 		{"r": 27, "g": 29, "b": 29, "a": 1}, {"r": 0, "g": 0, "b": 0, "a": 1}, {"r": 255, "g": 255, "b": 255, "a": 1}]
-	_bodyMenu.breastSlider.setRangeEnd(100)
-	_bodyMenu.breastSlider.addEventListener("handleReleased", breastSliderReleased)
-	_bodyMenu.breastSlider.addEventListener("sliderChanged", breastSliderChanged)
-	_bodyMenu.mlSkin.leftArrow.addEventListener(FlashEvent.CLICK, hisSkinLeftClicked)
-	_bodyMenu.mlSkin.rightArrow.addEventListener(FlashEvent.CLICK, hisSkinRightClicked)
-	updateSkinList()
 	femaleFootwearControl.registerMenuList(_bodyMenu.mlFootwear)
 	femaleFootwearControl.registerRGBButton(_bodyMenu.rgbFootwear, herSwatch, 489, false)
 
@@ -111,7 +104,6 @@ func setupElements() -> void:
 		rightBreastController = BreastController.new(_him.torsoLayer.rightBreastContainer.rightBreast)
 	setSkin(currentSkinID)
 	setBreasts(breastSize)
-	updateBreastSlider()
 	_him.torsoLayer.leftBreastContainer.leftBreast.tan.visible = false
 	_him.torsoLayer.rightBreastContainer.rightBreast.tan.visible = false
 	_him.torsoLayer.leftBreastContainer.leftBreast.nipple.tan.visible = false
@@ -129,30 +121,15 @@ func setupAnimation() -> void:
 	femaleFootwearControl.resetElement()
 
 
-func hisSkinLeftClicked(_e = null) -> void:
-	setSkin(maxi(0, mini(skinNameList.size() - 1, currentSkinID - 1)))
-	g.saveData.saveCharData()
+const DEFAULT_BREAST_SIZE := 130
 
-
-func hisSkinRightClicked(_e = null) -> void:
-	setSkin(maxi(0, mini(skinNameList.size() - 1, currentSkinID + 1)))
-	g.saveData.saveCharData()
-
-
-func updateSkinList() -> void:
-	_bodyMenu.mlSkin.itemLabel.text = skinNameList[currentSkinID]
-
-
-func breastSliderReleased(_e = null) -> void:
-	g.saveData.saveCharData()
-
-
-func breastSliderChanged(_e = null) -> void:
-	setBreasts(int(_bodyMenu.breastSlider.currentValue(149)))
-
-
-func updateBreastSlider() -> void:
-	_bodyMenu.breastSlider.setPos(breastSize / 149.0)
+## His breast size 0..149 (the classic menu's slider; the menu row saves on release). While his body is male only
+## the size is kept: setupElements applies it when this body is chosen.
+func chooseBreasts(size: int) -> void:
+	if g.him.currentBody == self:
+		setBreasts(clampi(size, 0, 149))
+	else:
+		breastSize = clampi(size, 0, 149)
 
 
 func setFootwear(_id: int = 0) -> void:
@@ -224,7 +201,6 @@ func setSkin(id: int) -> void:
 	g.him.rightLeg.gotoAndStop(g.himSkinType)
 	g.him.rightLeg.calf.gotoAndStop(g.himSkinType)
 	setFeet()
-	updateSkinList()
 
 
 func setFeet() -> void:

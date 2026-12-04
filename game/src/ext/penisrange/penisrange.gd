@@ -85,7 +85,6 @@ func _apply_limits(on: bool) -> void:
 		return
 	him.loadPenisScales(him.currentPenisLengthScale, him.currentPenisWidthScale)   # clamps, updates the sliders
 	him.setBallScale(him.currentBallSize)   # also places his balls (Him.ballsOffset)
-	g.inGameMenu.updateBallSizeSlider()
 
 
 ## A size outside the game's own range.

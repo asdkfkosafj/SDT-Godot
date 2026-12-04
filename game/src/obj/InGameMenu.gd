@@ -191,26 +191,6 @@ func _init():
 	himMenuScroller.y = -91
 	sceneMenu.addChild(himMenuScroller)
 	g.him.setHimMenu(himMenu,underwearSwatch)
-	himMenu.penisLengthSlider.setRangeEnd(98)
-	himMenu.penisLengthSlider.addEventListener("handleReleased",penisLengthSliderReleased)
-	himMenu.penisLengthSlider.addEventListener("sliderChanged",penisLengthSliderChanged)
-	himMenu.mbDefaultPenisLength.addEventListener(FlashEvent.CLICK,mbDefaultPenisLengthClicked)
-	himMenu.penisWidthSlider.setRangeEnd(98)
-	himMenu.penisWidthSlider.addEventListener("handleReleased",penisWidthSliderReleased)
-	himMenu.penisWidthSlider.addEventListener("sliderChanged",penisWidthSliderChanged)
-	himMenu.mbDefaultPenisWidth.addEventListener(FlashEvent.CLICK,mbDefaultPenisWidthClicked)
-	himMenu.mlBody.leftArrow.addEventListener(FlashEvent.CLICK,hisBodyLeftClicked)
-	himMenu.mlBody.rightArrow.addEventListener(FlashEvent.CLICK,hisBodyRightClicked)
-	himMenu.mlHisArm.leftArrow.addEventListener(FlashEvent.CLICK,hisArmLeftClicked)
-	himMenu.mlHisArm.rightArrow.addEventListener(FlashEvent.CLICK,hisArmRightClicked)
-	himMenu.mlHisLeftArm.leftArrow.addEventListener(FlashEvent.CLICK,hisLeftArmLeftClicked)
-	himMenu.mlHisLeftArm.rightArrow.addEventListener(FlashEvent.CLICK,hisLeftArmRightClicked)
-	himMenu.mlBalls.leftArrow.addEventListener(FlashEvent.CLICK,ballsLeftClicked)
-	himMenu.mlBalls.rightArrow.addEventListener(FlashEvent.CLICK,ballsRightClicked)
-	himMenu.ballSizeSlider.setRangeEnd(98)
-	himMenu.ballSizeSlider.addEventListener("handleReleased",ballSizeSliderReleased)
-	himMenu.ballSizeSlider.addEventListener("sliderChanged",ballSizeSliderChanged)
-	himMenu.mbDefaultBallSize.addEventListener(FlashEvent.CLICK,mbDefaultBallSizeClicked)
 	costumeMenu = sceneMenu.costumeMenu
 	costumeMenuScroller = ScrollingArea.new(220,180,costumeMenu,60)
 	costumeMenuScroller.x = -98
@@ -389,17 +369,10 @@ func _init():
 	eyedropperCursor = Flash.create("EyedropperIcon")
 	addChild(eyedropperCursor)
 	eyedropperCursor.visible = false
-	updateHisBodyList()
 	updateArmsList()
-	updateHisArmList()
-	updateHisLeftArmList()
-	updateBallsList()
 	updateResistanceSlider()
 	setCBResetResistance()
 	updateThroatResistanceSlider()
-	updatePenisLengthSlider()
-	updatePenisWidthSlider()
-	updateBallSizeSlider()
 	updateHairList()
 	updateIrisList()
 	updateSkinList()
@@ -416,8 +389,9 @@ func _init():
 	updateOverwriteCharList()
 
 
+## Kept for plugins (does nothing): the classic widget is gone, the new menu reads the game state itself.
 func updateHimMenuContent():
-	himMenuScroller.updateContent()
+	pass
 
 
 func updateCostumeMenuContent():
@@ -868,84 +842,68 @@ func updateArmsList():
 
 
 func hisBodyLeftClicked(param1 = null):
-	var _loc2_ = max(0,min(g.him.bodyNameList.size() - 1,g.him.currentBodyID - 1))
-	g.him.setBody(_loc2_)
-	g.saveData.saveCharData()
+	g.him.chooseBody(g.him.currentBodyID - 1)
 
 
 func hisBodyRightClicked(param1 = null):
-	var _loc2_ = max(0,min(g.him.bodyNameList.size() - 1,g.him.currentBodyID + 1))
-	g.him.setBody(_loc2_)
-	g.saveData.saveCharData()
+	g.him.chooseBody(g.him.currentBodyID + 1)
 
 
+## Kept for plugins (does nothing): the classic widget is gone, the new menu reads the game state itself.
 func updateHisBodyList():
-	himMenu.mlBody.itemLabel.text = g.him.bodyNameList[g.him.currentBodyID]
+	pass
 
 
 func hisArmLeftClicked(param1 = null):
-	var _loc2_ = max(0,min(Him.armPositions.size() - 1,g.him.currentArmPosition - 1))
-	g.him.setArmPosition(_loc2_,true)
-	g.saveData.saveOptionsData()
+	g.him.chooseArm(g.him.currentArmPosition - 1)
 
 
 func hisArmRightClicked(param1 = null):
-	var _loc2_ = max(0,min(Him.armPositions.size() - 1,g.him.currentArmPosition + 1))
-	g.him.setArmPosition(_loc2_,true)
-	g.saveData.saveOptionsData()
+	g.him.chooseArm(g.him.currentArmPosition + 1)
 
 
+## Kept for plugins (does nothing): the classic widget is gone, the new menu reads the game state itself.
 func updateHisArmList():
-	himMenu.mlHisArm.itemLabel.text = Him.armPositions[g.him.currentArmPosition]
+	pass
 
 
 func hisLeftArmLeftClicked(param1 = null):
-	var _loc2_ = max(0,min(Him.leftArmPositions.size() - 1,g.him.currentLeftArmPosition - 1))
-	g.him.setLeftArmPosition(_loc2_)
-	g.saveData.saveOptionsData()
+	g.him.chooseLeftArm(g.him.currentLeftArmPosition - 1)
 
 
 func hisLeftArmRightClicked(param1 = null):
-	var _loc2_ = max(0,min(Him.leftArmPositions.size() - 1,g.him.currentLeftArmPosition + 1))
-	g.him.setLeftArmPosition(_loc2_)
-	g.saveData.saveOptionsData()
+	g.him.chooseLeftArm(g.him.currentLeftArmPosition + 1)
 
 
+## Kept for plugins (does nothing): the classic widget is gone, the new menu reads the game state itself.
 func updateHisLeftArmList():
-	himMenu.mlHisLeftArm.itemLabel.text = Him.leftArmPositions[g.him.currentLeftArmPosition]
+	pass
 
 
 func ballsLeftClicked(param1 = null):
-	var _loc2_ = max(0,min(g.him.ballsNameArray.size() - 1,g.him.currentBalls - 1))
-	g.him.setBalls(_loc2_)
-	g.saveData.saveCharData()
+	g.him.chooseBalls(g.him.currentBalls - 1)
 
 
 func ballsRightClicked(param1 = null):
-	var _loc2_ = max(0,min(g.him.ballsNameArray.size() - 1,g.him.currentBalls + 1))
-	g.him.setBalls(_loc2_)
-	g.saveData.saveCharData()
+	g.him.chooseBalls(g.him.currentBalls + 1)
 
 
+## Kept for plugins (does nothing): the classic widget is gone, the new menu reads the game state itself.
 func updateBallsList():
-	himMenu.mlBalls.itemLabel.text = g.him.ballsNameArray[g.him.currentBalls]
+	pass
 
 
 func ballSizeSliderReleased(param1 = null):
 	g.saveData.saveCharData()
 
 
-func ballSizeSliderChanged(param1 = null):
-	g.him.setBallSize(himMenu.ballSizeSlider.currentValue(100) * 0.01)
-
-
+## Kept for plugins (does nothing): the classic widget is gone, the new menu reads the game state itself.
 func updateBallSizeSlider():
-	himMenu.ballSizeSlider.setPos(g.him.ballSizeSlider)
+	pass
 
 
 func mbDefaultBallSizeClicked(param1 = null):
 	g.him.setBallScale(Him.DEFAULT_BALL_SIZE)
-	updateBallSizeSlider()
 	g.saveData.saveCharData()
 
 
@@ -1021,14 +979,9 @@ func penisLengthSliderReleased(param1 = null):
 	g.saveData.saveCharData()
 
 
-func penisLengthSliderChanged(param1 = null):
-	g.him.setPenisLength(himMenu.penisLengthSlider.currentValue(100) * 0.01)
-	updatePenisLengthSlider()
-	updatePenisWidthSlider()
-
-
+## Kept for plugins (does nothing): the classic widget is gone, the new menu reads the game state itself.
 func updatePenisLengthSlider():
-	himMenu.penisLengthSlider.setPos(g.him.penisLengthSlider)
+	pass
 
 
 func mbDefaultPenisLengthClicked(param1 = null):
@@ -1040,17 +993,13 @@ func penisWidthSliderReleased(param1 = null):
 	g.saveData.saveCharData()
 
 
-func penisWidthSliderChanged(param1 = null):
-	g.him.setPenisWidth(himMenu.penisWidthSlider.currentValue(100) * 0.01)
-
-
+## Kept for plugins (does nothing): the classic widget is gone, the new menu reads the game state itself.
 func updatePenisWidthSlider():
-	himMenu.penisWidthSlider.setPos(g.him.penisWidthSlider)
+	pass
 
 
 func mbDefaultPenisWidthClicked(param1 = null):
 	g.him.loadPenisScales(g.him.penisLengthScale,g.him.penisLengthScale)
-	updatePenisWidthSlider()
 	g.saveData.saveCharData()
 
 

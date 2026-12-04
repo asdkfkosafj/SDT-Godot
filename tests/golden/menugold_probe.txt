@@ -880,11 +880,13 @@ him/Body/Body := 1 (was 0)
   now 1 Female
   save lastCharData
   code hisBody: male -> female; hisSkin: 0 -> 2; hisTop: shirt,238,242,245,1.0 -> (none); hisBottoms: slacks,27,29,29,1.0 -> (none); hisFootwear: loafers,0,0,0,1.0 -> highheel,200,10,10,1.0; hisBreasts: (none) -> 110
-  rows him/Body/Skin: 0 Light -> 2 Tan; him/Clothes/Top: 1 Shirt -> (hidden) 1 Shirt; him/Clothes/Bottoms: 1 Slacks -> (hidden) 1 Slacks; him/Clothes/Footwear: 1 Loafers -> 1 Highheel; him/Clothes/Footwear colours/Footwear colour: {a=1, b=0, g=0, r=0} -> {a=1, b=10, g=10, r=200}
+  rows him/Body/Skin: 0 Light -> 2 Tan; him/Body/Breasts: (hidden) 0.7383 -> 0.7383; him/Clothes/Top: 1 Shirt -> (hidden) 1 Shirt; him/Clothes/Bottoms: 1 Slacks -> (hidden) 1 Slacks; him/Clothes/Footwear: 1 Loafers -> 1 Highheel; him/Clothes/Footwear colours/Footwear colour: {a=1, b=0, g=0, r=0} -> {a=1, b=10, g=10, r=200}
 him/Body/Skin := 1 (was 0)
   now 1 Dark
   save lastCharData
   code hisSkin: 0 -> 1
+him/Body/Breasts := 0.4899 (was 0.7383)
+  now (hidden) 0.4899
 him/Body/Skin tint := {c=1, h=0.2, l=1, s=1} (was {c=1, h=0, l=1, s=1})
   now {c=1, h=0.2, l=1, s=1}
   save lastCharData
@@ -981,7 +983,7 @@ him/Penis/Width := 0.35 (was 0.6)
 him/Penis/Extended size range := on (was off)
   now on
   ext penisrange.on: (none) -> on
-  rows him/Penis/Length: 0.6 -> 0.245; him/Penis/Width: 0.6 -> 0.245; him/Penis/Largest size: (hidden) 3 -> 3; him/Penis/Smallest size ÷: (hidden) 2 -> 2; him/Balls/Size: 0.625 -> 0.25; ext:penisrange/Settings/Extended size range: off -> on
+  rows him/Penis/Length: 0.6 -> 0.2453; him/Penis/Width: 0.6 -> 0.2453; him/Penis/Largest size: (hidden) 3 -> 3; him/Penis/Smallest size ÷: (hidden) 2 -> 2; him/Balls/Size: 0.625 -> 0.25; ext:penisrange/Settings/Extended size range: off -> on
   NOT BACK ext penisrange.on: (none) -> off
 him/Penis/Largest size := 2.3 (was 3)
   now (hidden) 2.3
@@ -1002,11 +1004,11 @@ him/Balls/Balls := 1 (was 0)
   now 1 Normal
   save lastCharData
   code balls: 0,1.0 -> 1,1.0
-him/Balls/Size := 0.375 (was 0.625)
-  now 0.375
+him/Balls/Size := 0.38 (was 0.625)
+  now 0.38
   save lastCharData
   code balls: 0,1.0 -> 0,0.804
-  NOT BACK save lastCharData; code balls: 0,1.0 -> 0,1.004
+  NOT BACK save lastCharData; code balls: 0,1.0 -> 0,1.004; him/Balls/Size: 0.625 -> 0.63
 him/Cum/Cum amount := 2.2 (was 1)
   now 2.2
   ext morecumspurts.amount: (none) -> 2.2
@@ -2614,8 +2616,7 @@ ext:chokercollarresistance/Settings/Collar can break := on (was off)
 ext:penisrange/Settings/Extended size range := on (was off)
   now on
   ext penisrange.on: off -> on
-  rows him/Penis/Length: 0.6 -> 0.245; him/Penis/Width: 0.6 -> 0.245; him/Penis/Extended size range: off -> on; him/Penis/Largest size: (hidden) 3 -> 3; him/Penis/Smallest size ÷: (hidden) 2 -> 2; him/Balls/Size: 0.625 -> 0.251
-  NOT BACK him/Balls/Size: 0.625 -> 0.63
+  rows him/Penis/Length: 0.6 -> 0.2453; him/Penis/Width: 0.6 -> 0.2453; him/Penis/Extended size range: off -> on; him/Penis/Largest size: (hidden) 3 -> 3; him/Penis/Smallest size ÷: (hidden) 2 -> 2; him/Balls/Size: 0.63 -> 0.2513
 ext:penisrange/Settings/Largest size := 2.3 (was 3)
   now 2.3
   ext penisrange.max_size: 3 -> 2.3

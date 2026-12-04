@@ -212,7 +212,6 @@ func startAuto(p: Vector2) -> void:
 				ejaculatingModes = normalEjacModes
 		if not has_driver():   # port extension: a driver keeps the auto mode (set_driver)
 			runRandomMode()
-		g.inGameMenu.updateHisArmList()
 	else:
 		g.him.resetArmPosition()
 

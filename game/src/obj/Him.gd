@@ -188,8 +188,6 @@ func loadDataPairs(pairs: Array) -> void:
 				setBalls(int(vals[0]))
 				if vals.size() == 2:
 					setBallScale(float(vals[1]))
-				g.inGameMenu.updateBallSizeSlider()
-				g.inGameMenu.updateBallsList()
 	if not bodySet and currentBodyID == 0:
 		setBody(0)
 	currentBody.loadDataPairs(pairs)
@@ -211,6 +209,28 @@ func loadLegacyData(vals: Array) -> void:
 	updateArm()
 
 
+## The player's choices (menu rows; the classic menu's handler names forward here): clamped, set, saved. His
+## body and balls are the character's, his arms are global options.
+func chooseBody(i: int) -> void:
+	setBody(clampi(i, 0, bodyNameList.size() - 1))
+	g.saveData.saveCharData()
+
+
+func chooseArm(i: int) -> void:
+	setArmPosition(clampi(i, 0, armPositions.size() - 1), true)
+	g.saveData.saveOptionsData()
+
+
+func chooseLeftArm(i: int) -> void:
+	setLeftArmPosition(clampi(i, 0, leftArmPositions.size() - 1))
+	g.saveData.saveOptionsData()
+
+
+func chooseBalls(i: int) -> void:
+	setBalls(clampi(i, 0, ballsNameArray.size() - 1))
+	g.saveData.saveCharData()
+
+
 func setBody(id: int) -> void:
 	if currentBody:
 		currentBody.breakdown()
@@ -222,8 +242,6 @@ func setBody(id: int) -> void:
 	currentBody.setup()
 	currentBody.redoLastMove()
 	g.characterControl.updateHisSkinHSL()
-	g.inGameMenu.updateHisBodyList()
-	g.inGameMenu.updateHimMenuContent()
 	g.her.setArmPosition()
 	if bodyHidden:   # port: the new body's parts hidden too
 		setBodyHidden(false)
@@ -353,8 +371,6 @@ func _applyPenisScale() -> void:
 func loadPenisScales(length: float, width: float) -> void:
 	currentPenisLengthScale = maxf(MIN_PENIS_SIZE, minf(MAX_PENIS_SIZE, length))
 	currentPenisWidthScale = maxf(MIN_PENIS_SIZE, minf(MAX_PENIS_SIZE, width))
-	g.inGameMenu.updatePenisWidthSlider()
-	g.inGameMenu.updatePenisLengthSlider()
 	_applyPenisScale()
 
 
@@ -419,8 +435,6 @@ var currentPenisBaseWidth: float:
 func setBalls(v: int) -> void:
 	balls.visible = v != 0 and not bodyHidden
 	currentBalls = v
-	if g.inGameMenu:
-		g.inGameMenu.updateBallsList()
 
 
 func setBallSize(v: float) -> void:
@@ -475,7 +489,6 @@ func setArmPosition(p: int, remember: bool = false) -> void:
 			g.her.setHandsFree()
 	if remember:
 		lastSelectedArmPosition = currentArmPosition
-	g.inGameMenu.updateHisArmList()
 
 
 func leftArmShown() -> bool:
@@ -492,7 +505,6 @@ func findLeftArmPosition(n: String) -> void:
 func setLeftArmPosition(p: int) -> void:
 	currentLeftArmPosition = p
 	leftArmContainer.visible = leftArmShown() and not bodyHidden
-	g.inGameMenu.updateHisLeftArmList()
 	if Hooks.has(&"Him.setLeftArmPosition"):   # HOOK
 		Hooks.after(&"Him.setLeftArmPosition", self, [p])
 

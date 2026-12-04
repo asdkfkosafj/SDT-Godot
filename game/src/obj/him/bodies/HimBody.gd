@@ -96,7 +96,7 @@ func breakdownBody() -> void:
 
 
 func updateSharedMenuItems() -> void:
-	g.inGameMenu.updateHisBodyList()
+	pass
 
 
 func setupElements() -> void:

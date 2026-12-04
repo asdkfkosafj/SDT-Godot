@@ -283,6 +283,7 @@ clothes/Tan lines/Tan [pick] = 0 None  of None, Full, Bikini, Swimsuit, Swimsuit
 clothes/Tan lines/Tan strength [slider] = 0
 him/Body/Body [pick] = 0 Male  of Male, Female
 him/Body/Skin [pick] = 0 Light  of Light, Dark
+him/Body/Breasts [slider] hidden = 0.8725
 him/Body/Skin tint [hsl] = {c=1, h=0, l=1, s=1}
 him/Body/Show his body [toggle] = on
 him/Body/ExtraModHim mods [custom] = -  <extramodhim>

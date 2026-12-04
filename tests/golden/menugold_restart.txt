@@ -47,7 +47,6 @@ him/Penis/Penis colours/Penis colour: {a=1, b=147, g=94, r=12} -> {a=1, b=147, g
 him/Penis/Penis colours/Penis second colour: (hidden) {a=1, b=0, g=0, r=64} -> (hidden) {a=1, b=0, g=0, r=0}
 him/Penis/Penis tint: (hidden) {c=1, h=0.2, l=1, s=1} -> (hidden) {c=1, h=0, l=1, s=1}
 him/Penis/Penis opacity: (hidden) 0.75 -> (hidden) 1
-him/Balls/Size: 0.375 -> 0.38
 him/Condom/Condom: on -> off
 scene/Auto mode/Auto mode: on -> off
 positions/Position/Who leads: Him -> All

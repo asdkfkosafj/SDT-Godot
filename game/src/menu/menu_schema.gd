@@ -462,10 +462,15 @@ static func _clothes() -> Dictionary:
 static func _him() -> Dictionary:
 	var him := func(): return g.him
 	var penis: Array = element("Penis", "", func(): return g.him.penisControl)
-	penis.append(slider("Length", "", func(): return _m().himMenu.penisLengthSlider, _m().penisLengthSliderChanged,
-		_m().penisLengthSliderReleased, _m().mbDefaultPenisLengthClicked))
-	penis.append(slider("Width", "", func(): return _m().himMenu.penisWidthSlider, _m().penisWidthSliderChanged,
-		_m().penisWidthSliderReleased, _m().mbDefaultPenisWidthClicked))
+	# 0..1 of his size range, in steps of 0.01 (the classic sliders' steps); the length keeps the width's ratio
+	penis.append(_with({"type": "slider", "label": "Length", "tip": "", "id": "hisPenisLength", "scope": "character",
+		"step": 0.01, "get": func(): return g.him.penisLengthSlider,
+		"set": func(v: float): g.him.setPenisLength(Maths.round(v * 100) / 100.0), "release": _save_char,
+		"reset": func(): g.him.loadPenisScales(Him.DEFAULT_PENIS_SIZE, g.him.penisWidthScale); _save_char()}, {}))
+	penis.append(_with({"type": "slider", "label": "Width", "tip": "", "id": "hisPenisWidth", "scope": "character",
+		"step": 0.01, "get": func(): return g.him.penisWidthSlider,
+		"set": func(v: float): g.him.setPenisWidth(Maths.round(v * 100) / 100.0), "release": _save_char,
+		"reset": func(): g.him.loadPenisScales(g.him.penisLengthScale, g.him.penisLengthScale); _save_char()}, {}))
 	# his clothes (the classic menu's body page): top and bottoms on the male body, footwear on both
 	var male := func(): return g.him.currentBodyID == 0
 	var clothes: Array = []
@@ -478,11 +483,16 @@ static func _him() -> Dictionary:
 		func(): return Him.feet_control(g.him.currentBody)))
 	return {"id": "him", "name": "Him", "groups": [
 		{"title": "Body", "controls": [
-			arrows("Body", "", func(): return Him.bodyNameList, func(): return him.call().currentBodyID,
-				_m().hisBodyLeftClicked, _m().hisBodyRightClicked),
-			arrows("Skin", "", func(): return him.call().currentBody.skinNameList,
-				func(): return him.call().currentBody.currentSkinID, func(): him.call().currentBody.hisSkinLeftClicked(),
-				func(): him.call().currentBody.hisSkinRightClicked()),
+			pick("Body", "", func(): return Him.bodyNameList, func(): return him.call().currentBodyID,
+				func(i: int): him.call().chooseBody(i), {"id": "hisBody", "scope": "character"}),
+			pick("Skin", "", func(): return him.call().currentBody.skinNameList,
+				func(): return him.call().currentBody.currentSkinID, func(i: int): him.call().currentBody.chooseSkin(i),
+				{"id": "hisSkin", "scope": "character"}),
+			_with({"type": "slider", "label": "Breasts", "tip": "His breast size on the futa body.", "id": "hisBreasts",
+				"scope": "character", "step": 1.0 / 149, "get": func(): return him.call().bodies[1].breastSize / 149.0,
+				"set": func(v: float): him.call().bodies[1].chooseBreasts(Maths.round(v * 149)), "release": _save_char,
+				"reset": func(): him.call().bodies[1].chooseBreasts(HimFemaleBody.DEFAULT_BREAST_SIZE); _save_char(),
+				"visible": func(): return him.call().currentBody is HimFemaleBody}, {}),
 			hsl("Skin tint", "Shifts his skin's hue, saturation, lightness and contrast.",
 				func(): return g.characterControl.hisSkinHSL, func(c): g.characterControl.applyHisSkinHSL(c),
 				func(): g.characterControl.removeHisSkinHSL()),
@@ -491,19 +501,23 @@ static func _him() -> Dictionary:
 		]},
 		{"title": "Clothes", "controls": clothes},
 		{"title": "Arms", "controls": [
-			arrows("Right arm", "Holding: his hand is on her head. Free: he lets go.", func(): return Him.armPositions,
-				func(): return him.call().currentArmPosition, _m().hisArmLeftClicked, _m().hisArmRightClicked),
-			arrows("Left arm", "Holding Leash: he holds the end of her leash (Clothes > Head and neck).", func(): return Him.leftArmPositions,
+			pick("Right arm", "Holding: his hand is on her head. Free: he lets go.", func(): return Him.armPositions,
+				func(): return him.call().currentArmPosition, func(i: int): him.call().chooseArm(i),
+				{"id": "himArmPos", "scope": "global"}),
+			pick("Left arm", "Holding Leash: he holds the end of her leash (Clothes > Head and neck).", func(): return Him.leftArmPositions,
 				func(): return him.call().currentLeftArmPosition,
-				func(): _m().hisLeftArmLeftClicked(); Extensions.get_extension("dynamichair").left_arm_changed(),
-				func(): _m().hisLeftArmRightClicked(); Extensions.get_extension("dynamichair").left_arm_changed()),
+				func(i: int):
+					him.call().chooseLeftArm(i)
+					Extensions.get_extension("dynamichair").left_arm_changed(), {"id": "himLeftArmPos", "scope": "global"}),
 		]},
 		{"title": "Penis", "controls": penis},
 		{"title": "Balls", "controls": [
-			arrows("Balls", "", func(): return him.call().ballsNameArray, func(): return him.call().currentBalls,
-				_m().ballsLeftClicked, _m().ballsRightClicked),
-			slider("Size", "", func(): return _m().himMenu.ballSizeSlider, _m().ballSizeSliderChanged,
-				_m().ballSizeSliderReleased, _m().mbDefaultBallSizeClicked),
+			pick("Balls", "", func(): return him.call().ballsNameArray, func(): return him.call().currentBalls,
+				func(i: int): him.call().chooseBalls(i), {"id": "balls", "scope": "character"}),
+			_with({"type": "slider", "label": "Size", "tip": "", "id": "ballSize", "scope": "character", "step": 0.01,
+				"get": func(): return g.him.ballSizeSlider,
+				"set": func(v: float): g.him.setBallSize(Maths.round(v * 100) / 100.0), "release": _save_char,
+				"reset": func(): g.him.setBallScale(Him.DEFAULT_BALL_SIZE); _save_char()}, {}),
 		]},
 	]}
 
