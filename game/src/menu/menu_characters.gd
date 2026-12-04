@@ -39,9 +39,9 @@ static func load_costume(i: int) -> void:
 	var m := _menu()
 	if i < 0 or i >= m.thumbs.size():
 		return
-	g.inGameMenu.onlyLoadCostume = true
+	CharacterCode.onlyLoadCostume = true
 	m.triggerSelect(i)
-	g.inGameMenu.onlyLoadCostume = false
+	CharacterCode.onlyLoadCostume = false
 
 
 ## Whether the game's own characters are hidden (Characters panel).
@@ -139,7 +139,7 @@ static func update(c: CustomCharacter) -> bool:
 
 
 static func _prepare(cs) -> void:
-	cs.setupChar(g.inGameMenu.getSaveDataString(false))
+	cs.setupChar(CharacterCode.make(false))
 	cs.populateMods()
 
 

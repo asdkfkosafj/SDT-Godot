@@ -243,7 +243,7 @@ func parseMod(m) -> void:
 		ModTypes.MOD_PACKAGE:
 			if _p(m, "charData") and not blockSwfCharData:
 				CharCode.loading_mod_chardata = true   # HOOK port extension: a mod's code is not a full character
-				g.inGameMenu.loadData(m.charData)
+				CharacterCode.apply(m.charData)
 				CharCode.loading_mod_chardata = false
 			if m.hasOwnProperty("dialogueName"):
 				g.dialogueControl.setupDialogueMod(str(m.dialogueName), _b(_p(m, "clearAllDialogue")))
@@ -363,7 +363,7 @@ func clearInstancedMods() -> void:
 	for m in instancedModElements:
 		if m.modType == ModCatalog.CODE_TYPE:
 			continue   # port: Loader code mods are not hers (Mods > Loader code mods); other code pieces: _dropCodePieces
-		if g.inGameMenu.onlyLoadingCostume:
+		if CharacterCode.onlyLoadCostume:
 			if m.modType.to_lower().contains("costume"):
 				resets[getResetFunction(m.modType)] = true
 				m.kill()
@@ -825,7 +825,7 @@ func clearCustomBackground(clearProxy: bool = true) -> void:
 		Flash.dispose_later(bgLayer)
 		if clearProxy:
 			proxyBGPackage = null
-		g.inGameMenu.bgModIndex = -1
+		g.bgModIndex = -1
 		g.inGameMenu.updateBGPicker()
 
 

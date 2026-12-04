@@ -165,6 +165,9 @@ charcode_field("tongueLength",
 - `after_mods = true` applies the field once the code's .swf mods have loaded (for values that refer to mod items).
 - Fields nobody knows, from a disabled extension or a Loader mod the port does not have, are kept with the
   character and written back out, so saving never loses them.
+- `CharacterCode.make()` gives the current character's code, `CharacterCode.apply(code)` loads one (and saves the
+  character; `apply(code, false)` does not). The old names `g.inGameMenu.getSaveDataString()` / `loadData()` still
+  work but go with the classic menu.
 
 ## Dialogue triggers
 

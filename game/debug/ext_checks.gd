@@ -619,9 +619,9 @@ func _regulaterandom_checks() -> void:
 	for p in rr.PARTS:
 		rr.set_setting(p[0], false)
 	var mood: String = g.her.currentMood
-	var before: String = g.inGameMenu.getSaveDataString()
+	var before: String = CharacterCode.make()
 	g.inGameMenu.shuffle()
-	var after: String = g.inGameMenu.getSaveDataString()
+	var after: String = CharacterCode.make()
 	var mood_after: String = g.her.currentMood
 	for p in rr.PARTS:
 		rr.set_setting(p[0], InGameMenu.SHUFFLE_PARTS.get(p[0], false))
@@ -1743,49 +1743,49 @@ func _settings_checks() -> void:
 func _charcode_checks() -> void:
 	var menu = g.inGameMenu
 	var e := _ext
-	var code: String = menu.getSaveDataString(false)
+	var code: String = CharacterCode.make(false)
 	var n := code.split(";").size()
 	_check("vanilla code is a full code (%d pairs)" % n, n > CharCode.PARTIAL_PAIRS)
 	_check("field written", ";testField:abc" in code and not "testLate" in code, code.right(80))
 	var base := code.replace(";testField:abc", "")
 	e.loads.clear()
-	menu.loadData(base + ";testField:xyz", false)
+	CharacterCode.apply(base + ";testField:xyz", false)
 	_check("field loaded from a full code", e.value == "xyz" and e.loads == [["xyz", CharCode.Kind.FULL]], str(e.loads))
 	e.loads.clear()
-	menu.loadData(base, false)
+	CharacterCode.apply(base, false)
 	_check("full code without the field resets it", e.value == "default" and e.loads == [["reset", CharCode.Kind.FULL]], str(e.loads))
 	e.loads.clear()
-	menu.loadData("mood:Happy;testField:p", false)
+	CharacterCode.apply("mood:Happy;testField:p", false)
 	_check("partial code sets the field", e.value == "p" and e.loads == [["p", CharCode.Kind.PARTIAL]], str(e.loads))
 	e.loads.clear()
-	menu.loadData("mood:Happy", false)
+	CharacterCode.apply("mood:Happy", false)
 	_check("partial code without the field keeps it", e.value == "p" and e.loads.is_empty(), str(e.loads))
 	e.loads.clear()
 	CharCode.loading_mod_chardata = true
-	menu.loadData(base, false)
+	CharacterCode.apply(base, false)
 	CharCode.loading_mod_chardata = false
 	_check("a mod's charData does not reset", e.value == "p" and e.loads.is_empty(), str(e.loads))
 	e.loads.clear()
-	menu.onlyLoadCostume = true
-	menu.loadData(base, false)
-	menu.onlyLoadCostume = false
+	CharacterCode.onlyLoadCostume = true
+	CharacterCode.apply(base, false)
+	CharacterCode.onlyLoadCostume = false
 	_check("costume-only load does not reset", e.value == "p" and e.loads.is_empty(), str(e.loads))
-	menu.loadData(base + ";loaderThing:1,2:3", false)
-	var saved: String = menu.getSaveDataString(false)
+	CharacterCode.apply(base + ";loaderThing:1,2:3", false)
+	var saved: String = CharacterCode.make(false)
 	_check("unknown field kept (with ':' in the value)", ";loaderThing:1,2:3" in saved, saved.right(80))
-	menu.loadData("mood:Happy;otherThing:x", false)
-	saved = menu.getSaveDataString(false)
+	CharacterCode.apply("mood:Happy;otherThing:x", false)
+	saved = CharacterCode.make(false)
 	_check("partial code adds unknown fields", ";loaderThing:1,2:3" in saved and ";otherThing:x" in saved)
-	menu.loadData(base, false)
-	_check("full code replaces unknown fields", not "loaderThing" in menu.getSaveDataString(false))
+	CharacterCode.apply(base, false)
+	_check("full code replaces unknown fields", not "loaderThing" in CharacterCode.make(false))
 	e.value = "a;b"
-	_check("value with ';' is not written", not "testField" in menu.getSaveDataString(false))
+	_check("value with ';' is not written", not "testField" in CharacterCode.make(false))
 	e.value = "keepme"
 	# after_mods: held back while mods load, applied when they finish
 	var cel = g.customElementLoader
 	var events := e.mods_events
 	cel.readingMods = true
-	menu.loadData(base + ";testLate:late1", false)
+	CharacterCode.apply(base + ";testLate:late1", false)
 	var held := e.late_value == ""
 	cel.readingMods = false
 	CharCode.mods_loaded()
@@ -1795,10 +1795,10 @@ func _charcode_checks() -> void:
 	_check("vanilla key cannot be registered", not CharCode.add_field("mood", "x", func(): return "", func(_v, _l): pass))
 	# disabling keeps the extension's values in the code
 	Extensions.set_enabled("test", false)
-	saved = menu.getSaveDataString(false)
+	saved = CharacterCode.make(false)
 	_check("disabled extension's field kept", ";testField:keepme" in saved and ";testLate:late1" in saved, saved.right(80))
 	Extensions.set_enabled("test", true)
-	menu.loadData(base + ";testField:back", false)
+	CharacterCode.apply(base + ";testField:back", false)
 	_check("re-enabled extension reads its field", e.value == "back")
 
 

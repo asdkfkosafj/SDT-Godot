@@ -226,11 +226,11 @@ func _chars_table() -> PackedStringArray:
 	var names: Array = _char_spec()["options"].call()
 	for i in names.size():
 		await _pick_character(i)
-		cols.append([names[i], _snapshot(), g.inGameMenu.getSaveDataString()])
+		cols.append([names[i], _snapshot(), CharacterCode.make()])
 	for fx in _fixture_codes():
 		await _pick_character(0)
 		await _load_code(fx[1])
-		cols.append(["code: " + fx[0], _snapshot(), g.inGameMenu.getSaveDataString()])
+		cols.append(["code: " + fx[0], _snapshot(), CharacterCode.make()])
 	var lines: PackedStringArray = ["characters: " + " | ".join(cols.map(func(c): return c[0]))]
 	for key in cols[0][1]:
 		lines.append("%s = %s" % [key, " | ".join(cols.map(func(c): return c[1].get(key, "(none)")))])
@@ -307,7 +307,7 @@ func _state() -> Dictionary:
 		if k != "lastCharData":
 			save[k] = _fmt(g.saveData.sdtSave.data[k])
 	save["lastCharData"] = str(g.saveData.sdtSave.data.get("lastCharData", ""))
-	return {"save": save, "code": _fields(g.inGameMenu.getSaveDataString()), "ext": _cfg(Extensions._config),
+	return {"save": save, "code": _fields(CharacterCode.make()), "ext": _cfg(Extensions._config),
 		"port": _cfg(PortSettings._cfg)}
 
 
@@ -395,9 +395,9 @@ func _codes() -> PackedStringArray:
 	for fx in _fixture_codes():
 		await _pick_character(0)
 		await _load_code(fx[1])
-		var once: String = g.inGameMenu.getSaveDataString()
+		var once: String = CharacterCode.make()
 		await _load_code(once)
-		var twice: String = g.inGameMenu.getSaveDataString()
+		var twice: String = CharacterCode.make()
 		lines.append("%s => %s" % [fx[0], once])
 		if twice != once:
 			lines.append("  NOT STABLE: " + "; ".join(_diff(_fields(once), _fields(twice))))
@@ -415,7 +415,7 @@ func _restart_setup() -> void:
 	g.saveData.storeCurrentData()
 	FlashSharedObject.flush_all()
 	var lines: PackedStringArray = ["#saved code\t" + str(g.saveData.sdtSave.data.get("lastCharData", "")),
-		"#live code\t" + g.inGameMenu.getSaveDataString()]
+		"#live code\t" + CharacterCode.make()]
 	var snap := _snapshot()
 	for k in snap:
 		lines.append("%s\t%s" % [k, snap[k]])
@@ -442,7 +442,7 @@ func _restart_diff() -> PackedStringArray:
 	if saved != live:
 		lines.append("saved code differs from the live one before the restart: " + "; ".join(_diff(_fields(live), _fields(saved))))
 	lines.append("code fields that differ after a restart (before -> after):")
-	lines.append_array(_diff(_fields(live), _fields(g.inGameMenu.getSaveDataString())))
+	lines.append_array(_diff(_fields(live), _fields(CharacterCode.make())))
 	lines.append("rows that differ after a restart (before -> after):")
 	lines.append_array(_diff(before, _snapshot()))
 	return lines

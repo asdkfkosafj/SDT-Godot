@@ -285,7 +285,7 @@ static func _her() -> Dictionary:
 					_save_char(), "keywords": "mood emotion"}, {}),
 		]},
 		{"title": "Face", "controls": [
-			arrows("Iris", "Iris shape.", func(): return _m().irisTypes, func(): return cc.call().currentIris,
+			arrows("Iris", "Iris shape.", func(): return CharacterControl.irisTypeList, func(): return cc.call().currentIris,
 				_m().irisLeftClicked, _m().irisRightClicked),
 			arrows("Eyebrows", "Eyebrow shape.", func(): return CharacterControl.eyebrowsTypeList,
 				func(): return cc.call().currentEyebrows, _m().eyebrowsLeftClicked, _m().eyebrowsRightClicked),
@@ -299,7 +299,7 @@ static func _her() -> Dictionary:
 				_m().frecklesSliderChanged, _m().frecklesSliderReleased, _m().defaultFrecklesClicked),
 		]},
 		{"title": "Body", "controls": [
-			arrows("Skin", "Skin tone; fine-tune it with the skin tint below.", func(): return _m().skinTypes,
+			arrows("Skin", "Skin tone; fine-tune it with the skin tint below.", func(): return CharacterControl.skinNameList,
 				func(): return cc.call().currentSkin, _m().skinLeftClicked, _m().skinRightClicked),
 			slider("Body size", "", func(): return _m().customMenu.bodySlider, _m().bodySliderChanged,
 				_m().bodySliderReleased, _m().mbDefaultBodyScaleClicked),
@@ -327,17 +327,17 @@ static func _her() -> Dictionary:
 		]},
 		{"title": "Hair", "controls": [
 			pick("Hairstyle", "The game's hairstyles, then hair mods from the Mods folders.",
-				func(): return _m().charNames + (g.modCatalog.hair_entries.map(func(e): return e["title"]) if g.modCatalog else []),
-				func(): return _m().charNames.size() + _m().hairModIndex if _m().hairModIndex >= 0 else cc.call().currentHair,
+				func(): return cc.call().charNames + (g.modCatalog.hair_entries.map(func(e): return e["title"]) if g.modCatalog else []),
+				func(): return cc.call().charNames.size() + cc.call().hairModIndex if cc.call().hairModIndex >= 0 else cc.call().currentHair,
 				func(i: int):
-					var cur: int = _m().charNames.size() + _m().hairModIndex if _m().hairModIndex >= 0 else cc.call().currentHair
+					var cur: int = cc.call().charNames.size() + cc.call().hairModIndex if cc.call().hairModIndex >= 0 else cc.call().currentHair
 					_m()._stepHair(i - cur),
 				{"list": func(): return {"title": "Hairstyle", "parent": "her",
-					"builtins": func(): return _m().charNames,
+					"builtins": func(): return cc.call().charNames,
 					"entries": func(): return g.modCatalog.hair_entries if g.modCatalog else [],
-					"index": func(): return _m().charNames.size() + _m().hairModIndex if _m().hairModIndex >= 0 else cc.call().currentHair,
+					"index": func(): return cc.call().charNames.size() + cc.call().hairModIndex if cc.call().hairModIndex >= 0 else cc.call().currentHair,
 					"pick": func(i: int):
-						var cur: int = _m().charNames.size() + _m().hairModIndex if _m().hairModIndex >= 0 else cc.call().currentHair
+						var cur: int = cc.call().charNames.size() + cc.call().hairModIndex if cc.call().hairModIndex >= 0 else cc.call().currentHair
 						_m()._stepHair(i - cur)}}),
 		]},
 		{"title": "Colours", "controls": [
@@ -505,9 +505,9 @@ static func _scene() -> Dictionary:
 		{"title": "Background", "controls": [
 			pick("Background", "The game's backgrounds, then background mods and images from Mods/Backgrounds (B toggles the background).",
 				func(): return InGameMenu.BG_NAMES + (g.modCatalog.bg_entries.map(func(e): return e["title"]) if g.modCatalog else []),
-				func(): return InGameMenu.BG_NAMES.size() + _m().bgModIndex if _m().bgModIndex >= 0 else g.bgID - 1,
+				func(): return InGameMenu.BG_NAMES.size() + g.bgModIndex if g.bgModIndex >= 0 else g.bgID - 1,
 				func(i: int):
-					var cur: int = InGameMenu.BG_NAMES.size() + _m().bgModIndex if _m().bgModIndex >= 0 else g.bgID - 1
+					var cur: int = InGameMenu.BG_NAMES.size() + g.bgModIndex if g.bgModIndex >= 0 else g.bgID - 1
 					_m()._stepBG(i - cur)),
 		]},
 		{"title": "Camera", "controls": [

@@ -1,7 +1,7 @@
 class_name CharCode
 extends RefCounted
 ## Port extension (not in the original game): extra fields in the character code ("key:value;key:value...",
-## InGameMenu.getSaveDataString / loadData), registered by extensions, in the same form Loader mods used, so codes
+## CharacterCode.make / apply), registered by extensions, in the same form Loader mods used, so codes
 ## shared from the Loader keep working.
 ##
 ## - Fields an extension registers are written after the vanilla fields and read after the vanilla ones are applied.
@@ -16,7 +16,7 @@ extends RefCounted
 ## Loader mods treated a code as full only if code.split(";") had more parts than this ("partialcharcodeskipdefaultamount").
 const PARTIAL_PAIRS := 35
 
-## Keys the vanilla game reads or writes (InGameMenu.loadData / getSaveDataString and the parts they call).
+## Keys the vanilla game reads or writes (CharacterCode.apply / make and the parts they call).
 const VANILLA_KEYS := ["charName", "mood", "customHair", "customBG", "bodyScale", "arms", "throatResist", "hair",
 	"iris", "nose", "ear", "breasts", "skin", "sclera", "eyebrow", "hairhsl", "skinhsl", "hisskinhsl", "bg", "him",
 	"dialogue", "swfMod", "lipstick", "eyeshadow", "blush", "freckles", "mascara", "nailpolish", "collar", "cuffs",
@@ -46,7 +46,7 @@ static var _unknown: Dictionary = {}
 static var _pending: Array = []   # [Load, [keys]] waiting for mods to finish loading
 ## Set by CustomElementLoader.parseMod while it loads a mod's built-in charData.
 static var loading_mod_chardata := false
-## Set while DialogueActions' [LOAD_CHARCODE] loads a code: InGameMenu.loadData then skips its reset of every
+## Set while DialogueActions' [LOAD_CHARCODE] loads a code: CharacterCode.apply then skips its reset of every
 ## clothing slot, body scale, nose, eyebrows and ears, so only what the code lists changes.
 static var keep_unlisted := false
 
@@ -104,9 +104,9 @@ static func unknown_value(key: String) -> String:
 	return _unknown.get(key, "")
 
 
-# ---------------------------------------------------------------- called from InGameMenu
+# ---------------------------------------------------------------- called from CharacterCode
 
-## The extra fields for getSaveDataString: ";key:value" for every registered field and every kept unknown pair.
+## The extra fields for CharacterCode.make: ";key:value" for every registered field and every kept unknown pair.
 ## `vanilla` is the vanilla part of the string: keys it already contains are not repeated.
 static func save_fields(vanilla: String) -> String:
 	if _fields.is_empty() and _unknown.is_empty():
@@ -131,7 +131,7 @@ static func save_fields(vanilla: String) -> String:
 	return s
 
 
-## Applies the registered fields of a code being loaded (end of InGameMenu.loadData). `pairs` are loadData's split
+## Applies the registered fields of a code being loaded (end of CharacterCode.apply). `pairs` are apply's split
 ## pairs ([key, value parts...]).
 static func load_fields(pairs: Array, code: String, costume_only: bool) -> void:
 	var from_mod := loading_mod_chardata

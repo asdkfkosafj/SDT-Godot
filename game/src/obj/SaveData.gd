@@ -74,7 +74,7 @@ func saveCharData(standard: bool = false, id: int = 0, mark_custom: bool = true)
 			if not standard and mark_custom:   # now, not when the save happens: a stored character selects herself next
 				g.inGameMenu.updateCharMenu(0, true)
 			return
-		sdtSave.data["lastCharData"] = g.inGameMenu.getSaveDataString()
+		sdtSave.data["lastCharData"] = CharacterCode.make()
 		sdtSave.data["standardChar"] = standard
 		if standard:
 			sdtSave.data["standardCharID"] = id
@@ -239,7 +239,7 @@ func loadCharData() -> void:
 			s += ";customHair:" + str(_d("customHairPath"))
 		if _has("customBGPath"):
 			s += ";customBG:" + str(_d("customBGPath"))
-		g.inGameMenu.loadData(s, false)
+		CharacterCode.apply(s, false)
 		g.inGameMenu.updateCharMenu(0, true)
 	loadingCharData = false
 

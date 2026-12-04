@@ -51,16 +51,16 @@ func step(frame: int) -> void:
 			_check("rope elements valid after the disposal delay", _elements_valid())
 			g.characterControl.randomCurrentElements()
 			g.inGameMenu._stepHair(-1)
-			var hair := [g.inGameMenu.hairModIndex, g.characterControl.currentHair]
+			var hair := [g.characterControl.hairModIndex, g.characterControl.currentHair]
 			_check("hair picker steps back from the first hair to the last built-in one", hair == [-1, 11], hair)
 		420:
 			g.characterControl.setChar(0, false)
-			_check("no hair mod after a character change", g.inGameMenu.hairModIndex == -1, g.inGameMenu.hairModIndex)
+			_check("no hair mod after a character change", g.characterControl.hairModIndex == -1, g.characterControl.hairModIndex)
 		440:
 			g.inGameMenu._stepBG(4)
-			_check("background picker without mods: no mod background", g.inGameMenu.bgModIndex == -1, g.inGameMenu.bgModIndex)
+			_check("background picker without mods: no mod background", g.bgModIndex == -1, g.bgModIndex)
 			g.characterControl.setBackground(2)
-			var bg := [g.inGameMenu.bgModIndex, g.inGameMenu.bgPicker.itemLabel.text]
+			var bg := [g.bgModIndex, g.inGameMenu.bgPicker.itemLabel.text]
 			_check("setBackground shows the background's name in the picker", bg == [-1, "Dungeon"], bg)
 			_pending_arm()
 		700:

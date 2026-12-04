@@ -105,15 +105,14 @@ func _do(kind: String, mode := "") -> void:
 		"bg":
 			g.customElementLoader.tryToLoadBGFile(resolve(v))
 		"code":
-			var menu = g.inGameMenu
 			if mode == "full":
-				menu.loadData(v)
+				CharacterCode.apply(v)
 			elif mode == "add":
-				menu.loadData(menu.getSaveDataString() + ";" + v)
+				CharacterCode.apply(CharacterCode.make() + ";" + v)
 			else:
 				# LOAD_CHARCODE: only what the code lists changes, other items stay on
 				CharCode.keep_unlisted = true
-				menu.loadData(v)
+				CharacterCode.apply(v)
 				CharCode.keep_unlisted = false
 		"mod":
 			g.customElementLoader.tryToLoadSwfMods([resolve(v)], false, false)
@@ -273,11 +272,11 @@ func _register_body() -> void:
 		if is_nan(n): return
 		her.setBodyScaleFromSlider(maxf(n, 0))
 		menu.updateBodySlider())
-	vars.register("da.her.body.hair", func(): return menu.charNames[cc.currentHair], func(v): cc.findHair(str(v)); menu.updateHairList())
-	vars.register("da.her.body.skin", func(): return menu.skinTypes[cc.currentSkin], func(v): cc.findSkin(str(v)); menu.updateSkinList())
+	vars.register("da.her.body.hair", func(): return cc.charNames[cc.currentHair], func(v): cc.findHair(str(v)); menu.updateHairList())
+	vars.register("da.her.body.skin", func(): return CharacterControl.skinNameList[cc.currentSkin], func(v): cc.findSkin(str(v)); menu.updateSkinList())
 	vars.register("da.her.body.ears", func(): return CharacterControl.earTypeList[cc.currentEar], func(v): cc.findEar(str(v)); menu.updateEarList())
 	vars.register("da.her.body.nose", func(): return CharacterControl.noseTypeList[cc.currentNose], func(v): cc.findNose(str(v)); menu.updateNoseList())
-	vars.register("da.her.body.iris", func(): return menu.irisTypes[cc.currentIris], func(v): cc.findIris(str(v)); menu.updateIrisList())
+	vars.register("da.her.body.iris", func(): return CharacterControl.irisTypeList[cc.currentIris], func(v): cc.findIris(str(v)); menu.updateIrisList())
 	vars.register("da.her.body.eyebrow", func(): return CharacterControl.eyebrowsTypeList[cc.currentEyebrows],
 		func(v): cc.findEyebrows(str(v)); menu.updateEyebrowsList())
 	vars.register("da.her.body.mascara", func(): return g.mascaraAmount, func(v):
@@ -383,15 +382,15 @@ func _randomize_body() -> void:
 	var lips: Array = []
 	for i in 2:
 		lips.append(PaletteUtils.getHue(randf() * 190 + 170, randf(), randf() * 0.5 if randf() > 0.4 else randf()))
-	cc.setHair(int(randf() * menu.charNames.size()))
+	cc.setHair(int(randf() * cc.charNames.size()))
 	cc.randomCurrentElements()
 	menu.updateHairList()
 	cc.setBreasts(int(randf() * 150))
 	menu.updateBreastSlider()
-	cc.setIris(int(randf() * menu.irisTypes.size()))
+	cc.setIris(int(randf() * CharacterControl.irisTypeList.size()))
 	menu.updateIrisList()
 	cc.setIrisFill(PaletteUtils.getHue(randf(), randf() * 0.8, PaletteUtils.midRandom() * 0.5))
-	cc.setSkin(int(randf() * menu.skinTypes.size()))
+	cc.setSkin(int(randf() * CharacterControl.skinNameList.size()))
 	menu.updateSkinList()
 	g.her.setBodyScaleFromSlider(randf())
 	menu.customMenu.bodySlider.setPos(g.her.bodySize)

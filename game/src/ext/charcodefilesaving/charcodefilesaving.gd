@@ -38,11 +38,11 @@ func _enable() -> void:
 
 
 func save_code() -> void:
-	_file.save(g.inGameMenu.getSaveDataString(), "Code.txt")
+	_file.save(CharacterCode.make(), "Code.txt")
 
 
 func load_code() -> void:
-	_on_loaded = func(text: String): g.inGameMenu.loadData(_lines(text))
+	_on_loaded = func(text: String): CharacterCode.apply(_lines(text))
 	_file.browse()
 
 

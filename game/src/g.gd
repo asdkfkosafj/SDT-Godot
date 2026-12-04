@@ -90,6 +90,9 @@ var mascaraAmount: float = 20.0
 var frecklesAmount: float = 0.0
 var bgNum: int = 4
 var bgID: int = 1
+## Port extension: the background mod applied through the background picker (an index in ModCatalog.bg_entries;
+## -1: a built-in background).
+var bgModIndex := -1
 var himSkinType := "Light"
 var overwriteCharList := false
 var customName := ""

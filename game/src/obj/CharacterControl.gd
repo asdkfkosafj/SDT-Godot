@@ -8,6 +8,11 @@ const earTypeList := ["Normal", "Elf", "Small"]
 const eyebrowsTypeList := ["Normal", "Crescent", "Lines"]
 
 var characters: Array = []
+## The built-in characters' short names: the hairstyles, in hair picker order (the original InGameMenu.charNames).
+var charNames: Array = []
+## Port extension: the hair mod applied through the hair picker (an index in ModCatalog.hair_entries; -1: a
+## built-in hairstyle).
+var hairModIndex := -1
 var currentChar: int = 0
 var defaultCharOrder: Array = []
 var currentName := ""
@@ -102,6 +107,7 @@ func _init() -> void:
 		JillValentine.new(), Samus.new(), Misty.new(), Peach.new(), Noel.new(), Android18.new(), Seras.new(),
 		TifaLockhart.new(), ZeldaTP.new(), ZeldaSS.new(), Rikku.new(), Nami.new(), HatsuneMiku.new(), Morrigan.new(),
 		ChunLi.new()]
+	charNames = getCharacterList()
 	defaultCharOrder = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 16, 17, 15, 18, 19, 20, 21]
 	g.baseCharNum = characters.size()
 	skinPalettes[SkinPalette.LIGHT_SKIN] = SkinPalette.new(16178890, 14925224, 13541515, 11306097, 13014407, 10974573)
@@ -300,7 +306,7 @@ func setChar(id: int, save: bool = true) -> void:
 func initChar(save: bool = true) -> void:
 	var c: Character = characters[currentChar]
 	g.customElementLoader.clearInstancedMods()
-	if not g.inGameMenu.onlyLoadingCostume:
+	if not CharacterCode.onlyLoadCostume:
 		breastSize = c.breastSize
 		currentName = c.charShortName
 		if c.dialogue:
@@ -361,7 +367,7 @@ func initChar(save: bool = true) -> void:
 	g.mascaraAmount = 20
 	g.inGameMenu.updateMascaraSlider()
 	g.inGameMenu.updateFrecklesSlider()
-	if not g.inGameMenu.onlyLoadingCostume:
+	if not CharacterCode.onlyLoadCostume:
 		g.her.setThroatResistance(g.defaultThroatResistance)
 		g.inGameMenu.updateThroatResistanceSlider()
 		removeHairHSL()
@@ -395,7 +401,7 @@ func initChar(save: bool = true) -> void:
 
 func loadStoredChar(i: int) -> void:
 	currentChar = i + g.baseCharNum
-	g.inGameMenu.loadData(g.storedChars[i].charData, true, true, g.storedChars[i])
+	CharacterCode.apply(g.storedChars[i].charData, true, true, g.storedChars[i])
 	currentName = g.storedChars[i].charName
 	g.dialogueControl.loadCustomDialogue(g.storedChars[i].dialogue)
 	g.inGameMenu.updateCharMenu(i, false, true)
@@ -405,7 +411,7 @@ func setBackground(id: int) -> void:
 	g.customElementLoader.clearModTypes([ModTypes.BACKGROUND])
 	g.bg.gotoAndStop(id)
 	g.bgID = id
-	g.inGameMenu.bgModIndex = -1  # port: the background picker shows the built-in background again
+	g.bgModIndex = -1  # port: the background picker shows the built-in background again
 	g.inGameMenu.updateBGPicker()
 
 
@@ -586,7 +592,7 @@ func setHair(id: int, withEyebrows: bool = true) -> void:
 		customHairLoaded = false
 	g.customElementLoader.clearModTypes([ModTypes.HAIR, ModTypes.DYNAMIC_HAIR, ModTypes.HAIR_COSTUME])
 	clearElements()
-	g.inGameMenu.hairModIndex = -1  # port: the hair picker is on a built-in hairstyle again
+	hairModIndex = -1  # port: the hair picker is on a built-in hairstyle again
 	var c: Character = characters[id]
 	g.her.hairTop.gotoAndStop(c.hairTop)
 	g.her.hairMidContainer.hairUnder.gotoAndStop(c.hairUnder)

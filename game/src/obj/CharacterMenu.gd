@@ -155,9 +155,9 @@ func getBaseCharHandler(id: int) -> Callable:
 func getBaseCharCostumeHandler(id: int) -> Callable:
 	return func(_e = null):
 		g.customElementLoader.cancelLoading()
-		g.inGameMenu.onlyLoadingCostume = true
-		g.inGameMenu.loadData(g.characterControl.characters[id].defaultCostume)
-		g.inGameMenu.onlyLoadingCostume = false
+		CharacterCode.onlyLoadCostume = true
+		CharacterCode.apply(g.characterControl.characters[id].defaultCostume)
+		CharacterCode.onlyLoadCostume = false
 
 
 func getStoredCharHandler(c: CustomCharacter) -> Callable:

@@ -394,7 +394,7 @@ func _layer_checks() -> void:
 	_check("the position's arms (Cupping Breast)", Her.armPositions[her.currentLeftArmPosition] == "Cupping Breast"
 		and Her.armPositions[her.currentRightArmPosition] == "Cupping Breast",
 		"%s %s" % [Her.armPositions[her.currentLeftArmPosition], Her.armPositions[her.currentRightArmPosition]])
-	var code: String = g.inGameMenu.getSaveDataString()
+	var code: String = CharacterCode.make()
 	_check("the character code keeps the player's arms", ("arms:%s,%s" % [g.dataName(_player_arms[0]),
 		g.dataName(_player_arms[1])]) in code, code.substr(code.find("arms:"), 40))
 	_check("her left arm's hand angle counts her while it is out of her", her in her.leftArmIK.endRotationTargets)

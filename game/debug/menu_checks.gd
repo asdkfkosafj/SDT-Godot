@@ -787,12 +787,12 @@ func _characters_panel_checks() -> void:
 	var rows := func(): return p._rows.get_children().filter(func(r): return not r.is_queued_for_deletion())
 	_check("characters: every character listed", rows.call().size() == base)
 	_check("characters: the game's own have pictures", MenuCharacters.picture(0) != null)
-	var worn := g.inGameMenu.getSaveDataString(false)
+	var worn := CharacterCode.make(false)
 	for i in base:
 		if MenuCharacters.has_clothes(i):
 			MenuCharacters.load_costume(i)
 			break
-	_check("characters: clothes only runs", g.inGameMenu.getSaveDataString(false) != "" and worn != "")
+	_check("characters: clothes only runs", CharacterCode.make(false) != "" and worn != "")
 	p._name.text = "Check! One"
 	p.save_new()
 	_check("characters: saved under a clean name", MenuCharacters.count() == base + 1

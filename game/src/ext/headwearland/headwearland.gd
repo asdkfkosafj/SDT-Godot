@@ -124,7 +124,7 @@ func _unmove() -> void:
 
 
 func _hair() -> String:
-	return g.dataName(g.inGameMenu.charNames[g.characterControl.currentHair])
+	return g.dataName(g.characterControl.charNames[g.characterControl.currentHair])
 
 
 func _wear() -> String:

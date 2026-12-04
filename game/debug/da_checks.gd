@@ -342,10 +342,10 @@ func _mood_checks() -> void:
 	_check("vanilla mood through moremoods", Moods.current() == "Happy" and her.currentMood == "Happy"
 		and not mm.always_tongue_out and her.head.face.currentLabel == "Happy")
 	da.run_code("[FRIGHTENED_MOOD]")
-	var code: String = g.inGameMenu.getSaveDataString(false)
+	var code: String = CharacterCode.make(false)
 	_check("character code has moremoods", ";moremoods:Frightened" in code and ";mood:Normal" in code)
 	her.setMood("Angry")
-	g.inGameMenu.loadData(code, false)
+	CharacterCode.apply(code, false)
 	_check("character code restores the mood", Moods.current() == "Frightened", Moods.current())
 	# controls (the menu's Her > Face / Behaviour > Biting rows call these)
 	var ui = mm.ui
@@ -404,8 +404,8 @@ func _mood_cycle_step() -> void:
 		_check("Normal eyes unchanged", d["Normal"]["lower"] < 170, str(d["Normal"]))
 		_check("a bite ran to the end", mm.behaviour.bite_timer == 0)
 		var adc = g.dialogueControl.advancedController
-		_check("bite and eyelid fields in the character code", ";bitemode:2,1.00" in g.inGameMenu.getSaveDataString(false)
-			and ";uppereyelidlimit:" in g.inGameMenu.getSaveDataString(false))
+		_check("bite and eyelid fields in the character code", ";bitemode:2,1.00" in CharacterCode.make(false)
+			and ";uppereyelidlimit:" in CharacterCode.make(false))
 		her.setMood("Normal")
 		_t0 = Flash.tick_count
 		_phase = 4
