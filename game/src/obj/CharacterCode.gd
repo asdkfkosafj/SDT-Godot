@@ -135,7 +135,6 @@ static func apply(param1, param2 = true, param3 = false, param4 = null):
 		if g.modCatalog:
 			g.modCatalog.forget_named(null)   # port: mods the previous code named, still waiting for the mod scan
 	if not onlyLoadCostume:
-		m.updateBodySlider()
 		m.updateArmsList()
 	if not onlyLoadCostume:
 		for _loc8_ in _loc6_:
@@ -149,8 +148,9 @@ static func apply(param1, param2 = true, param3 = false, param4 = null):
 				"customBG":
 					_loc11_ = ":".join(PackedStringArray(_loc8_.slice(1)))
 				"bodyScale":
-					g.her.setBodyScale(AS3.Number(_loc8_[1]))
-					m.updateBodySlider()
+					var bs: float = AS3.Number(_loc8_[1])
+					if not is_nan(bs):   # port: a bad value (not a number) keeps her size
+						g.her.setBodyScale(bs)
 				"arms":
 					_loc15_ = Array(_loc8_[1].split(","))
 					if _loc15_.size() == 1:
@@ -238,7 +238,6 @@ static func apply(param1, param2 = true, param3 = false, param4 = null):
 				_loc22_ = Array(_loc8_[1].split(","))
 				if _loc22_.size() > 0:
 					g.smearLipstick = bool(AS3.Number(_loc22_[0]))
-					m.updateLipstickSmearing()
 				if _loc22_.size() == 5:
 					_loc22_[1] = Maths.round(_clampNum(_loc22_[1], 0, 255))
 					_loc22_[2] = Maths.round(_clampNum(_loc22_[2], 0, 255))
@@ -255,7 +254,6 @@ static func apply(param1, param2 = true, param3 = false, param4 = null):
 				checkAndLoadRGB(",".join(PackedStringArray(_loc23_.slice(0,4))),g.characterControl.setFreckles)
 				if _loc23_.size() > 4 and _loc23_[4]:
 					g.characterControl.setFreckleAmount(_num0(_loc23_[_loc23_.size() - 1]))
-					m.updateFrecklesSlider()
 			"mascara":
 				_loc24_ = Array(_loc8_[1].split(","))
 				checkAndLoadRGB(",".join(PackedStringArray(_loc24_.slice(0,4))),g.characterControl.setMascara)
@@ -263,7 +261,6 @@ static func apply(param1, param2 = true, param3 = false, param4 = null):
 					_loc26_ = AS3.toUint(_loc24_[4])
 					_loc26_ = min(100,_loc26_)
 					g.mascaraAmount = _loc26_
-					m.updateMascaraSlider()
 			"nailpolish":
 				checkAndLoadRGB(_loc8_[1],g.characterControl.setNailPolish)
 			"collar":
@@ -328,7 +325,7 @@ static func apply(param1, param2 = true, param3 = false, param4 = null):
 				g.modCatalog.forget_named("hair")
 		elif g.modCatalog:
 			# port: not one of the game's hairstyles (a Loader character's mod hair): the installed hair mod of that name
-			g.modCatalog.find_named("hair", _loc28_[0], m._wearHairMod)
+			g.modCatalog.find_named("hair", _loc28_[0], g.characterControl.wearHairMod)
 		g.characterControl.setCurrentElements(_loc28_.slice(1))
 	if _loc13_ != "":
 		_loc29_ = Array(_loc13_.split(","))
@@ -359,13 +356,6 @@ static func apply(param1, param2 = true, param3 = false, param4 = null):
 		_loc32_ = min(g.bgNum,_loc32_)
 		g.bg.gotoAndStop(_loc32_)
 		g.bgID = _loc32_
-	m.updateHairList()
-	m.updateBreastSlider()
-	m.updateIrisList()
-	m.updateSkinList()
-	m.updateNoseList()
-	m.updateEarList()
-	m.updateEyebrowsList()
 	m.updateCharMenu(0,true)
 	CharCode.load_fields(_loc6_, str(param1), onlyLoadCostume)   # HOOK port extension: extension fields
 	if Hooks.has(&"InGameMenu.loadData"):   # HOOK (args: the code, costume only; after every field applied)

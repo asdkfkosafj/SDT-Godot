@@ -5,8 +5,7 @@ hisskinhsl: 0.2,1,1,1 -> 0,1,1,1
 headwearland: 1,-150,-150,-90,1.73,1.73 -> (none)
 darkenpassout: (none) -> 0
 rows that differ after a restart (before -> after):
-her/Body/Breast size: 0.25 -> 0
-her/Body/Breast firmness: 0.4475 -> 0.53
+her/Body/Breast firmness: 0.4475 -> 0.3
 her/Body/Breast bounce: 0.5 -> 0.25
 her/Body/Penis colours/Penis colour: {a=1, b=147, g=94, r=12} -> {a=1, b=147, g=94, r=204}
 her/Body/Penis colours/Penis second colour: (hidden) {a=1, b=0, g=0, r=64} -> (hidden) {a=1, b=0, g=0, r=0}
@@ -54,5 +53,5 @@ positions/Browse/Find: Probe ->
 behaviour/Biting/Biting: By slider -> By mood
 behaviour/Biting/Bite chance: 0.35 -> (hidden) 0.35
 behaviour/Spanking/Spank mode: Punch -> Spank
-mods/Character code/Code: charName:SD chan;mood:Normal;bodyScale:NaN;arms:onhislegs,on…(1737) -> 
+mods/Character code/Code: charName:SD chan;mood:Normal;bodyScale:1;arms:onhislegs,onhi…(1735) -> 
 mods/Character list/Replace the list when loading: on -> off

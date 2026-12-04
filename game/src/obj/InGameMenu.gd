@@ -257,51 +257,6 @@ func _init():
 	_setupDialoguePicker()
 	g.characterControl.headwearControl.registerRGBButton(costumeMenu.rgbHeadwear,underwearSwatch,256,false)
 	g.characterControl.headwearControl.registerSecondaryRGBButton(costumeMenu.rgbHeadwear2,underwearSwatch,256,false)
-	customMenu.mlHair.leftArrow.addEventListener(FlashEvent.CLICK,hairLeftClicked)
-	customMenu.mlHair.rightArrow.addEventListener(FlashEvent.CLICK,hairRightClicked)
-	customMenu.mlIris.leftArrow.addEventListener(FlashEvent.CLICK,irisLeftClicked)
-	customMenu.mlIris.rightArrow.addEventListener(FlashEvent.CLICK,irisRightClicked)
-	customMenu.mlSkin.leftArrow.addEventListener(FlashEvent.CLICK,skinLeftClicked)
-	customMenu.mlSkin.rightArrow.addEventListener(FlashEvent.CLICK,skinRightClicked)
-	customMenu.mlNose.leftArrow.addEventListener(FlashEvent.CLICK,noseLeftClicked)
-	customMenu.mlNose.rightArrow.addEventListener(FlashEvent.CLICK,noseRightClicked)
-	customMenu.mlEar.leftArrow.addEventListener(FlashEvent.CLICK,earLeftClicked)
-	customMenu.mlEar.rightArrow.addEventListener(FlashEvent.CLICK,earRightClicked)
-	customMenu.mlEyebrows.leftArrow.addEventListener(FlashEvent.CLICK,eyebrowsLeftClicked)
-	customMenu.mlEyebrows.rightArrow.addEventListener(FlashEvent.CLICK,eyebrowsRightClicked)
-	customMenu.breastSlider.setRangeEnd(100)
-	customMenu.breastSlider.addEventListener("handleReleased",breastSliderReleased)
-	customMenu.breastSlider.addEventListener("sliderChanged",breastSliderChanged)
-	customMenu.bodySlider.setRangeEnd(100)
-	customMenu.bodySlider.addEventListener("handleReleased",bodySliderReleased)
-	customMenu.bodySlider.addEventListener("sliderChanged",bodySliderChanged)
-	customMenu.mbDefaultBodyScale.addEventListener(FlashEvent.CLICK,mbDefaultBodyScaleClicked)
-	customMenu.mascaraSlider.setRangeEnd(70)
-	customMenu.mascaraSlider.addEventListener("handleReleased",mascaraSliderReleased)
-	customMenu.mascaraSlider.addEventListener("sliderChanged",mascaraSliderChanged)
-	customMenu.mbDefaultMascara.addEventListener(FlashEvent.CLICK,defaultMascaraClicked)
-	customMenu.frecklesSlider.setRangeEnd(70)
-	customMenu.frecklesSlider.addEventListener("handleReleased",frecklesSliderReleased)
-	customMenu.frecklesSlider.addEventListener("sliderChanged",frecklesSliderChanged)
-	customMenu.mbDefaultFreckles.addEventListener(FlashEvent.CLICK,defaultFrecklesClicked)
-	customMenu.rgbEyeShadow.addEventListener(FlashEvent.CLICK,rgbEyeShadowClicked)
-	customMenu.rgbLipstick.addEventListener(FlashEvent.CLICK,rgbLipstickClicked)
-	customMenu.rgbIris.addEventListener(FlashEvent.CLICK,rgbIrisClicked)
-	customMenu.rgbEyebrowFill.addEventListener(FlashEvent.CLICK,rgbEyebrowFillClicked)
-	customMenu.rgbEyebrowLine.addEventListener(FlashEvent.CLICK,rgbEyebrowLineClicked)
-	customMenu.rgbSclera.addEventListener(FlashEvent.CLICK,rgbScleraClicked)
-	customMenu.rgbBlush.addEventListener(FlashEvent.CLICK,rgbBlushClicked)
-	customMenu.rgbMascara.addEventListener(FlashEvent.CLICK,rgbMascaraClicked)
-	customMenu.rgbFreckles.addEventListener(FlashEvent.CLICK,rgbFrecklesClicked)
-	customMenu.rgbNailPolish.addEventListener(FlashEvent.CLICK,rgbNailPolishClicked)
-	customMenu.dialogueNameTF.addEventListener(FlashEvent.CHANGE,dialogueNameChanged)
-	customMenu.dialogueNameTF.addEventListener(FlashEvent.FOCUS_IN,textFieldFocusIn)
-	customMenu.dialogueNameTF.addEventListener(FlashEvent.FOCUS_OUT,textFieldFocusOut)
-	customMenu.mbClearDialogueName.addEventListener(FlashEvent.CLICK,mbClearDialogueNameClicked)
-	customMenu.hslHerSkin.addEventListener(FlashEvent.CLICK,hslHerSkinClicked)
-	customMenu.hslHerHair.addEventListener(FlashEvent.CLICK,hslHerHairClicked)
-	customMenu.hslHisSkin.addEventListener(FlashEvent.CLICK,hslHisSkinClicked)
-	customMenu.mbClearTints.addEventListener(FlashEvent.CLICK,clearTintsClicked)
 	rgbPicker.closeButton.addEventListener(FlashEvent.CLICK,rgbPickerCloseClicked)
 	rgbPicker.rSlider.addEventListener("handleReleased",rgbPickerReleased)
 	rgbPicker.gSlider.addEventListener("handleReleased",rgbPickerReleased)
@@ -331,8 +286,6 @@ func _init():
 	hslPicker.sLabel.addEventListener(FlashEvent.CHANGE,hslPickerLabelChanged)
 	hslPicker.lLabel.addEventListener(FlashEvent.CHANGE,hslPickerLabelChanged)
 	hslPicker.cLabel.addEventListener(FlashEvent.CHANGE,hslPickerLabelChanged)
-	customMenu.cbLipstickSmearing.addEventListener(FlashEvent.CLICK,lipstickSmearingClicked)
-	customMenu.mbShuffle.addEventListener(FlashEvent.CLICK,shuffleClicked)
 	moddingMenu.mbGenerate.addEventListener(FlashEvent.CLICK,generateClicked)
 	moddingMenu.mbLoad.addEventListener(FlashEvent.CLICK,loadClicked)
 	moddingMenu.mbSaveDialogue.addEventListener(FlashEvent.CLICK,saveDialogueClicked)
@@ -353,8 +306,6 @@ func _init():
 	charStoring.closeButton.addEventListener(FlashEvent.CLICK,charStoringCloseClicked)
 	charStoring.visible = false
 	costumeMenu.mbSelectCostume.labelContainer.buttonLabel.text = "Select..."
-	customMenu.mbShuffle.labelContainer.buttonLabel.text = "Shuffle"
-	customMenu.mbClearTints.labelContainer.buttonLabel.text = "Clear All"
 	moddingMenu.mbGenerate.labelContainer.buttonLabel.text = "Generate"
 	moddingMenu.mbLoad.labelContainer.buttonLabel.text = "Load"
 	moddingMenu.mbSaveDialogue.labelContainer.buttonLabel.text = "Save..."
@@ -1033,351 +984,164 @@ func hairRightClicked(param1 = null):
 	_stepHair(1)
 
 
-## Port extension: after the built-in hairstyles the hair picker offers hair mods from the Mods folders
-## (see ModCatalog); CharacterControl.hairModIndex is the one applied through the picker.
-
-
+## Kept for plugins: steps the hair picker (CharacterControl.chooseHair) by d.
 func _stepHair(d: int) -> void:
-	var n: int = charNames.size()
-	var mods: Array = g.modCatalog.hair_entries if g.modCatalog else []
-	var cur: int = n + hairModIndex if hairModIndex >= 0 else g.characterControl.currentHair
-	var i: int = max(0, min(n + mods.size() - 1, cur + d))
-	if i == cur and i >= n:
-		return
-	if hairModIndex >= 0 and hairModIndex < mods.size() and mods[hairModIndex].get("moved", false):
-		g.modCatalog.remove(mods[hairModIndex])   # port: a mod moved here (a hat made as a hair accessory) is not hair
-	if i < n:
-		hairModIndex = -1
-		g.characterControl.setHair(i)
-		updateHairList()
-	else:
-		_wearHairMod(mods[i - n])
-	if g.modCatalog:
-		g.modCatalog.check_worn()
-	g.saveData.saveCharData()
+	g.characterControl.chooseHair(g.characterControl.hairIndex() + d)
 
 
-## Port: puts on a hair mod from the catalog as the hair picker's choice (an image hair: as importing it does).
+## Kept for plugins: CharacterControl.wearHairMod.
 func _wearHairMod(e: Dictionary) -> void:
-	if e.get("image", false):
-		g.customElementLoader.clearModTypes([ModTypes.HAIR, ModTypes.DYNAMIC_HAIR])
-		g.customElementLoader.tryToLoadHairFile(e["path"])
-		hairModIndex = g.modCatalog.hair_entries.find(e)
-		customMenu.mlHair.itemLabel.text = e["title"]
-		return
-	if g.characterControl.customHairLoaded:
-		# imported image hair would stay on screen under the mod hair
-		g.customElementLoader.clearCustomHair(false)
-		g.characterControl.customHairLoaded = false
-	if hairModIndex < 0:
-		g.characterControl.clearHair()
-	g.customElementLoader.clearModTypes([ModTypes.HAIR, ModTypes.DYNAMIC_HAIR])
-	g.modCatalog.apply(e)
-	hairModIndex = g.modCatalog.hair_entries.find(e)
-	customMenu.mlHair.itemLabel.text = e["title"]
+	g.characterControl.wearHairMod(e)
 
 
 func irisLeftClicked(param1 = null):
-	var _loc2_ = max(0,min(irisTypes.size() - 1,g.characterControl.currentIris - 1))
-	g.characterControl.setIris(_loc2_)
-	updateIrisList()
-	g.saveData.saveCharData()
+	g.characterControl.chooseIris(g.characterControl.currentIris - 1)
 
 
 func irisRightClicked(param1 = null):
-	var _loc2_ = max(0,min(irisTypes.size() - 1,g.characterControl.currentIris + 1))
-	g.characterControl.setIris(_loc2_)
-	updateIrisList()
-	g.saveData.saveCharData()
+	g.characterControl.chooseIris(g.characterControl.currentIris + 1)
 
 
 func skinLeftClicked(param1 = null):
-	var _loc2_ = max(0,min(skinTypes.size() - 1,g.characterControl.currentSkin - 1))
-	g.characterControl.setSkin(_loc2_)
-	updateSkinList()
-	g.saveData.saveCharData()
+	g.characterControl.chooseSkin(g.characterControl.currentSkin - 1)
 
 
 func skinRightClicked(param1 = null):
-	var _loc2_ = max(0,min(skinTypes.size() - 1,g.characterControl.currentSkin + 1))
-	g.characterControl.setSkin(_loc2_)
-	updateSkinList()
-	g.saveData.saveCharData()
+	g.characterControl.chooseSkin(g.characterControl.currentSkin + 1)
 
 
 func noseLeftClicked(param1 = null):
-	var _loc2_ = max(0,min(CharacterControl.noseTypeList.size() - 1,g.characterControl.currentNose - 1))
-	g.characterControl.setNose(_loc2_)
-	updateNoseList()
-	g.saveData.saveCharData()
+	g.characterControl.chooseNose(g.characterControl.currentNose - 1)
 
 
 func noseRightClicked(param1 = null):
-	var _loc2_ = max(0,min(CharacterControl.noseTypeList.size() - 1,g.characterControl.currentNose + 1))
-	g.characterControl.setNose(_loc2_)
-	updateNoseList()
-	g.saveData.saveCharData()
+	g.characterControl.chooseNose(g.characterControl.currentNose + 1)
 
 
 func eyebrowsLeftClicked(param1 = null):
-	var _loc2_ = max(0,min(CharacterControl.eyebrowsTypeList.size() - 1,g.characterControl.currentEyebrows - 1))
-	g.characterControl.setEyebrows(_loc2_)
-	updateEyebrowsList()
-	g.saveData.saveCharData()
+	g.characterControl.chooseEyebrows(g.characterControl.currentEyebrows - 1)
 
 
 func eyebrowsRightClicked(param1 = null):
-	var _loc2_ = max(0,min(CharacterControl.eyebrowsTypeList.size() - 1,g.characterControl.currentEyebrows + 1))
-	g.characterControl.setEyebrows(_loc2_)
-	updateEyebrowsList()
-	g.saveData.saveCharData()
+	g.characterControl.chooseEyebrows(g.characterControl.currentEyebrows + 1)
 
 
 func earLeftClicked(param1 = null):
-	var _loc2_ = max(0,min(CharacterControl.earTypeList.size() - 1,g.characterControl.currentEar - 1))
-	g.characterControl.setEar(_loc2_)
-	updateEarList()
-	g.saveData.saveCharData()
+	g.characterControl.chooseEar(g.characterControl.currentEar - 1)
 
 
 func earRightClicked(param1 = null):
-	var _loc2_ = max(0,min(CharacterControl.earTypeList.size() - 1,g.characterControl.currentEar + 1))
-	g.characterControl.setEar(_loc2_)
-	updateEarList()
-	g.saveData.saveCharData()
+	g.characterControl.chooseEar(g.characterControl.currentEar + 1)
 
 
+## Kept for plugins (does nothing): the classic widget is gone, the new menu reads the game state itself.
 func updateHairList():
-	customMenu.mlHair.itemLabel.text = charNames[g.characterControl.currentHair]
+	pass
 
 
+## Kept for plugins (does nothing): the classic widget is gone, the new menu reads the game state itself.
 func updateIrisList():
-	customMenu.mlIris.itemLabel.text = irisTypes[g.characterControl.currentIris]
+	pass
 
 
+## Kept for plugins (does nothing): the classic widget is gone, the new menu reads the game state itself.
 func updateSkinList():
-	customMenu.mlSkin.itemLabel.text = skinTypes[g.characterControl.currentSkin]
+	pass
 
 
+## Kept for plugins (does nothing): the classic widget is gone, the new menu reads the game state itself.
 func updateNoseList():
-	customMenu.mlNose.itemLabel.text = CharacterControl.noseTypeList[g.characterControl.currentNose]
+	pass
 
 
+## Kept for plugins (does nothing): the classic widget is gone, the new menu reads the game state itself.
 func updateEyebrowsList():
-	customMenu.mlEyebrows.itemLabel.text = CharacterControl.eyebrowsTypeList[g.characterControl.currentEyebrows]
+	pass
 
 
+## Kept for plugins (does nothing): the classic widget is gone, the new menu reads the game state itself.
 func updateEarList():
-	customMenu.mlEar.itemLabel.text = CharacterControl.earTypeList[g.characterControl.currentEar]
+	pass
 
 
 func bodySliderReleased(param1 = null):
 	g.saveData.saveCharData()
 
 
-func bodySliderChanged(param1 = null):
-	g.her.setBodyScaleFromSlider(customMenu.bodySlider.currentValue(100) / 100)
-
-
+## Kept for plugins (does nothing): the classic widget is gone, the new menu reads the game state itself.
 func updateBodySlider():
-	customMenu.bodySlider.setPos(g.her.bodySize)
+	pass
 
 
 func mbDefaultBodyScaleClicked(param1 = null):
 	g.her.setDefaultBodyScale()
-	updateBodySlider()
 	g.saveData.saveCharData()
 
 
 func breastSliderReleased(param1 = null):
-	g.strandControl.checkElementAnchors(g.her.torso.midLayer.rightBreast)
-	g.saveData.saveCharData()
+	g.characterControl.saveBreasts()
 
 
-func breastSliderChanged(param1 = null):
-	g.characterControl.setBreasts(customMenu.breastSlider.currentValue(149))
-
-
-## Port (the new menu's reset): her own size, the stored size of a custom character or the built-in character's.
 func defaultBreastSizeClicked(param1 = null):
-	var cc = g.characterControl
-	var size: int = cc.characters[cc.currentChar].breastSize if cc.currentChar < g.baseCharNum else cc.breastSize
-	if cc.currentChar >= g.baseCharNum:
-		for pair in str(g.storedChars[cc.currentChar - g.baseCharNum].charData).split(";"):
-			if pair.begins_with("breasts:"):
-				size = clampi(int(pair.substr(8).to_float()), 1, 149)
-	cc.setBreasts(size)
-	updateBreastSlider()
-	breastSliderReleased()
+	g.characterControl.chooseBreasts(g.characterControl.defaultBreastSize())
 
 
+## Kept for plugins (does nothing): the classic widget is gone, the new menu reads the game state itself.
 func updateBreastSlider():
-	customMenu.breastSlider.setPos(g.characterControl.breastSize / 149)
+	pass
 
 
 func mascaraSliderReleased(param1 = null):
 	g.saveData.saveCharData()
 
 
-func mascaraSliderChanged(param1 = null):
-	g.mascaraAmount = customMenu.mascaraSlider.currentValue(100)
-
-
 func defaultMascaraClicked(param1 = null):
-	g.mascaraAmount = 20
-	updateMascaraSlider()
-	g.saveData.saveCharData()
+	g.characterControl.setMascaraAmount(CharacterControl.DEFAULT_MASCARA)
 
 
+## Kept for plugins (does nothing): the classic widget is gone, the new menu reads the game state itself.
 func updateMascaraSlider():
-	customMenu.mascaraSlider.setPos(g.mascaraAmount / 100)
+	pass
 
 
 func frecklesSliderReleased(param1 = null):
 	g.saveData.saveCharData()
 
 
-func frecklesSliderChanged(param1 = null):
-	g.characterControl.setFreckleAmount(customMenu.frecklesSlider.currentValue(100))
-
-
 func defaultFrecklesClicked(param1 = null):
-	g.frecklesAmount = 0
-	g.characterControl.setFreckles({ "r":60, "g":24, "b":24, "a":0.8 })
-	g.characterControl.setFreckleAmount(0)
-	updateFrecklesSlider()
-	g.saveData.saveCharData()
+	g.characterControl.resetFreckles()
 
 
+## Kept for plugins (does nothing): the classic widget is gone, the new menu reads the game state itself.
 func updateFrecklesSlider():
-	customMenu.frecklesSlider.setPos(g.frecklesAmount / 100)
+	pass
 
 
 func lipstickSmearingClicked(param1 = null):
-	g.smearLipstick = not g.smearLipstick
-	updateLipstickSmearing()
-	g.saveData.saveCharData()
+	g.characterControl.setLipstickSmearing(not g.smearLipstick)
 
 
+## Kept for plugins (does nothing): the classic widget is gone, the new menu reads the game state itself.
 func updateLipstickSmearing():
-	if g.smearLipstick:
-		customMenu.cbLipstickSmearing.setOn()
-	else:
-		customMenu.cbLipstickSmearing.setOff()
-
-
-func dialogueNameChanged(param1 = null):
-	g.customName = customMenu.dialogueNameTF.text
-	g.saveData.saveCharOptionsData()
+	pass
 
 
 func mbClearDialogueNameClicked(param1 = null):
-	customMenu.dialogueNameTF.text = ""
-	g.customName = ""
-	g.saveData.saveCharOptionsData()
+	GameOptions.setCustomName("")
 
 
 func shuffleClicked(param1 = null):
 	shuffle()
 
 
-## Port: what shuffle() changes (all of it in the game) and which clothes also get random transparency; a
-## before-hook can change both (args [parts, alpha]), e.g. regulaterandom. "herPenis" is not in the game's shuffle.
-const SHUFFLE_PARTS := {"hair": true, "breasts": true, "bg": true, "him": true, "iris": true, "skin": true,
-	"bodyScale": true, "lipstick": true, "eyeshadow": true, "nailpolish": true, "arms": true, "mood": true,
-	"collar": true, "gag": true, "cuffs": true, "ankleCuffs": true, "eyewear": true, "panties": true, "armwear": true,
-	"legwear": true, "legwearB": true, "bottoms": true, "footwear": true, "tops": true, "bra": true,
-	"tonguePiercing": true, "nipplePiercing": true, "bellyPiercing": true, "earring": true, "headwear": true,
-	"herPenis": false}
-const SHUFFLE_ALPHA := {"legwear": true, "legwearB": true, "tops": true}
+## Kept for plugins: CharacterControl.SHUFFLE_PARTS / SHUFFLE_ALPHA.
+const SHUFFLE_PARTS := CharacterControl.SHUFFLE_PARTS
+const SHUFFLE_ALPHA := CharacterControl.SHUFFLE_ALPHA
 
 
+## Kept for plugins: CharacterControl.shuffle (its hooks keep the name InGameMenu.shuffle).
 func shuffle():
-	var parts: Dictionary = SHUFFLE_PARTS
-	var alpha: Dictionary = SHUFFLE_ALPHA
-	if Hooks.has(&"InGameMenu.shuffle"):   # HOOK
-		var h := Hooks.before(&"InGameMenu.shuffle", self, [SHUFFLE_PARTS.duplicate(), SHUFFLE_ALPHA.duplicate()])
-		if h.cancelled:
-			return
-		parts = h.args[0]
-		alpha = h.args[1]
-	var _loc1_ = []
-	var _loc2_ = int(floor(randf() * 4)) + 1
-	var _loc3_ = 0
-	while _loc3_ < _loc2_:
-		_loc1_.append(PaletteUtils.getHue(randf() * 360, PaletteUtils.midRandom(), PaletteUtils.midRandom() if randf() > 0.6 else 0.0))
-		_loc3_ += 1
-	var _loc4_ = []
-	_loc3_ = 0
-	while _loc3_ < 2:
-		_loc4_.append(PaletteUtils.getHue(randf() * 190 + 170, randf(), randf() * 0.5 if randf() > 0.4 else randf()))
-		_loc3_ += 1
-	if parts.get("hair", false):
-		var _loc5_ = int(floor(randf() * charNames.size()))
-		g.characterControl.setHair(_loc5_)
-		g.characterControl.randomCurrentElements()
-		updateHairList()
-	if parts.get("breasts", false):
-		var _loc6_ = int(floor(randf() * 150))
-		g.characterControl.setBreasts(_loc6_)
-		updateBreastSlider()
-	if parts.get("bg", false):
-		var _loc7_ = int(ceil(randf() * g.bgNum))
-		g.bg.gotoAndStop(_loc7_)
-		g.bgID = _loc7_
-		setBGCheckboxes()
-	if parts.get("him", false):
-		g.him.shuffle()
-	if parts.get("iris", false):
-		var _loc8_ = int(floor(randf() * irisTypes.size()))
-		g.characterControl.setIris(_loc8_)
-		updateIrisList()
-		g.characterControl.setIrisFill(PaletteUtils.getHue(randf(),randf() * 0.8,PaletteUtils.midRandom() * 0.5))
-	if parts.get("skin", false):
-		var _loc9_ = int(floor(randf() * skinTypes.size()))
-		g.characterControl.setSkin(_loc9_)
-		updateSkinList()
-	if parts.get("bodyScale", false):
-		g.her.setBodyScaleFromSlider(randf())
-		customMenu.bodySlider.setPos(g.her.bodySize)
-	if parts.get("lipstick", false):
-		g.characterControl.setLipstick(PaletteUtils.randomSwatch(_loc4_))
-	if parts.get("eyeshadow", false):
-		g.characterControl.setEyeShadow(PaletteUtils.randomSwatch(_loc4_))
-	if parts.get("nailpolish", false):
-		g.characterControl.setNailPolish(PaletteUtils.randomSwatch(_loc4_))
-	if parts.get("arms", false):
-		g.her.setRandomArmPosition()
-		updateArmsList()
-	if parts.get("mood", false):
-		var _loc10_ = [Her.NORMAL_MOOD,Her.HAPPY_MOOD,Her.ANGRY_MOOD,Her.AHEGAO_MOOD]
-		var _loc11_ = str(_loc10_[int(floor(randf() * _loc10_.size()))])
-		g.her.setMood(_loc11_)
-		updateMoods()
-	var cc = g.characterControl
-	# [part, element, chance of none (-1: the element's own)], in the game's order
-	for c in [["collar", cc.collarControl, 0.4], ["gag", cc.gagControl, 0.8], ["cuffs", cc.cuffsControl, 0.4],
-			["ankleCuffs", cc.ankleCuffsControl, 0.4], ["eyewear", cc.eyewearControl, 0.7],
-			["panties", cc.pantiesControl, 0.4], ["armwear", cc.armwearControl, 0.5], ["legwear", cc.legwearControl, -1.0],
-			["legwearB", cc.legwearBControl, 0.5], ["bottoms", cc.bottomsControl, 0.4],
-			["footwear", cc.footwearControl, -1.0], ["tops", cc.topControl, 0.4], ["bra", cc.braControl, 0.4],
-			["tonguePiercing", cc.tonguePiercingControl, 0.5], ["nipplePiercing", cc.nipplePiercingControl, 0.5],
-			["bellyPiercing", cc.bellyPiercingControl, 0.5], ["earring", cc.earringControl, 0.5],
-			["headwear", cc.headwearControl, 0.5]]:
-		if parts.get(c[0], false):
-			var a: bool = alpha.get(c[0], false)
-			c[1].shuffle(PaletteUtils.randomSwatch(_loc1_, a), PaletteUtils.randomSwatch(_loc1_, a), c[2])
-	if parts.get("herPenis", false):   # from regulaterandom: her penis's costume and size
-		var hp = g.her.penisControl
-		var a: bool = alpha.get("herPenis", false)
-		hp.penisControl.shuffle(PaletteUtils.randomSwatch(_loc1_, a), PaletteUtils.randomSwatch(_loc1_, a), 0.5)
-		var size: float = randf() * (hp.MAX_PENIS_SIZE - hp.MIN_PENIS_SIZE) + hp.MIN_PENIS_SIZE
-		hp.loadPenisScales(size, size)
-	if g.resetIntroOnNewChar:
-		g.resetIntro()
-	g.saveData.saveCharData()
-	if Hooks.has(&"InGameMenu.shuffle"):   # HOOK
-		Hooks.after(&"InGameMenu.shuffle", self, [parts, alpha])
+	g.characterControl.shuffle()
 
 
 func setDialogueLibraryName(param1):

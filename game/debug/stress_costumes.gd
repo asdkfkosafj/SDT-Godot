@@ -17,7 +17,7 @@ func _init() -> void:
 					_actions.append(func(): g.characterControl.get(h + "Control")._step(d))
 		for d in [1, -1]:
 			for k in 40:
-				_actions.append(func(): g.inGameMenu._stepHair(d))
+				_actions.append(func(): g.characterControl.chooseHair(g.characterControl.hairIndex() + d))
 		for d in [1, -1]:
 			for k in 8:
 				_actions.append(func(): g.inGameMenu._stepBG(d))

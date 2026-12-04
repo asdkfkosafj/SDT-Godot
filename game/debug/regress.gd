@@ -83,7 +83,7 @@ func _scenario_costumes() -> void:
 		for k in 3:
 			_at(t, func(): g.characterControl.get(h + "Control")._step(1))
 			t += 2
-	_at(t, func(): g.inGameMenu._stepHair(1))
+	_at(t, func(): g.characterControl.chooseHair(g.characterControl.hairIndex() + 1))
 	_at(t + 2, func(): g.inGameMenu._stepBG(1))
 	_dump(t + 30, "dressed")
 	_quit(t + 31)

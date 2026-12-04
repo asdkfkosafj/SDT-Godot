@@ -260,35 +260,30 @@ func _set_cloth_string(type: String, value: String) -> void:
 func _register_body() -> void:
 	var cc = g.characterControl
 	var her = g.her
-	var menu = g.inGameMenu
 	vars.register("da.her.body.breasts", func(): return cc.breastSize, func(v):
 		var n := relative(cc.breastSize, v)
 		if is_nan(n): return
 		cc.setBreasts(int(clampf(n, 0, 149)))
-		g.strandControl.checkElementAnchors(her.torso.midLayer.rightBreast)
-		menu.updateBreastSlider())
+		g.strandControl.checkElementAnchors(her.torso.midLayer.rightBreast))
 	vars.register("da.her.body.scale", func(): return her.bodySize, func(v):
 		var n := relative(her.bodySize, v)
 		if is_nan(n): return
-		her.setBodyScaleFromSlider(maxf(n, 0))
-		menu.updateBodySlider())
-	vars.register("da.her.body.hair", func(): return cc.charNames[cc.currentHair], func(v): cc.findHair(str(v)); menu.updateHairList())
-	vars.register("da.her.body.skin", func(): return CharacterControl.skinNameList[cc.currentSkin], func(v): cc.findSkin(str(v)); menu.updateSkinList())
-	vars.register("da.her.body.ears", func(): return CharacterControl.earTypeList[cc.currentEar], func(v): cc.findEar(str(v)); menu.updateEarList())
-	vars.register("da.her.body.nose", func(): return CharacterControl.noseTypeList[cc.currentNose], func(v): cc.findNose(str(v)); menu.updateNoseList())
-	vars.register("da.her.body.iris", func(): return CharacterControl.irisTypeList[cc.currentIris], func(v): cc.findIris(str(v)); menu.updateIrisList())
+		her.setBodyScaleFromSlider(maxf(n, 0)))
+	vars.register("da.her.body.hair", func(): return cc.charNames[cc.currentHair], func(v): cc.findHair(str(v)))
+	vars.register("da.her.body.skin", func(): return CharacterControl.skinNameList[cc.currentSkin], func(v): cc.findSkin(str(v)))
+	vars.register("da.her.body.ears", func(): return CharacterControl.earTypeList[cc.currentEar], func(v): cc.findEar(str(v)))
+	vars.register("da.her.body.nose", func(): return CharacterControl.noseTypeList[cc.currentNose], func(v): cc.findNose(str(v)))
+	vars.register("da.her.body.iris", func(): return CharacterControl.irisTypeList[cc.currentIris], func(v): cc.findIris(str(v)))
 	vars.register("da.her.body.eyebrow", func(): return CharacterControl.eyebrowsTypeList[cc.currentEyebrows],
-		func(v): cc.findEyebrows(str(v)); menu.updateEyebrowsList())
+		func(v): cc.findEyebrows(str(v)))
 	vars.register("da.her.body.mascara", func(): return g.mascaraAmount, func(v):
 		var n := relative(g.mascaraAmount, v)
 		if is_nan(n): return
-		g.mascaraAmount = clampf(n, 0, 100)   # direct: a dialogue variable written by the dialogue
-		menu.updateMascaraSlider())
+		g.mascaraAmount = clampf(n, 0, 100))   # direct: a dialogue variable written by the dialogue
 	vars.register("da.her.body.freckles", func(): return g.frecklesAmount, func(v):
 		var n := relative(g.frecklesAmount, v)
 		if is_nan(n): return
-		cc.setFreckleAmount(clampf(n, 0, 100))
-		menu.updateFrecklesSlider())
+		cc.setFreckleAmount(clampf(n, 0, 100)))
 	var tan = her.tan
 	vars.register("da.her.body.tan", func(): return tan._tanNameList[tan._currentTanID], func(v):
 		var i: int = tan._tanNameList.find(v)
@@ -378,22 +373,16 @@ func _set_colour(field: String, setter: String, comp: String, v, hi: float, lo: 
 
 func _randomize_body() -> void:
 	var cc = g.characterControl
-	var menu = g.inGameMenu
 	var lips: Array = []
 	for i in 2:
 		lips.append(PaletteUtils.getHue(randf() * 190 + 170, randf(), randf() * 0.5 if randf() > 0.4 else randf()))
 	cc.setHair(int(randf() * cc.charNames.size()))
 	cc.randomCurrentElements()
-	menu.updateHairList()
 	cc.setBreasts(int(randf() * 150))
-	menu.updateBreastSlider()
 	cc.setIris(int(randf() * CharacterControl.irisTypeList.size()))
-	menu.updateIrisList()
 	cc.setIrisFill(PaletteUtils.getHue(randf(), randf() * 0.8, PaletteUtils.midRandom() * 0.5))
 	cc.setSkin(int(randf() * CharacterControl.skinNameList.size()))
-	menu.updateSkinList()
 	g.her.setBodyScaleFromSlider(randf())
-	menu.customMenu.bodySlider.setPos(g.her.bodySize)
 	cc.setLipstick(PaletteUtils.randomSwatch(lips))
 	cc.setEyeShadow(PaletteUtils.randomSwatch(lips))
 	cc.setNailPolish(PaletteUtils.randomSwatch(lips))

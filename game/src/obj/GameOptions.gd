@@ -89,6 +89,12 @@ static func setDialogue(on: bool) -> void:
 	g.saveData.saveCharOptionsData()
 
 
+## The name dialogue lines use for her ("": the character's own).
+static func setCustomName(t: String) -> void:
+	g.customName = t
+	g.saveData.saveCharOptionsData()
+
+
 # ---------------------------------------------------------------- clean up (nothing saved)
 
 static func clearAll() -> void:

@@ -422,7 +422,7 @@ func registerHotkeys() -> void:
 	var k := func(id: String, label: String, key: int, fn: Callable) -> void:
 		Hotkeys.add("game:" + id, Hotkeys.GAME, label, key, fn)
 	k.call("screenshot", "Screenshot", 191, func(): g.takeScreenShot())
-	k.call("shuffle", "Shuffle her look", 191 | Hotkeys.SHIFT, func(): g.inGameMenu.shuffle())
+	k.call("shuffle", "Shuffle her look", 191 | Hotkeys.SHIFT, func(): g.characterControl.shuffle())
 	k.call("hold", "Hold her", 32, func(): her.activeHold())
 	k.call("auto", "Auto mode", 65, func(): g.toggleAutoMode())
 	k.call("menu_her", "Menu: Her", 89, func(): inGameMenu.toggleMenu(true, 1))

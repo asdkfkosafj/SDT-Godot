@@ -50,7 +50,7 @@ func step(frame: int) -> void:
 		400:
 			_check("rope elements valid after the disposal delay", _elements_valid())
 			g.characterControl.randomCurrentElements()
-			g.inGameMenu._stepHair(-1)
+			g.characterControl.chooseHair(g.characterControl.hairIndex() - 1)
 			var hair := [g.characterControl.hairModIndex, g.characterControl.currentHair]
 			_check("hair picker steps back from the first hair to the last built-in one", hair == [-1, 11], hair)
 		420:

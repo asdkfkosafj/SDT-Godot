@@ -60,17 +60,15 @@ her/Body/Body size := 0.65 (was 0.4)
   now 0.65
   save lastCharData
   code bodyScale: 1 -> 1.03125
-her/Body/Breast size := 0.25 (was 0)
-  now 0.25
+her/Body/Breast size := 0.7181 (was 0.4698)
+  now 0.7181
   save lastCharData
-  code breasts: 70 -> 37
-  rows her/Body/Breast firmness: 0.2 -> 0.43
-  NOT BACK save lastCharData; code breasts: 70 -> 0; her/Body/Breast firmness: 0.2 -> 0.8
-her/Body/Breast firmness := 0.4475 (was 0.8)
+  code breasts: 70 -> 107
+her/Body/Breast firmness := 0.4475 (was 0.2)
   now 0.4475
   save lastCharData
   code breastfirmness: Normal,0.55250 -> Manual,0.44750
-  NOT BACK save lastCharData; code breastfirmness: Normal,0.55250 -> Manual,0.80000
+  NOT BACK save lastCharData; code breastfirmness: Normal,0.55250 -> Manual,0.20000
 her/Body/Breast bounce := 0.5 (was 0.25)
   now 0.5
   save lastCharData

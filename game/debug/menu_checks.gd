@@ -212,7 +212,7 @@ func _control_checks() -> void:
 					no_reset.append(c.get("label", ""))
 	_check("every slider can go back to its default", no_reset.is_empty(), str(no_reset))
 	g.characterControl.setBreasts(20)
-	g.inGameMenu.defaultBreastSizeClicked()
+	g.characterControl.chooseBreasts(g.characterControl.defaultBreastSize())
 	var cc = g.characterControl
 	_check("breast size back to the character's", cc.currentChar >= g.baseCharNum
 		or cc.breastSize == cc.characters[cc.currentChar].breastSize, "%d %d" % [cc.breastSize, cc.currentChar])

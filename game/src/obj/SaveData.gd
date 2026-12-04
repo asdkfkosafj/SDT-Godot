@@ -332,7 +332,6 @@ func loadCurrentData() -> void:
 		g.dialogueControl.loadCustomDialogue(_d("customDialogue"), false)
 	if _has("customName"):
 		g.customName = _d("customName")
-		menu.customMenu.dialogueNameTF.text = g.customName
 	if _has("animationStyle"):
 		g.animationControl.loadStyle(_d("animationStyle"))
 	if _has("gameMode") and AS3.looseEquals(_d("gameMode"), 2):

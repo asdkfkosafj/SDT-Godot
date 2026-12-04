@@ -372,7 +372,6 @@ func mark_whole(path: String, cat := {}) -> void:
 			h.updateMenuList.call(e["title"])
 		elif e.get("picker") == "hair" and g.inGameMenu != null:
 			g.characterControl.hairModIndex = hair_entries.find(e)
-			g.inGameMenu.customMenu.mlHair.itemLabel.text = e["title"]
 
 
 ## Adds a list for mods with items of `mod_types` (see picker_types), including mods already scanned. An entry
@@ -838,7 +837,6 @@ func move(e: Dictionary, to: String) -> void:
 		h.updateMenuList.call(ne["title"])
 	elif ne.get("picker") == "hair" and g.inGameMenu != null:
 		g.characterControl.hairModIndex = hair_entries.find(ne)
-		g.inGameMenu.customMenu.mlHair.itemLabel.text = ne["title"]
 	if g.saveData != null:
 		g.saveData.saveCharData()
 
@@ -864,12 +862,10 @@ func check_worn() -> void:
 				and h.modEntries[h.modEntryIndex].get("moved", false) and not is_applied(h.modEntries[h.modEntryIndex]):
 			h.modEntryIndex = -1
 			h.updateMenuList.call()
-	var menu = g.inGameMenu
-	if menu != null and g.characterControl.hairModIndex >= 0:
+	if g.characterControl.hairModIndex >= 0:
 		var e := _at(hair_entries, g.characterControl.hairModIndex)
 		if e.get("moved", false) and not is_applied(e):
 			g.characterControl.hairModIndex = -1
-			menu.updateHairList()
 
 
 ## Reads a folder's names.txt (see the top of this file).
@@ -1292,7 +1288,6 @@ func mark_selected(path: String, items: Array) -> void:
 		g.bgModIndex = bg_entries.find(e)
 	else:
 		g.characterControl.hairModIndex = hair_entries.find(e)
-		g.inGameMenu.customMenu.mlHair.itemLabel.text = e["title"]
 
 
 ## The slot helper the entry a loaded package was put on from is listed under (CharacterElementHelper.colourHome),

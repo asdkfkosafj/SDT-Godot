@@ -315,7 +315,6 @@ func initChar(save: bool = true) -> void:
 			g.dialogueControl.resetCustomDialogue(save)
 		g.her.setBodyScale(c.bodyScale)
 		g.her.setMood(c.mood)
-		g.inGameMenu.updateBodySlider()
 		g.inGameMenu.updateArmsList()
 		setSkin(c.skinType)
 		setNose(c.noseType)
@@ -365,8 +364,6 @@ func initChar(save: bool = true) -> void:
 	bellyPiercingControl.findName("None")
 	g.her.tan.setTan(0)
 	g.mascaraAmount = 20
-	g.inGameMenu.updateMascaraSlider()
-	g.inGameMenu.updateFrecklesSlider()
 	if not CharacterCode.onlyLoadCostume:
 		g.her.setThroatResistance(g.defaultThroatResistance)
 		g.inGameMenu.updateThroatResistanceSlider()
@@ -384,13 +381,6 @@ func initChar(save: bool = true) -> void:
 		if g.resetIntroOnNewChar:
 			g.resetIntro()
 		g.inGameMenu.updateCharMenu(currentChar)
-		g.inGameMenu.updateHairList()
-		g.inGameMenu.updateIrisList()
-		g.inGameMenu.updateNoseList()
-		g.inGameMenu.updateEyebrowsList()
-		g.inGameMenu.updateEarList()
-		g.inGameMenu.updateBreastSlider()
-		g.inGameMenu.updateSkinList()
 	g.inGameMenu.closeRGBPicker()
 	g.inGameMenu.closeHSLPicker()
 	if save:
@@ -448,6 +438,221 @@ func pickBackground(i: int) -> void:
 		else:
 			g.modCatalog.apply(e)
 	g.saveData.saveCharData()
+
+
+# ---------------------------------------------------------------- her look as the menu chooses it
+# Port: the classic customMenu's handlers (InGameMenu, now kept only for plugins) as setters that clamp, apply and
+# save the character, for the new menu, DialogueActions and hotkeys.
+
+func chooseIris(i: int) -> void:
+	setIris(clampi(i, 0, irisTypeList.size() - 1))
+	g.saveData.saveCharData()
+
+
+func chooseEyebrows(i: int) -> void:
+	setEyebrows(clampi(i, 0, eyebrowsTypeList.size() - 1))
+	g.saveData.saveCharData()
+
+
+func chooseNose(i: int) -> void:
+	setNose(clampi(i, 0, noseTypeList.size() - 1))
+	g.saveData.saveCharData()
+
+
+func chooseEar(i: int) -> void:
+	setEar(clampi(i, 0, earTypeList.size() - 1))
+	g.saveData.saveCharData()
+
+
+func chooseSkin(i: int) -> void:
+	setSkin(clampi(i, 0, skinNameList.size() - 1))
+	g.saveData.saveCharData()
+
+
+const DEFAULT_MASCARA := 20.0
+
+
+## Mascara amount 0..100. save = false while a slider is dragged (saveCharData on release).
+func setMascaraAmount(v: float, save := true) -> void:
+	g.mascaraAmount = clampf(v, 0.0, 100.0)
+	if save:
+		g.saveData.saveCharData()
+
+
+## Freckles back to none, in the game's colour.
+func resetFreckles() -> void:
+	g.frecklesAmount = 0
+	setFreckles({"r": 60, "g": 24, "b": 24, "a": 0.8})
+	setFreckleAmount(0)
+	g.saveData.saveCharData()
+
+
+## Her breast size 0..149. save = false while a slider is dragged (saveBreasts on release).
+func chooseBreasts(size: int, save := true) -> void:
+	setBreasts(clampi(size, 0, 149))
+	if save:
+		saveBreasts()
+
+
+## Strands anchored on her breasts follow the new size; saves the character.
+func saveBreasts() -> void:
+	g.strandControl.checkElementAnchors(g.her.torso.midLayer.rightBreast)
+	g.saveData.saveCharData()
+
+
+## Her default breast size: the built-in character's, or the stored size of a custom character.
+func defaultBreastSize() -> int:
+	var size: int = characters[currentChar].breastSize if currentChar < g.baseCharNum else breastSize
+	if currentChar >= g.baseCharNum:
+		for pair in str(g.storedChars[currentChar - g.baseCharNum].charData).split(";"):
+			if pair.begins_with("breasts:"):
+				size = clampi(int(pair.substr(8).to_float()), 1, 149)
+	return size
+
+
+func setLipstickSmearing(on: bool) -> void:
+	g.smearLipstick = on
+	g.saveData.saveCharData()
+
+
+## Removes the hair, skin and his skin tints.
+func clearTints() -> void:
+	removeHairHSL()
+	removeSkinHSL()
+	removeHisSkinHSL()
+	g.saveData.saveCharData()
+
+
+## Port extension: the hair picker lists the built-in hairstyles, then the hair mods from the Mods folders
+## (ModCatalog.hair_entries); hairModIndex is the one applied through the picker.
+func hairNames() -> Array:
+	return charNames + (g.modCatalog.hair_entries.map(func(e): return e["title"]) if g.modCatalog else [])
+
+
+func hairIndex() -> int:
+	return charNames.size() + hairModIndex if hairModIndex >= 0 else currentHair
+
+
+## Applies entry i of hairNames() and saves the character (picking the mod already worn does nothing).
+func chooseHair(i: int) -> void:
+	var n: int = charNames.size()
+	var mods: Array = g.modCatalog.hair_entries if g.modCatalog else []
+	var cur := hairIndex()
+	i = clampi(i, 0, n + mods.size() - 1)
+	if i == cur and i >= n:
+		return
+	if hairModIndex >= 0 and hairModIndex < mods.size() and mods[hairModIndex].get("moved", false):
+		g.modCatalog.remove(mods[hairModIndex])   # port: a mod moved here (a hat made as a hair accessory) is not hair
+	if i < n:
+		hairModIndex = -1
+		setHair(i)
+	else:
+		wearHairMod(mods[i - n])
+	if g.modCatalog:
+		g.modCatalog.check_worn()
+	g.saveData.saveCharData()
+
+
+## Puts on a hair mod from the catalog as the hair picker's choice (an image hair: as importing it does).
+func wearHairMod(e: Dictionary) -> void:
+	if e.get("image", false):
+		g.customElementLoader.clearModTypes([ModTypes.HAIR, ModTypes.DYNAMIC_HAIR])
+		g.customElementLoader.tryToLoadHairFile(e["path"])
+		hairModIndex = g.modCatalog.hair_entries.find(e)
+		return
+	if customHairLoaded:
+		# imported image hair would stay on screen under the mod hair
+		g.customElementLoader.clearCustomHair(false)
+		customHairLoaded = false
+	if hairModIndex < 0:
+		clearHair()
+	g.customElementLoader.clearModTypes([ModTypes.HAIR, ModTypes.DYNAMIC_HAIR])
+	g.modCatalog.apply(e)
+	hairModIndex = g.modCatalog.hair_entries.find(e)
+
+
+## What shuffle() changes (all of it in the game) and which clothes also get random transparency; the
+## InGameMenu.shuffle before-hook can change both (args [parts, alpha]), e.g. regulaterandom. "herPenis" is not in
+## the game's shuffle.
+const SHUFFLE_PARTS := {"hair": true, "breasts": true, "bg": true, "him": true, "iris": true, "skin": true,
+	"bodyScale": true, "lipstick": true, "eyeshadow": true, "nailpolish": true, "arms": true, "mood": true,
+	"collar": true, "gag": true, "cuffs": true, "ankleCuffs": true, "eyewear": true, "panties": true, "armwear": true,
+	"legwear": true, "legwearB": true, "bottoms": true, "footwear": true, "tops": true, "bra": true,
+	"tonguePiercing": true, "nipplePiercing": true, "bellyPiercing": true, "earring": true, "headwear": true,
+	"herPenis": false}
+const SHUFFLE_ALPHA := {"legwear": true, "legwearB": true, "tops": true}
+
+
+## The classic menu's Shuffle (InGameMenu.shuffle): random hair, colours, clothes, background, him, arms and mood;
+## saves the character. Its hooks keep the name InGameMenu.shuffle (hook object: g.inGameMenu).
+func shuffle() -> void:
+	var parts: Dictionary = SHUFFLE_PARTS
+	var alpha: Dictionary = SHUFFLE_ALPHA
+	if Hooks.has(&"InGameMenu.shuffle"):   # HOOK
+		var h := Hooks.before(&"InGameMenu.shuffle", g.inGameMenu, [SHUFFLE_PARTS.duplicate(), SHUFFLE_ALPHA.duplicate()])
+		if h.cancelled:
+			return
+		parts = h.args[0]
+		alpha = h.args[1]
+	var swatch := []
+	for _i in int(floor(randf() * 4)) + 1:
+		swatch.append(PaletteUtils.getHue(randf() * 360, PaletteUtils.midRandom(), PaletteUtils.midRandom() if randf() > 0.6 else 0.0))
+	var lips := []
+	for _i in 2:
+		lips.append(PaletteUtils.getHue(randf() * 190 + 170, randf(), randf() * 0.5 if randf() > 0.4 else randf()))
+	if parts.get("hair", false):
+		setHair(int(floor(randf() * charNames.size())))
+		randomCurrentElements()
+	if parts.get("breasts", false):
+		setBreasts(int(floor(randf() * 150)))
+	if parts.get("bg", false):
+		var bg := int(ceil(randf() * g.bgNum))
+		g.bg.gotoAndStop(bg)
+		g.bgID = bg
+	if parts.get("him", false):
+		g.him.shuffle()
+	if parts.get("iris", false):
+		setIris(int(floor(randf() * irisTypeList.size())))
+		setIrisFill(PaletteUtils.getHue(randf(), randf() * 0.8, PaletteUtils.midRandom() * 0.5))
+	if parts.get("skin", false):
+		setSkin(int(floor(randf() * skinNameList.size())))
+	if parts.get("bodyScale", false):
+		g.her.setBodyScaleFromSlider(randf())
+	if parts.get("lipstick", false):
+		setLipstick(PaletteUtils.randomSwatch(lips))
+	if parts.get("eyeshadow", false):
+		setEyeShadow(PaletteUtils.randomSwatch(lips))
+	if parts.get("nailpolish", false):
+		setNailPolish(PaletteUtils.randomSwatch(lips))
+	if parts.get("arms", false):
+		g.her.setRandomArmPosition()
+		g.inGameMenu.updateArmsList()
+	if parts.get("mood", false):
+		var moods := [Her.NORMAL_MOOD, Her.HAPPY_MOOD, Her.ANGRY_MOOD, Her.AHEGAO_MOOD]
+		g.her.setMood(str(moods[int(floor(randf() * moods.size()))]))
+	# [part, element, chance of none (-1: the element's own)], in the game's order
+	for c in [["collar", collarControl, 0.4], ["gag", gagControl, 0.8], ["cuffs", cuffsControl, 0.4],
+			["ankleCuffs", ankleCuffsControl, 0.4], ["eyewear", eyewearControl, 0.7],
+			["panties", pantiesControl, 0.4], ["armwear", armwearControl, 0.5], ["legwear", legwearControl, -1.0],
+			["legwearB", legwearBControl, 0.5], ["bottoms", bottomsControl, 0.4],
+			["footwear", footwearControl, -1.0], ["tops", topControl, 0.4], ["bra", braControl, 0.4],
+			["tonguePiercing", tonguePiercingControl, 0.5], ["nipplePiercing", nipplePiercingControl, 0.5],
+			["bellyPiercing", bellyPiercingControl, 0.5], ["earring", earringControl, 0.5],
+			["headwear", headwearControl, 0.5]]:
+		if parts.get(c[0], false):
+			var a: bool = alpha.get(c[0], false)
+			c[1].shuffle(PaletteUtils.randomSwatch(swatch, a), PaletteUtils.randomSwatch(swatch, a), c[2])
+	if parts.get("herPenis", false):   # from regulaterandom: her penis's costume and size
+		var hp = g.her.penisControl
+		var a: bool = alpha.get("herPenis", false)
+		hp.penisControl.shuffle(PaletteUtils.randomSwatch(swatch, a), PaletteUtils.randomSwatch(swatch, a), 0.5)
+		var size: float = randf() * (hp.MAX_PENIS_SIZE - hp.MIN_PENIS_SIZE) + hp.MIN_PENIS_SIZE
+		hp.loadPenisScales(size, size)
+	if g.resetIntroOnNewChar:
+		g.resetIntro()
+	g.saveData.saveCharData()
+	if Hooks.has(&"InGameMenu.shuffle"):   # HOOK
+		Hooks.after(&"InGameMenu.shuffle", g.inGameMenu, [parts, alpha])
 
 
 func initHim() -> void:
@@ -1320,7 +1525,6 @@ func toggleSkin() -> void:
 	else:
 		currentSkin += 1
 	setSkin(currentSkin)
-	g.inGameMenu.updateSkinList()
 
 
 func toggleBreasts() -> void:
@@ -1328,7 +1532,6 @@ func toggleBreasts() -> void:
 	if breastSize != 149:
 		size = int(floor((1 + breastSize) / 25.0)) * 25 + 24
 	setBreasts(size)
-	g.inGameMenu.updateBreastSlider()
 	g.strandControl.checkElementAnchors(g.her.torso.midLayer.rightBreast)
 
 

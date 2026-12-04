@@ -67,7 +67,7 @@ func register() -> void:
 	t.call("KNOCK_OUT", 0, func(_a): g.her.passOut())
 	t.call("DEEPTHROAT", 0, func(_a): g.her.maxIntroDist = 150)   # direct: the DEEPTHROAT trigger
 	t.call("RESET_RESIST", 0, func(_a): _reset_resist())
-	t.call("RANDOMIZE_HER", 0, func(_a): g.inGameMenu.shuffle())
+	t.call("RANDOMIZE_HER", 0, func(_a): g.characterControl.shuffle())
 	t.call("MASTURBATE_ON", 0, func(_a): _masturbate_on())
 	t.call("MASTURBATE_OFF", 0, func(_a): _masturbate_off())
 	t.call("MASTURBATE_STOP", 0, func(_a): _masturbate_stop())
