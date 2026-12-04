@@ -1,0 +1,957 @@
+her/Character/Character [pick] = 0 SD chan  of SD chan, SD chan 2, Asuka, Rei, Mari, Misato, Ino, Jill Valentine, Samus, Misty, Peach, Noel, Android 18, Seras Victoria, Tifa, Rikku, Zelda (TP), Zelda (SS), Nami, Miku, Morrigan, Chun Li
+her/Character/ [actions] = -
+her/Character/Name in dialogue [text] = 
+her/Mood/ [chips] = Normal  of Aggressive, Ahegao, Android, Angry, Asleep, Broken, Depressed, Devoted, Disgusted, Drugged, Elated, Excited, Frightened, Happy, Horny, Nervous, Normal, Numb, Overwhelmed, Professional, Smug, Spent, Submissive, Tease, Upset, Worried
+her/Face/Iris [pick] = 0 Normal  of Normal, Bright, Solid, Blank, Wide, Sharp, Flat, Cat, Swirl
+her/Face/Eyebrows [pick] = 0 Normal  of Normal, Crescent, Lines
+her/Face/Eyebrow over hair [toggle] = off  <movebrow>
+her/Face/Nose [pick] = 0 Normal  of Normal, Pointed, Wedge
+her/Face/Ears [pick] = 0 Normal  of Normal, Elf, Small
+her/Face/Ear under hair [toggle] = off  <moveear>
+her/Face/Mascara [slider] = 0.2
+her/Face/Freckles [slider] = 0
+her/Face/Eye roll [choice] = Off  of Off, Roll, Roll + cross-eyed  <moremoods>
+her/Face/Upper eyelids [choice] = Normal  of Normal, Auto, Limit, Both  <moremoods>
+her/Face/Eyelid limit [slider] hidden = 0.5  <moremoods>
+her/Face/Tongue length [slider] = 1  <tonguelength>
+her/Face/ExtraMod face and eye mods [custom] = -  <extramod>
+her/Body/Skin [pick] = 0 Light  of Light, Pale, Tan, Dark
+her/Body/Body size [slider] = 0.4
+her/Body/Breast size [slider] = 0
+her/Body/Breast firmness [slider] = 0.2  <breastfirmness>
+her/Body/Breast bounce [slider] = 0.25  <breastfirmness>
+her/Body/Penis [pick] = 0 None  of None, Strapon, Penis A, Penis B
+her/Body/Penis colours/Penis colour [color] hidden = {a=1, b=147, g=94, r=204}
+her/Body/Penis colours/Penis second colour [color] hidden = {a=1, b=0, g=0, r=0}
+her/Body/Penis tint [hsl] hidden = {c=1, h=0, l=1, s=1}
+her/Body/Penis opacity [slider] hidden = 1
+her/Body/Penis length [slider] hidden = 0.3
+her/Body/Penis width [slider] hidden = 0.3
+her/Body/Penis through clothes [toggle] hidden = off  <ignoreherclothingpenis>
+her/Body/Rises with her arousal [toggle] hidden = off  <ignoreherclothingpenis>
+her/Body/Body mods [custom] = -
+her/Body/Penis mods [custom] = -  <extramod>
+her/Body/ExtraMod body mods [custom] = -  <extramod>
+her/Arms/Left arm [pick] = 2 On His Legs  of Back, On Legs, On His Legs, Hand Job, Loose, Cupping Breast, Holding Breast, On His Waist, On His Chest, Gripping Breast, Gripping Thigh, On Her Ass, Custom, On Hips, On Neck, In Face, In Air, Holding Stomach, Cupping Balls, On His Ass, On His Hand, Masturbating
+her/Arms/Right arm [pick] = 2 On His Legs  of Back, On Legs, On His Legs, Hand Job, Loose, Cupping Breast, Holding Breast, On His Waist, On His Chest, Gripping Breast, Gripping Thigh, On Her Ass, Custom, On Hips, On Neck, In Face, In Air, Holding Stomach, Cupping Balls, On His Ass, In His Hand, Holding Hand
+her/Arms/Dynamic arms [choice] = Both arms  of Off, Both arms, Left arm, Right arm  <armoverhaul>
+her/Arms/Restrained [choice] = Off  of Off, Loose, Tight, Fixed  <armoverhaul>
+her/Arms/His leg in front [toggle] = off  <armoverhaul>
+her/Arms/ [actions] hidden = -  <armoverhaul>
+her/Hair/Hairstyle [pick] = 0 SD chan  of SD chan, SD chan 2, Asuka, Rei, Mari, Misato, Ino, Jill Valentine, Samus, Misty, Peach, Noel, Android 18, Seras Victoria, Tifa, Zelda (TP), Zelda (SS), Rikku, Nami, Miku, Morrigan, Chun Li
+her/Hair/Hair mod colours/Hair colour 1 [color] hidden = {a=1, b=247, g=252, r=255}
+her/Hair/Hair mod colours/Hair colour 2 [color] hidden = {a=1, b=247, g=252, r=255}
+her/Hair/Hair mod colours/Hair colour 3 [color] hidden = {a=1, b=247, g=252, r=255}
+her/Hair/Hair mod colours/Hair colour 4 [color] hidden = {a=1, b=247, g=252, r=255}
+her/Colours/Hair tint [hsl] = {c=1, h=0, l=1, s=1}
+her/Colours/Skin tint [hsl] = {c=1, h=0, l=1, s=1}
+her/Colours/Iris [color] = {a=1, b=137, g=100, r=56}
+her/Colours/Sclera [color] = {a=1, b=255, g=255, r=255}
+her/Colours/Eyebrow fill [color] = {a=1, b=51, g=67, r=89}
+her/Colours/Eyebrow line [color] = {a=1, b=0, g=0, r=0}
+her/Colours/Eye shadow [color] = {a=1, b=99, g=26, r=55}
+her/Colours/Mascara [color] = {a=1, b=0, g=0, r=0}
+her/Colours/Eye liner [color] = {a=0, b=0, g=0, r=0}  <eyemakeup>
+her/Colours/Smoky eye shadow [color] = {a=0, b=0, g=0, r=0}  <eyemakeup>
+her/Colours/Smoky eye shadow lower [color] = {a=0, b=0, g=0, r=0}  <eyemakeup>
+her/Colours/Eye glitter [toggle] = off  <eyemakeup>
+her/Colours/Blush [color] = {a=0.35, b=77, g=80, r=196}
+her/Colours/Dynamic blushing [toggle] = off  <dynamicblushing>
+her/Colours/Blush factor [slider] hidden = 1  <dynamicblushing>
+her/Colours/Lipstick [color] = {a=0, b=0, g=0, r=0}
+her/Colours/Freckles [color] = {a=0.8, b=24, g=24, r=60}
+her/Colours/Nail polish [color] = {a=0, b=0, g=0, r=0}
+her/Colours/ [actions] = -
+clothes/Outfit/ [actions] = -
+clothes/Outfit/Keep colours on items with their own [toggle] = off  <removedefaultrgb>
+clothes/Head and neck/Headwear [pick] = 0 None  of None, Cat Ears, Bat Wings, Band, Ox Horns, Peach's Crown, Noel's Cap, Zelda's Circlet
+clothes/Head and neck/Headwear colours/Headwear colour [color] hidden = {a=1, b=0, g=0, r=0}
+clothes/Head and neck/Headwear colours/Headwear second colour [color] hidden = {a=1, b=0, g=0, r=0}
+clothes/Head and neck/Headwear colours/ [color] hidden = <null>
+clothes/Head and neck/Headwear colours/ [color] hidden = <null>
+clothes/Head and neck/Headwear colours/ [color] hidden = <null>
+clothes/Head and neck/Headwear colours/ [color] hidden = <null>
+clothes/Head and neck/Headwear colours/ [color] hidden = <null>
+clothes/Head and neck/Headwear colours/ [color] hidden = <null>
+clothes/Head and neck/Headwear height [slider] hidden = 0  <headwearland>
+clothes/Head and neck/Headwear sideways [slider] hidden = 0  <headwearland>
+clothes/Head and neck/Headwear turn [slider] hidden = 0  <headwearland>
+clothes/Head and neck/Headwear width [slider] hidden = 1  <headwearland>
+clothes/Head and neck/Headwear height scale [slider] hidden = 1  <headwearland>
+clothes/Head and neck/ [actions] hidden = -  <headwearland>
+clothes/Head and neck/Headwear tint [hsl] hidden = {c=1, h=0, l=1, s=1}
+clothes/Head and neck/Headwear opacity [slider] hidden = 1
+clothes/Head and neck/Eyewear [pick] = 0 None  of None, Mari, Pince Nez, Blindfold, Leather
+clothes/Head and neck/Eyewear colours/Eyewear colour [color] hidden = {a=1, b=0, g=0, r=0}
+clothes/Head and neck/Eyewear colours/Eyewear second colour [color] hidden = {a=1, b=0, g=0, r=0}
+clothes/Head and neck/Eyewear colours/ [color] hidden = <null>
+clothes/Head and neck/Eyewear colours/ [color] hidden = <null>
+clothes/Head and neck/Eyewear colours/ [color] hidden = <null>
+clothes/Head and neck/Eyewear colours/ [color] hidden = <null>
+clothes/Head and neck/Eyewear colours/ [color] hidden = <null>
+clothes/Head and neck/Eyewear colours/ [color] hidden = <null>
+clothes/Head and neck/Eyewear under hair [toggle] hidden = off  <moveeyewear>
+clothes/Head and neck/Eyewear tint [hsl] hidden = {c=1, h=0, l=1, s=1}
+clothes/Head and neck/Eyewear opacity [slider] hidden = 1
+clothes/Head and neck/Earrings [pick] = 0 None  of None, Stud, Ring, Ball, Teardrop, Feather
+clothes/Head and neck/Earrings colours/Earrings colour [color] hidden = {a=1, b=0, g=0, r=0}
+clothes/Head and neck/Earrings colours/Earrings second colour [color] hidden = {a=1, b=0, g=0, r=0}
+clothes/Head and neck/Earrings colours/ [color] hidden = <null>
+clothes/Head and neck/Earrings colours/ [color] hidden = <null>
+clothes/Head and neck/Earrings colours/ [color] hidden = <null>
+clothes/Head and neck/Earrings colours/ [color] hidden = <null>
+clothes/Head and neck/Earrings colours/ [color] hidden = <null>
+clothes/Head and neck/Earrings colours/ [color] hidden = <null>
+clothes/Head and neck/Earrings tint [hsl] hidden = {c=1, h=0, l=1, s=1}
+clothes/Head and neck/Earrings opacity [slider] hidden = 1
+clothes/Head and neck/Collar [pick] = 1 Leather  of None, Leather, Tie, Gem Choker
+clothes/Head and neck/Collar colours/Collar colour [color] = {a=1, b=0, g=0, r=0}
+clothes/Head and neck/Collar colours/Collar second colour [color] = {a=1, b=0, g=0, r=0}
+clothes/Head and neck/Collar colours/ [color] hidden = <null>
+clothes/Head and neck/Collar colours/ [color] hidden = <null>
+clothes/Head and neck/Collar colours/ [color] hidden = <null>
+clothes/Head and neck/Collar colours/ [color] hidden = <null>
+clothes/Head and neck/Collar colours/ [color] hidden = <null>
+clothes/Head and neck/Collar colours/ [color] hidden = <null>
+clothes/Head and neck/Collar tint [hsl] hidden = {c=1, h=0, l=1, s=1}
+clothes/Head and neck/Collar opacity [slider] hidden = 1
+clothes/Head and neck/Leash [pick] hidden = 0 None  of None
+clothes/Head and neck/Leash colour [color] hidden = {a=1, b=0, g=0, r=0}
+clothes/Head and neck/Gag [pick] = 0 None  of None, Ring, Dental, Tube
+clothes/Head and neck/Gag colours/Gag colour [color] hidden = {a=1, b=0, g=0, r=0}
+clothes/Head and neck/Gag colours/Gag second colour [color] hidden = {a=1, b=0, g=0, r=0}
+clothes/Head and neck/Gag colours/ [color] hidden = <null>
+clothes/Head and neck/Gag colours/ [color] hidden = <null>
+clothes/Head and neck/Gag colours/ [color] hidden = <null>
+clothes/Head and neck/Gag colours/ [color] hidden = <null>
+clothes/Head and neck/Gag colours/ [color] hidden = <null>
+clothes/Head and neck/Gag colours/ [color] hidden = <null>
+clothes/Head and neck/Gag tint [hsl] hidden = {c=1, h=0, l=1, s=1}
+clothes/Head and neck/Gag opacity [slider] hidden = 1
+clothes/Upper body/Top [pick] = 0 None  of None, T-Shirt, Tank, Cropped, Cropped Tank, Shirt
+clothes/Upper body/Top colours/Top colour [color] hidden = {a=1, b=0, g=0, r=0}
+clothes/Upper body/Top colours/Top second colour [color] hidden = {a=1, b=0, g=0, r=0}
+clothes/Upper body/Top colours/ [color] hidden = <null>
+clothes/Upper body/Top colours/ [color] hidden = <null>
+clothes/Upper body/Top colours/ [color] hidden = <null>
+clothes/Upper body/Top colours/ [color] hidden = <null>
+clothes/Upper body/Top colours/ [color] hidden = <null>
+clothes/Upper body/Top colours/ [color] hidden = <null>
+clothes/Upper body/Top tint [hsl] hidden = {c=1, h=0, l=1, s=1}
+clothes/Upper body/Top opacity [slider] hidden = 1
+clothes/Upper body/Bra [pick] = 0 None  of None, Bra, Bikini
+clothes/Upper body/Bra colours/Bra colour [color] hidden = {a=1, b=255, g=255, r=255}
+clothes/Upper body/Bra colours/Bra second colour [color] hidden = {a=1, b=0, g=0, r=0}
+clothes/Upper body/Bra colours/ [color] hidden = <null>
+clothes/Upper body/Bra colours/ [color] hidden = <null>
+clothes/Upper body/Bra colours/ [color] hidden = <null>
+clothes/Upper body/Bra colours/ [color] hidden = <null>
+clothes/Upper body/Bra colours/ [color] hidden = <null>
+clothes/Upper body/Bra colours/ [color] hidden = <null>
+clothes/Upper body/Bra tint [hsl] hidden = {c=1, h=0, l=1, s=1}
+clothes/Upper body/Bra opacity [slider] hidden = 1
+clothes/Upper body/Armwear [pick] = 0 None  of None, Wrist Glove, Elbow Glove
+clothes/Upper body/Armwear colours/Armwear colour [color] hidden = {a=1, b=0, g=0, r=0}
+clothes/Upper body/Armwear colours/Armwear second colour [color] hidden = {a=1, b=0, g=0, r=0}
+clothes/Upper body/Armwear colours/ [color] hidden = <null>
+clothes/Upper body/Armwear colours/ [color] hidden = <null>
+clothes/Upper body/Armwear colours/ [color] hidden = <null>
+clothes/Upper body/Armwear colours/ [color] hidden = <null>
+clothes/Upper body/Armwear colours/ [color] hidden = <null>
+clothes/Upper body/Armwear colours/ [color] hidden = <null>
+clothes/Upper body/Armwear tint [hsl] hidden = {c=1, h=0, l=1, s=1}
+clothes/Upper body/Armwear opacity [slider] hidden = 1
+clothes/Upper body/Cuffs [pick] = 1 Leather  of None, Leather, Shirt
+clothes/Upper body/Cuffs colours/Cuffs colour [color] = {a=1, b=0, g=0, r=0}
+clothes/Upper body/Cuffs colours/Cuffs second colour [color] = {a=1, b=0, g=0, r=0}
+clothes/Upper body/Cuffs colours/ [color] hidden = <null>
+clothes/Upper body/Cuffs colours/ [color] hidden = <null>
+clothes/Upper body/Cuffs colours/ [color] hidden = <null>
+clothes/Upper body/Cuffs colours/ [color] hidden = <null>
+clothes/Upper body/Cuffs colours/ [color] hidden = <null>
+clothes/Upper body/Cuffs colours/ [color] hidden = <null>
+clothes/Upper body/Cuffs tint [hsl] hidden = {c=1, h=0, l=1, s=1}
+clothes/Upper body/Cuffs opacity [slider] hidden = 1
+clothes/Upper body/Over top [pick] = 0 None  of None  <templateextension>
+clothes/Upper body/Over top colours/Over top colour [color] hidden = {a=1, b=0, g=0, r=0}
+clothes/Upper body/Over top colours/Over top second colour [color] hidden = {a=1, b=0, g=0, r=0}
+clothes/Upper body/Over top tint [hsl] hidden = {c=1, h=0, l=1, s=1}  <templateextension>
+clothes/Upper body/Over top opacity [slider] hidden = 1  <templateextension>
+clothes/Upper body/Nipples [pick] = 0 Auto  of Auto, Shown, Hidden  <allalphasliders>
+clothes/Lower body/Bottoms [pick] = 0 None  of None, Skirt, Bike Shorts, Boyshorts, Jeans, Jean Shorts, Miniskirt
+clothes/Lower body/Bottoms colours/Bottoms colour [color] hidden = {a=1, b=0, g=0, r=0}
+clothes/Lower body/Bottoms colours/Bottoms second colour [color] hidden = {a=1, b=0, g=0, r=0}
+clothes/Lower body/Bottoms colours/ [color] hidden = <null>
+clothes/Lower body/Bottoms colours/ [color] hidden = <null>
+clothes/Lower body/Bottoms colours/ [color] hidden = <null>
+clothes/Lower body/Bottoms colours/ [color] hidden = <null>
+clothes/Lower body/Bottoms colours/ [color] hidden = <null>
+clothes/Lower body/Bottoms colours/ [color] hidden = <null>
+clothes/Lower body/Bottoms tint [hsl] hidden = {c=1, h=0, l=1, s=1}
+clothes/Lower body/Bottoms opacity [slider] hidden = 1
+clothes/Lower body/Panties [pick] = 0 None  of None, Briefs, Bikini, Thong, Side Tie, High Leg
+clothes/Lower body/Panties colours/Panties colour [color] hidden = {a=1, b=255, g=255, r=255}
+clothes/Lower body/Panties colours/Panties second colour [color] hidden = {a=1, b=0, g=0, r=0}
+clothes/Lower body/Panties colours/ [color] hidden = <null>
+clothes/Lower body/Panties colours/ [color] hidden = <null>
+clothes/Lower body/Panties colours/ [color] hidden = <null>
+clothes/Lower body/Panties colours/ [color] hidden = <null>
+clothes/Lower body/Panties colours/ [color] hidden = <null>
+clothes/Lower body/Panties colours/ [color] hidden = <null>
+clothes/Lower body/Panties tint [hsl] hidden = {c=1, h=0, l=1, s=1}
+clothes/Lower body/Panties opacity [slider] hidden = 1
+clothes/Lower body/Legwear [pick] = 0 None  of None, Short Sock, Sock, Kneehigh, Overknee, Thighhigh, Pantyhose, Striped Short Sock, Striped Sock, Striped Kneehigh, Striped Overknee, Striped Thighhigh, Latex Thighhigh, Garter Belt, Left Garter, Right Garter
+clothes/Lower body/Legwear colours/Legwear colour [color] hidden = {a=1, b=0, g=0, r=0}
+clothes/Lower body/Legwear colours/Legwear second colour [color] hidden = {a=1, b=0, g=0, r=0}
+clothes/Lower body/Legwear colours/ [color] hidden = <null>
+clothes/Lower body/Legwear colours/ [color] hidden = <null>
+clothes/Lower body/Legwear colours/ [color] hidden = <null>
+clothes/Lower body/Legwear colours/ [color] hidden = <null>
+clothes/Lower body/Legwear colours/ [color] hidden = <null>
+clothes/Lower body/Legwear colours/ [color] hidden = <null>
+clothes/Lower body/Legwear tint [hsl] hidden = {c=1, h=0, l=1, s=1}
+clothes/Lower body/Legwear opacity [slider] hidden = 1
+clothes/Lower body/Second legwear [pick] = 0 None  of None, Short Sock, Sock, Kneehigh, Overknee, Thighhigh, Pantyhose, Striped Short Sock, Striped Sock, Striped Kneehigh, Striped Overknee, Striped Thighhigh, Latex Thighhigh, Garter Belt, Left Garter, Right Garter
+clothes/Lower body/Second legwear colours/Second legwear colour [color] hidden = {a=1, b=0, g=0, r=0}
+clothes/Lower body/Second legwear colours/Second legwear second colour [color] hidden = {a=1, b=0, g=0, r=0}
+clothes/Lower body/Second legwear colours/ [color] hidden = <null>
+clothes/Lower body/Second legwear colours/ [color] hidden = <null>
+clothes/Lower body/Second legwear colours/ [color] hidden = <null>
+clothes/Lower body/Second legwear colours/ [color] hidden = <null>
+clothes/Lower body/Second legwear colours/ [color] hidden = <null>
+clothes/Lower body/Second legwear colours/ [color] hidden = <null>
+clothes/Lower body/Second legwear tint [hsl] hidden = {c=1, h=0, l=1, s=1}
+clothes/Lower body/Second legwear opacity [slider] hidden = 1
+clothes/Lower body/Footwear [pick] = 0 None  of None, Highheel, School
+clothes/Lower body/Footwear colours/Footwear colour [color] hidden = {a=1, b=0, g=0, r=0}
+clothes/Lower body/Footwear colours/Footwear second colour [color] hidden = {a=1, b=0, g=0, r=0}
+clothes/Lower body/Footwear colours/ [color] hidden = <null>
+clothes/Lower body/Footwear colours/ [color] hidden = <null>
+clothes/Lower body/Footwear colours/ [color] hidden = <null>
+clothes/Lower body/Footwear colours/ [color] hidden = <null>
+clothes/Lower body/Footwear colours/ [color] hidden = <null>
+clothes/Lower body/Footwear colours/ [color] hidden = <null>
+clothes/Lower body/Footwear tint [hsl] hidden = {c=1, h=0, l=1, s=1}
+clothes/Lower body/Footwear opacity [slider] hidden = 1
+clothes/Lower body/Ankle cuffs [pick] = 0 None  of None, Leather, Panties, Left Ribbon, Right Ribbon, Left Anklet, Right Anklet
+clothes/Lower body/Ankle cuffs colours/Ankle cuffs colour [color] hidden = {a=1, b=0, g=0, r=0}
+clothes/Lower body/Ankle cuffs colours/Ankle cuffs second colour [color] hidden = {a=1, b=0, g=0, r=0}
+clothes/Lower body/Ankle cuffs colours/ [color] hidden = <null>
+clothes/Lower body/Ankle cuffs colours/ [color] hidden = <null>
+clothes/Lower body/Ankle cuffs colours/ [color] hidden = <null>
+clothes/Lower body/Ankle cuffs colours/ [color] hidden = <null>
+clothes/Lower body/Ankle cuffs colours/ [color] hidden = <null>
+clothes/Lower body/Ankle cuffs colours/ [color] hidden = <null>
+clothes/Lower body/Ankle cuffs tint [hsl] hidden = {c=1, h=0, l=1, s=1}
+clothes/Lower body/Ankle cuffs opacity [slider] hidden = 1
+clothes/Body pieces/Body pieces [custom] = -
+clothes/Piercings/Tongue [pick] = 0 None  of None, Barbell, Double, Ring
+clothes/Piercings/Tongue colours/Tongue colour [color] hidden = {a=1, b=195, g=187, r=183}
+clothes/Piercings/Tongue colours/Tongue second colour [color] hidden = {a=1, b=0, g=0, r=0}
+clothes/Piercings/Tongue colours/ [color] hidden = <null>
+clothes/Piercings/Tongue colours/ [color] hidden = <null>
+clothes/Piercings/Tongue colours/ [color] hidden = <null>
+clothes/Piercings/Tongue colours/ [color] hidden = <null>
+clothes/Piercings/Tongue colours/ [color] hidden = <null>
+clothes/Piercings/Tongue colours/ [color] hidden = <null>
+clothes/Piercings/Tongue tint [hsl] hidden = {c=1, h=0, l=1, s=1}
+clothes/Piercings/Tongue opacity [slider] hidden = 1
+clothes/Piercings/Nipples [pick] = 0 None  of None, Barbell, Ring, Large Ring, Weight
+clothes/Piercings/Nipples colours/Nipples colour [color] hidden = {a=1, b=195, g=187, r=183}
+clothes/Piercings/Nipples colours/Nipples second colour [color] hidden = {a=1, b=0, g=0, r=0}
+clothes/Piercings/Nipples colours/ [color] hidden = <null>
+clothes/Piercings/Nipples colours/ [color] hidden = <null>
+clothes/Piercings/Nipples colours/ [color] hidden = <null>
+clothes/Piercings/Nipples colours/ [color] hidden = <null>
+clothes/Piercings/Nipples colours/ [color] hidden = <null>
+clothes/Piercings/Nipples colours/ [color] hidden = <null>
+clothes/Piercings/Nipples tint [hsl] hidden = {c=1, h=0, l=1, s=1}
+clothes/Piercings/Nipples opacity [slider] hidden = 1
+clothes/Piercings/Belly [pick] = 0 None  of None, Stud, Ring, Gem
+clothes/Piercings/Belly colours/Belly colour [color] hidden = {a=1, b=195, g=187, r=183}
+clothes/Piercings/Belly colours/Belly second colour [color] hidden = {a=1, b=0, g=0, r=0}
+clothes/Piercings/Belly colours/ [color] hidden = <null>
+clothes/Piercings/Belly colours/ [color] hidden = <null>
+clothes/Piercings/Belly colours/ [color] hidden = <null>
+clothes/Piercings/Belly colours/ [color] hidden = <null>
+clothes/Piercings/Belly colours/ [color] hidden = <null>
+clothes/Piercings/Belly colours/ [color] hidden = <null>
+clothes/Piercings/Belly tint [hsl] hidden = {c=1, h=0, l=1, s=1}
+clothes/Piercings/Belly opacity [slider] hidden = 1
+clothes/Piercings/Brow and nose piercing mods [custom] = -  <extramod>
+clothes/Tan lines/Tan [pick] = 0 None  of None, Full, Bikini, Swimsuit, Swimsuit-T
+clothes/Tan lines/Tan strength [slider] = 0
+him/Body/Body [pick] = 0 Male  of Male, Female
+him/Body/Skin [pick] = 0 Light  of Light, Dark
+him/Body/Skin tint [hsl] = {c=1, h=0, l=1, s=1}
+him/Body/Show his body [toggle] = on
+him/Body/ExtraModHim mods [custom] = -  <extramodhim>
+him/Clothes/Top [pick] = 1 Shirt  of None, Shirt
+him/Clothes/Top colours/Top colour [color] = {a=1, b=245, g=242, r=238}
+him/Clothes/Top colours/Top second colour [color] hidden = {a=1, b=0, g=0, r=0}
+him/Clothes/Top tint [hsl] hidden = {c=1, h=0, l=1, s=1}
+him/Clothes/Top opacity [slider] hidden = 1
+him/Clothes/Bottoms [pick] = 1 Slacks  of None, Slacks
+him/Clothes/Bottoms colours/Bottoms colour [color] = {a=1, b=29, g=29, r=27}
+him/Clothes/Bottoms colours/Bottoms second colour [color] hidden = {a=1, b=0, g=0, r=0}
+him/Clothes/Bottoms tint [hsl] hidden = {c=1, h=0, l=1, s=1}
+him/Clothes/Bottoms opacity [slider] hidden = 1
+him/Clothes/Footwear [pick] = 1 Loafers  of None, Loafers
+him/Clothes/Footwear colours/Footwear colour [color] = {a=1, b=0, g=0, r=0}
+him/Clothes/Footwear colours/Footwear second colour [color] hidden = {a=1, b=0, g=0, r=0}
+him/Clothes/Footwear tint [hsl] hidden = {c=1, h=0, l=1, s=1}
+him/Clothes/Footwear opacity [slider] hidden = 1
+him/Arms/Right arm [pick] = 0 Holding  of Holding, Free
+him/Arms/Left arm [pick] = 1 Loose  of Hidden, Loose, Holding Leash
+him/Arms/Extra arm [toggle] = off  <loaderarm>
+him/Arms/Extra arm holds her [toggle] hidden = off  <loaderarm>
+him/Arms/Doesn't let go [toggle] = off  <himnotletgo>
+him/Penis/Penis [pick] = 0 Penis A  of Penis A, Penis B, Strapon
+him/Penis/Penis colours/Penis colour [color] = {a=1, b=147, g=94, r=204}
+him/Penis/Penis colours/Penis second colour [color] hidden = {a=1, b=0, g=0, r=0}
+him/Penis/Penis tint [hsl] hidden = {c=1, h=0, l=1, s=1}
+him/Penis/Penis opacity [slider] hidden = 1
+him/Penis/Length [slider] = 0.6
+him/Penis/Width [slider] = 0.6
+him/Penis/Extended size range [toggle] = off  <penisrange>
+him/Penis/Largest size [slider] hidden = 3  <penisrange>
+him/Penis/Smallest size ÷ [slider] hidden = 2  <penisrange>
+him/Penis/Aim with the mouse [toggle] = off  <aimpenis>
+him/Balls/Balls [pick] = 0 None  of None, Normal
+him/Balls/Size [slider] = 0.625
+him/Cum/Cum amount [slider] = 1  <morecumspurts>
+him/Cum/Shortest spurt [slider] = 6  <morecumspurts>
+him/Cum/Longest spurt [slider] = 21  <morecumspurts>
+him/Cum/Pauses between spurts [slider] = 1  <morecumspurts>
+him/Cum/Cum strand thickness [slider] = 1  <morecumspurts>
+him/Cum/Edging [toggle] = off  <morecumspurts>
+him/Cum/Most edging boost [slider] hidden = 3  <morecumspurts>
+him/Cum/Balls grow with edging [toggle] hidden = on  <morecumspurts>
+him/Cum/Most ball growth [slider] hidden = 1.5  <morecumspurts>
+him/ExtraModHim/His head [choice] = With head mods  of With head mods, Always, Never  <extramodhim>
+him/ExtraModHim/Style [choice] = Standard  of Standard, Anime, Faceless  <extramodhim>
+him/ExtraModHim/Head moves [toggle] = on  <extramodhim>
+him/ExtraModHim/Head size [slider] = 1  <extramodhim>
+him/ExtraModHim/Always take off his own clothes [toggle] = off  <extramodhim>
+him/ExtraModHim/Futa heels [choice] = As the mods say  of As the mods say, Always take off, Keep  <extramodhim>
+him/ExtraModHim/Hide his left arm [toggle] = off  <extramodhim>
+him/Condom/Condom [toggle] = off  <condoms>
+him/Condom/Colour [color] = {a=1, b=255, g=237, r=219}  <condoms>
+him/Condom/Condom opacity [slider] = 0.8  <condoms>
+him/Condom/Condom length [slider] = 0.86  <condoms>
+scene/Background/Background [pick] = 2 Classroom  of Lab, Dungeon, Classroom, White
+scene/Camera/Zoom [slider] = 0.45
+scene/Camera/Mirror the scene [toggle] = off
+scene/Auto mode/Auto mode [toggle] = off
+scene/Auto mode/Style [pick] = 0 Normal  of Normal, Soft, Hard, Self
+scene/Controls/Mouse control [choice] hidden = Style 1  of Style 1, Style 2
+scene/Controls/Invert controls [toggle] = off
+scene/Overlays/Overlay mods [custom] = -  <extramod>
+positions/Position/ [custom] = -  <positions>
+positions/Position/#2 [actions] = -  <positions>
+positions/Position/Transition [choice] = Dark fade  of Dark fade, Instant  <positions>
+positions/Position/Random picks from [choice] = All positions  of All positions, Favourites  <positions>
+positions/Position/Who leads [chips] = All  of All, Him, Her, Neutral  <positions>
+positions/Browse/Find [text] =   <positions>
+positions/Browse/ [custom] = -  <positions>
+behaviour/Resistance/Resistance [slider] = 0
+behaviour/Resistance/Throat resistance [slider] = 0.5
+behaviour/Resistance/Pull off when held [slider] = 100  <pulloff>
+behaviour/Resistance/Throat loosens [toggle] = off  <throatresiststretch>
+behaviour/Resistance/Throat recovers [slider] hidden = 0.25  <throatresiststretch>
+behaviour/Resistance/Collar holds her throat [toggle] = off  <chokercollarresistance>
+behaviour/Resistance/Collar stiffness [slider] hidden = 0.6  <chokercollarresistance>
+behaviour/Resistance/Collar stretches [toggle] hidden = on  <chokercollarresistance>
+behaviour/Resistance/Wince when it holds [toggle] hidden = on  <chokercollarresistance>
+behaviour/Resistance/Collar can break [toggle] hidden = off  <chokercollarresistance>
+behaviour/Resistance/ [actions] hidden = -  <chokercollarresistance>
+behaviour/Resistance/Reset resistance for each character [toggle] = off
+behaviour/Reactions/Breathing [toggle] = on
+behaviour/Reactions/Coughing [toggle] = on
+behaviour/Reactions/Gagging [toggle] = on
+behaviour/Reactions/Tongue [toggle] = on
+behaviour/Reactions/Throat bulge [slider] = 0.667
+behaviour/Reactions/Cum bulge [toggle] = off  <throatcumbulge>
+behaviour/Reactions/Cum bulge strength [slider] hidden = 0.5  <throatcumbulge>
+behaviour/Reactions/Swallow bulge [choice] = The game's  of The game's, By swallow, By slider, Larger of both, By amount  <throatcumbulge>
+behaviour/Reactions/Swallow bulge size [slider] hidden = 0.25  <throatcumbulge>
+behaviour/Reactions/Neck follows his size [toggle] = off  <throatcumbulge>
+behaviour/Reactions/Swallow until empty [toggle] = off  <throatcumbulge>
+behaviour/Reactions/Swallow while he cums [choice] = Off  of Off, When full, Always  <throatcumbulge>
+behaviour/Reactions/Per swallow [slider] = 0  <throatcumbulge>
+behaviour/Reactions/Swallow queue [slider] = 0  <throatcumbulge>
+behaviour/Reactions/Pause between swallows [slider] hidden = 8  <throatcumbulge>
+behaviour/Reactions/Dry swallows [toggle] hidden = on  <throatcumbulge>
+behaviour/Reactions/Swallow speed [slider] = 1  <throatcumbulge>
+behaviour/Reactions/Squint when swallowing [toggle] = on  <throatcumbulge>
+behaviour/Reactions/Throat sounds [choice] = Always  of Always, Only while awake, Never  <throatsoundcontrol>
+behaviour/Reactions/Wincing [choice] = Always  of Always, Only while awake, Never  <wincecontrol>
+behaviour/Reactions/Alternative pass-out [toggle] = off  <alternativepassout>
+behaviour/Reactions/Tongue in when she clenches her teeth [toggle] = on  <tongueguard>
+behaviour/Reactions/Close her eyes while sucking [toggle] = off  <autocloseeye>
+behaviour/Reactions/Close her mouth after sucking [toggle] = off  <autoclosemouth>
+behaviour/Biting/Biting [choice] = By mood  of Off, By mood, By slider  <moremoods>
+behaviour/Biting/Bite chance [slider] hidden = 0.6  <moremoods>
+behaviour/Speech/Speech when gagged [choice] = Off  of Off, Gagged, Gagged + mouth full  <gaggeddialog>
+behaviour/Speech/Speech with him in her mouth [toggle] = off  <gaggeddialog>
+behaviour/Darkening/Darken pass out [toggle] = on  <darkenpassout>
+behaviour/Darkening/Darkening while fading [slider] = 0.12  <darkenpassout>
+behaviour/Darkening/Darkening while passed out [slider] = 0.15  <darkenpassout>
+behaviour/Darkening/Ring opacity [slider] = 1  <darkenpassout>
+behaviour/Darkening/Ring pulse opacity [slider] = 0.3  <darkenpassout>
+behaviour/Darkening/Pulse when she passes out [toggle] = on  <darkenpassout>
+behaviour/Darkening/Pulse on coughs while fading [toggle] = off  <darkenpassout>
+behaviour/Darkening/On for new characters [toggle] = on  <darkenpassout>
+behaviour/Deep throat/Gag sound [slider] = 0.7  <deepthroatactions>
+behaviour/Deep throat/Wince [slider] = 0.7  <deepthroatactions>
+behaviour/Deep throat/Wince while in her throat [toggle] = off  <deepthroatactions>
+behaviour/Deep throat/Wide eyes [slider] = 0  <deepthroatactions>
+behaviour/Deep throat/Wide eyes while in her throat [toggle] = off  <deepthroatactions>
+behaviour/Deep throat/Splat [slider] = 10  <deepthroatactions>
+behaviour/Deep throat/Splat sound [toggle] = off  <deepthroatactions>
+behaviour/Deep throat/His pleasure [slider] = 5  <deepthroatactions>
+behaviour/Deep throat/His pleasure while in her throat [slider] = 1.1  <deepthroatactions>
+behaviour/Deep throat/Breath lost [slider] = 1  <deepthroatactions>
+behaviour/Deep throat/Breath lost while in her throat [slider] = 0.01  <deepthroatactions>
+behaviour/Deep throat/Oxygen lost [slider] = 1  <deepthroatactions>
+behaviour/Deep throat/Oxygen lost while in her throat [slider] = 0.01  <deepthroatactions>
+behaviour/Deep throat/Mood while in her throat [choice] = Off  of Off, Aggressive, Ahegao, Android, Angry, Asleep, Broken, Depressed, Devoted, Disgusted, Drugged, Elated, Excited, Frightened, Happy, Horny, Nervous, Normal, Numb, Overwhelmed, Professional, Smug, Spent, Submissive, Tease, Upset, Worried  <deepthroatactions>
+behaviour/Deep throat/Oxygen only when out of breath [toggle] = on  <deepthroatactions>
+behaviour/Hilt/Gag sound [slider] = 0  <deepthroatactions>
+behaviour/Hilt/Wince [slider] = 0.7  <deepthroatactions>
+behaviour/Hilt/Wince while hilted [toggle] = off  <deepthroatactions>
+behaviour/Hilt/Wide eyes [slider] = 0  <deepthroatactions>
+behaviour/Hilt/Wide eyes while hilted [toggle] = off  <deepthroatactions>
+behaviour/Hilt/Splat [slider] = 0  <deepthroatactions>
+behaviour/Hilt/Splat sound [toggle] = off  <deepthroatactions>
+behaviour/Hilt/His pleasure [slider] = 10  <deepthroatactions>
+behaviour/Hilt/His pleasure while hilted [slider] = 0.5  <deepthroatactions>
+behaviour/Hilt/Breath lost [slider] = 1  <deepthroatactions>
+behaviour/Hilt/Breath lost while hilted [slider] = 0.01  <deepthroatactions>
+behaviour/Hilt/Oxygen lost [slider] = 1  <deepthroatactions>
+behaviour/Hilt/Oxygen lost while hilted [slider] = 0.01  <deepthroatactions>
+behaviour/Hilt/Mood while hilted [choice] = Off  of Off, Aggressive, Ahegao, Android, Angry, Asleep, Broken, Depressed, Devoted, Disgusted, Drugged, Elated, Excited, Frightened, Happy, Horny, Nervous, Normal, Numb, Overwhelmed, Professional, Smug, Spent, Submissive, Tease, Upset, Worried  <deepthroatactions>
+behaviour/Out of air/Eyes roll up [toggle] = on  <ffbehavior>
+behaviour/Out of air/Eyes open wide [toggle] = on  <ffbehavior>
+behaviour/Out of air/Background brightness [slider] = 0.15  <ffbehavior>
+behaviour/Out of air/Pupils shrink [choice] = With his depth  of Off, With his depth, As she runs out of air  <ffbehavior>
+behaviour/Out of air/Smallest pupils [slider] = 0.18  <ffbehavior>
+behaviour/Out of air/Breath lost while held [slider] = 0.15  <ffbehavior>
+behaviour/Out of air/Air lost while held [slider] = 0.05  <ffbehavior>
+behaviour/Exhaustion/Exhaustion [toggle] = on  <progressiveexhaustion>
+behaviour/Exhaustion/Her exhaustion [custom] = -  <progressiveexhaustion>
+behaviour/Exhaustion/ [actions] = -  <progressiveexhaustion>
+behaviour/Exhaustion/How fast she tires [slider] = 1  <progressiveexhaustion>
+behaviour/Exhaustion/Eyes [toggle] = on  <progressiveexhaustion>
+behaviour/Exhaustion/Breathing and passing out [toggle] = on  <progressiveexhaustion>
+behaviour/Exhaustion/Coughs, gags and winces [toggle] = on  <progressiveexhaustion>
+behaviour/Exhaustion/Blush, hands, face, sweat and tears [toggle] = on  <progressiveexhaustion>
+behaviour/Exhaustion/Skin colour [toggle] = on  <progressiveexhaustion>
+behaviour/Exhaustion/Arms on waking [toggle] = on  <progressiveexhaustion>
+behaviour/Exhaustion/Face [toggle] = on  <progressiveexhaustion>
+behaviour/Exhaustion/Spent [toggle] = on  <progressiveexhaustion>
+behaviour/Spanking/Spank anywhere [toggle] = on  <spankanywhere>
+behaviour/Spanking/Spank mode [choice] = Spank  of Spank, Punch  <spankanywhere>
+behaviour/Spanking/Keep spank marks [toggle] = off  <spankanywhere>
+behaviour/Spanking/Keep punch marks [toggle] = on  <spankanywhere>
+behaviour/Spanking/ [actions] = -  <spankanywhere>
+effects/Fluids and marks/Spit [toggle] = on
+effects/Fluids and marks/Spit strands when she pulls off [toggle] = off  <morespitstrands>
+effects/Fluids and marks/Max strands [slider] hidden = 1  <morespitstrands>
+effects/Fluids and marks/Spit strands as she pulls back [toggle] = off  <morespitstrands>
+effects/Fluids and marks/Max strands#2 [slider] hidden = 3  <morespitstrands>
+effects/Fluids and marks/Tears [toggle] = on
+effects/Fluids and marks/Running mascara [toggle] = on
+effects/Fluids and marks/Smudging [toggle] = on
+effects/Fluids and marks/Lipstick smearing [toggle] = off
+effects/Fluids and marks/Lipstick ring on him [toggle] = off  <lipstickringsmear>
+effects/Fluids and marks/Ring strength [slider] hidden = 5  <lipstickringsmear>
+effects/Fluids and marks/Her lips push lipstick along [toggle] = off  <lipstickringsmear>
+effects/Fluids and marks/Her hand pushes lipstick along [toggle] = off  <lipstickringsmear>
+effects/Fluids and marks/Lipstick on him fades [toggle] = off  <lipstickringsmear>
+effects/Fluids and marks/Her lipstick wears off [toggle] = off  <lipstickringsmear>
+effects/Fluids and marks/Sweat [toggle] = on
+effects/Fluids and marks/Nostril spray [toggle] = on
+effects/Fluids and marks/Cum colour [color] = {a=0.5, b=247, g=252, r=255}  <cumrgb>
+effects/Fluids and marks/Cum highlights [slider] = 0.5  <cumrgb>
+effects/Fluids and marks/Limit cum strands [toggle] = off  <strandlimit>
+effects/Fluids and marks/Max cum strands [slider] hidden = 40  <strandlimit>
+effects/Fluids and marks/Limit spit strands [toggle] = off  <strandlimit>
+effects/Fluids and marks/Max spit strands [slider] hidden = 20  <strandlimit>
+effects/Fluids and marks/Faint strands fade quickly [toggle] = off  <strandlimit>
+effects/Clean up/ [actions] = -
+effects/X-ray/X-ray [toggle] = off  <xray>
+effects/X-ray/Opacity [slider] = 0.8  <xray>
+effects/X-ray/Start [slider] = 20  <xray>
+effects/X-ray/Fade [slider] = 3  <xray>
+effects/X-ray/Keep mouth [toggle] = on  <xray>
+effects/X-ray/Stomach [toggle] = on  <xray>
+effects/X-ray/Show stomach [choice] = When mouth is visible  of When mouth is visible, Always, While he is in her mouth  <xray>
+effects/X-ray/Stomach size [slider] = 150  <xray>
+effects/X-ray/Capacity [slider] = 5  <xray>
+effects/X-ray/Digest [slider] = 0  <xray>
+dialogue/Dialogue/Show dialogue [toggle] = on
+dialogue/Dialogue/Dialogue [pick] = 0 Default  of Default
+dialogue/Dialogue/ [actions] = -
+dialogue/Dialogue/Dialogue look [choice] = Subtitles  of Subtitles, Classic box  <subtitles>
+dialogue/Dialogue/Subtitle size [slider] = 21  <subtitles>
+dialogue/Dialogue/Subtitle border [slider] = 0  <subtitles>
+dialogue/Dialogue/Text speed [slider] = 18  <dialogspeed>
+dialogue/Dialogue/Show the dialogue monitor [toggle] = off  <monitordialog>
+dialogue/Dialogue/Dialogue box mods [custom] = -  <extramod>
+mods/Load mods/ [actions] = -
+mods/Loader code mods/ [custom] = -
+mods/Character code/Code [text] = 
+mods/Character code/ [actions] = -
+mods/Character code/#2 [actions] = -  <charcodefilesaving>
+mods/Character list/ [actions] = -
+mods/Character list/#2 [actions] = -
+mods/Character list/Replace the list when loading [toggle] = off
+mods/Character list/#3 [actions] = -  <charcodefilesaving>
+mods/Extensions/ [custom] = -
+settings/Window/Window size [choice] = 1600 x 800  of 1280 x 720, 1600 x 800, 1920 x 1080, 2560 x 1440
+settings/Window/Fullscreen [toggle] = off
+settings/Window/Blurred sides [toggle] = on
+settings/Menu/Menu side [choice] = Right  of Right, Left
+settings/Menu/Pause while the menu is open [toggle] = on
+settings/Menu/Developer mode [toggle] = off
+settings/Menu/See-through menu [toggle] = off  <menualphatoggle>
+settings/Graphics/FPS limit [choice] = Off  of Off, Monitor, 60, 120, 144, 240
+settings/Graphics/MSAA [choice] = 2x  of Off, 2x, 4x, 8x
+settings/Graphics/Render scale [choice] = 100 %  of 100 %, 85 %, 75 %, 60 %, 50 %
+settings/Graphics/Strand shading [toggle] = on
+settings/Graphics/Show the mouse pointer [toggle] = on
+settings/Graphics/Double-size screenshots [toggle] = off
+settings/Sound/Volume [slider] = 0
+settings/Sound/Intro sound [toggle] = on
+settings/Hotkeys/ [actions] = -
+settings/Counters/Pleasure [toggle] = on  <counters>
+settings/Counters/Vigour [toggle] = on  <counters>
+settings/Counters/Breath [toggle] = on  <counters>
+settings/Counters/Held breath [toggle] = on  <counters>
+settings/Counters/Cum in mouth [toggle] = on  <counters>
+settings/Counters/Finishes [toggle] = on  <counters>
+settings/Counters/Her pleasure [toggle] = on  <counters>
+settings/Counters/Exhaustion [toggle] = on  <counters>
+help/Extensions/Options with an orange dot or tag come from an extension. Switch extensions on or off in Mods › Extensions; Vanilla mode switches all of them off and brings back the original menu. [note] = -
+help/Credits/Original game: Konashion [note] = -
+help/Credits/Mods: Colin, DrZombi, Modguy, Pim_gd, Rod, roztoow, sby, SClover13, stuntcock, WeeWillie [note] = -
+ext:moremoods/Settings/Mood selector in alphabetical order [toggle] = on
+ext:moremoods/Settings/Shuffle picks the added moods too [toggle] = on
+ext:moremoods/Settings/Spent: tongue always out [toggle] = on
+ext:moremoods/Settings/Asleep: mouth shape (0 normal, 1 happy, 2 angry) [slider] = 2
+ext:moremoods/Settings/Asleep: allow speaking dialogue [toggle] = off
+ext:moremoods/Settings/Hide Normal in the mood selector [toggle] = off
+ext:moremoods/Settings/Hide Happy in the mood selector [toggle] = off
+ext:moremoods/Settings/Hide Angry in the mood selector [toggle] = off
+ext:moremoods/Settings/Hide Ahegao in the mood selector [toggle] = off
+ext:moremoods/Settings/Hide Upset in the mood selector [toggle] = off
+ext:moremoods/Settings/Hide Worried in the mood selector [toggle] = off
+ext:moremoods/Settings/Hide Aggressive in the mood selector [toggle] = off
+ext:moremoods/Settings/Hide Drugged in the mood selector [toggle] = off
+ext:moremoods/Settings/Hide Frightened in the mood selector [toggle] = off
+ext:moremoods/Settings/Hide Spent in the mood selector [toggle] = off
+ext:moremoods/Settings/Hide Submissive in the mood selector [toggle] = off
+ext:moremoods/Settings/Hide Depressed in the mood selector [toggle] = off
+ext:moremoods/Settings/Hide Nervous in the mood selector [toggle] = off
+ext:moremoods/Settings/Hide Elated in the mood selector [toggle] = off
+ext:moremoods/Settings/Hide Disgusted in the mood selector [toggle] = off
+ext:moremoods/Settings/Hide Broken in the mood selector [toggle] = off
+ext:moremoods/Settings/Hide Excited in the mood selector [toggle] = off
+ext:moremoods/Settings/Hide Smug in the mood selector [toggle] = off
+ext:moremoods/Settings/Hide Horny in the mood selector [toggle] = off
+ext:moremoods/Settings/Hide Tease in the mood selector [toggle] = off
+ext:moremoods/Settings/Hide Overwhelmed in the mood selector [toggle] = off
+ext:moremoods/Settings/Hide Android in the mood selector [toggle] = off
+ext:moremoods/Settings/Hide Devoted in the mood selector [toggle] = off
+ext:moremoods/Settings/Hide Professional in the mood selector [toggle] = off
+ext:moremoods/Settings/Hide Numb in the mood selector [toggle] = off
+ext:moremoods/Settings/Hide Asleep in the mood selector [toggle] = off
+ext:moremoods/Settings/Eye roll mode for new characters (0 off, 1 roll, 2 roll + cross-eyed) [slider] = 0
+ext:moremoods/Settings/Upper eyelid mode for new characters (0-3) [slider] = 0
+ext:moremoods/Settings/Upper eyelid limit for new characters [slider] = 0.5
+ext:moremoods/Settings/Eye roll angle [slider] = 62
+ext:moremoods/Settings/Keep the irises visible when her eyes roll up [toggle] = on
+ext:moremoods/Settings/Eye angle limit: base [slider] = 54
+ext:moremoods/Settings/Eye angle limit: eyelid scale [slider] = 35
+ext:moremoods/Settings/Eye angle limit: pupil scale [slider] = 30
+ext:moremoods/Settings/Frightened / Nervous / Overwhelmed: eye jitter [slider] = 15
+ext:moremoods/Settings/Submissive: where she looks (y) [slider] = 85
+ext:moremoods/Settings/Submissive: where she looks when looking at him (y) [slider] = 200
+ext:moremoods/Settings/Android: eyelid when passed out [slider] = 0
+ext:moremoods/Settings/Android: where she looks when passed out (y) [slider] = -150
+ext:moremoods/Settings/Asleep: eyelid reaction to deep throat [slider] = 25
+ext:moremoods/Settings/Asleep: eyebrows (0 normal, 1 worried, 2 angry) [slider] = 0
+ext:moremoods/Settings/Asleep: in-throat sound [toggle] = off
+ext:moremoods/Settings/Aggressive: never pulls off [toggle] = off
+ext:moremoods/Settings/Drugged: splat sound when drooling [toggle] = on
+ext:moremoods/Settings/Spent / Broken: faster passing out [slider] = 0.05
+ext:moremoods/Settings/Spent: coughsound [toggle] = off
+ext:moremoods/Settings/Spent: gagsound [toggle] = off
+ext:moremoods/Settings/Spent: splatsound [toggle] = off
+ext:moremoods/Settings/Spent: quietgagsound [toggle] = on
+ext:moremoods/Settings/Spent: swallowsound [toggle] = on
+ext:moremoods/Settings/Spent: wince [toggle] = on
+ext:moremoods/Settings/Spent: addtear [toggle] = on
+ext:moremoods/Settings/Spent: generatesplat [toggle] = on
+ext:moremoods/Settings/Spent: accelbreasts [toggle] = on
+ext:moremoods/Settings/Spent: coughfactor [toggle] = on
+ext:moremoods/Settings/Submissive: tongue out on the penis [toggle] = on
+ext:moremoods/Settings/Strongest mood blush [slider] = 0.9
+ext:moremoods/Settings/Aggressive: blushing [toggle] = on
+ext:moremoods/Settings/Frightened: blushing [toggle] = on
+ext:moremoods/Settings/Submissive: blushing [toggle] = on
+ext:moremoods/Settings/Nervous: blushing [toggle] = on
+ext:moremoods/Settings/Elated: blushing [toggle] = on
+ext:moremoods/Settings/Excited: blushing [toggle] = on
+ext:moremoods/Settings/Biting for new characters (0 off, 1 by mood, 2 by slider) [slider] = 1
+ext:moremoods/Settings/Biting slider for new characters [slider] = 0.6
+ext:moremoods/Settings/How rarely she bites (higher = rarer) [slider] = 40
+ext:moremoods/Settings/Angry: bites [toggle] = off
+ext:moremoods/Settings/Aggressive: bites [toggle] = on
+ext:moremoods/Settings/Upset: bites [toggle] = off
+ext:moremoods/Settings/Disgusted: bites [toggle] = on
+ext:moremoods/Settings/moremoods_bitten line: life [slider] = 150
+ext:moremoods/Settings/moremoods_bitten line: priority [slider] = 1
+ext:moremoods/Settings/Save the eye roll mode in the character code [toggle] = on
+ext:moremoods/Settings/Save the eyelid limit in the character code [toggle] = on
+ext:moremoods/Settings/Save the bite mode in the character code [toggle] = on
+ext:dasbyaddons/Settings/Line build life [slider] = 400
+ext:dasbyaddons/Settings/Line priority [slider] = 5
+ext:dasbyaddons/Settings/Ticks between lines [slider] = 30
+ext:dasbyaddons/Settings/Ticks before the first line after a reset [slider] = 180
+ext:dialogpatch/Settings/Fix line priorities [toggle] = on
+ext:dialogpatch/Settings/Try other lines when one cannot play [toggle] = on
+ext:dialogpatch/Settings/Cascade: line types to try [slider] = 6
+ext:dialogpatch/Settings/Cascade: priority levels below the first [slider] = 1
+ext:dialogdisplayedit/Her (Speak)/Recolour the box [toggle] = off
+ext:dialogdisplayedit/Her (Speak)/Box colour [color] = {a=1, b=230, g=230, r=255}
+ext:dialogdisplayedit/Her (Speak)/Box opacity [slider] = 1
+ext:dialogdisplayedit/Her (Speak)/Recolour the text [toggle] = off
+ext:dialogdisplayedit/Her (Speak)/Text colour [color] = {a=1, b=0, g=0, r=0}
+ext:dialogdisplayedit/Her (Speak)/Text opacity [slider] = 1
+ext:dialogdisplayedit/Thought/Recolour the box [toggle] = off
+ext:dialogdisplayedit/Thought/Box colour [color] = {a=1, b=250, g=250, r=250}
+ext:dialogdisplayedit/Thought/Box opacity [slider] = 1
+ext:dialogdisplayedit/Thought/Recolour the text [toggle] = off
+ext:dialogdisplayedit/Thought/Text colour [color] = {a=1, b=0, g=0, r=0}
+ext:dialogdisplayedit/Thought/Text opacity [slider] = 1
+ext:dialogdisplayedit/Him/Recolour the box [toggle] = off
+ext:dialogdisplayedit/Him/Box colour [color] = {a=1, b=185, g=165, r=160}
+ext:dialogdisplayedit/Him/Box opacity [slider] = 1
+ext:dialogdisplayedit/Him/Recolour the text [toggle] = off
+ext:dialogdisplayedit/Him/Text colour [color] = {a=1, b=20, g=20, r=20}
+ext:dialogdisplayedit/Him/Text opacity [slider] = 1
+ext:dialogdisplayedit/Alt 1/Recolour the box [toggle] = on
+ext:dialogdisplayedit/Alt 1/Box colour [color] = {a=1, b=0, g=250, r=0}
+ext:dialogdisplayedit/Alt 1/Box opacity [slider] = 1
+ext:dialogdisplayedit/Alt 1/Recolour the text [toggle] = on
+ext:dialogdisplayedit/Alt 1/Text colour [color] = {a=1, b=0, g=0, r=0}
+ext:dialogdisplayedit/Alt 1/Text opacity [slider] = 1
+ext:dialogdisplayedit/Alt 2/Recolour the box [toggle] = on
+ext:dialogdisplayedit/Alt 2/Box colour [color] = {a=1, b=0, g=150, r=150}
+ext:dialogdisplayedit/Alt 2/Box opacity [slider] = 1
+ext:dialogdisplayedit/Alt 2/Recolour the text [toggle] = on
+ext:dialogdisplayedit/Alt 2/Text colour [color] = {a=1, b=0, g=0, r=0}
+ext:dialogdisplayedit/Alt 2/Text opacity [slider] = 1
+ext:dialogdisplayedit/Alt 3/Recolour the box [toggle] = on
+ext:dialogdisplayedit/Alt 3/Box colour [color] = {a=1, b=200, g=0, r=150}
+ext:dialogdisplayedit/Alt 3/Box opacity [slider] = 1
+ext:dialogdisplayedit/Alt 3/Recolour the text [toggle] = on
+ext:dialogdisplayedit/Alt 3/Text colour [color] = {a=1, b=0, g=0, r=0}
+ext:dialogdisplayedit/Alt 3/Text opacity [slider] = 1
+ext:subtitles/Settings/Dialogue look [choice] = Subtitles  of Subtitles, Classic box
+ext:subtitles/Settings/Subtitle size [slider] = 21
+ext:subtitles/Settings/Subtitle border [slider] = 0
+ext:gaggeddialog/Settings/When gagged (new characters) [choice] = Off  of Off, Gagged, Gagged + mouth full
+ext:gaggeddialog/Settings/With him in her mouth (new characters) [toggle] = off
+ext:gaggeddialog/Settings/Text while gagged [choice] = Garbled  of As written, Garbled, Strongly garbled
+ext:gaggeddialog/Settings/Small mouth movements while speaking gagged [toggle] = on
+ext:gaggeddialog/Settings/Characters without these modes in their code use the defaults [toggle] = on
+ext:gaggeddialog/Settings/Save the modes in the character code [toggle] = on
+ext:dialogspeed/Settings/Text speed [slider] = 55
+ext:monitordialog/Settings/Show the dialogue monitor [toggle] = off
+ext:loaderarm/Settings/She can't pull off while it shows [toggle] = off
+ext:removedefaultrgb/Settings/Keep colours on items with their own [toggle] = off
+ext:headwearland/Settings/New hair resets the headwear [toggle] = on
+ext:headwearland/Settings/New headwear resets its placement [toggle] = off
+ext:counters/Settings/Pleasure [toggle] = on
+ext:counters/Settings/Vigour [toggle] = on
+ext:counters/Settings/Breath [toggle] = on
+ext:counters/Settings/Held breath [toggle] = on
+ext:counters/Settings/Cum in mouth [toggle] = on
+ext:counters/Settings/Finishes [toggle] = on
+ext:counters/Settings/Her pleasure [toggle] = on
+ext:counters/Settings/Exhaustion [toggle] = on
+ext:counters/Settings/Pleasure x [slider] = 154
+ext:counters/Settings/Pleasure y [slider] = 10.75
+ext:counters/Settings/Vigour x [slider] = 235
+ext:counters/Settings/Vigour y [slider] = 10.5
+ext:counters/Settings/Breath x [slider] = 338.15
+ext:counters/Settings/Breath y [slider] = 10.75
+ext:counters/Settings/Held breath x [slider] = 338.15
+ext:counters/Settings/Held breath y [slider] = 30.25
+ext:counters/Settings/Cum in mouth x [slider] = 426.9
+ext:counters/Settings/Cum in mouth y [slider] = 9.95
+ext:counters/Settings/Finishes x [slider] = 426.9
+ext:counters/Settings/Finishes y [slider] = 30.25
+ext:counters/Settings/Her pleasure x [slider] = 154
+ext:counters/Settings/Her pleasure y [slider] = 30.25
+ext:counters/Settings/Exhaustion x [slider] = 235
+ext:counters/Settings/Exhaustion y [slider] = 30.25
+ext:counters/Settings/Breath shows what she has left [toggle] = on
+ext:throatsoundcontrol/Settings/Throat sounds [choice] = Always  of Always, Only while awake, Never
+ext:wincecontrol/Settings/Wincing [choice] = Always  of Always, Only while awake, Never
+ext:pulloff/Settings/Pull off when held [slider] = 100
+ext:menualphatoggle/Settings/See-through menu [toggle] = off
+ext:dynamicblushing/Settings/Dynamic blushing [toggle] = off
+ext:alternativepassout/Settings/Alternative pass-out [toggle] = off
+ext:alternativepassout/Settings/Eye roll chance [slider] = 0.33
+ext:alternativepassout/Settings/Freeze chance (of the rest) [slider] = 0.5
+ext:alternativepassout/Settings/Blank eyes while passed out [toggle] = on
+ext:throatresiststretch/Settings/Throat loosens [toggle] = off
+ext:throatresiststretch/Settings/Throat recovers [slider] = 0.25
+ext:throatcumbulge/Settings/Cum bulge [toggle] = off
+ext:throatcumbulge/Settings/Cum bulge strength [slider] = 0.5
+ext:throatcumbulge/Settings/Swallow bulge [choice] = The game's  of The game's, By swallow, By slider, Larger of both, By amount
+ext:throatcumbulge/Settings/Swallow bulge size [slider] = 0.25
+ext:throatcumbulge/Settings/Neck follows his size [toggle] = off
+ext:throatcumbulge/Settings/Swallow until empty [toggle] = off
+ext:throatcumbulge/Settings/Swallow while he cums [choice] = Off  of Off, When full, Always
+ext:throatcumbulge/Settings/Per swallow [slider] = 0
+ext:throatcumbulge/Settings/Swallow queue [slider] = 0
+ext:throatcumbulge/Settings/Pause between swallows [slider] = 8
+ext:throatcumbulge/Settings/Dry swallows [toggle] = on
+ext:throatcumbulge/Settings/Swallow speed [slider] = 1
+ext:throatcumbulge/Settings/Squint when swallowing [toggle] = on
+ext:chokercollarresistance/Settings/Collar holds her throat [toggle] = off
+ext:chokercollarresistance/Settings/Collar stretches [toggle] = on
+ext:chokercollarresistance/Settings/Wince when it holds [toggle] = on
+ext:chokercollarresistance/Settings/Collar can break [toggle] = off
+ext:penisrange/Settings/Extended size range [toggle] = off
+ext:penisrange/Settings/Largest size [slider] = 3
+ext:penisrange/Settings/Smallest size ÷ [slider] = 2
+ext:tongueguard/Settings/Tongue in when she clenches her teeth [toggle] = on
+ext:aimpenis/Settings/Aim with the mouse [toggle] = off
+ext:regulaterandom/Shuffle changes/Mood [toggle] = on
+ext:regulaterandom/Shuffle changes/Body size [toggle] = on
+ext:regulaterandom/Shuffle changes/Arms [toggle] = on
+ext:regulaterandom/Shuffle changes/Hair [toggle] = on
+ext:regulaterandom/Shuffle changes/Iris [toggle] = on
+ext:regulaterandom/Shuffle changes/Breasts [toggle] = on
+ext:regulaterandom/Shuffle changes/Skin [toggle] = on
+ext:regulaterandom/Shuffle changes/Background [toggle] = on
+ext:regulaterandom/Shuffle changes/Him [toggle] = on
+ext:regulaterandom/Shuffle changes/Lipstick [toggle] = on
+ext:regulaterandom/Shuffle changes/Eye shadow [toggle] = on
+ext:regulaterandom/Shuffle changes/Nail polish [toggle] = on
+ext:regulaterandom/Shuffle changes/Collar [toggle] = on
+ext:regulaterandom/Shuffle changes/Cuffs [toggle] = on
+ext:regulaterandom/Shuffle changes/Ankle cuffs [toggle] = on
+ext:regulaterandom/Shuffle changes/Gag [toggle] = on
+ext:regulaterandom/Shuffle changes/Panties [toggle] = on
+ext:regulaterandom/Shuffle changes/Bra [toggle] = on
+ext:regulaterandom/Shuffle changes/Armwear [toggle] = on
+ext:regulaterandom/Shuffle changes/Bottoms [toggle] = on
+ext:regulaterandom/Shuffle changes/Tops [toggle] = on
+ext:regulaterandom/Shuffle changes/Legwear [toggle] = on
+ext:regulaterandom/Shuffle changes/Legwear 2 [toggle] = on
+ext:regulaterandom/Shuffle changes/Footwear [toggle] = on
+ext:regulaterandom/Shuffle changes/Eyewear [toggle] = on
+ext:regulaterandom/Shuffle changes/Headwear [toggle] = on
+ext:regulaterandom/Shuffle changes/Tongue piercing [toggle] = on
+ext:regulaterandom/Shuffle changes/Nipple piercings [toggle] = on
+ext:regulaterandom/Shuffle changes/Belly piercing [toggle] = on
+ext:regulaterandom/Shuffle changes/Earrings [toggle] = on
+ext:regulaterandom/Shuffle changes/Her penis [toggle] = off
+ext:regulaterandom/Random transparency/Collar [toggle] = off
+ext:regulaterandom/Random transparency/Gag [toggle] = off
+ext:regulaterandom/Random transparency/Cuffs [toggle] = off
+ext:regulaterandom/Random transparency/Ankle cuffs [toggle] = off
+ext:regulaterandom/Random transparency/Eyewear [toggle] = off
+ext:regulaterandom/Random transparency/Panties [toggle] = off
+ext:regulaterandom/Random transparency/Armwear [toggle] = off
+ext:regulaterandom/Random transparency/Legwear [toggle] = on
+ext:regulaterandom/Random transparency/Legwear 2 [toggle] = on
+ext:regulaterandom/Random transparency/Bottoms [toggle] = off
+ext:regulaterandom/Random transparency/Footwear [toggle] = off
+ext:regulaterandom/Random transparency/Tops [toggle] = on
+ext:regulaterandom/Random transparency/Bra [toggle] = off
+ext:regulaterandom/Random transparency/Tongue piercing [toggle] = off
+ext:regulaterandom/Random transparency/Nipple piercings [toggle] = off
+ext:regulaterandom/Random transparency/Belly piercing [toggle] = off
+ext:regulaterandom/Random transparency/Earrings [toggle] = off
+ext:regulaterandom/Random transparency/Headwear [toggle] = off
+ext:morespitstrands/Settings/Spit strands when she pulls off [toggle] = off
+ext:morespitstrands/Settings/Max strands [slider] = 1
+ext:morespitstrands/Settings/Spit strands as she pulls back [toggle] = off
+ext:morespitstrands/Settings/Max strands#2 [slider] = 3
+ext:morecumspurts/Cum/Cum amount [slider] = 1
+ext:morecumspurts/Cum/Shortest spurt [slider] = 6
+ext:morecumspurts/Cum/Longest spurt [slider] = 21
+ext:morecumspurts/Cum/Pauses between spurts [slider] = 1
+ext:morecumspurts/Cum/Cum strand thickness [slider] = 1
+ext:morecumspurts/Cum/Edging [toggle] = off
+ext:morecumspurts/Cum/Most edging boost [slider] = 3
+ext:morecumspurts/Cum/Balls grow with edging [toggle] = on
+ext:morecumspurts/Cum/Most ball growth [slider] = 1.5
+ext:lipstickringsmear/Settings/Lipstick ring on him [toggle] = off
+ext:lipstickringsmear/Settings/Ring strength [slider] = 5
+ext:lipstickringsmear/Settings/Her lips push lipstick along [toggle] = off
+ext:lipstickringsmear/Settings/Her hand pushes lipstick along [toggle] = off
+ext:lipstickringsmear/Settings/Lipstick on him fades [toggle] = off
+ext:lipstickringsmear/Settings/Her lipstick wears off [toggle] = off
+ext:strandlimit/Settings/Limit cum strands [toggle] = off
+ext:strandlimit/Settings/Max cum strands [slider] = 40
+ext:strandlimit/Settings/Limit spit strands [toggle] = off
+ext:strandlimit/Settings/Max spit strands [slider] = 20
+ext:strandlimit/Settings/Faint strands fade quickly [toggle] = off
+ext:extramodhim/Settings/His head [choice] = With head mods  of With head mods, Always, Never
+ext:extramodhim/Settings/Style [choice] = Standard  of Standard, Anime, Faceless
+ext:extramodhim/Settings/Head moves [toggle] = on
+ext:extramodhim/Settings/Head size [slider] = 1
+ext:extramodhim/Settings/Always take off his own clothes [toggle] = off
+ext:extramodhim/Settings/Futa heels [choice] = As the mods say  of As the mods say, Always take off, Keep
+ext:extramodhim/Settings/Hide his left arm [toggle] = off
+ext:positions/Settings/Transition [choice] = Dark fade  of Dark fade, Instant
+ext:positions/Settings/Fade length [slider] = 18
+ext:positions/Settings/Random picks from [choice] = All positions  of All positions, Favourites
+ext:bodycontact/Settings/Sexual experience [choice] = Average  of Position's own, No Resistance, Porn Star, Experienced, Average, Tight, Virgin
+ext:armoverhaul/Settings/Arm hotkeys [toggle] = on
+ext:armoverhaul/Settings/His leg in front at the start [toggle] = off
+ext:armoverhaul/Settings/Shaking as she tires [slider] = 1
+ext:autocloseeye/Settings/On for new characters [toggle] = off
+ext:autocloseeye/Settings/Depth before closing [slider] = 0
+ext:autocloseeye/Settings/Buffer around that depth [slider] = 50
+ext:autocloseeye/Settings/Delay before closing / opening (frames) [slider] = 20
+ext:autocloseeye/Settings/Faster the further past that depth [slider] = 3
+ext:autocloseeye/Settings/Save on/off in the character code [toggle] = on
+ext:autoclosemouth/Settings/On for new characters [toggle] = off
+ext:autoclosemouth/Settings/Distance from the tip before closing [slider] = 38
+ext:autoclosemouth/Settings/Buffer around that distance [slider] = 9
+ext:autoclosemouth/Settings/Frames after sucking before closing [slider] = 80
+ext:autoclosemouth/Settings/Frames far enough before closing [slider] = 20
+ext:autoclosemouth/Settings/How far she closes [slider] = 0.8
+ext:autoclosemouth/Settings/Closing speed [slider] = 1.5
+ext:autoclosemouth/Settings/Breath needed before closing [slider] = 0.7
+ext:autoclosemouth/Settings/Not while rubbing her face [toggle] = on
+ext:autoclosemouth/Settings/No licking head bob when closed [toggle] = on
+ext:autoclosemouth/Settings/Pull the tongue in when closing [toggle] = on
+ext:autoclosemouth/Settings/Hotkeys (M toggle, N manual/auto) [toggle] = off
+ext:autoclosemouth/Settings/Start in auto mode [toggle] = on
+ext:autoclosemouth/Settings/Manual mode starts closed [toggle] = on
+ext:autoclosemouth/Settings/Toggle key pauses auto mode [toggle] = off
+ext:autoclosemouth/Settings/Close when Angry [toggle] = on
+ext:autoclosemouth/Settings/Close when Normal [toggle] = on
+ext:autoclosemouth/Settings/Close when Happy [toggle] = on
+ext:autoclosemouth/Settings/Close when Ahegao [toggle] = on
+ext:autoclosemouth/Settings/Close when Upset [toggle] = on
+ext:autoclosemouth/Settings/Close when Worried [toggle] = on
+ext:autoclosemouth/Settings/Close when Aggressive [toggle] = on
+ext:autoclosemouth/Settings/Close when Drugged [toggle] = on
+ext:autoclosemouth/Settings/Close when Frightened [toggle] = on
+ext:autoclosemouth/Settings/Close when Spent [toggle] = on
+ext:autoclosemouth/Settings/Close when Submissive [toggle] = on
+ext:autoclosemouth/Settings/Close when Depressed [toggle] = on
+ext:autoclosemouth/Settings/Close when Nervous [toggle] = on
+ext:autoclosemouth/Settings/Close when Elated [toggle] = on
+ext:autoclosemouth/Settings/Close when Disgusted [toggle] = on
+ext:autoclosemouth/Settings/Close when Broken [toggle] = on
+ext:autoclosemouth/Settings/Save on/off in the character code [toggle] = on
+ext:autoclosemouth/Settings/In oral positions [choice] = Character's choice  of Character's choice, On, Off
+ext:autoclosemouth/Settings/In tit fuck positions [choice] = Character's choice  of Character's choice, On, Off
+ext:autoclosemouth/Settings/In vaginal positions [choice] = Character's choice  of Character's choice, On, Off
+ext:autoclosemouth/Settings/In anal positions [choice] = Character's choice  of Character's choice, On, Off
+ext:autoclosemouth/Settings/In other positions [choice] = Character's choice  of Character's choice, On, Off
+ext:breastfirmness/Settings/Extra firmness with a top or bra on [slider] = 0.1
+ext:breastfirmness/Settings/Change per dialogue word [slider] = 0.1
+ext:breastfirmness/Settings/Speed kept each frame (the game: 0.7) [slider] = 0.7
+ext:breastfirmness/Settings/Save in the character code [toggle] = on
+ext:condoms/Settings/Condom colour [color] = {a=1, b=255, g=237, r=219}
+ext:condoms/Settings/Condom opacity [slider] = 0.8
+ext:condoms/Settings/Condom length [slider] = 0.86
+ext:darkenpassout/Settings/On for new characters [toggle] = on
+ext:darkenpassout/Settings/Darkening while fading [slider] = 0.12
+ext:darkenpassout/Settings/Darkening while passed out [slider] = 0.15
+ext:darkenpassout/Settings/Ring opacity [slider] = 1
+ext:darkenpassout/Settings/Ring pulse opacity [slider] = 0.3
+ext:darkenpassout/Settings/Pulse when she passes out [toggle] = on
+ext:darkenpassout/Settings/Pulse on coughs while fading [toggle] = off
+ext:darkenpassout/Settings/Save on/off in the character code [toggle] = off
+ext:deepthroatactions/Settings/Gag sound [slider] = 0.7
+ext:deepthroatactions/Settings/Wince [slider] = 0.7
+ext:deepthroatactions/Settings/Wince while in her throat [toggle] = off
+ext:deepthroatactions/Settings/Wide eyes [slider] = 0
+ext:deepthroatactions/Settings/Wide eyes while in her throat [toggle] = off
+ext:deepthroatactions/Settings/Splat [slider] = 10
+ext:deepthroatactions/Settings/Splat sound [toggle] = off
+ext:deepthroatactions/Settings/His pleasure [slider] = 5
+ext:deepthroatactions/Settings/His pleasure while in her throat [slider] = 1.1
+ext:deepthroatactions/Settings/Breath lost [slider] = 1
+ext:deepthroatactions/Settings/Breath lost while in her throat [slider] = 0.01
+ext:deepthroatactions/Settings/Oxygen lost [slider] = 1
+ext:deepthroatactions/Settings/Oxygen lost while in her throat [slider] = 0.01
+ext:deepthroatactions/Settings/Mood while in her throat [text] = Off
+ext:deepthroatactions/Settings/Gag sound#2 [slider] = 0
+ext:deepthroatactions/Settings/Wince#2 [slider] = 0.7
+ext:deepthroatactions/Settings/Wince while hilted [toggle] = off
+ext:deepthroatactions/Settings/Wide eyes#2 [slider] = 0
+ext:deepthroatactions/Settings/Wide eyes while hilted [toggle] = off
+ext:deepthroatactions/Settings/Splat#2 [slider] = 0
+ext:deepthroatactions/Settings/Splat sound#2 [toggle] = off
+ext:deepthroatactions/Settings/His pleasure#2 [slider] = 10
+ext:deepthroatactions/Settings/His pleasure while hilted [slider] = 0.5
+ext:deepthroatactions/Settings/Breath lost#2 [slider] = 1
+ext:deepthroatactions/Settings/Breath lost while hilted [slider] = 0.01
+ext:deepthroatactions/Settings/Oxygen lost#2 [slider] = 1
+ext:deepthroatactions/Settings/Oxygen lost while hilted [slider] = 0.01
+ext:deepthroatactions/Settings/Mood while hilted [text] = Off
+ext:deepthroatactions/Settings/Oxygen only when out of breath [toggle] = on
+ext:eyemakeup/Settings/Glitter sparkles [slider] = 130
+ext:eyemakeup/Settings/Smallest sparkle size [slider] = 0.3
+ext:eyemakeup/Settings/Sparkles shine [toggle] = on
+ext:eyemakeup/Settings/Save in the character code [toggle] = on
+ext:ffbehavior/Settings/Eyes roll up [toggle] = on
+ext:ffbehavior/Settings/Eyes open wide [toggle] = on
+ext:ffbehavior/Settings/Background brightness [slider] = 0.15
+ext:ffbehavior/Settings/Pupils shrink [choice] = With his depth  of Off, With his depth, As she runs out of air
+ext:ffbehavior/Settings/Smallest pupils [slider] = 0.18
+ext:ffbehavior/Settings/Breath lost while held [slider] = 0.15
+ext:ffbehavior/Settings/Air lost while held [slider] = 0.05
+ext:ignoreherclothingpenis/Settings/For new characters [choice] = Off  of Off, Through clothes, Rising with arousal
+ext:ignoreherclothingpenis/Settings/She cums with him [choice] = With the arousal angle  of Never, With the arousal angle, Always
+ext:ignoreherclothingpenis/Settings/Strap-on too [toggle] = off
+ext:ignoreherclothingpenis/Arousal/Angle, not aroused [slider] = 45
+ext:ignoreherclothingpenis/Arousal/Angle, fully aroused [slider] = -7
+ext:ignoreherclothingpenis/Arousal/From her pace [slider] = 0.2
+ext:ignoreherclothingpenis/Arousal/Pace for no arousal [slider] = 100
+ext:ignoreherclothingpenis/Arousal/Pace for full arousal [slider] = 500
+ext:ignoreherclothingpenis/Arousal/From how deep he is [slider] = 0
+ext:ignoreherclothingpenis/Arousal/From him in her throat [slider] = 0.05
+ext:ignoreherclothingpenis/Arousal/From hilting [slider] = 0.25
+ext:ignoreherclothingpenis/Arousal/Falls after (ticks) [slider] = 200
+ext:ignoreherclothingpenis/Arousal/Fall speed [slider] = 0.005
+ext:ignoreherclothingpenis/Arousal/Fastest fall [slider] = 0.05
+ext:ignoreherclothingpenis/Arousal/Rises while cumming [slider] = -7
+ext:progressiveexhaustion/Settings/Exhaustion [toggle] = on
+ext:progressiveexhaustion/Settings/Eyes [toggle] = on
+ext:progressiveexhaustion/Settings/Breathing and passing out [toggle] = on
+ext:progressiveexhaustion/Settings/Coughs, gags and winces [toggle] = on
+ext:progressiveexhaustion/Settings/Blush, hands, face, sweat and tears [toggle] = on
+ext:progressiveexhaustion/Settings/Skin colour [toggle] = on
+ext:progressiveexhaustion/Settings/Arms on waking [toggle] = on
+ext:progressiveexhaustion/Settings/Face [toggle] = on
+ext:progressiveexhaustion/Settings/Spent [toggle] = on
+ext:spankanywhere/Settings/Spank anywhere [toggle] = on
+ext:spankanywhere/Settings/Keep spank marks [toggle] = off
+ext:spankanywhere/Settings/Keep punch marks [toggle] = on
+ext:xray/Settings/X-ray [toggle] = off
+ext:xray/Settings/Opacity [slider] = 0.8
+ext:xray/Settings/Start [slider] = 20
+ext:xray/Settings/Keep mouth [toggle] = on
+ext:xray/Settings/Fade [slider] = 3
+ext:xray/Settings/Stomach [toggle] = on
+ext:xray/Settings/Show stomach [choice] = When mouth is visible  of When mouth is visible, Always, While he is in her mouth
+ext:xray/Settings/Stomach size [slider] = 150
+ext:xray/Settings/Capacity [slider] = 5
+ext:xray/Settings/Digest [slider] = 0

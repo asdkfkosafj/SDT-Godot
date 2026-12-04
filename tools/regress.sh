@@ -15,8 +15,10 @@
 # Alongside the scenarios (all in parallel): the extension, DialogueActions and menu checks, the defaults checks (the
 # game as players get it: extensions at their defaults and the shipped plugins, game/debug/defaults_checks.gd), the
 # condom checks (the condoms plugin, game/debug/condom_checks.gd), the positions checks (animtools' body positions,
-# game/debug/positions_checks.gd), the rule checks (tools/rules_checks.sh), FlashBitmapData's fast paths (game/debug/bitmap_test.gd) and the fix checks
-# (game/debug/fix_checks.gd). --stress adds the costume and strand stress tests (minutes).
+# game/debug/positions_checks.gd), the rule checks (tools/rules_checks.sh), FlashBitmapData's fast paths
+# (game/debug/bitmap_test.gd), the fix checks (game/debug/fix_checks.gd) and the menu goldens
+# (game/debug/menu_golden.gd, compared with tests/golden like the scenarios). --stress adds the costume and strand
+# stress tests (minutes).
 #
 # Image goldens (tests/golden/images/): the same scenarios also run in a window, 1280 x 720, and pictures of the
 # window at the dumps listed in game/debug/regress.gd IMAGES are compared with the references pixel by pixel
@@ -129,6 +131,13 @@ mkdir -p "$WORK/save_condom"
 godot --headless --fixed-fps 30 --path game --log-file "$LOGS/godot_condom.log" -- --deterministic --seed=1 --save-dir="$WORK/save_condom" \
 	--mods-dir="$WORK/mods_def" --driver=res://debug/condom_checks.gd > "$WORK/condom_checks.log" 2>&1 &
 condom_pid=$!
+# Menu goldens (game/debug/menu_golden.gd): every row of the in-game menu with its value for each character and
+# for the codes in tests/menu/codes.txt, each row changed and set back (what it saves, which other rows follow), the
+# codes loaded and made again, and every row changed before a restart. The shipped plugins, its own save; the
+# restart run reads the save the first run left.
+mkdir -p "$WORK/save_mg" "$WORK/out_mg"
+( godot --headless --fixed-fps 30 --path game --log-file "$LOGS/godot_mg.log" -- --deterministic --seed=1 --save-dir="$WORK/save_mg" 	--mods-dir="$WORK/mods_def" --driver=res://debug/menu_golden.gd --menu-golden=main --out="$WORK/out_mg" > "$WORK/menu_golden.log" 2>&1 	&& godot --headless --fixed-fps 30 --path game --log-file "$LOGS/godot_mg2.log" -- --deterministic --seed=1 --save-dir="$WORK/save_mg" 	--mods-dir="$WORK/mods_def" --driver=res://debug/menu_golden.gd --menu-golden=restart --out="$WORK/out_mg" >> "$WORK/menu_golden.log" 2>&1 ) &
+mg_pid=$!
 # Body positions (game/debug/positions_checks.gd): every shipped position file (Mods/Positions) reads and writes
 # back, animtools' version rules, names, ATV_defaultsdt = the game's default, applied and cleared. With the test-only
 # positions (tests/positions/animtools: the partials and an Other position, not shipped) among them.
@@ -156,6 +165,7 @@ wait "$pos_pid"; pos_status=$?
 wait "$rules_pid"; rules_status=$?
 wait "$bitmap_pid"
 wait "$fix_pid"; fix_status=$?
+wait "$mg_pid"; mg_status=$?
 wait   # the scenarios
 
 fail=0
@@ -269,6 +279,28 @@ else
 	grep -E "^CHECK FAIL|SCRIPT ERROR" -A1 "$WORK/menu_checks.log" | head -16
 	fail=1
 fi
+if [ "$mg_status" != 0 ] || [ -n "$(script_errors "$WORK/menu_golden.log")" ]; then
+	echo "FAIL menu goldens, exit code $mg_status$(timed_out $mg_status) (see $WORK/menu_golden.log):"
+	script_errors "$WORK/menu_golden.log"
+	fail=1
+fi
+for f in $(ls "$WORK/out_mg" 2> /dev/null); do
+	if [ $update = 1 ]; then
+		cp "$WORK/out_mg/$f" "$GOLDEN/$f"
+	elif [ ! -f "$GOLDEN/$f" ]; then
+		echo "NEW  $f (no reference yet: run with --update to add it)"
+		fail=1
+	elif ! diff -q "$GOLDEN/$f" "$WORK/out_mg/$f" > /dev/null; then
+		echo "DIFF $f ($(diff "$GOLDEN/$f" "$WORK/out_mg/$f" | grep -c '^[<>]') lines differ):"
+		diff "$GOLDEN/$f" "$WORK/out_mg/$f" | head -20
+		fail=1
+	else
+		echo "ok   $f"
+	fi
+done
+for f in $(cd "$GOLDEN" && ls menugold_*.txt 2> /dev/null); do
+	[ -f "$WORK/out_mg/$f" ] || { echo "MISSING $f (the menu golden run did not write it)"; fail=1; }
+done
 if [ $images = 1 ]; then
 	mkdir -p "$WORK/img" "$WORK/img_golden" "$WORK/img_diff" "$GOLDEN/images"
 	for s in $scenarios; do

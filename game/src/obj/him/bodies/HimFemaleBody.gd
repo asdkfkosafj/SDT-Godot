@@ -104,7 +104,9 @@ func shuffle() -> void:
 
 
 func setupElements() -> void:
-	if leftBreastController == null:
+	# port fix: also when the breasts are new objects (his body was male in between: the timeline made them again);
+	# the old controllers would move freed breasts
+	if leftBreastController == null or leftBreastController._breast != _him.torsoLayer.leftBreastContainer.leftBreast:
 		leftBreastController = BreastController.new(_him.torsoLayer.leftBreastContainer.leftBreast)
 		rightBreastController = BreastController.new(_him.torsoLayer.rightBreastContainer.rightBreast)
 	setSkin(currentSkinID)

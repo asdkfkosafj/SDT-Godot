@@ -1,0 +1,60 @@
+code fields that differ after a restart (before -> after):
+hairhsl: 0.2,1,1,1 -> 0,1,1,1
+skinhsl: 0.2,1,1,1 -> 0,1,1,1
+hisskinhsl: 0.2,1,1,1 -> 0,1,1,1
+headwearland: 1,-150,-150,-90,1.73,1.73 -> (none)
+darkenpassout: (none) -> 0
+rows that differ after a restart (before -> after):
+her/Body/Breast size: 0.25 -> 0
+her/Body/Breast firmness: 0.4475 -> 0.53
+her/Body/Breast bounce: 0.5 -> 0.25
+her/Body/Penis colours/Penis colour: {a=1, b=147, g=94, r=12} -> {a=1, b=147, g=94, r=204}
+her/Body/Penis colours/Penis second colour: (hidden) {a=1, b=0, g=0, r=64} -> (hidden) {a=1, b=0, g=0, r=0}
+her/Body/Penis tint: (hidden) {c=1, h=0.2, l=1, s=1} -> (hidden) {c=1, h=0, l=1, s=1}
+her/Body/Penis opacity: (hidden) 0.75 -> (hidden) 1
+her/Colours/Hair tint: {c=1, h=0.2, l=1, s=1} -> {c=1, h=0, l=1, s=1}
+her/Colours/Skin tint: {c=1, h=0.2, l=1, s=1} -> {c=1, h=0, l=1, s=1}
+her/Colours/Eye liner: {a=0, b=0, g=0, r=64} -> {a=0, b=0, g=0, r=0}
+her/Colours/Smoky eye shadow: {a=0, b=0, g=0, r=64} -> {a=0, b=0, g=0, r=0}
+her/Colours/Smoky eye shadow lower: {a=0, b=0, g=0, r=64} -> {a=0, b=0, g=0, r=0}
+her/Colours/Eye glitter: on -> off
+clothes/Head and neck/Headwear height: -150 -> 0
+clothes/Head and neck/Headwear sideways: -150 -> 0
+clothes/Head and neck/Headwear turn: -90 -> 0
+clothes/Head and neck/Headwear width: 1.73 -> 1
+clothes/Head and neck/Headwear height scale: 1.73 -> 1
+clothes/Upper body/Over top colours/Over top second colour: (hidden) {a=1, b=0, g=0, r=64} -> (hidden) {a=1, b=0, g=0, r=0}
+clothes/Upper body/Over top tint: (hidden) {c=1, h=0.2, l=1, s=1} -> (hidden) {c=1, h=0, l=1, s=1}
+clothes/Upper body/Over top opacity: (hidden) 0.75 -> (hidden) 1
+him/Body/Skin tint: {c=1, h=0.2, l=1, s=1} -> {c=1, h=0, l=1, s=1}
+him/Body/Show his body: off -> on
+him/Clothes/Top: (hidden) 0 None -> (hidden) 1 Shirt
+him/Clothes/Top colours/Top colour: (hidden) {a=1, b=245, g=242, r=46} -> {a=1, b=245, g=242, r=238}
+him/Clothes/Top colours/Top second colour: (hidden) {a=1, b=0, g=0, r=64} -> (hidden) {a=1, b=0, g=0, r=0}
+him/Clothes/Top tint: (hidden) {c=1, h=0.2, l=1, s=1} -> (hidden) {c=1, h=0, l=1, s=1}
+him/Clothes/Top opacity: (hidden) 0.75 -> (hidden) 1
+him/Clothes/Bottoms: (hidden) 0 None -> (hidden) 1 Slacks
+him/Clothes/Bottoms colours/Bottoms colour: (hidden) {a=1, b=29, g=29, r=91} -> {a=1, b=29, g=29, r=27}
+him/Clothes/Bottoms colours/Bottoms second colour: (hidden) {a=1, b=0, g=0, r=64} -> (hidden) {a=1, b=0, g=0, r=0}
+him/Clothes/Bottoms tint: (hidden) {c=1, h=0.2, l=1, s=1} -> (hidden) {c=1, h=0, l=1, s=1}
+him/Clothes/Bottoms opacity: (hidden) 0.75 -> (hidden) 1
+him/Clothes/Footwear colours/Footwear second colour: (hidden) {a=1, b=0, g=0, r=64} -> (hidden) {a=1, b=0, g=0, r=0}
+him/Clothes/Footwear tint: (hidden) {c=1, h=0.2, l=1, s=1} -> (hidden) {c=1, h=0, l=1, s=1}
+him/Clothes/Footwear opacity: (hidden) 0.75 -> (hidden) 1
+him/Arms/Extra arm: on -> off
+him/Arms/Extra arm holds her: on -> (hidden) on
+him/Penis/Penis colours/Penis colour: {a=1, b=147, g=94, r=12} -> {a=1, b=147, g=94, r=204}
+him/Penis/Penis colours/Penis second colour: (hidden) {a=1, b=0, g=0, r=64} -> (hidden) {a=1, b=0, g=0, r=0}
+him/Penis/Penis tint: (hidden) {c=1, h=0.2, l=1, s=1} -> (hidden) {c=1, h=0, l=1, s=1}
+him/Penis/Penis opacity: (hidden) 0.75 -> (hidden) 1
+him/Balls/Size: 0.375 -> 0.38
+him/Condom/Condom: on -> off
+scene/Auto mode/Auto mode: on -> off
+positions/Position/Who leads: Him -> All
+positions/Browse/Find: Probe -> 
+behaviour/Reactions/Throat bulge: 0.417 -> 0.42
+behaviour/Biting/Biting: By slider -> By mood
+behaviour/Biting/Bite chance: 0.35 -> (hidden) 0.35
+behaviour/Spanking/Spank mode: Punch -> Spank
+mods/Character code/Code: charName:SD chan;mood:Normal;bodyScale:NaN;arms:onhislegs,on…(1737) -> 
+mods/Character list/Replace the list when loading: on -> off

@@ -1,0 +1,3523 @@
+her/Character/Name in dialogue := Probe (was )
+  now Probe
+  save customName
+her/Mood/ := Numb (was Normal)
+  now Numb
+  save standardChar, lastCharData
+  code moremoods: Normal -> Numb
+  rows her/Character/Character: 0 SD chan -> -1 ?
+  NOT BACK save standardChar; her/Character/Character: 0 SD chan -> -1 ?
+her/Face/Iris := 1 (was 0)
+  now 1 Bright
+  save lastCharData
+  code iris: normal,56,100,137,1 -> bright,56,100,137,1
+her/Face/Eyebrows := 1 (was 0)
+  now 1 Crescent
+  save lastCharData
+  code eyebrow: normal,89,67,51,1,0,0,0,1 -> crescent,89,67,51,1,0,0,0,1
+her/Face/Eyebrow over hair := on (was off)
+  now on
+  save lastCharData
+  code moveBrow: (none) -> BrowOver
+her/Face/Nose := 1 (was 0)
+  now 1 Pointed
+  save lastCharData
+  code nose: normal -> pointed
+her/Face/Ears := 1 (was 0)
+  now 1 Elf
+  save lastCharData
+  code ear: normal -> elf
+her/Face/Ear under hair := on (was off)
+  now on
+  save lastCharData
+  code moveEar: (none) -> EarUnder
+her/Face/Mascara := 0.45 (was 0.2)
+  now 0.45
+  save lastCharData
+  code mascara: 0,0,0,1,20 -> 0,0,0,1,45
+her/Face/Freckles := 0.25 (was 0)
+  now 0.25
+  save lastCharData
+  code freckles: 60,24,24,0.8,0 -> 60,24,24,0.8,25
+her/Face/Eye roll := Roll (was Off)
+  now Roll
+  code eyeroll: 0 -> 1
+her/Face/Upper eyelids := Auto (was Normal)
+  now Auto
+  code uppereyelidlimit: 0,0.50 -> 1,0.50
+her/Face/Eyelid limit := 0.25 (was 0.5)
+  now (hidden) 0.25
+  code uppereyelidlimit: 0,0.50 -> 0,0.25
+her/Face/Tongue length := 2 (was 1)
+  now 2
+  save lastCharData
+  code tongueLength: (none) -> 2.000
+her/Body/Skin := 1 (was 0)
+  now 1 Pale
+  save lastCharData
+  code skin: light -> pale
+her/Body/Body size := 0.65 (was 0.4)
+  now 0.65
+  save lastCharData
+  code bodyScale: 1 -> 1.03125
+her/Body/Breast size := 0.25 (was 0)
+  now 0.25
+  save lastCharData
+  code breasts: 70 -> 37
+  rows her/Body/Breast firmness: 0.2 -> 0.43
+  NOT BACK save lastCharData; code breasts: 70 -> 0; her/Body/Breast firmness: 0.2 -> 0.8
+her/Body/Breast firmness := 0.4475 (was 0.8)
+  now 0.4475
+  save lastCharData
+  code breastfirmness: Normal,0.55250 -> Manual,0.44750
+  NOT BACK save lastCharData; code breastfirmness: Normal,0.55250 -> Manual,0.80000
+her/Body/Breast bounce := 0.5 (was 0.25)
+  now 0.5
+  save lastCharData
+  code breastforce: Normal,0.50000 -> Manual,0.50000
+  NOT BACK save lastCharData; code breastforce: Normal,0.50000 -> Manual,0.25000
+her/Body/Penis := 1 (was 0)
+  now 1 Strapon
+  save lastCharData
+  code herPenis: (none) -> 1,1.2,0.8
+  rows her/Body/Penis colours/Penis colour: (hidden) {a=1, b=147, g=94, r=204} -> {a=1, b=147, g=94, r=204}; her/Body/Penis length: (hidden) 1 -> 1; her/Body/Penis width: (hidden) 0.2 -> 0.2; her/Body/Penis through clothes: (hidden) off -> off
+her/Body/Penis colours/Penis colour := {a=1, b=147, g=94, r=12} (was {a=1, b=147, g=94, r=204})
+  now (hidden) {a=1, b=147, g=94, r=12}
+her/Body/Penis colours/Penis second colour := {a=1, b=0, g=0, r=64} (was {a=1, b=0, g=0, r=0})
+  now (hidden) {a=1, b=0, g=0, r=64}
+her/Body/Penis tint := {c=1, h=0.2, l=1, s=1} (was {c=1, h=0, l=1, s=1})
+  now (hidden) {c=1, h=0.2, l=1, s=1}
+her/Body/Penis opacity := 0.75 (was 1)
+  now (hidden) 0.75
+her/Body/Penis length := 0.75 (was 1)
+  now (hidden) 0.75
+  rows her/Body/Penis width: (hidden) 0.2 -> (hidden) 0.033
+her/Body/Penis width := 0.45 (was 0.2)
+  now (hidden) 0.45
+her/Body/Penis through clothes := on (was off)
+  now (hidden) on
+  save lastCharData
+  code ignoreherclothingpenis: (none) -> IgnoreClothing
+her/Body/Rises with her arousal := on (was off)
+  now (hidden) on
+  save lastCharData
+  code ignoreherclothingpenis: (none) -> IgnoreClothingWangle
+  rows her/Body/Penis through clothes: (hidden) off -> (hidden) on
+  NOT BACK save lastCharData; code ignoreherclothingpenis: (none) -> IgnoreClothing; her/Body/Penis through clothes: (hidden) off -> (hidden) on
+her/Arms/Left arm := 3 (was 2)
+  now 3 Hand Job
+  save lastCharData
+  code arms: onhislegs,onhislegs -> handjob,onhislegs
+her/Arms/Right arm := 3 (was 2)
+  now 3 Hand Job
+  save lastCharData
+  code arms: onhislegs,onhislegs -> onhislegs,handjob
+her/Arms/Dynamic arms := Left arm (was Both arms)
+  now Left arm
+  save lastCharData
+  code armOverhaul: 1,3 -> 2,3
+her/Arms/Restrained := Loose (was Off)
+  now Loose
+  save lastCharData
+  code arms: onhislegs,onhislegs -> grippingthigh,grippingthigh; armOverhaul: 1,3 -> 1,0
+  rows her/Arms/Left arm: 2 On His Legs -> 10 Gripping Thigh; her/Arms/Right arm: 2 On His Legs -> 10 Gripping Thigh
+  NOT BACK save lastCharData; code arms: onhislegs,onhislegs -> grippingthigh,grippingthigh; her/Arms/Left arm: 2 On His Legs -> 10 Gripping Thigh; her/Arms/Right arm: 2 On His Legs -> 10 Gripping Thigh
+her/Arms/His leg in front := on (was off)
+  now on
+her/Hair/Hairstyle := 1 (was 0)
+  now 1 SD chan 2
+  save lastCharData
+  code hair: sdchan,1,1 -> sdchan2,
+her/Hair/Hair mod colours/Hair colour 1 := {a=1, b=247, g=252, r=63} (was {a=1, b=247, g=252, r=255})
+  now (hidden) {a=1, b=247, g=252, r=63}
+  save lastCharData
+  code hairRGB: (none) -> 63,252,247,1.000
+  NOT BACK save lastCharData; code hairRGB: (none) -> 255,252,247,1.000
+her/Hair/Hair mod colours/Hair colour 2 := {a=1, b=247, g=252, r=63} (was {a=1, b=247, g=252, r=255})
+  now (hidden) {a=1, b=247, g=252, r=63}
+  save lastCharData
+  code hairRGB: 255,252,247,1.000 -> 255,252,247,1.000,63,252,247,1.000
+  NOT BACK save lastCharData; code hairRGB: 255,252,247,1.000 -> 255,252,247,1.000,255,252,247,1.000
+her/Hair/Hair mod colours/Hair colour 3 := {a=1, b=247, g=252, r=63} (was {a=1, b=247, g=252, r=255})
+  now (hidden) {a=1, b=247, g=252, r=63}
+  save lastCharData
+  code hairRGB: 255,252,247,1.000,255,252,247,1.000 -> 255,252,247,1.000,255,252,247,1.000,63,252,247,1.000
+  NOT BACK save lastCharData; code hairRGB: 255,252,247,1.000,255,252,247,1.000 -> 255,252,247,1.000,255,252,247,1.000,255,252,247,1.000
+her/Hair/Hair mod colours/Hair colour 4 := {a=1, b=247, g=252, r=63} (was {a=1, b=247, g=252, r=255})
+  now (hidden) {a=1, b=247, g=252, r=63}
+  save lastCharData
+  code hairRGB: 255,252,247,1.000,255,252,247,1.000,255,252,247,1.000 -> 255,252,247,1.000,255,252,247,1.000,255,252,247,1.000,63,252…(70)
+  NOT BACK save lastCharData; code hairRGB: 255,252,247,1.000,255,252,247,1.000,255,252,247,1.000 -> 255,252,247,1.000,255,252,247,1.000,255,252,247,1.000,255,25…(71)
+her/Colours/Hair tint := {c=1, h=0.2, l=1, s=1} (was {c=1, h=0, l=1, s=1})
+  now {c=1, h=0.2, l=1, s=1}
+  save lastCharData
+  code hairhsl: 0,1,1,1 -> 0.2,1,1,1
+her/Colours/Skin tint := {c=1, h=0.2, l=1, s=1} (was {c=1, h=0, l=1, s=1})
+  now {c=1, h=0.2, l=1, s=1}
+  save lastCharData
+  code skinhsl: 0,1,1,1 -> 0.2,1,1,1
+her/Colours/Iris := {a=1, b=137, g=100, r=120} (was {a=1, b=137, g=100, r=56})
+  now {a=1, b=137, g=100, r=120}
+  save lastCharData
+  code iris: normal,56,100,137,1 -> normal,120,100,137,1
+her/Colours/Sclera := {a=1, b=255, g=255, r=63} (was {a=1, b=255, g=255, r=255})
+  now {a=1, b=255, g=255, r=63}
+  save lastCharData
+  code sclera: 255,255,255,1 -> 63,255,255,1
+her/Colours/Eyebrow fill := {a=1, b=51, g=67, r=153} (was {a=1, b=51, g=67, r=89})
+  now {a=1, b=51, g=67, r=153}
+  save lastCharData
+  code eyebrow: normal,89,67,51,1,0,0,0,1 -> normal,153,67,51,1,0,0,0,1
+her/Colours/Eyebrow line := {a=1, b=0, g=0, r=64} (was {a=1, b=0, g=0, r=0})
+  now {a=1, b=0, g=0, r=64}
+  save lastCharData
+  code eyebrow: normal,89,67,51,1,0,0,0,1 -> normal,89,67,51,1,64,0,0,1
+her/Colours/Eye shadow := {a=1, b=99, g=26, r=119} (was {a=1, b=99, g=26, r=55})
+  now {a=1, b=99, g=26, r=119}
+  save lastCharData
+  code eyeshadow: 55,26,99,1 -> 119,26,99,1
+her/Colours/Mascara := {a=1, b=0, g=0, r=64} (was {a=1, b=0, g=0, r=0})
+  now {a=1, b=0, g=0, r=64}
+  save lastCharData
+  code mascara: 0,0,0,1,20 -> 64,0,0,1,20
+her/Colours/Eye liner := {a=0, b=0, g=0, r=64} (was {a=0, b=0, g=0, r=0})
+  now {a=0, b=0, g=0, r=64}
+  save lastCharData
+  code eyelinemakeup: 0,0,0,0.00000 -> 64,0,0,0.00000
+her/Colours/Smoky eye shadow := {a=0, b=0, g=0, r=64} (was {a=0, b=0, g=0, r=0})
+  now {a=0, b=0, g=0, r=64}
+  save lastCharData
+  code eyesmokemakeup: 0,0,0,0.00000 -> 64,0,0,0.00000
+her/Colours/Smoky eye shadow lower := {a=0, b=0, g=0, r=64} (was {a=0, b=0, g=0, r=0})
+  now {a=0, b=0, g=0, r=64}
+  save lastCharData
+  code eyestainmakeup: 0,0,0,0.00000 -> 64,0,0,0.00000
+her/Colours/Eye glitter := on (was off)
+  now on
+  save lastCharData
+  code eyeglitter: 0 -> 1
+her/Colours/Blush := {a=0.35, b=77, g=80, r=4} (was {a=0.35, b=77, g=80, r=196})
+  now {a=0.35, b=77, g=80, r=4}
+  save lastCharData
+  code blush: 196,80,77,0.35 -> 4,80,77,0.35
+her/Colours/Dynamic blushing := on (was off)
+  now on
+  ext dynamicblushing.on: (none) -> on
+  rows her/Colours/Blush factor: (hidden) 1 -> 1; ext:dynamicblushing/Settings/Dynamic blushing: off -> on
+  NOT BACK ext dynamicblushing.on: (none) -> off
+her/Colours/Blush factor := 1.75 (was 1)
+  now (hidden) 1.75
+  save lastCharData
+  code blushFactor: 1 -> 1.75
+her/Colours/Lipstick := {a=0, b=0, g=0, r=64} (was {a=0, b=0, g=0, r=0})
+  now {a=0, b=0, g=0, r=64}
+  save lastCharData
+  code lipstick: 0,0,0,0,0 -> 0,64,0,0,0
+her/Colours/Freckles := {a=0.8, b=24, g=24, r=124} (was {a=0.8, b=24, g=24, r=60})
+  now {a=0.8, b=24, g=24, r=124}
+  save lastCharData
+  code freckles: 60,24,24,0.8,0 -> 124,24,24,0.8,0
+her/Colours/Nail polish := {a=0, b=0, g=0, r=64} (was {a=0, b=0, g=0, r=0})
+  now {a=0, b=0, g=0, r=64}
+  save lastCharData
+  code nailpolish: 0,0,0,0 -> 64,0,0,0
+clothes/Outfit/Keep colours on items with their own := on (was off)
+  now on
+  ext removedefaultrgb.keep: (none) -> on
+  rows ext:removedefaultrgb/Settings/Keep colours on items with their own: off -> on
+  NOT BACK ext removedefaultrgb.keep: (none) -> off
+clothes/Head and neck/Headwear := 1 (was 0)
+  now 1 Cat Ears
+  save lastCharData
+  code headwear: none,0,0,0,1.0,0,0,0,1.0 -> catears,0,0,0,1.0,255,255,255,1.0
+  rows clothes/Head and neck/Headwear colours/Headwear colour: (hidden) {a=1, b=0, g=0, r=0} -> {a=1, b=0, g=0, r=0}; clothes/Head and neck/Headwear colours/Headwear second colour: (hidden) {a=1, b=0, g=0, r=0} -> {a=1, b=255, g=255, r=255}; clothes/Head and neck/Headwear height: (hidden) 0 -> 0; clothes/Head and neck/Headwear sideways: (hidden) 0 -> 0; clothes/Head and neck/Headwear turn: (hidden) 0 -> 0; clothes/Head and neck/Headwear width: (hidden) 1 -> 1; clothes/Head and neck/Headwear height scale: (hidden) 1 -> 1; clothes/Head and neck/: (hidden) - -> -
+  NOT BACK save lastCharData; code headwear: none,0,0,0,1.0,0,0,0,1.0 -> none,0,0,0,1.0,255,255,255,1.0; clothes/Head and neck/Headwear colours/Headwear second colour: (hidden) {a=1, b=0, g=0, r=0} -> (hidden) {a=1, b=255, g=255, r=255}
+clothes/Head and neck/Headwear colours/Headwear colour := {a=1, b=0, g=0, r=64} (was {a=1, b=0, g=0, r=0})
+  now (hidden) {a=1, b=0, g=0, r=64}
+  save lastCharData
+  code headwear: none,0,0,0,1.0,255,255,255,1.0 -> none,64,0,0,1.0,255,255,255,1.0
+clothes/Head and neck/Headwear colours/Headwear second colour := {a=1, b=0, g=0, r=64} (was {a=1, b=255, g=255, r=255})
+  now (hidden) {a=1, b=0, g=0, r=64}
+  save lastCharData
+  code headwear: none,0,0,0,1.0,255,255,255,1.0 -> none,0,0,0,1.0,64,0,0,1.0
+clothes/Head and neck/Headwear colours/ := {a=1, b=0, g=0, r=64} (was {a=1, b=0, g=0, r=0})
+  now (hidden) <null>
+clothes/Head and neck/Headwear colours/ := {a=1, b=0, g=0, r=64} (was {a=1, b=0, g=0, r=0})
+  now (hidden) <null>
+clothes/Head and neck/Headwear colours/ := {a=1, b=0, g=0, r=64} (was {a=1, b=0, g=0, r=0})
+  now (hidden) <null>
+clothes/Head and neck/Headwear colours/ := {a=1, b=0, g=0, r=64} (was {a=1, b=0, g=0, r=0})
+  now (hidden) <null>
+clothes/Head and neck/Headwear colours/ := {a=1, b=0, g=0, r=64} (was {a=1, b=0, g=0, r=0})
+  now (hidden) <null>
+clothes/Head and neck/Headwear colours/ := {a=1, b=0, g=0, r=64} (was {a=1, b=0, g=0, r=0})
+  now (hidden) <null>
+clothes/Head and neck/Headwear height := -150 (was 0)
+  now (hidden) -150
+  save lastCharData
+  code headwearland: (none) -> 1,-150,0,0,1.00,1.00
+  NOT BACK save lastCharData; code headwearland: (none) -> 1,0,0,0,1.00,1.00
+clothes/Head and neck/Headwear sideways := -150 (was 0)
+  now (hidden) -150
+  save lastCharData
+  code headwearland: 1,0,0,0,1.00,1.00 -> 1,0,-150,0,1.00,1.00
+clothes/Head and neck/Headwear turn := -90 (was 0)
+  now (hidden) -90
+  save lastCharData
+  code headwearland: 1,0,0,0,1.00,1.00 -> 1,0,0,-90,1.00,1.00
+clothes/Head and neck/Headwear width := 1.73 (was 1)
+  now (hidden) 1.73
+  save lastCharData
+  code headwearland: 1,0,0,0,1.00,1.00 -> 1,0,0,0,1.73,1.00
+clothes/Head and neck/Headwear height scale := 1.73 (was 1)
+  now (hidden) 1.73
+  save lastCharData
+  code headwearland: 1,0,0,0,1.00,1.00 -> 1,0,0,0,1.00,1.73
+clothes/Head and neck/Headwear tint := {c=1, h=0.2, l=1, s=1} (was {c=1, h=0, l=1, s=1})
+  now (hidden) {c=1, h=0.2, l=1, s=1}
+  save lastCharData
+  code wholeTint: (none) -> headwear=0.2|1|1|1|1
+clothes/Head and neck/Headwear opacity := 0.75 (was 1)
+  now (hidden) 0.75
+  save lastCharData
+  code wholeTint: (none) -> headwear=0|1|1|1|0.75
+clothes/Head and neck/Eyewear := 1 (was 0)
+  now 1 Mari
+  save lastCharData
+  code eyewear: none,0,0,0,1.0,0,0,0,1.0 -> mari,0,0,0,1.0,0,0,0,1.0
+  rows clothes/Head and neck/Eyewear colours/Eyewear colour: (hidden) {a=1, b=0, g=0, r=0} -> {a=1, b=0, g=0, r=0}; clothes/Head and neck/Eyewear under hair: (hidden) off -> off
+clothes/Head and neck/Eyewear colours/Eyewear colour := {a=1, b=0, g=0, r=64} (was {a=1, b=0, g=0, r=0})
+  now (hidden) {a=1, b=0, g=0, r=64}
+  save lastCharData
+  code eyewear: none,0,0,0,1.0,0,0,0,1.0 -> none,64,0,0,1.0,0,0,0,1.0
+clothes/Head and neck/Eyewear colours/Eyewear second colour := {a=1, b=0, g=0, r=64} (was {a=1, b=0, g=0, r=0})
+  now (hidden) {a=1, b=0, g=0, r=64}
+  save lastCharData
+  code eyewear: none,0,0,0,1.0,0,0,0,1.0 -> none,0,0,0,1.0,64,0,0,1.0
+clothes/Head and neck/Eyewear colours/ := {a=1, b=0, g=0, r=64} (was {a=1, b=0, g=0, r=0})
+  now (hidden) <null>
+clothes/Head and neck/Eyewear colours/ := {a=1, b=0, g=0, r=64} (was {a=1, b=0, g=0, r=0})
+  now (hidden) <null>
+clothes/Head and neck/Eyewear colours/ := {a=1, b=0, g=0, r=64} (was {a=1, b=0, g=0, r=0})
+  now (hidden) <null>
+clothes/Head and neck/Eyewear colours/ := {a=1, b=0, g=0, r=64} (was {a=1, b=0, g=0, r=0})
+  now (hidden) <null>
+clothes/Head and neck/Eyewear colours/ := {a=1, b=0, g=0, r=64} (was {a=1, b=0, g=0, r=0})
+  now (hidden) <null>
+clothes/Head and neck/Eyewear colours/ := {a=1, b=0, g=0, r=64} (was {a=1, b=0, g=0, r=0})
+  now (hidden) <null>
+clothes/Head and neck/Eyewear under hair := on (was off)
+  now (hidden) on
+  save lastCharData
+  code moveEyewear: (none) -> EyewearUnder
+clothes/Head and neck/Eyewear tint := {c=1, h=0.2, l=1, s=1} (was {c=1, h=0, l=1, s=1})
+  now (hidden) {c=1, h=0.2, l=1, s=1}
+  save lastCharData
+  code wholeTint: (none) -> eyewear=0.2|1|1|1|1
+clothes/Head and neck/Eyewear opacity := 0.75 (was 1)
+  now (hidden) 0.75
+  save lastCharData
+  code wholeTint: (none) -> eyewear=0|1|1|1|0.75
+clothes/Head and neck/Earrings := 1 (was 0)
+  now 1 Stud
+  save lastCharData
+  code earring: none,0,0,0,1.0,0,0,0,1.0 -> stud,0,0,0,1.0,0,0,0,1.0
+  rows clothes/Head and neck/Earrings colours/Earrings colour: (hidden) {a=1, b=0, g=0, r=0} -> {a=1, b=0, g=0, r=0}
+clothes/Head and neck/Earrings colours/Earrings colour := {a=1, b=0, g=0, r=64} (was {a=1, b=0, g=0, r=0})
+  now (hidden) {a=1, b=0, g=0, r=64}
+  save lastCharData
+  code earring: none,0,0,0,1.0,0,0,0,1.0 -> none,64,0,0,1.0,0,0,0,1.0
+clothes/Head and neck/Earrings colours/Earrings second colour := {a=1, b=0, g=0, r=64} (was {a=1, b=0, g=0, r=0})
+  now (hidden) {a=1, b=0, g=0, r=64}
+  save lastCharData
+  code earring: none,0,0,0,1.0,0,0,0,1.0 -> none,0,0,0,1.0,64,0,0,1.0
+clothes/Head and neck/Earrings colours/ := {a=1, b=0, g=0, r=64} (was {a=1, b=0, g=0, r=0})
+  now (hidden) <null>
+clothes/Head and neck/Earrings colours/ := {a=1, b=0, g=0, r=64} (was {a=1, b=0, g=0, r=0})
+  now (hidden) <null>
+clothes/Head and neck/Earrings colours/ := {a=1, b=0, g=0, r=64} (was {a=1, b=0, g=0, r=0})
+  now (hidden) <null>
+clothes/Head and neck/Earrings colours/ := {a=1, b=0, g=0, r=64} (was {a=1, b=0, g=0, r=0})
+  now (hidden) <null>
+clothes/Head and neck/Earrings colours/ := {a=1, b=0, g=0, r=64} (was {a=1, b=0, g=0, r=0})
+  now (hidden) <null>
+clothes/Head and neck/Earrings colours/ := {a=1, b=0, g=0, r=64} (was {a=1, b=0, g=0, r=0})
+  now (hidden) <null>
+clothes/Head and neck/Earrings tint := {c=1, h=0.2, l=1, s=1} (was {c=1, h=0, l=1, s=1})
+  now (hidden) {c=1, h=0.2, l=1, s=1}
+  save lastCharData
+  code wholeTint: (none) -> earring=0.2|1|1|1|1
+clothes/Head and neck/Earrings opacity := 0.75 (was 1)
+  now (hidden) 0.75
+  save lastCharData
+  code wholeTint: (none) -> earring=0|1|1|1|0.75
+clothes/Head and neck/Collar := 2 (was 1)
+  now 2 Tie
+  save lastCharData
+  code collar: leather,0,0,0,1.0,0,0,0,1.0 -> tie,0,0,0,1.0,232,240,255,1.0
+  rows clothes/Head and neck/Collar colours/Collar second colour: {a=1, b=0, g=0, r=0} -> {a=1, b=255, g=240, r=232}; clothes/Head and neck/Leash colour: (hidden) {a=1, b=0, g=0, r=0} -> (hidden) {a=1, b=255, g=240, r=232}
+  NOT BACK save lastCharData; code collar: leather,0,0,0,1.0,0,0,0,1.0 -> leather,0,0,0,1.0,232,240,255,1.0; clothes/Head and neck/Collar colours/Collar second colour: {a=1, b=0, g=0, r=0} -> {a=1, b=255, g=240, r=232}; clothes/Head and neck/Leash colour: (hidden) {a=1, b=0, g=0, r=0} -> (hidden) {a=1, b=255, g=240, r=232}
+clothes/Head and neck/Collar colours/Collar colour := {a=1, b=0, g=0, r=64} (was {a=1, b=0, g=0, r=0})
+  now {a=1, b=0, g=0, r=64}
+  save lastCharData
+  code collar: leather,0,0,0,1.0,232,240,255,1.0 -> leather,64,0,0,1.0,232,240,255,1.0
+clothes/Head and neck/Collar colours/Collar second colour := {a=1, b=0, g=0, r=64} (was {a=1, b=255, g=240, r=232})
+  now {a=1, b=0, g=0, r=64}
+  save lastCharData
+  code collar: leather,0,0,0,1.0,232,240,255,1.0 -> leather,0,0,0,1.0,64,0,0,1.0
+  rows clothes/Head and neck/Leash colour: (hidden) {a=1, b=255, g=240, r=232} -> (hidden) {a=1, b=0, g=0, r=64}
+clothes/Head and neck/Collar colours/ := {a=1, b=0, g=0, r=64} (was {a=1, b=0, g=0, r=0})
+  now (hidden) <null>
+clothes/Head and neck/Collar colours/ := {a=1, b=0, g=0, r=64} (was {a=1, b=0, g=0, r=0})
+  now (hidden) <null>
+clothes/Head and neck/Collar colours/ := {a=1, b=0, g=0, r=64} (was {a=1, b=0, g=0, r=0})
+  now (hidden) <null>
+clothes/Head and neck/Collar colours/ := {a=1, b=0, g=0, r=64} (was {a=1, b=0, g=0, r=0})
+  now (hidden) <null>
+clothes/Head and neck/Collar colours/ := {a=1, b=0, g=0, r=64} (was {a=1, b=0, g=0, r=0})
+  now (hidden) <null>
+clothes/Head and neck/Collar colours/ := {a=1, b=0, g=0, r=64} (was {a=1, b=0, g=0, r=0})
+  now (hidden) <null>
+clothes/Head and neck/Collar tint := {c=1, h=0.2, l=1, s=1} (was {c=1, h=0, l=1, s=1})
+  now (hidden) {c=1, h=0.2, l=1, s=1}
+  save lastCharData
+  code wholeTint: (none) -> collar=0.2|1|1|1|1
+clothes/Head and neck/Collar opacity := 0.75 (was 1)
+  now (hidden) 0.75
+  save lastCharData
+  code wholeTint: (none) -> collar=0|1|1|1|0.75
+clothes/Head and neck/Leash colour := {a=1, b=0, g=0, r=64} (was {a=1, b=255, g=240, r=232})
+  now (hidden) {a=1, b=0, g=0, r=64}
+  save lastCharData
+  code collar: leather,0,0,0,1.0,232,240,255,1.0 -> leather,0,0,0,1.0,64,0,0,1.0
+  rows clothes/Head and neck/Collar colours/Collar second colour: {a=1, b=255, g=240, r=232} -> {a=1, b=0, g=0, r=64}
+clothes/Head and neck/Gag := 1 (was 0)
+  now 1 Ring
+  save lastCharData
+  code gag: none,0,0,0,1.0,0,0,0,1.0 -> ring,0,0,0,1.0,0,0,0,1.0
+  rows clothes/Head and neck/Gag colours/Gag colour: (hidden) {a=1, b=0, g=0, r=0} -> {a=1, b=0, g=0, r=0}
+clothes/Head and neck/Gag colours/Gag colour := {a=1, b=0, g=0, r=64} (was {a=1, b=0, g=0, r=0})
+  now (hidden) {a=1, b=0, g=0, r=64}
+  save lastCharData
+  code gag: none,0,0,0,1.0,0,0,0,1.0 -> none,64,0,0,1.0,0,0,0,1.0
+clothes/Head and neck/Gag colours/Gag second colour := {a=1, b=0, g=0, r=64} (was {a=1, b=0, g=0, r=0})
+  now (hidden) {a=1, b=0, g=0, r=64}
+  save lastCharData
+  code gag: none,0,0,0,1.0,0,0,0,1.0 -> none,0,0,0,1.0,64,0,0,1.0
+clothes/Head and neck/Gag colours/ := {a=1, b=0, g=0, r=64} (was {a=1, b=0, g=0, r=0})
+  now (hidden) <null>
+clothes/Head and neck/Gag colours/ := {a=1, b=0, g=0, r=64} (was {a=1, b=0, g=0, r=0})
+  now (hidden) <null>
+clothes/Head and neck/Gag colours/ := {a=1, b=0, g=0, r=64} (was {a=1, b=0, g=0, r=0})
+  now (hidden) <null>
+clothes/Head and neck/Gag colours/ := {a=1, b=0, g=0, r=64} (was {a=1, b=0, g=0, r=0})
+  now (hidden) <null>
+clothes/Head and neck/Gag colours/ := {a=1, b=0, g=0, r=64} (was {a=1, b=0, g=0, r=0})
+  now (hidden) <null>
+clothes/Head and neck/Gag colours/ := {a=1, b=0, g=0, r=64} (was {a=1, b=0, g=0, r=0})
+  now (hidden) <null>
+clothes/Head and neck/Gag tint := {c=1, h=0.2, l=1, s=1} (was {c=1, h=0, l=1, s=1})
+  now (hidden) {c=1, h=0.2, l=1, s=1}
+  save lastCharData
+  code wholeTint: (none) -> gag=0.2|1|1|1|1
+clothes/Head and neck/Gag opacity := 0.75 (was 1)
+  now (hidden) 0.75
+  save lastCharData
+  code wholeTint: (none) -> gag=0|1|1|1|0.75
+clothes/Upper body/Top := 1 (was 0)
+  now 1 T-Shirt
+  save lastCharData
+  code tops: none,0,0,0,1.0,0,0,0,1.0 -> tshirt,0,0,0,1.0,0,0,0,1.0
+  rows clothes/Upper body/Top colours/Top colour: (hidden) {a=1, b=0, g=0, r=0} -> {a=1, b=0, g=0, r=0}
+clothes/Upper body/Top colours/Top colour := {a=1, b=0, g=0, r=64} (was {a=1, b=0, g=0, r=0})
+  now (hidden) {a=1, b=0, g=0, r=64}
+  save lastCharData
+  code tops: none,0,0,0,1.0,0,0,0,1.0 -> none,64,0,0,1.0,0,0,0,1.0
+clothes/Upper body/Top colours/Top second colour := {a=1, b=0, g=0, r=64} (was {a=1, b=0, g=0, r=0})
+  now (hidden) {a=1, b=0, g=0, r=64}
+  save lastCharData
+  code tops: none,0,0,0,1.0,0,0,0,1.0 -> none,0,0,0,1.0,64,0,0,1.0
+clothes/Upper body/Top colours/ := {a=1, b=0, g=0, r=64} (was {a=1, b=0, g=0, r=0})
+  now (hidden) <null>
+clothes/Upper body/Top colours/ := {a=1, b=0, g=0, r=64} (was {a=1, b=0, g=0, r=0})
+  now (hidden) <null>
+clothes/Upper body/Top colours/ := {a=1, b=0, g=0, r=64} (was {a=1, b=0, g=0, r=0})
+  now (hidden) <null>
+clothes/Upper body/Top colours/ := {a=1, b=0, g=0, r=64} (was {a=1, b=0, g=0, r=0})
+  now (hidden) <null>
+clothes/Upper body/Top colours/ := {a=1, b=0, g=0, r=64} (was {a=1, b=0, g=0, r=0})
+  now (hidden) <null>
+clothes/Upper body/Top colours/ := {a=1, b=0, g=0, r=64} (was {a=1, b=0, g=0, r=0})
+  now (hidden) <null>
+clothes/Upper body/Top tint := {c=1, h=0.2, l=1, s=1} (was {c=1, h=0, l=1, s=1})
+  now (hidden) {c=1, h=0.2, l=1, s=1}
+  save lastCharData
+  code wholeTint: (none) -> tops=0.2|1|1|1|1
+clothes/Upper body/Top opacity := 0.75 (was 1)
+  now (hidden) 0.75
+  save lastCharData
+  code wholeTint: (none) -> tops=0|1|1|1|0.75
+clothes/Upper body/Bra := 1 (was 0)
+  now 1 Bra
+  save lastCharData
+  code top: none,255,255,255,1.0,0,0,0,1.0 -> bra,255,255,255,1.0,0,0,0,1.0
+  rows clothes/Upper body/Bra colours/Bra colour: (hidden) {a=1, b=255, g=255, r=255} -> {a=1, b=255, g=255, r=255}
+clothes/Upper body/Bra colours/Bra colour := {a=1, b=255, g=255, r=63} (was {a=1, b=255, g=255, r=255})
+  now (hidden) {a=1, b=255, g=255, r=63}
+  save lastCharData
+  code top: none,255,255,255,1.0,0,0,0,1.0 -> none,63,255,255,1.0,0,0,0,1.0
+clothes/Upper body/Bra colours/Bra second colour := {a=1, b=0, g=0, r=64} (was {a=1, b=0, g=0, r=0})
+  now (hidden) {a=1, b=0, g=0, r=64}
+  save lastCharData
+  code top: none,255,255,255,1.0,0,0,0,1.0 -> none,255,255,255,1.0,64,0,0,1.0
+clothes/Upper body/Bra colours/ := {a=1, b=0, g=0, r=64} (was {a=1, b=0, g=0, r=0})
+  now (hidden) <null>
+clothes/Upper body/Bra colours/ := {a=1, b=0, g=0, r=64} (was {a=1, b=0, g=0, r=0})
+  now (hidden) <null>
+clothes/Upper body/Bra colours/ := {a=1, b=0, g=0, r=64} (was {a=1, b=0, g=0, r=0})
+  now (hidden) <null>
+clothes/Upper body/Bra colours/ := {a=1, b=0, g=0, r=64} (was {a=1, b=0, g=0, r=0})
+  now (hidden) <null>
+clothes/Upper body/Bra colours/ := {a=1, b=0, g=0, r=64} (was {a=1, b=0, g=0, r=0})
+  now (hidden) <null>
+clothes/Upper body/Bra colours/ := {a=1, b=0, g=0, r=64} (was {a=1, b=0, g=0, r=0})
+  now (hidden) <null>
+clothes/Upper body/Bra tint := {c=1, h=0.2, l=1, s=1} (was {c=1, h=0, l=1, s=1})
+  now (hidden) {c=1, h=0.2, l=1, s=1}
+  save lastCharData
+  code wholeTint: (none) -> top=0.2|1|1|1|1
+clothes/Upper body/Bra opacity := 0.75 (was 1)
+  now (hidden) 0.75
+  save lastCharData
+  code wholeTint: (none) -> top=0|1|1|1|0.75
+clothes/Upper body/Armwear := 1 (was 0)
+  now 1 Wrist Glove
+  save lastCharData
+  code armwear: none,0,0,0,1.0,0,0,0,1.0 -> wristglove,0,0,0,1.0,0,0,0,1.0
+  rows clothes/Upper body/Armwear colours/Armwear colour: (hidden) {a=1, b=0, g=0, r=0} -> {a=1, b=0, g=0, r=0}
+clothes/Upper body/Armwear colours/Armwear colour := {a=1, b=0, g=0, r=64} (was {a=1, b=0, g=0, r=0})
+  now (hidden) {a=1, b=0, g=0, r=64}
+  save lastCharData
+  code armwear: none,0,0,0,1.0,0,0,0,1.0 -> none,64,0,0,1.0,0,0,0,1.0
+clothes/Upper body/Armwear colours/Armwear second colour := {a=1, b=0, g=0, r=64} (was {a=1, b=0, g=0, r=0})
+  now (hidden) {a=1, b=0, g=0, r=64}
+  save lastCharData
+  code armwear: none,0,0,0,1.0,0,0,0,1.0 -> none,0,0,0,1.0,64,0,0,1.0
+clothes/Upper body/Armwear colours/ := {a=1, b=0, g=0, r=64} (was {a=1, b=0, g=0, r=0})
+  now (hidden) <null>
+clothes/Upper body/Armwear colours/ := {a=1, b=0, g=0, r=64} (was {a=1, b=0, g=0, r=0})
+  now (hidden) <null>
+clothes/Upper body/Armwear colours/ := {a=1, b=0, g=0, r=64} (was {a=1, b=0, g=0, r=0})
+  now (hidden) <null>
+clothes/Upper body/Armwear colours/ := {a=1, b=0, g=0, r=64} (was {a=1, b=0, g=0, r=0})
+  now (hidden) <null>
+clothes/Upper body/Armwear colours/ := {a=1, b=0, g=0, r=64} (was {a=1, b=0, g=0, r=0})
+  now (hidden) <null>
+clothes/Upper body/Armwear colours/ := {a=1, b=0, g=0, r=64} (was {a=1, b=0, g=0, r=0})
+  now (hidden) <null>
+clothes/Upper body/Armwear tint := {c=1, h=0.2, l=1, s=1} (was {c=1, h=0, l=1, s=1})
+  now (hidden) {c=1, h=0.2, l=1, s=1}
+  save lastCharData
+  code wholeTint: (none) -> armwear=0.2|1|1|1|1
+clothes/Upper body/Armwear opacity := 0.75 (was 1)
+  now (hidden) 0.75
+  save lastCharData
+  code wholeTint: (none) -> armwear=0|1|1|1|0.75
+clothes/Upper body/Cuffs := 2 (was 1)
+  now 2 Shirt
+  save lastCharData
+  code cuffs: leather,0,0,0,1.0,0,0,0,1.0 -> shirt,0,0,0,1.0,171,177,185,1.0
+  rows clothes/Upper body/Cuffs colours/Cuffs second colour: {a=1, b=0, g=0, r=0} -> {a=1, b=185, g=177, r=171}
+  NOT BACK save lastCharData; code cuffs: leather,0,0,0,1.0,0,0,0,1.0 -> leather,0,0,0,1.0,171,177,185,1.0; clothes/Upper body/Cuffs colours/Cuffs second colour: {a=1, b=0, g=0, r=0} -> {a=1, b=185, g=177, r=171}
+clothes/Upper body/Cuffs colours/Cuffs colour := {a=1, b=0, g=0, r=64} (was {a=1, b=0, g=0, r=0})
+  now {a=1, b=0, g=0, r=64}
+  save lastCharData
+  code cuffs: leather,0,0,0,1.0,171,177,185,1.0 -> leather,64,0,0,1.0,171,177,185,1.0
+clothes/Upper body/Cuffs colours/Cuffs second colour := {a=1, b=0, g=0, r=64} (was {a=1, b=185, g=177, r=171})
+  now {a=1, b=0, g=0, r=64}
+  save lastCharData
+  code cuffs: leather,0,0,0,1.0,171,177,185,1.0 -> leather,0,0,0,1.0,64,0,0,1.0
+clothes/Upper body/Cuffs colours/ := {a=1, b=0, g=0, r=64} (was {a=1, b=0, g=0, r=0})
+  now (hidden) <null>
+clothes/Upper body/Cuffs colours/ := {a=1, b=0, g=0, r=64} (was {a=1, b=0, g=0, r=0})
+  now (hidden) <null>
+clothes/Upper body/Cuffs colours/ := {a=1, b=0, g=0, r=64} (was {a=1, b=0, g=0, r=0})
+  now (hidden) <null>
+clothes/Upper body/Cuffs colours/ := {a=1, b=0, g=0, r=64} (was {a=1, b=0, g=0, r=0})
+  now (hidden) <null>
+clothes/Upper body/Cuffs colours/ := {a=1, b=0, g=0, r=64} (was {a=1, b=0, g=0, r=0})
+  now (hidden) <null>
+clothes/Upper body/Cuffs colours/ := {a=1, b=0, g=0, r=64} (was {a=1, b=0, g=0, r=0})
+  now (hidden) <null>
+clothes/Upper body/Cuffs tint := {c=1, h=0.2, l=1, s=1} (was {c=1, h=0, l=1, s=1})
+  now (hidden) {c=1, h=0.2, l=1, s=1}
+  save lastCharData
+  code wholeTint: (none) -> cuffs=0.2|1|1|1|1
+clothes/Upper body/Cuffs opacity := 0.75 (was 1)
+  now (hidden) 0.75
+  save lastCharData
+  code wholeTint: (none) -> cuffs=0|1|1|1|0.75
+clothes/Upper body/Over top colours/Over top colour := {a=1, b=0, g=0, r=64} (was {a=1, b=0, g=0, r=0})
+  now (hidden) {a=1, b=0, g=0, r=64}
+  save lastCharData
+  code overtop: 0,0,0,1.0 -> 64,0,0,1.0
+clothes/Upper body/Over top colours/Over top second colour := {a=1, b=0, g=0, r=64} (was {a=1, b=0, g=0, r=0})
+  now (hidden) {a=1, b=0, g=0, r=64}
+clothes/Upper body/Over top tint := {c=1, h=0.2, l=1, s=1} (was {c=1, h=0, l=1, s=1})
+  now (hidden) {c=1, h=0.2, l=1, s=1}
+clothes/Upper body/Over top opacity := 0.75 (was 1)
+  now (hidden) 0.75
+clothes/Upper body/Nipples := 1 (was 0)
+  now 1 Shown
+  save lastCharData
+  code nippleButton: Auto -> OvOn
+clothes/Lower body/Bottoms := 1 (was 0)
+  now 1 Skirt
+  save lastCharData
+  code bottoms: none,0,0,0,1.0,0,0,0,1.0 -> skirt,0,0,0,1.0,0,0,0,1.0
+  rows clothes/Lower body/Bottoms colours/Bottoms colour: (hidden) {a=1, b=0, g=0, r=0} -> {a=1, b=0, g=0, r=0}; clothes/Lower body/Bottoms colours/Bottoms second colour: (hidden) {a=1, b=0, g=0, r=0} -> {a=1, b=0, g=0, r=0}
+clothes/Lower body/Bottoms colours/Bottoms colour := {a=1, b=0, g=0, r=64} (was {a=1, b=0, g=0, r=0})
+  now (hidden) {a=1, b=0, g=0, r=64}
+  save lastCharData
+  code bottoms: none,0,0,0,1.0,0,0,0,1.0 -> none,64,0,0,1.0,0,0,0,1.0
+clothes/Lower body/Bottoms colours/Bottoms second colour := {a=1, b=0, g=0, r=64} (was {a=1, b=0, g=0, r=0})
+  now (hidden) {a=1, b=0, g=0, r=64}
+  save lastCharData
+  code bottoms: none,0,0,0,1.0,0,0,0,1.0 -> none,0,0,0,1.0,64,0,0,1.0
+clothes/Lower body/Bottoms colours/ := {a=1, b=0, g=0, r=64} (was {a=1, b=0, g=0, r=0})
+  now (hidden) <null>
+clothes/Lower body/Bottoms colours/ := {a=1, b=0, g=0, r=64} (was {a=1, b=0, g=0, r=0})
+  now (hidden) <null>
+clothes/Lower body/Bottoms colours/ := {a=1, b=0, g=0, r=64} (was {a=1, b=0, g=0, r=0})
+  now (hidden) <null>
+clothes/Lower body/Bottoms colours/ := {a=1, b=0, g=0, r=64} (was {a=1, b=0, g=0, r=0})
+  now (hidden) <null>
+clothes/Lower body/Bottoms colours/ := {a=1, b=0, g=0, r=64} (was {a=1, b=0, g=0, r=0})
+  now (hidden) <null>
+clothes/Lower body/Bottoms colours/ := {a=1, b=0, g=0, r=64} (was {a=1, b=0, g=0, r=0})
+  now (hidden) <null>
+clothes/Lower body/Bottoms tint := {c=1, h=0.2, l=1, s=1} (was {c=1, h=0, l=1, s=1})
+  now (hidden) {c=1, h=0.2, l=1, s=1}
+  save lastCharData
+  code wholeTint: (none) -> bottoms=0.2|1|1|1|1
+clothes/Lower body/Bottoms opacity := 0.75 (was 1)
+  now (hidden) 0.75
+  save lastCharData
+  code wholeTint: (none) -> bottoms=0|1|1|1|0.75
+clothes/Lower body/Panties := 1 (was 0)
+  now 1 Briefs
+  save lastCharData
+  code panties: none,255,255,255,1.0,0,0,0,1.0 -> briefs,255,255,255,1.0,0,0,0,1.0
+  rows clothes/Lower body/Panties colours/Panties colour: (hidden) {a=1, b=255, g=255, r=255} -> {a=1, b=255, g=255, r=255}
+clothes/Lower body/Panties colours/Panties colour := {a=1, b=255, g=255, r=63} (was {a=1, b=255, g=255, r=255})
+  now (hidden) {a=1, b=255, g=255, r=63}
+  save lastCharData
+  code panties: none,255,255,255,1.0,0,0,0,1.0 -> none,63,255,255,1.0,0,0,0,1.0
+clothes/Lower body/Panties colours/Panties second colour := {a=1, b=0, g=0, r=64} (was {a=1, b=0, g=0, r=0})
+  now (hidden) {a=1, b=0, g=0, r=64}
+  save lastCharData
+  code panties: none,255,255,255,1.0,0,0,0,1.0 -> none,255,255,255,1.0,64,0,0,1.0
+clothes/Lower body/Panties colours/ := {a=1, b=0, g=0, r=64} (was {a=1, b=0, g=0, r=0})
+  now (hidden) <null>
+clothes/Lower body/Panties colours/ := {a=1, b=0, g=0, r=64} (was {a=1, b=0, g=0, r=0})
+  now (hidden) <null>
+clothes/Lower body/Panties colours/ := {a=1, b=0, g=0, r=64} (was {a=1, b=0, g=0, r=0})
+  now (hidden) <null>
+clothes/Lower body/Panties colours/ := {a=1, b=0, g=0, r=64} (was {a=1, b=0, g=0, r=0})
+  now (hidden) <null>
+clothes/Lower body/Panties colours/ := {a=1, b=0, g=0, r=64} (was {a=1, b=0, g=0, r=0})
+  now (hidden) <null>
+clothes/Lower body/Panties colours/ := {a=1, b=0, g=0, r=64} (was {a=1, b=0, g=0, r=0})
+  now (hidden) <null>
+clothes/Lower body/Panties tint := {c=1, h=0.2, l=1, s=1} (was {c=1, h=0, l=1, s=1})
+  now (hidden) {c=1, h=0.2, l=1, s=1}
+  save lastCharData
+  code wholeTint: (none) -> panties=0.2|1|1|1|1
+clothes/Lower body/Panties opacity := 0.75 (was 1)
+  now (hidden) 0.75
+  save lastCharData
+  code wholeTint: (none) -> panties=0|1|1|1|0.75
+clothes/Lower body/Legwear := 1 (was 0)
+  now 1 Short Sock
+  save lastCharData
+  code legwear: none,0,0,0,1.0,0,0,0,1.0 -> shortsock,0,0,0,1.0,0,0,0,1.0
+  rows clothes/Lower body/Legwear colours/Legwear colour: (hidden) {a=1, b=0, g=0, r=0} -> {a=1, b=0, g=0, r=0}; clothes/Lower body/Legwear colours/Legwear second colour: (hidden) {a=1, b=0, g=0, r=0} -> {a=1, b=0, g=0, r=0}
+clothes/Lower body/Legwear colours/Legwear colour := {a=1, b=0, g=0, r=64} (was {a=1, b=0, g=0, r=0})
+  now (hidden) {a=1, b=0, g=0, r=64}
+  save lastCharData
+  code legwear: none,0,0,0,1.0,0,0,0,1.0 -> none,64,0,0,1.0,0,0,0,1.0
+clothes/Lower body/Legwear colours/Legwear second colour := {a=1, b=0, g=0, r=64} (was {a=1, b=0, g=0, r=0})
+  now (hidden) {a=1, b=0, g=0, r=64}
+  save lastCharData
+  code legwear: none,0,0,0,1.0,0,0,0,1.0 -> none,0,0,0,1.0,64,0,0,1.0
+clothes/Lower body/Legwear colours/ := {a=1, b=0, g=0, r=64} (was {a=1, b=0, g=0, r=0})
+  now (hidden) <null>
+clothes/Lower body/Legwear colours/ := {a=1, b=0, g=0, r=64} (was {a=1, b=0, g=0, r=0})
+  now (hidden) <null>
+clothes/Lower body/Legwear colours/ := {a=1, b=0, g=0, r=64} (was {a=1, b=0, g=0, r=0})
+  now (hidden) <null>
+clothes/Lower body/Legwear colours/ := {a=1, b=0, g=0, r=64} (was {a=1, b=0, g=0, r=0})
+  now (hidden) <null>
+clothes/Lower body/Legwear colours/ := {a=1, b=0, g=0, r=64} (was {a=1, b=0, g=0, r=0})
+  now (hidden) <null>
+clothes/Lower body/Legwear colours/ := {a=1, b=0, g=0, r=64} (was {a=1, b=0, g=0, r=0})
+  now (hidden) <null>
+clothes/Lower body/Legwear tint := {c=1, h=0.2, l=1, s=1} (was {c=1, h=0, l=1, s=1})
+  now (hidden) {c=1, h=0.2, l=1, s=1}
+  save lastCharData
+  code wholeTint: (none) -> legwear=0.2|1|1|1|1
+clothes/Lower body/Legwear opacity := 0.75 (was 1)
+  now (hidden) 0.75
+  save lastCharData
+  code wholeTint: (none) -> legwear=0|1|1|1|0.75
+clothes/Lower body/Second legwear := 1 (was 0)
+  now 1 Short Sock
+  save lastCharData
+  code legwearB: none,0,0,0,1.0,0,0,0,1.0 -> shortsock,0,0,0,1.0,0,0,0,1.0
+  rows clothes/Lower body/Second legwear colours/Second legwear colour: (hidden) {a=1, b=0, g=0, r=0} -> {a=1, b=0, g=0, r=0}; clothes/Lower body/Second legwear colours/Second legwear second colour: (hidden) {a=1, b=0, g=0, r=0} -> {a=1, b=0, g=0, r=0}
+clothes/Lower body/Second legwear colours/Second legwear colour := {a=1, b=0, g=0, r=64} (was {a=1, b=0, g=0, r=0})
+  now (hidden) {a=1, b=0, g=0, r=64}
+  save lastCharData
+  code legwearB: none,0,0,0,1.0,0,0,0,1.0 -> none,64,0,0,1.0,0,0,0,1.0
+clothes/Lower body/Second legwear colours/Second legwear second colour := {a=1, b=0, g=0, r=64} (was {a=1, b=0, g=0, r=0})
+  now (hidden) {a=1, b=0, g=0, r=64}
+  save lastCharData
+  code legwearB: none,0,0,0,1.0,0,0,0,1.0 -> none,0,0,0,1.0,64,0,0,1.0
+clothes/Lower body/Second legwear colours/ := {a=1, b=0, g=0, r=64} (was {a=1, b=0, g=0, r=0})
+  now (hidden) <null>
+clothes/Lower body/Second legwear colours/ := {a=1, b=0, g=0, r=64} (was {a=1, b=0, g=0, r=0})
+  now (hidden) <null>
+clothes/Lower body/Second legwear colours/ := {a=1, b=0, g=0, r=64} (was {a=1, b=0, g=0, r=0})
+  now (hidden) <null>
+clothes/Lower body/Second legwear colours/ := {a=1, b=0, g=0, r=64} (was {a=1, b=0, g=0, r=0})
+  now (hidden) <null>
+clothes/Lower body/Second legwear colours/ := {a=1, b=0, g=0, r=64} (was {a=1, b=0, g=0, r=0})
+  now (hidden) <null>
+clothes/Lower body/Second legwear colours/ := {a=1, b=0, g=0, r=64} (was {a=1, b=0, g=0, r=0})
+  now (hidden) <null>
+clothes/Lower body/Second legwear tint := {c=1, h=0.2, l=1, s=1} (was {c=1, h=0, l=1, s=1})
+  now (hidden) {c=1, h=0.2, l=1, s=1}
+  save lastCharData
+  code wholeTint: (none) -> legwearB=0.2|1|1|1|1
+clothes/Lower body/Second legwear opacity := 0.75 (was 1)
+  now (hidden) 0.75
+  save lastCharData
+  code wholeTint: (none) -> legwearB=0|1|1|1|0.75
+clothes/Lower body/Footwear := 1 (was 0)
+  now 1 Highheel
+  save lastCharData
+  code footwear: none,0,0,0,1.0,0,0,0,1.0 -> highheel,0,0,0,1.0,0,0,0,1.0
+  rows clothes/Lower body/Footwear colours/Footwear colour: (hidden) {a=1, b=0, g=0, r=0} -> {a=1, b=0, g=0, r=0}; clothes/Lower body/Footwear colours/Footwear second colour: (hidden) {a=1, b=0, g=0, r=0} -> {a=1, b=0, g=0, r=0}
+clothes/Lower body/Footwear colours/Footwear colour := {a=1, b=0, g=0, r=64} (was {a=1, b=0, g=0, r=0})
+  now (hidden) {a=1, b=0, g=0, r=64}
+  save lastCharData
+  code footwear: none,0,0,0,1.0,0,0,0,1.0 -> none,64,0,0,1.0,0,0,0,1.0
+clothes/Lower body/Footwear colours/Footwear second colour := {a=1, b=0, g=0, r=64} (was {a=1, b=0, g=0, r=0})
+  now (hidden) {a=1, b=0, g=0, r=64}
+  save lastCharData
+  code footwear: none,0,0,0,1.0,0,0,0,1.0 -> none,0,0,0,1.0,64,0,0,1.0
+clothes/Lower body/Footwear colours/ := {a=1, b=0, g=0, r=64} (was {a=1, b=0, g=0, r=0})
+  now (hidden) <null>
+clothes/Lower body/Footwear colours/ := {a=1, b=0, g=0, r=64} (was {a=1, b=0, g=0, r=0})
+  now (hidden) <null>
+clothes/Lower body/Footwear colours/ := {a=1, b=0, g=0, r=64} (was {a=1, b=0, g=0, r=0})
+  now (hidden) <null>
+clothes/Lower body/Footwear colours/ := {a=1, b=0, g=0, r=64} (was {a=1, b=0, g=0, r=0})
+  now (hidden) <null>
+clothes/Lower body/Footwear colours/ := {a=1, b=0, g=0, r=64} (was {a=1, b=0, g=0, r=0})
+  now (hidden) <null>
+clothes/Lower body/Footwear colours/ := {a=1, b=0, g=0, r=64} (was {a=1, b=0, g=0, r=0})
+  now (hidden) <null>
+clothes/Lower body/Footwear tint := {c=1, h=0.2, l=1, s=1} (was {c=1, h=0, l=1, s=1})
+  now (hidden) {c=1, h=0.2, l=1, s=1}
+  save lastCharData
+  code wholeTint: (none) -> footwear=0.2|1|1|1|1
+clothes/Lower body/Footwear opacity := 0.75 (was 1)
+  now (hidden) 0.75
+  save lastCharData
+  code wholeTint: (none) -> footwear=0|1|1|1|0.75
+clothes/Lower body/Ankle cuffs := 1 (was 0)
+  now 1 Leather
+  save lastCharData
+  code ankleCuffs: none,0,0,0,1.0,0,0,0,1.0 -> leather,0,0,0,1.0,0,0,0,1.0
+  rows clothes/Lower body/Ankle cuffs colours/Ankle cuffs colour: (hidden) {a=1, b=0, g=0, r=0} -> {a=1, b=0, g=0, r=0}; clothes/Lower body/Ankle cuffs colours/Ankle cuffs second colour: (hidden) {a=1, b=0, g=0, r=0} -> {a=1, b=0, g=0, r=0}
+clothes/Lower body/Ankle cuffs colours/Ankle cuffs colour := {a=1, b=0, g=0, r=64} (was {a=1, b=0, g=0, r=0})
+  now (hidden) {a=1, b=0, g=0, r=64}
+  save lastCharData
+  code ankleCuffs: none,0,0,0,1.0,0,0,0,1.0 -> none,64,0,0,1.0,0,0,0,1.0
+clothes/Lower body/Ankle cuffs colours/Ankle cuffs second colour := {a=1, b=0, g=0, r=64} (was {a=1, b=0, g=0, r=0})
+  now (hidden) {a=1, b=0, g=0, r=64}
+  save lastCharData
+  code ankleCuffs: none,0,0,0,1.0,0,0,0,1.0 -> none,0,0,0,1.0,64,0,0,1.0
+clothes/Lower body/Ankle cuffs colours/ := {a=1, b=0, g=0, r=64} (was {a=1, b=0, g=0, r=0})
+  now (hidden) <null>
+clothes/Lower body/Ankle cuffs colours/ := {a=1, b=0, g=0, r=64} (was {a=1, b=0, g=0, r=0})
+  now (hidden) <null>
+clothes/Lower body/Ankle cuffs colours/ := {a=1, b=0, g=0, r=64} (was {a=1, b=0, g=0, r=0})
+  now (hidden) <null>
+clothes/Lower body/Ankle cuffs colours/ := {a=1, b=0, g=0, r=64} (was {a=1, b=0, g=0, r=0})
+  now (hidden) <null>
+clothes/Lower body/Ankle cuffs colours/ := {a=1, b=0, g=0, r=64} (was {a=1, b=0, g=0, r=0})
+  now (hidden) <null>
+clothes/Lower body/Ankle cuffs colours/ := {a=1, b=0, g=0, r=64} (was {a=1, b=0, g=0, r=0})
+  now (hidden) <null>
+clothes/Lower body/Ankle cuffs tint := {c=1, h=0.2, l=1, s=1} (was {c=1, h=0, l=1, s=1})
+  now (hidden) {c=1, h=0.2, l=1, s=1}
+  save lastCharData
+  code wholeTint: (none) -> ankleCuffs=0.2|1|1|1|1
+clothes/Lower body/Ankle cuffs opacity := 0.75 (was 1)
+  now (hidden) 0.75
+  save lastCharData
+  code wholeTint: (none) -> ankleCuffs=0|1|1|1|0.75
+clothes/Piercings/Tongue := 1 (was 0)
+  now 1 Barbell
+  save lastCharData
+  code tonguePiercing: none,183,187,195,1.0,0,0,0,1.0 -> barbell,183,187,195,1.0,0,0,0,1.0
+  rows clothes/Piercings/Tongue colours/Tongue colour: (hidden) {a=1, b=195, g=187, r=183} -> {a=1, b=195, g=187, r=183}
+clothes/Piercings/Tongue colours/Tongue colour := {a=1, b=195, g=187, r=247} (was {a=1, b=195, g=187, r=183})
+  now (hidden) {a=1, b=195, g=187, r=247}
+  save lastCharData
+  code tonguePiercing: none,183,187,195,1.0,0,0,0,1.0 -> none,247,187,195,1.0,0,0,0,1.0
+clothes/Piercings/Tongue colours/Tongue second colour := {a=1, b=0, g=0, r=64} (was {a=1, b=0, g=0, r=0})
+  now (hidden) {a=1, b=0, g=0, r=64}
+  save lastCharData
+  code tonguePiercing: none,183,187,195,1.0,0,0,0,1.0 -> none,183,187,195,1.0,64,0,0,1.0
+clothes/Piercings/Tongue colours/ := {a=1, b=0, g=0, r=64} (was {a=1, b=0, g=0, r=0})
+  now (hidden) <null>
+clothes/Piercings/Tongue colours/ := {a=1, b=0, g=0, r=64} (was {a=1, b=0, g=0, r=0})
+  now (hidden) <null>
+clothes/Piercings/Tongue colours/ := {a=1, b=0, g=0, r=64} (was {a=1, b=0, g=0, r=0})
+  now (hidden) <null>
+clothes/Piercings/Tongue colours/ := {a=1, b=0, g=0, r=64} (was {a=1, b=0, g=0, r=0})
+  now (hidden) <null>
+clothes/Piercings/Tongue colours/ := {a=1, b=0, g=0, r=64} (was {a=1, b=0, g=0, r=0})
+  now (hidden) <null>
+clothes/Piercings/Tongue colours/ := {a=1, b=0, g=0, r=64} (was {a=1, b=0, g=0, r=0})
+  now (hidden) <null>
+clothes/Piercings/Tongue tint := {c=1, h=0.2, l=1, s=1} (was {c=1, h=0, l=1, s=1})
+  now (hidden) {c=1, h=0.2, l=1, s=1}
+  save lastCharData
+  code wholeTint: (none) -> tonguePiercing=0.2|1|1|1|1
+clothes/Piercings/Tongue opacity := 0.75 (was 1)
+  now (hidden) 0.75
+  save lastCharData
+  code wholeTint: (none) -> tonguePiercing=0|1|1|1|0.75
+clothes/Piercings/Nipples := 1 (was 0)
+  now 1 Barbell
+  save lastCharData
+  code nipplePiercing: none,183,187,195,1.0,0,0,0,1.0 -> barbell,183,187,195,1.0,0,0,0,1.0
+  rows clothes/Piercings/Nipples colours/Nipples colour: (hidden) {a=1, b=195, g=187, r=183} -> {a=1, b=195, g=187, r=183}
+clothes/Piercings/Nipples colours/Nipples colour := {a=1, b=195, g=187, r=247} (was {a=1, b=195, g=187, r=183})
+  now (hidden) {a=1, b=195, g=187, r=247}
+  save lastCharData
+  code nipplePiercing: none,183,187,195,1.0,0,0,0,1.0 -> none,247,187,195,1.0,0,0,0,1.0
+clothes/Piercings/Nipples colours/Nipples second colour := {a=1, b=0, g=0, r=64} (was {a=1, b=0, g=0, r=0})
+  now (hidden) {a=1, b=0, g=0, r=64}
+  save lastCharData
+  code nipplePiercing: none,183,187,195,1.0,0,0,0,1.0 -> none,183,187,195,1.0,64,0,0,1.0
+clothes/Piercings/Nipples colours/ := {a=1, b=0, g=0, r=64} (was {a=1, b=0, g=0, r=0})
+  now (hidden) <null>
+clothes/Piercings/Nipples colours/ := {a=1, b=0, g=0, r=64} (was {a=1, b=0, g=0, r=0})
+  now (hidden) <null>
+clothes/Piercings/Nipples colours/ := {a=1, b=0, g=0, r=64} (was {a=1, b=0, g=0, r=0})
+  now (hidden) <null>
+clothes/Piercings/Nipples colours/ := {a=1, b=0, g=0, r=64} (was {a=1, b=0, g=0, r=0})
+  now (hidden) <null>
+clothes/Piercings/Nipples colours/ := {a=1, b=0, g=0, r=64} (was {a=1, b=0, g=0, r=0})
+  now (hidden) <null>
+clothes/Piercings/Nipples colours/ := {a=1, b=0, g=0, r=64} (was {a=1, b=0, g=0, r=0})
+  now (hidden) <null>
+clothes/Piercings/Nipples tint := {c=1, h=0.2, l=1, s=1} (was {c=1, h=0, l=1, s=1})
+  now (hidden) {c=1, h=0.2, l=1, s=1}
+  save lastCharData
+  code wholeTint: (none) -> nipplePiercing=0.2|1|1|1|1
+clothes/Piercings/Nipples opacity := 0.75 (was 1)
+  now (hidden) 0.75
+  save lastCharData
+  code wholeTint: (none) -> nipplePiercing=0|1|1|1|0.75
+clothes/Piercings/Belly := 1 (was 0)
+  now 1 Stud
+  save lastCharData
+  code bellyPiercing: none,183,187,195,1.0,0,0,0,1.0 -> stud,183,187,195,1.0,0,0,0,1.0
+  rows clothes/Piercings/Belly colours/Belly colour: (hidden) {a=1, b=195, g=187, r=183} -> {a=1, b=195, g=187, r=183}
+clothes/Piercings/Belly colours/Belly colour := {a=1, b=195, g=187, r=247} (was {a=1, b=195, g=187, r=183})
+  now (hidden) {a=1, b=195, g=187, r=247}
+  save lastCharData
+  code bellyPiercing: none,183,187,195,1.0,0,0,0,1.0 -> none,247,187,195,1.0,0,0,0,1.0
+clothes/Piercings/Belly colours/Belly second colour := {a=1, b=0, g=0, r=64} (was {a=1, b=0, g=0, r=0})
+  now (hidden) {a=1, b=0, g=0, r=64}
+  save lastCharData
+  code bellyPiercing: none,183,187,195,1.0,0,0,0,1.0 -> none,183,187,195,1.0,64,0,0,1.0
+clothes/Piercings/Belly colours/ := {a=1, b=0, g=0, r=64} (was {a=1, b=0, g=0, r=0})
+  now (hidden) <null>
+clothes/Piercings/Belly colours/ := {a=1, b=0, g=0, r=64} (was {a=1, b=0, g=0, r=0})
+  now (hidden) <null>
+clothes/Piercings/Belly colours/ := {a=1, b=0, g=0, r=64} (was {a=1, b=0, g=0, r=0})
+  now (hidden) <null>
+clothes/Piercings/Belly colours/ := {a=1, b=0, g=0, r=64} (was {a=1, b=0, g=0, r=0})
+  now (hidden) <null>
+clothes/Piercings/Belly colours/ := {a=1, b=0, g=0, r=64} (was {a=1, b=0, g=0, r=0})
+  now (hidden) <null>
+clothes/Piercings/Belly colours/ := {a=1, b=0, g=0, r=64} (was {a=1, b=0, g=0, r=0})
+  now (hidden) <null>
+clothes/Piercings/Belly tint := {c=1, h=0.2, l=1, s=1} (was {c=1, h=0, l=1, s=1})
+  now (hidden) {c=1, h=0.2, l=1, s=1}
+  save lastCharData
+  code wholeTint: (none) -> bellyPiercing=0.2|1|1|1|1
+clothes/Piercings/Belly opacity := 0.75 (was 1)
+  now (hidden) 0.75
+  save lastCharData
+  code wholeTint: (none) -> bellyPiercing=0|1|1|1|0.75
+clothes/Tan lines/Tan := 1 (was 0)
+  now 1 Full
+  save lastCharData
+  code herTan: none,0.0 -> full,0.0
+clothes/Tan lines/Tan strength := 0.25 (was 0)
+  now 0.25
+  save lastCharData
+  code herTan: none,0.0 -> none,0.25
+him/Body/Body := 1 (was 0)
+  now 1 Female
+  save lastCharData
+  code hisBody: male -> female; hisSkin: 0 -> 2; hisTop: shirt,238,242,245,1.0 -> (none); hisBottoms: slacks,27,29,29,1.0 -> (none); hisFootwear: loafers,0,0,0,1.0 -> highheel,200,10,10,1.0; hisBreasts: (none) -> 110
+  rows him/Body/Skin: 0 Light -> 2 Tan; him/Clothes/Top: 1 Shirt -> (hidden) 1 Shirt; him/Clothes/Bottoms: 1 Slacks -> (hidden) 1 Slacks; him/Clothes/Footwear: 1 Loafers -> 1 Highheel; him/Clothes/Footwear colours/Footwear colour: {a=1, b=0, g=0, r=0} -> {a=1, b=10, g=10, r=200}
+him/Body/Skin := 1 (was 0)
+  now 1 Dark
+  save lastCharData
+  code hisSkin: 0 -> 1
+him/Body/Skin tint := {c=1, h=0.2, l=1, s=1} (was {c=1, h=0, l=1, s=1})
+  now {c=1, h=0.2, l=1, s=1}
+  save lastCharData
+  code hisskinhsl: 0,1,1,1 -> 0.2,1,1,1
+him/Body/Show his body := off (was on)
+  now off
+him/Clothes/Top := 0 (was 1)
+  now 0 None
+  save lastCharData
+  code hisTop: shirt,238,242,245,1.0 -> none,238,242,245,1.0
+  rows him/Clothes/Top colours/Top colour: {a=1, b=245, g=242, r=238} -> (hidden) {a=1, b=245, g=242, r=238}
+him/Clothes/Top colours/Top colour := {a=1, b=245, g=242, r=46} (was {a=1, b=245, g=242, r=238})
+  now {a=1, b=245, g=242, r=46}
+  save lastCharData
+  code hisTop: shirt,238,242,245,1.0 -> shirt,46,242,245,1.0
+him/Clothes/Top colours/Top second colour := {a=1, b=0, g=0, r=64} (was {a=1, b=0, g=0, r=0})
+  now (hidden) {a=1, b=0, g=0, r=64}
+him/Clothes/Top tint := {c=1, h=0.2, l=1, s=1} (was {c=1, h=0, l=1, s=1})
+  now (hidden) {c=1, h=0.2, l=1, s=1}
+him/Clothes/Top opacity := 0.75 (was 1)
+  now (hidden) 0.75
+him/Clothes/Bottoms := 0 (was 1)
+  now 0 None
+  save lastCharData
+  code hisBottoms: slacks,27,29,29,1.0 -> none,27,29,29,1.0
+  rows him/Clothes/Bottoms colours/Bottoms colour: {a=1, b=29, g=29, r=27} -> (hidden) {a=1, b=29, g=29, r=27}
+him/Clothes/Bottoms colours/Bottoms colour := {a=1, b=29, g=29, r=91} (was {a=1, b=29, g=29, r=27})
+  now {a=1, b=29, g=29, r=91}
+  save lastCharData
+  code hisBottoms: slacks,27,29,29,1.0 -> slacks,91,29,29,1.0
+him/Clothes/Bottoms colours/Bottoms second colour := {a=1, b=0, g=0, r=64} (was {a=1, b=0, g=0, r=0})
+  now (hidden) {a=1, b=0, g=0, r=64}
+him/Clothes/Bottoms tint := {c=1, h=0.2, l=1, s=1} (was {c=1, h=0, l=1, s=1})
+  now (hidden) {c=1, h=0.2, l=1, s=1}
+him/Clothes/Bottoms opacity := 0.75 (was 1)
+  now (hidden) 0.75
+him/Clothes/Footwear := 0 (was 1)
+  now 0 None
+  save lastCharData
+  code hisFootwear: loafers,0,0,0,1.0 -> none,0,0,0,1.0
+  rows him/Clothes/Footwear colours/Footwear colour: {a=1, b=0, g=0, r=0} -> (hidden) {a=1, b=0, g=0, r=0}
+him/Clothes/Footwear colours/Footwear colour := {a=1, b=0, g=0, r=64} (was {a=1, b=0, g=0, r=0})
+  now {a=1, b=0, g=0, r=64}
+  save lastCharData
+  code hisFootwear: loafers,0,0,0,1.0 -> loafers,64,0,0,1.0
+him/Clothes/Footwear colours/Footwear second colour := {a=1, b=0, g=0, r=64} (was {a=1, b=0, g=0, r=0})
+  now (hidden) {a=1, b=0, g=0, r=64}
+him/Clothes/Footwear tint := {c=1, h=0.2, l=1, s=1} (was {c=1, h=0, l=1, s=1})
+  now (hidden) {c=1, h=0.2, l=1, s=1}
+him/Clothes/Footwear opacity := 0.75 (was 1)
+  now (hidden) 0.75
+him/Arms/Right arm := 1 (was 0)
+  now 1 Free
+  save introResistance, himArmPos
+  code himRightArmPosition: Holding -> Free
+  NOT BACK save introResistance
+him/Arms/Left arm := 2 (was 1)
+  now 2 Holding Leash
+  save himLeftArmPos, lastCharData
+  code himLeftArmPosition: Loose -> Holding Leash
+him/Arms/Extra arm := on (was off)
+  now on
+  rows him/Arms/Extra arm holds her: (hidden) off -> off
+him/Arms/Extra arm holds her := on (was off)
+  now (hidden) on
+  ext loaderarm.hold: (none) -> on
+  rows ext:loaderarm/Settings/She can't pull off while it shows: off -> on
+  NOT BACK ext loaderarm.hold: (none) -> off
+him/Arms/Doesn't let go := on (was off)
+  now on
+  save lastCharData
+  code himNotLetGo: Normal -> ForceHold
+him/Penis/Penis := 1 (was 0)
+  now 1 Penis B
+  save lastCharData
+  code hisPenis: 0,1.0,1.0 -> 1,1.0,1.0
+him/Penis/Penis colours/Penis colour := {a=1, b=147, g=94, r=12} (was {a=1, b=147, g=94, r=204})
+  now {a=1, b=147, g=94, r=12}
+him/Penis/Penis colours/Penis second colour := {a=1, b=0, g=0, r=64} (was {a=1, b=0, g=0, r=0})
+  now (hidden) {a=1, b=0, g=0, r=64}
+him/Penis/Penis tint := {c=1, h=0.2, l=1, s=1} (was {c=1, h=0, l=1, s=1})
+  now (hidden) {c=1, h=0.2, l=1, s=1}
+him/Penis/Penis opacity := 0.75 (was 1)
+  now (hidden) 0.75
+him/Penis/Length := 0.35 (was 0.6)
+  now 0.35
+  save lastCharData
+  code hisPenis: 0,1.0,1.0 -> 0,0.875,0.875
+  rows him/Penis/Width: 0.6 -> 0.35
+him/Penis/Width := 0.35 (was 0.6)
+  now 0.35
+  save lastCharData
+  code hisPenis: 0,1.0,1.0 -> 0,1.0,0.875
+him/Penis/Extended size range := on (was off)
+  now on
+  ext penisrange.on: (none) -> on
+  rows him/Penis/Length: 0.6 -> 0.245; him/Penis/Width: 0.6 -> 0.245; him/Penis/Largest size: (hidden) 3 -> 3; him/Penis/Smallest size ÷: (hidden) 2 -> 2; him/Balls/Size: 0.625 -> 0.25; ext:penisrange/Settings/Extended size range: off -> on
+  NOT BACK ext penisrange.on: (none) -> off
+him/Penis/Largest size := 2.3 (was 3)
+  now (hidden) 2.3
+  ext penisrange.max_size: (none) -> 2.3
+  rows ext:penisrange/Settings/Largest size: 3 -> 2.3
+  NOT BACK ext penisrange.max_size: (none) -> 3
+him/Penis/Smallest size ÷ := 1.5 (was 2)
+  now (hidden) 1.5
+  ext penisrange.min_factor: (none) -> 1.5
+  rows ext:penisrange/Settings/Smallest size ÷: 2 -> 1.5
+  NOT BACK ext penisrange.min_factor: (none) -> 2
+him/Penis/Aim with the mouse := on (was off)
+  now on
+  ext aimpenis.on: (none) -> on
+  rows ext:aimpenis/Settings/Aim with the mouse: off -> on
+  NOT BACK ext aimpenis.on: (none) -> off
+him/Balls/Balls := 1 (was 0)
+  now 1 Normal
+  save lastCharData
+  code balls: 0,1.0 -> 1,1.0
+him/Balls/Size := 0.375 (was 0.625)
+  now 0.375
+  save lastCharData
+  code balls: 0,1.0 -> 0,0.804
+  NOT BACK save lastCharData; code balls: 0,1.0 -> 0,1.004
+him/Cum/Cum amount := 2.2 (was 1)
+  now 2.2
+  ext morecumspurts.amount: (none) -> 2.2
+  rows ext:morecumspurts/Cum/Cum amount: 1 -> 2.2
+  NOT BACK ext morecumspurts.amount: (none) -> 1
+him/Cum/Shortest spurt := 15 (was 6)
+  now 15
+  ext morecumspurts.min_spurt: (none) -> 15
+  rows ext:morecumspurts/Cum/Shortest spurt: 6 -> 15
+  NOT BACK ext morecumspurts.min_spurt: (none) -> 6
+him/Cum/Longest spurt := 35 (was 21)
+  now 35
+  ext morecumspurts.max_spurt: (none) -> 35
+  rows ext:morecumspurts/Cum/Longest spurt: 21 -> 35
+  NOT BACK ext morecumspurts.max_spurt: (none) -> 21
+him/Cum/Pauses between spurts := 0.75 (was 1)
+  now 0.75
+  ext morecumspurts.pause: (none) -> 0.75
+  rows ext:morecumspurts/Cum/Pauses between spurts: 1 -> 0.75
+  NOT BACK ext morecumspurts.pause: (none) -> 1
+him/Cum/Cum strand thickness := 2.1 (was 1)
+  now 2.1
+  ext morecumspurts.thickness: (none) -> 2.1
+  rows ext:morecumspurts/Cum/Cum strand thickness: 1 -> 2.1
+  NOT BACK ext morecumspurts.thickness: (none) -> 1
+him/Cum/Edging := on (was off)
+  now on
+  ext morecumspurts.edging: (none) -> on
+  rows him/Cum/Most edging boost: (hidden) 3 -> 3; him/Cum/Balls grow with edging: (hidden) on -> on; him/Cum/Most ball growth: (hidden) 1.5 -> 1.5; ext:morecumspurts/Cum/Edging: off -> on
+  NOT BACK ext morecumspurts.edging: (none) -> off
+him/Cum/Most edging boost := 2 (was 3)
+  now (hidden) 2
+  ext morecumspurts.max_edge: (none) -> 2
+  rows ext:morecumspurts/Cum/Most edging boost: 3 -> 2
+  NOT BACK ext morecumspurts.max_edge: (none) -> 3
+him/Cum/Balls grow with edging := off (was on)
+  now (hidden) off
+  ext morecumspurts.ball_growth: (none) -> off
+  rows ext:morecumspurts/Cum/Balls grow with edging: on -> off
+  NOT BACK ext morecumspurts.ball_growth: (none) -> on
+him/Cum/Most ball growth := 1.25 (was 1.5)
+  now (hidden) 1.25
+  ext morecumspurts.max_ball_growth: (none) -> 1.25
+  rows ext:morecumspurts/Cum/Most ball growth: 1.5 -> 1.25
+  NOT BACK ext morecumspurts.max_ball_growth: (none) -> 1.5
+him/ExtraModHim/His head := Always (was With head mods)
+  now Always
+  ext extramodhim.head: (none) -> Always
+  rows ext:extramodhim/Settings/His head: With head mods -> Always
+  NOT BACK ext extramodhim.head: (none) -> With head mods
+him/ExtraModHim/Style := Anime (was Standard)
+  now Anime
+  ext extramodhim.head_type: (none) -> Anime
+  rows ext:extramodhim/Settings/Style: Standard -> Anime
+  NOT BACK ext extramodhim.head_type: (none) -> Standard
+him/ExtraModHim/Head moves := off (was on)
+  now off
+  ext extramodhim.head_moves: (none) -> off
+  rows ext:extramodhim/Settings/Head moves: on -> off
+  NOT BACK ext extramodhim.head_moves: (none) -> on
+him/ExtraModHim/Head size := 0.75 (was 1)
+  now 0.75
+  ext extramodhim.head_scale: (none) -> 0.75
+  rows ext:extramodhim/Settings/Head size: 1 -> 0.75
+  NOT BACK ext extramodhim.head_scale: (none) -> 1
+him/ExtraModHim/Always take off his own clothes := on (was off)
+  now on
+  ext extramodhim.clear_clothes: (none) -> on
+  rows ext:extramodhim/Settings/Always take off his own clothes: off -> on
+  NOT BACK ext extramodhim.clear_clothes: (none) -> off
+him/ExtraModHim/Futa heels := Always take off (was As the mods say)
+  now Always take off
+  ext extramodhim.futa_heels: (none) -> Always take off
+  rows ext:extramodhim/Settings/Futa heels: As the mods say -> Always take off
+  NOT BACK ext extramodhim.futa_heels: (none) -> As the mods say
+him/ExtraModHim/Hide his left arm := on (was off)
+  now on
+  ext extramodhim.hide_left_arm: (none) -> on
+  rows ext:extramodhim/Settings/Hide his left arm: off -> on
+  NOT BACK ext extramodhim.hide_left_arm: (none) -> off
+him/Condom/Condom := on (was off)
+  now on
+him/Condom/Colour := {a=1, b=255, g=237, r=27} (was {a=1, b=255, g=237, r=219})
+  now {a=1, b=255, g=237, r=27}
+  ext condoms.colour: (none) -> 1bedffff
+  rows ext:condoms/Settings/Condom colour: {a=1, b=255, g=237, r=219} -> {a=1, b=255, g=237, r=27}
+  NOT BACK ext condoms.colour: (none) -> dbedffff
+him/Condom/Condom opacity := 0.58 (was 0.8)
+  now 0.58
+  ext condoms.density: (none) -> 0.58
+  rows ext:condoms/Settings/Condom opacity: 0.8 -> 0.58
+  NOT BACK ext condoms.density: (none) -> 0.8
+him/Condom/Condom length := 0.69 (was 0.86)
+  now 0.69
+  ext condoms.cover: (none) -> 0.69
+  rows ext:condoms/Settings/Condom length: 0.86 -> 0.69
+  NOT BACK ext condoms.cover: (none) -> 0.86
+scene/Background/Background := 3 (was 2)
+  now 3 White
+  save lastCharData
+  code bg: 3 -> 4
+scene/Camera/Zoom := 0.7 (was 0.45)
+  now 0.7
+  save sceneZoom
+scene/Camera/Mirror the scene := on (was off)
+  now on
+  save mirrored
+scene/Auto mode/Auto mode := on (was off)
+  now on
+scene/Auto mode/Style := 1 (was 0)
+  now 1 Soft
+  save autoMode
+scene/Controls/Mouse control := Style 2 (was Style 1)
+  now (hidden) Style 1
+  save animationStyle
+scene/Controls/Invert controls := on (was off)
+  now on
+  save invertControls
+positions/Position/Transition := Instant (was Dark fade)
+  now Instant
+  ext positions.transition: (none) -> Instant
+  rows ext:positions/Settings/Transition: Dark fade -> Instant
+  NOT BACK ext positions.transition: (none) -> Dark fade
+positions/Position/Random picks from := Favourites (was All positions)
+  now Favourites
+  ext positions.random_from: (none) -> Favourites
+  rows ext:positions/Settings/Random picks from: All positions -> Favourites
+  NOT BACK ext positions.random_from: (none) -> All positions
+positions/Position/Who leads := Him (was All)
+  now Him
+positions/Browse/Find := Probe (was )
+  now Probe
+behaviour/Resistance/Resistance := 0.25 (was 0)
+  now 0.25
+  save introResistance
+  NOT BACK save introResistance
+behaviour/Resistance/Throat resistance := 0.25 (was 0.5)
+  now 0.25
+  save lastCharData
+  code throatResist: 50 -> 25
+behaviour/Resistance/Pull off when held := 50 (was 100)
+  now 50
+  ext pulloff.strength: (none) -> 50
+  rows ext:pulloff/Settings/Pull off when held: 100 -> 50
+  NOT BACK ext pulloff.strength: (none) -> 100
+behaviour/Resistance/Throat loosens := on (was off)
+  now on
+  ext throatresiststretch.on: (none) -> on
+  rows behaviour/Resistance/Throat recovers: (hidden) 0.25 -> 0.25; ext:throatresiststretch/Settings/Throat loosens: off -> on
+  NOT BACK ext throatresiststretch.on: (none) -> off
+behaviour/Resistance/Throat recovers := 0.75 (was 0.25)
+  now (hidden) 0.75
+  ext throatresiststretch.recover: (none) -> 0.75
+  rows ext:throatresiststretch/Settings/Throat recovers: 0.25 -> 0.75
+  NOT BACK ext throatresiststretch.recover: (none) -> 0.25
+behaviour/Resistance/Collar holds her throat := on (was off)
+  now on
+  ext chokercollarresistance.on: (none) -> on
+  rows behaviour/Resistance/Collar stiffness: (hidden) 0.6 -> 0.6; behaviour/Resistance/Collar stretches: (hidden) on -> on; behaviour/Resistance/Wince when it holds: (hidden) on -> on; behaviour/Resistance/Collar can break: (hidden) off -> off; ext:chokercollarresistance/Settings/Collar holds her throat: off -> on
+  NOT BACK ext chokercollarresistance.on: (none) -> off
+behaviour/Resistance/Collar stiffness := 0.35 (was 0.6)
+  now (hidden) 0.35
+  port throat_rings.stiffness: (none) -> 0.35
+  NOT BACK port throat_rings.stiffness: (none) -> 0.6
+behaviour/Resistance/Collar stretches := off (was on)
+  now (hidden) off
+  ext chokercollarresistance.widen: (none) -> off
+  rows ext:chokercollarresistance/Settings/Collar stretches: on -> off
+  NOT BACK ext chokercollarresistance.widen: (none) -> on
+behaviour/Resistance/Wince when it holds := off (was on)
+  now (hidden) off
+  ext chokercollarresistance.wince: (none) -> off
+  rows ext:chokercollarresistance/Settings/Wince when it holds: on -> off
+  NOT BACK ext chokercollarresistance.wince: (none) -> on
+behaviour/Resistance/Collar can break := on (was off)
+  now (hidden) on
+  ext chokercollarresistance.breaks: (none) -> on
+  rows ext:chokercollarresistance/Settings/Collar can break: off -> on
+  NOT BACK ext chokercollarresistance.breaks: (none) -> off
+behaviour/Resistance/Reset resistance for each character := on (was off)
+  now on
+  save resetIntro
+behaviour/Reactions/Breathing := off (was on)
+  now off
+  save breathing
+behaviour/Reactions/Coughing := off (was on)
+  now off
+  save coughing
+behaviour/Reactions/Gagging := off (was on)
+  now off
+  save gagging
+behaviour/Reactions/Tongue := off (was on)
+  now off
+  save tongue
+behaviour/Reactions/Throat bulge := 0.417 (was 0.667)
+  now 0.417
+  save throatBulgeAmount
+  code throatvanillabulge: 1.00000 -> 0.63000
+behaviour/Reactions/Cum bulge := on (was off)
+  now on
+  ext throatcumbulge.cum_bulge: (none) -> on
+  rows behaviour/Reactions/Cum bulge strength: (hidden) 0.5 -> 0.5; ext:throatcumbulge/Settings/Cum bulge: off -> on
+  NOT BACK ext throatcumbulge.cum_bulge: (none) -> off
+behaviour/Reactions/Cum bulge strength := 0.25 (was 0.5)
+  now (hidden) 0.25
+  ext throatcumbulge.cum_amount: (none) -> 0.25
+  rows ext:throatcumbulge/Settings/Cum bulge strength: 0.5 -> 0.25
+  NOT BACK ext throatcumbulge.cum_amount: (none) -> 0.5
+behaviour/Reactions/Swallow bulge := By swallow (was The game's)
+  now By swallow
+  ext throatcumbulge.swallow_mode: (none) -> By swallow
+  rows ext:throatcumbulge/Settings/Swallow bulge: The game's -> By swallow
+  NOT BACK ext throatcumbulge.swallow_mode: (none) -> The game's
+behaviour/Reactions/Swallow bulge size := 0.5 (was 0.25)
+  now (hidden) 0.5
+  ext throatcumbulge.swallow_amount: (none) -> 0.5
+  rows ext:throatcumbulge/Settings/Swallow bulge size: 0.25 -> 0.5
+  NOT BACK ext throatcumbulge.swallow_amount: (none) -> 0.25
+behaviour/Reactions/Neck follows his size := on (was off)
+  now on
+  ext throatcumbulge.follow_size: (none) -> on
+  rows ext:throatcumbulge/Settings/Neck follows his size: off -> on
+  NOT BACK ext throatcumbulge.follow_size: (none) -> off
+behaviour/Reactions/Swallow until empty := on (was off)
+  now on
+  ext throatcumbulge.guzzle: (none) -> on
+  rows ext:throatcumbulge/Settings/Swallow until empty: off -> on
+  NOT BACK ext throatcumbulge.guzzle: (none) -> off
+behaviour/Reactions/Swallow while he cums := When full (was Off)
+  now When full
+  ext throatcumbulge.pump: (none) -> When full
+  rows ext:throatcumbulge/Settings/Swallow while he cums: Off -> When full
+  NOT BACK ext throatcumbulge.pump: (none) -> Off
+behaviour/Reactions/Per swallow := 5 (was 0)
+  now 5
+  ext throatcumbulge.per_swallow: (none) -> 5
+  rows ext:throatcumbulge/Settings/Per swallow: 0 -> 5
+  NOT BACK ext throatcumbulge.per_swallow: (none) -> 0
+behaviour/Reactions/Swallow queue := 1 (was 0)
+  now 1
+  ext throatcumbulge.queue: (none) -> 1
+  rows behaviour/Reactions/Pause between swallows: (hidden) 8 -> 8; behaviour/Reactions/Dry swallows: (hidden) on -> on; ext:throatcumbulge/Settings/Swallow queue: 0 -> 1
+  NOT BACK ext throatcumbulge.queue: (none) -> 0
+behaviour/Reactions/Pause between swallows := 16 (was 8)
+  now (hidden) 16
+  ext throatcumbulge.queue_gap: (none) -> 16
+  rows ext:throatcumbulge/Settings/Pause between swallows: 8 -> 16
+  NOT BACK ext throatcumbulge.queue_gap: (none) -> 8
+behaviour/Reactions/Dry swallows := off (was on)
+  now (hidden) off
+  ext throatcumbulge.dry: (none) -> off
+  rows ext:throatcumbulge/Settings/Dry swallows: on -> off
+  NOT BACK ext throatcumbulge.dry: (none) -> on
+behaviour/Reactions/Swallow speed := 1.4 (was 1)
+  now 1.4
+  ext throatcumbulge.speed: (none) -> 1.4
+  rows ext:throatcumbulge/Settings/Swallow speed: 1 -> 1.4
+  NOT BACK ext throatcumbulge.speed: (none) -> 1
+behaviour/Reactions/Squint when swallowing := off (was on)
+  now off
+  ext throatcumbulge.wince: (none) -> off
+  rows ext:throatcumbulge/Settings/Squint when swallowing: on -> off
+  NOT BACK ext throatcumbulge.wince: (none) -> on
+behaviour/Reactions/Throat sounds := Only while awake (was Always)
+  now Only while awake
+  ext throatsoundcontrol.mode: (none) -> Only while awake
+  rows ext:throatsoundcontrol/Settings/Throat sounds: Always -> Only while awake
+  NOT BACK ext throatsoundcontrol.mode: (none) -> Always
+behaviour/Reactions/Wincing := Only while awake (was Always)
+  now Only while awake
+  ext wincecontrol.mode: (none) -> Only while awake
+  rows ext:wincecontrol/Settings/Wincing: Always -> Only while awake
+  NOT BACK ext wincecontrol.mode: (none) -> Always
+behaviour/Reactions/Alternative pass-out := on (was off)
+  now on
+  ext alternativepassout.on: (none) -> on
+  rows ext:alternativepassout/Settings/Alternative pass-out: off -> on
+  NOT BACK ext alternativepassout.on: (none) -> off
+behaviour/Reactions/Tongue in when she clenches her teeth := off (was on)
+  now off
+  ext tongueguard.on: (none) -> off
+  rows ext:tongueguard/Settings/Tongue in when she clenches her teeth: on -> off
+  NOT BACK ext tongueguard.on: (none) -> on
+behaviour/Reactions/Close her eyes while sucking := on (was off)
+  now on
+  save lastCharData
+  code autoCloseEye: Normal -> CloseEye
+behaviour/Reactions/Close her mouth after sucking := on (was off)
+  now on
+  save lastCharData
+  code autoCloseMouth: Normal -> CloseMouth
+behaviour/Biting/Biting := By slider (was By mood)
+  now By slider
+  code bitemode: 1,0.60 -> 2,0.60
+  rows behaviour/Biting/Bite chance: (hidden) 0.6 -> 0.6
+behaviour/Biting/Bite chance := 0.35 (was 0.6)
+  now (hidden) 0.35
+  code bitemode: 1,0.60 -> 1,0.35
+behaviour/Speech/Speech when gagged := Gagged (was Off)
+  now Gagged
+  code gaggeddialog: Disabled,InMouthDisabled -> Enabled,InMouthDisabled
+behaviour/Speech/Speech with him in her mouth := on (was off)
+  now on
+  code gaggeddialog: Disabled,InMouthDisabled -> Disabled,InMouthEnabled
+behaviour/Darkening/Darken pass out := off (was on)
+  now off
+behaviour/Darkening/Darkening while fading := 0.37 (was 0.12)
+  now 0.37
+  ext darkenpassout.fadetarget: (none) -> 0.37
+  rows ext:darkenpassout/Settings/Darkening while fading: 0.12 -> 0.37
+  NOT BACK ext darkenpassout.fadetarget: (none) -> 0.12
+behaviour/Darkening/Darkening while passed out := 0.4 (was 0.15)
+  now 0.4
+  ext darkenpassout.fadepassouttarget: (none) -> 0.4
+  rows ext:darkenpassout/Settings/Darkening while passed out: 0.15 -> 0.4
+  NOT BACK ext darkenpassout.fadepassouttarget: (none) -> 0.15
+behaviour/Darkening/Ring opacity := 0.75 (was 1)
+  now 0.75
+  ext darkenpassout.darkringalpha: (none) -> 0.75
+  rows ext:darkenpassout/Settings/Ring opacity: 1 -> 0.75
+  NOT BACK ext darkenpassout.darkringalpha: (none) -> 1
+behaviour/Darkening/Ring pulse opacity := 0.55 (was 0.3)
+  now 0.55
+  ext darkenpassout.darkringpulsealpha: (none) -> 0.55
+  rows ext:darkenpassout/Settings/Ring pulse opacity: 0.3 -> 0.55
+  NOT BACK ext darkenpassout.darkringpulsealpha: (none) -> 0.3
+behaviour/Darkening/Pulse when she passes out := off (was on)
+  now off
+  ext darkenpassout.pulseonpassedout: (none) -> off
+  rows ext:darkenpassout/Settings/Pulse when she passes out: on -> off
+  NOT BACK ext darkenpassout.pulseonpassedout: (none) -> on
+behaviour/Darkening/Pulse on coughs while fading := on (was off)
+  now on
+  ext darkenpassout.pulseonpassoutcough: (none) -> on
+  rows ext:darkenpassout/Settings/Pulse on coughs while fading: off -> on
+  NOT BACK ext darkenpassout.pulseonpassoutcough: (none) -> off
+behaviour/Darkening/On for new characters := off (was on)
+  now off
+  ext darkenpassout.defaultmode: (none) -> off
+  rows ext:darkenpassout/Settings/On for new characters: on -> off
+  NOT BACK ext darkenpassout.defaultmode: (none) -> on
+behaviour/Deep throat/Gag sound := 0.45 (was 0.7)
+  now 0.45
+  ext deepthroatactions.throat_gag: (none) -> 0.45
+  rows ext:deepthroatactions/Settings/Gag sound: 0.7 -> 0.45
+  NOT BACK ext deepthroatactions.throat_gag: (none) -> 0.7
+behaviour/Deep throat/Wince := 0.45 (was 0.7)
+  now 0.45
+  ext deepthroatactions.throat_wince: (none) -> 0.45
+  rows ext:deepthroatactions/Settings/Wince: 0.7 -> 0.45
+  NOT BACK ext deepthroatactions.throat_wince: (none) -> 0.7
+behaviour/Deep throat/Wince while in her throat := on (was off)
+  now on
+  ext deepthroatactions.throat_wince_in: (none) -> on
+  rows ext:deepthroatactions/Settings/Wince while in her throat: off -> on
+  NOT BACK ext deepthroatactions.throat_wince_in: (none) -> off
+behaviour/Deep throat/Wide eyes := 30 (was 0)
+  now 30
+  ext deepthroatactions.throat_shock: (none) -> 30
+  rows ext:deepthroatactions/Settings/Wide eyes: 0 -> 30
+  NOT BACK ext deepthroatactions.throat_shock: (none) -> 0
+behaviour/Deep throat/Wide eyes while in her throat := on (was off)
+  now on
+  ext deepthroatactions.throat_shock_in: (none) -> on
+  rows ext:deepthroatactions/Settings/Wide eyes while in her throat: off -> on
+  NOT BACK ext deepthroatactions.throat_shock_in: (none) -> off
+behaviour/Deep throat/Splat := 18 (was 10)
+  now 18
+  ext deepthroatactions.throat_splat: (none) -> 18
+  rows ext:deepthroatactions/Settings/Splat: 10 -> 18
+  NOT BACK ext deepthroatactions.throat_splat: (none) -> 10
+behaviour/Deep throat/Splat sound := on (was off)
+  now on
+  ext deepthroatactions.throat_splat_sound: (none) -> on
+  rows ext:deepthroatactions/Settings/Splat sound: off -> on
+  NOT BACK ext deepthroatactions.throat_splat_sound: (none) -> off
+behaviour/Deep throat/His pleasure := 15 (was 5)
+  now 15
+  ext deepthroatactions.throat_pleasure_hit: (none) -> 15
+  rows ext:deepthroatactions/Settings/His pleasure: 5 -> 15
+  NOT BACK ext deepthroatactions.throat_pleasure_hit: (none) -> 5
+behaviour/Deep throat/His pleasure while in her throat := 2.4 (was 1.1)
+  now 2.4
+  ext deepthroatactions.throat_pleasure_in: (none) -> 2.4
+  rows ext:deepthroatactions/Settings/His pleasure while in her throat: 1.1 -> 2.4
+  NOT BACK ext deepthroatactions.throat_pleasure_in: (none) -> 1.1
+behaviour/Deep throat/Breath lost := 6 (was 1)
+  now 6
+  ext deepthroatactions.throat_breath_hit: (none) -> 6
+  rows ext:deepthroatactions/Settings/Breath lost: 1 -> 6
+  NOT BACK ext deepthroatactions.throat_breath_hit: (none) -> 1
+behaviour/Deep throat/Breath lost while in her throat := 0.14 (was 0.01)
+  now 0.14
+  ext deepthroatactions.throat_breath_in: (none) -> 0.14
+  rows ext:deepthroatactions/Settings/Breath lost while in her throat: 0.01 -> 0.14
+  NOT BACK ext deepthroatactions.throat_breath_in: (none) -> 0.01
+behaviour/Deep throat/Oxygen lost := 6 (was 1)
+  now 6
+  ext deepthroatactions.throat_oxygen_hit: (none) -> 6
+  rows ext:deepthroatactions/Settings/Oxygen lost: 1 -> 6
+  NOT BACK ext deepthroatactions.throat_oxygen_hit: (none) -> 1
+behaviour/Deep throat/Oxygen lost while in her throat := 0.14 (was 0.01)
+  now 0.14
+  ext deepthroatactions.throat_oxygen_in: (none) -> 0.14
+  rows ext:deepthroatactions/Settings/Oxygen lost while in her throat: 0.01 -> 0.14
+  NOT BACK ext deepthroatactions.throat_oxygen_in: (none) -> 0.01
+behaviour/Deep throat/Mood while in her throat := Aggressive (was Off)
+  now Aggressive
+  ext deepthroatactions.throat_mood: (none) -> Aggressive
+  rows ext:deepthroatactions/Settings/Mood while in her throat: Off -> Aggressive
+  NOT BACK ext deepthroatactions.throat_mood: (none) -> Off
+behaviour/Deep throat/Oxygen only when out of breath := off (was on)
+  now off
+  ext deepthroatactions.oxygen_when_breathless: (none) -> off
+  rows ext:deepthroatactions/Settings/Oxygen only when out of breath: on -> off
+  NOT BACK ext deepthroatactions.oxygen_when_breathless: (none) -> on
+behaviour/Hilt/Gag sound := 0.25 (was 0)
+  now 0.25
+  ext deepthroatactions.hilt_gag: (none) -> 0.25
+  rows ext:deepthroatactions/Settings/Gag sound#2: 0 -> 0.25
+  NOT BACK ext deepthroatactions.hilt_gag: (none) -> 0
+behaviour/Hilt/Wince := 0.45 (was 0.7)
+  now 0.45
+  ext deepthroatactions.hilt_wince: (none) -> 0.45
+  rows ext:deepthroatactions/Settings/Wince#2: 0.7 -> 0.45
+  NOT BACK ext deepthroatactions.hilt_wince: (none) -> 0.7
+behaviour/Hilt/Wince while hilted := on (was off)
+  now on
+  ext deepthroatactions.hilt_wince_in: (none) -> on
+  rows ext:deepthroatactions/Settings/Wince while hilted: off -> on
+  NOT BACK ext deepthroatactions.hilt_wince_in: (none) -> off
+behaviour/Hilt/Wide eyes := 30 (was 0)
+  now 30
+  ext deepthroatactions.hilt_shock: (none) -> 30
+  rows ext:deepthroatactions/Settings/Wide eyes#2: 0 -> 30
+  NOT BACK ext deepthroatactions.hilt_shock: (none) -> 0
+behaviour/Hilt/Wide eyes while hilted := on (was off)
+  now on
+  ext deepthroatactions.hilt_shock_in: (none) -> on
+  rows ext:deepthroatactions/Settings/Wide eyes while hilted: off -> on
+  NOT BACK ext deepthroatactions.hilt_shock_in: (none) -> off
+behaviour/Hilt/Splat := 8 (was 0)
+  now 8
+  ext deepthroatactions.hilt_splat: (none) -> 8
+  rows ext:deepthroatactions/Settings/Splat#2: 0 -> 8
+  NOT BACK ext deepthroatactions.hilt_splat: (none) -> 0
+behaviour/Hilt/Splat sound := on (was off)
+  now on
+  ext deepthroatactions.hilt_splat_sound: (none) -> on
+  rows ext:deepthroatactions/Settings/Splat sound#2: off -> on
+  NOT BACK ext deepthroatactions.hilt_splat_sound: (none) -> off
+behaviour/Hilt/His pleasure := 20 (was 10)
+  now 20
+  ext deepthroatactions.hilt_pleasure_hit: (none) -> 20
+  rows ext:deepthroatactions/Settings/His pleasure#2: 10 -> 20
+  NOT BACK ext deepthroatactions.hilt_pleasure_hit: (none) -> 10
+behaviour/Hilt/His pleasure while hilted := 1.8 (was 0.5)
+  now 1.8
+  ext deepthroatactions.hilt_pleasure_in: (none) -> 1.8
+  rows ext:deepthroatactions/Settings/His pleasure while hilted: 0.5 -> 1.8
+  NOT BACK ext deepthroatactions.hilt_pleasure_in: (none) -> 0.5
+behaviour/Hilt/Breath lost := 6 (was 1)
+  now 6
+  ext deepthroatactions.hilt_breath_hit: (none) -> 6
+  rows ext:deepthroatactions/Settings/Breath lost#2: 1 -> 6
+  NOT BACK ext deepthroatactions.hilt_breath_hit: (none) -> 1
+behaviour/Hilt/Breath lost while hilted := 0.14 (was 0.01)
+  now 0.14
+  ext deepthroatactions.hilt_breath_in: (none) -> 0.14
+  rows ext:deepthroatactions/Settings/Breath lost while hilted: 0.01 -> 0.14
+  NOT BACK ext deepthroatactions.hilt_breath_in: (none) -> 0.01
+behaviour/Hilt/Oxygen lost := 6 (was 1)
+  now 6
+  ext deepthroatactions.hilt_oxygen_hit: (none) -> 6
+  rows ext:deepthroatactions/Settings/Oxygen lost#2: 1 -> 6
+  NOT BACK ext deepthroatactions.hilt_oxygen_hit: (none) -> 1
+behaviour/Hilt/Oxygen lost while hilted := 0.14 (was 0.01)
+  now 0.14
+  ext deepthroatactions.hilt_oxygen_in: (none) -> 0.14
+  rows ext:deepthroatactions/Settings/Oxygen lost while hilted: 0.01 -> 0.14
+  NOT BACK ext deepthroatactions.hilt_oxygen_in: (none) -> 0.01
+behaviour/Hilt/Mood while hilted := Aggressive (was Off)
+  now Aggressive
+  ext deepthroatactions.hilt_mood: (none) -> Aggressive
+  rows ext:deepthroatactions/Settings/Mood while hilted: Off -> Aggressive
+  NOT BACK ext deepthroatactions.hilt_mood: (none) -> Off
+behaviour/Out of air/Eyes roll up := off (was on)
+  now off
+  ext ffbehavior.eyes_up: (none) -> off
+  rows ext:ffbehavior/Settings/Eyes roll up: on -> off
+  NOT BACK ext ffbehavior.eyes_up: (none) -> on
+behaviour/Out of air/Eyes open wide := off (was on)
+  now off
+  ext ffbehavior.eyes_open: (none) -> off
+  rows ext:ffbehavior/Settings/Eyes open wide: on -> off
+  NOT BACK ext ffbehavior.eyes_open: (none) -> on
+behaviour/Out of air/Background brightness := 0.4 (was 0.15)
+  now 0.4
+  ext ffbehavior.darken: (none) -> 0.4
+  rows ext:ffbehavior/Settings/Background brightness: 0.15 -> 0.4
+  NOT BACK ext ffbehavior.darken: (none) -> 0.15
+behaviour/Out of air/Pupils shrink := As she runs out of air (was With his depth)
+  now As she runs out of air
+  ext ffbehavior.pupils: (none) -> As she runs out of air
+  rows ext:ffbehavior/Settings/Pupils shrink: With his depth -> As she runs out of air
+  NOT BACK ext ffbehavior.pupils: (none) -> With his depth
+behaviour/Out of air/Smallest pupils := 0.39 (was 0.18)
+  now 0.39
+  ext ffbehavior.pupil_min: (none) -> 0.39
+  rows ext:ffbehavior/Settings/Smallest pupils: 0.18 -> 0.39
+  NOT BACK ext ffbehavior.pupil_min: (none) -> 0.18
+behaviour/Out of air/Breath lost while held := 0.4 (was 0.15)
+  now 0.4
+  ext ffbehavior.breath_held: (none) -> 0.4
+  rows ext:ffbehavior/Settings/Breath lost while held: 0.15 -> 0.4
+  NOT BACK ext ffbehavior.breath_held: (none) -> 0.15
+behaviour/Out of air/Air lost while held := 0.18 (was 0.05)
+  now 0.18
+  ext ffbehavior.air_held: (none) -> 0.18
+  rows ext:ffbehavior/Settings/Air lost while held: 0.05 -> 0.18
+  NOT BACK ext ffbehavior.air_held: (none) -> 0.05
+behaviour/Exhaustion/Exhaustion := off (was on)
+  now off
+  ext progressiveexhaustion.on: (none) -> off
+  rows ext:progressiveexhaustion/Settings/Exhaustion: on -> off
+  NOT BACK ext progressiveexhaustion.on: (none) -> on
+behaviour/Exhaustion/How fast she tires := 2 (was 1)
+  now 2
+  save lastCharData
+  code exhaustionFactor: (none) -> 2.0
+behaviour/Exhaustion/Eyes := off (was on)
+  now off
+  ext progressiveexhaustion.eyes: (none) -> off
+  rows ext:progressiveexhaustion/Settings/Eyes: on -> off
+  NOT BACK ext progressiveexhaustion.eyes: (none) -> on
+behaviour/Exhaustion/Breathing and passing out := off (was on)
+  now off
+  ext progressiveexhaustion.breathing: (none) -> off
+  rows ext:progressiveexhaustion/Settings/Breathing and passing out: on -> off
+  NOT BACK ext progressiveexhaustion.breathing: (none) -> on
+behaviour/Exhaustion/Coughs, gags and winces := off (was on)
+  now off
+  ext progressiveexhaustion.coughs: (none) -> off
+  rows ext:progressiveexhaustion/Settings/Coughs, gags and winces: on -> off
+  NOT BACK ext progressiveexhaustion.coughs: (none) -> on
+behaviour/Exhaustion/Blush, hands, face, sweat and tears := off (was on)
+  now off
+  ext progressiveexhaustion.body: (none) -> off
+  rows ext:progressiveexhaustion/Settings/Blush, hands, face, sweat and tears: on -> off
+  NOT BACK ext progressiveexhaustion.body: (none) -> on
+behaviour/Exhaustion/Skin colour := off (was on)
+  now off
+  ext progressiveexhaustion.skin: (none) -> off
+  rows ext:progressiveexhaustion/Settings/Skin colour: on -> off
+  NOT BACK ext progressiveexhaustion.skin: (none) -> on
+behaviour/Exhaustion/Arms on waking := off (was on)
+  now off
+  ext progressiveexhaustion.arms: (none) -> off
+  rows ext:progressiveexhaustion/Settings/Arms on waking: on -> off
+  NOT BACK ext progressiveexhaustion.arms: (none) -> on
+behaviour/Exhaustion/Face := off (was on)
+  now off
+  ext progressiveexhaustion.face: (none) -> off
+  rows ext:progressiveexhaustion/Settings/Face: on -> off
+  NOT BACK ext progressiveexhaustion.face: (none) -> on
+behaviour/Exhaustion/Spent := off (was on)
+  now off
+  ext progressiveexhaustion.spent: (none) -> off
+  rows ext:progressiveexhaustion/Settings/Spent: on -> off
+  NOT BACK ext progressiveexhaustion.spent: (none) -> on
+behaviour/Spanking/Spank anywhere := off (was on)
+  now off
+  ext spankanywhere.on: (none) -> off
+  rows ext:spankanywhere/Settings/Spank anywhere: on -> off
+  NOT BACK ext spankanywhere.on: (none) -> on
+behaviour/Spanking/Spank mode := Punch (was Spank)
+  now Punch
+behaviour/Spanking/Keep spank marks := on (was off)
+  now on
+  ext spankanywhere.keepSpankMarks: (none) -> on
+  rows ext:spankanywhere/Settings/Keep spank marks: off -> on
+  NOT BACK ext spankanywhere.keepSpankMarks: (none) -> off
+behaviour/Spanking/Keep punch marks := off (was on)
+  now off
+  ext spankanywhere.keepPunchMarks: (none) -> off
+  rows ext:spankanywhere/Settings/Keep punch marks: on -> off
+  NOT BACK ext spankanywhere.keepPunchMarks: (none) -> on
+effects/Fluids and marks/Spit := off (was on)
+  now off
+  save spit
+effects/Fluids and marks/Spit strands when she pulls off := on (was off)
+  now on
+  ext morespitstrands.pulled_off: (none) -> on
+  rows effects/Fluids and marks/Max strands: (hidden) 1 -> 1; ext:morespitstrands/Settings/Spit strands when she pulls off: off -> on
+  NOT BACK ext morespitstrands.pulled_off: (none) -> off
+effects/Fluids and marks/Max strands := 2 (was 1)
+  now (hidden) 2
+  ext morespitstrands.pulled_off_max: (none) -> 2
+  rows ext:morespitstrands/Settings/Max strands: 1 -> 2
+  NOT BACK ext morespitstrands.pulled_off_max: (none) -> 1
+effects/Fluids and marks/Spit strands as she pulls back := on (was off)
+  now on
+  ext morespitstrands.pulling_up: (none) -> on
+  rows effects/Fluids and marks/Max strands#2: (hidden) 3 -> 3; ext:morespitstrands/Settings/Spit strands as she pulls back: off -> on
+  NOT BACK ext morespitstrands.pulling_up: (none) -> off
+effects/Fluids and marks/Max strands#2 := 5 (was 3)
+  now (hidden) 5
+  ext morespitstrands.pulling_up_max: (none) -> 5
+  rows ext:morespitstrands/Settings/Max strands#2: 3 -> 5
+  NOT BACK ext morespitstrands.pulling_up_max: (none) -> 3
+effects/Fluids and marks/Tears := off (was on)
+  now off
+  save tears
+effects/Fluids and marks/Running mascara := off (was on)
+  now off
+  save mascara
+effects/Fluids and marks/Smudging := off (was on)
+  now off
+  save smudging
+effects/Fluids and marks/Lipstick smearing := on (was off)
+  now on
+  save lastCharData
+  code lipstick: 0,0,0,0,0 -> 1,0,0,0,0
+effects/Fluids and marks/Lipstick ring on him := on (was off)
+  now on
+  ext lipstickringsmear.ring: (none) -> on
+  rows effects/Fluids and marks/Ring strength: (hidden) 5 -> 5; ext:lipstickringsmear/Settings/Lipstick ring on him: off -> on
+  NOT BACK ext lipstickringsmear.ring: (none) -> off
+effects/Fluids and marks/Ring strength := 10 (was 5)
+  now (hidden) 10
+  ext lipstickringsmear.ring_amount: (none) -> 10
+  rows ext:lipstickringsmear/Settings/Ring strength: 5 -> 10
+  NOT BACK ext lipstickringsmear.ring_amount: (none) -> 5
+effects/Fluids and marks/Her lips push lipstick along := on (was off)
+  now on
+  ext lipstickringsmear.mouth_push: (none) -> on
+  rows ext:lipstickringsmear/Settings/Her lips push lipstick along: off -> on
+  NOT BACK ext lipstickringsmear.mouth_push: (none) -> off
+effects/Fluids and marks/Her hand pushes lipstick along := on (was off)
+  now on
+  ext lipstickringsmear.hand_push: (none) -> on
+  rows ext:lipstickringsmear/Settings/Her hand pushes lipstick along: off -> on
+  NOT BACK ext lipstickringsmear.hand_push: (none) -> off
+effects/Fluids and marks/Lipstick on him fades := on (was off)
+  now on
+  ext lipstickringsmear.fade: (none) -> on
+  rows ext:lipstickringsmear/Settings/Lipstick on him fades: off -> on
+  NOT BACK ext lipstickringsmear.fade: (none) -> off
+effects/Fluids and marks/Her lipstick wears off := on (was off)
+  now on
+  ext lipstickringsmear.wear_off: (none) -> on
+  rows ext:lipstickringsmear/Settings/Her lipstick wears off: off -> on
+  NOT BACK ext lipstickringsmear.wear_off: (none) -> off
+effects/Fluids and marks/Sweat := off (was on)
+  now off
+  save sweat
+effects/Fluids and marks/Nostril spray := off (was on)
+  now off
+  save nostrilSpray
+effects/Fluids and marks/Cum colour := {a=0.5, b=247, g=252, r=63} (was {a=0.5, b=247, g=252, r=255})
+  now {a=0.5, b=247, g=252, r=63}
+  save lastCharData
+  code cumRGB: 255,252,247,1.10000,0.50000 -> 63,252,247,1.10000,0.50000
+effects/Fluids and marks/Cum highlights := -0.6 (was 0.5)
+  now -0.6
+  save lastCharData
+  code cumRGB: 255,252,247,1.10000,0.50000 -> 255,252,247,1.10000,-0.60000
+effects/Fluids and marks/Limit cum strands := on (was off)
+  now on
+  ext strandlimit.limit_cum: (none) -> on
+  rows effects/Fluids and marks/Max cum strands: (hidden) 40 -> 40; ext:strandlimit/Settings/Limit cum strands: off -> on
+  NOT BACK ext strandlimit.limit_cum: (none) -> off
+effects/Fluids and marks/Max cum strands := 76 (was 40)
+  now (hidden) 76
+  ext strandlimit.max_cum: (none) -> 76
+  rows ext:strandlimit/Settings/Max cum strands: 40 -> 76
+  NOT BACK ext strandlimit.max_cum: (none) -> 40
+effects/Fluids and marks/Limit spit strands := on (was off)
+  now on
+  ext strandlimit.limit_spit: (none) -> on
+  rows effects/Fluids and marks/Max spit strands: (hidden) 20 -> 20; ext:strandlimit/Settings/Limit spit strands: off -> on
+  NOT BACK ext strandlimit.limit_spit: (none) -> off
+effects/Fluids and marks/Max spit strands := 56 (was 20)
+  now (hidden) 56
+  ext strandlimit.max_spit: (none) -> 56
+  rows ext:strandlimit/Settings/Max spit strands: 20 -> 56
+  NOT BACK ext strandlimit.max_spit: (none) -> 20
+effects/Fluids and marks/Faint strands fade quickly := on (was off)
+  now on
+  ext strandlimit.faint: (none) -> on
+  rows ext:strandlimit/Settings/Faint strands fade quickly: off -> on
+  NOT BACK ext strandlimit.faint: (none) -> off
+effects/X-ray/X-ray := on (was off)
+  now on
+  ext xray.on: (none) -> on
+  rows ext:xray/Settings/X-ray: off -> on
+  NOT BACK ext xray.on: (none) -> off
+effects/X-ray/Opacity := 0.58 (was 0.8)
+  now 0.58
+  ext xray.opacity: (none) -> 0.58
+  rows ext:xray/Settings/Opacity: 0.8 -> 0.58
+  NOT BACK ext xray.opacity: (none) -> 0.8
+effects/X-ray/Start := 45 (was 20)
+  now 45
+  ext xray.start: (none) -> 45
+  rows ext:xray/Settings/Start: 20 -> 45
+  NOT BACK ext xray.start: (none) -> 20
+effects/X-ray/Fade := 28 (was 3)
+  now 28
+  ext xray.fade: (none) -> 28
+  rows ext:xray/Settings/Fade: 3 -> 28
+  NOT BACK ext xray.fade: (none) -> 3
+effects/X-ray/Keep mouth := off (was on)
+  now off
+  ext xray.mouth_keep: (none) -> off
+  rows ext:xray/Settings/Keep mouth: on -> off
+  NOT BACK ext xray.mouth_keep: (none) -> on
+effects/X-ray/Stomach := off (was on)
+  now off
+  ext xray.stomach: (none) -> off
+  rows ext:xray/Settings/Stomach: on -> off
+  NOT BACK ext xray.stomach: (none) -> on
+effects/X-ray/Show stomach := Always (was When mouth is visible)
+  now Always
+  ext xray.stomach_show: (none) -> Always
+  rows ext:xray/Settings/Show stomach: When mouth is visible -> Always
+  NOT BACK ext xray.stomach_show: (none) -> When mouth is visible
+effects/X-ray/Stomach size := 113 (was 150)
+  now 113
+  ext xray.stomach_size: (none) -> 113
+  rows ext:xray/Settings/Stomach size: 150 -> 113
+  NOT BACK ext xray.stomach_size: (none) -> 150
+effects/X-ray/Capacity := 7 (was 5)
+  now 7
+  ext xray.stomach_capacity: (none) -> 7
+  rows ext:xray/Settings/Capacity: 5 -> 7
+  NOT BACK ext xray.stomach_capacity: (none) -> 5
+effects/X-ray/Digest := 25 (was 0)
+  now 25
+  ext xray.stomach_digest: (none) -> 25
+  rows ext:xray/Settings/Digest: 0 -> 25
+  NOT BACK ext xray.stomach_digest: (none) -> 0
+dialogue/Dialogue/Show dialogue := off (was on)
+  now off
+  save dialogue
+dialogue/Dialogue/Dialogue look := Classic box (was Subtitles)
+  now Classic box
+  ext subtitles.look: (none) -> Classic box
+  rows ext:subtitles/Settings/Dialogue look: Subtitles -> Classic box
+  NOT BACK ext subtitles.look: (none) -> Subtitles
+dialogue/Dialogue/Subtitle size := 26 (was 21)
+  now 26
+  ext subtitles.size: (none) -> 26
+  rows ext:subtitles/Settings/Subtitle size: 21 -> 26
+  NOT BACK ext subtitles.size: (none) -> 21
+dialogue/Dialogue/Subtitle border := 2 (was 0)
+  now 2
+  ext subtitles.border: (none) -> 2
+  rows ext:subtitles/Settings/Subtitle border: 0 -> 2
+  NOT BACK ext subtitles.border: (none) -> 0
+dialogue/Dialogue/Text speed := 28 (was 18)
+  now 28
+  ext dialogspeed.dialogspeed: (none) -> 36
+  rows ext:dialogspeed/Settings/Text speed: 55 -> 36
+  NOT BACK ext dialogspeed.dialogspeed: (none) -> 56; ext:dialogspeed/Settings/Text speed: 55 -> 56
+dialogue/Dialogue/Show the dialogue monitor := on (was off)
+  now on
+  ext monitordialog.visible: (none) -> on
+  rows ext:monitordialog/Settings/Show the dialogue monitor: off -> on
+  NOT BACK ext monitordialog.visible: (none) -> off
+mods/Character list/Replace the list when loading := on (was off)
+  now on
+settings/Window/Blurred sides := off (was on)
+  now off
+  port window.blurred_sides: (none) -> off
+  NOT BACK port window.blurred_sides: (none) -> on
+settings/Menu/Pause while the menu is open := off (was on)
+  now off
+  port menu.pause: (none) -> off
+  NOT BACK port menu.pause: (none) -> on
+settings/Menu/See-through menu := on (was off)
+  now on
+  ext menualphatoggle.see_through: (none) -> on
+  rows ext:menualphatoggle/Settings/See-through menu: off -> on
+  NOT BACK ext menualphatoggle.see_through: (none) -> off
+settings/Graphics/Strand shading := off (was on)
+  now off
+  save strandShaders
+settings/Graphics/Show the mouse pointer := off (was on)
+  now off
+  save showMouse
+settings/Graphics/Double-size screenshots := on (was off)
+  now on
+  save screenShotScale
+settings/Sound/Volume := 0.25 (was 0)
+  now 0.25
+  save vol
+  NOT BACK save vol
+settings/Sound/Intro sound := off (was on)
+  now off
+  save introSound
+settings/Counters/Pleasure := off (was on)
+  now off
+  ext counters.pleasure: (none) -> off
+  rows ext:counters/Settings/Pleasure: on -> off
+  NOT BACK ext counters.pleasure: (none) -> on
+settings/Counters/Vigour := off (was on)
+  now off
+  ext counters.vigour: (none) -> off
+  rows ext:counters/Settings/Vigour: on -> off
+  NOT BACK ext counters.vigour: (none) -> on
+settings/Counters/Breath := off (was on)
+  now off
+  ext counters.breath: (none) -> off
+  rows ext:counters/Settings/Breath: on -> off
+  NOT BACK ext counters.breath: (none) -> on
+settings/Counters/Held breath := off (was on)
+  now off
+  ext counters.held_breath: (none) -> off
+  rows ext:counters/Settings/Held breath: on -> off
+  NOT BACK ext counters.held_breath: (none) -> on
+settings/Counters/Cum in mouth := off (was on)
+  now off
+  ext counters.cum_in_mouth: (none) -> off
+  rows ext:counters/Settings/Cum in mouth: on -> off
+  NOT BACK ext counters.cum_in_mouth: (none) -> on
+settings/Counters/Finishes := off (was on)
+  now off
+  ext counters.finishes: (none) -> off
+  rows ext:counters/Settings/Finishes: on -> off
+  NOT BACK ext counters.finishes: (none) -> on
+settings/Counters/Her pleasure := off (was on)
+  now off
+  ext counters.her_pleasure: (none) -> off
+  rows ext:counters/Settings/Her pleasure: on -> off
+  NOT BACK ext counters.her_pleasure: (none) -> on
+settings/Counters/Exhaustion := off (was on)
+  now off
+  ext counters.exhaustion: (none) -> off
+  rows ext:counters/Settings/Exhaustion: on -> off
+  NOT BACK ext counters.exhaustion: (none) -> on
+ext:moremoods/Settings/Mood selector in alphabetical order := off (was on)
+  now off
+  ext moremoods.alphabetizemoods: (none) -> off
+  NOT BACK ext moremoods.alphabetizemoods: (none) -> on
+ext:moremoods/Settings/Shuffle picks the added moods too := off (was on)
+  now off
+  ext moremoods.shufflemoods: (none) -> off
+  NOT BACK ext moremoods.shufflemoods: (none) -> on
+ext:moremoods/Settings/Spent: tongue always out := off (was on)
+  now off
+  ext moremoods.spenttongueout: (none) -> off
+  NOT BACK ext moremoods.spenttongueout: (none) -> on
+ext:moremoods/Settings/Asleep: mouth shape (0 normal, 1 happy, 2 angry) := 2 (was 2)
+  now 2
+ext:moremoods/Settings/Asleep: allow speaking dialogue := on (was off)
+  now on
+  ext moremoods.asleepspeakingdialog: (none) -> on
+  NOT BACK ext moremoods.asleepspeakingdialog: (none) -> off
+ext:moremoods/Settings/Hide Normal in the mood selector := on (was off)
+  now on
+  ext moremoods.disableNormalSelection: (none) -> on
+  NOT BACK ext moremoods.disableNormalSelection: (none) -> off
+ext:moremoods/Settings/Hide Happy in the mood selector := on (was off)
+  now on
+  ext moremoods.disableHappySelection: (none) -> on
+  NOT BACK ext moremoods.disableHappySelection: (none) -> off
+ext:moremoods/Settings/Hide Angry in the mood selector := on (was off)
+  now on
+  ext moremoods.disableAngrySelection: (none) -> on
+  NOT BACK ext moremoods.disableAngrySelection: (none) -> off
+ext:moremoods/Settings/Hide Ahegao in the mood selector := on (was off)
+  now on
+  ext moremoods.disableAhegaoSelection: (none) -> on
+  NOT BACK ext moremoods.disableAhegaoSelection: (none) -> off
+ext:moremoods/Settings/Hide Upset in the mood selector := on (was off)
+  now on
+  ext moremoods.disableUpsetSelection: (none) -> on
+  NOT BACK ext moremoods.disableUpsetSelection: (none) -> off
+ext:moremoods/Settings/Hide Worried in the mood selector := on (was off)
+  now on
+  ext moremoods.disableWorriedSelection: (none) -> on
+  NOT BACK ext moremoods.disableWorriedSelection: (none) -> off
+ext:moremoods/Settings/Hide Aggressive in the mood selector := on (was off)
+  now on
+  ext moremoods.disableAggressiveSelection: (none) -> on
+  NOT BACK ext moremoods.disableAggressiveSelection: (none) -> off
+ext:moremoods/Settings/Hide Drugged in the mood selector := on (was off)
+  now on
+  ext moremoods.disableDruggedSelection: (none) -> on
+  NOT BACK ext moremoods.disableDruggedSelection: (none) -> off
+ext:moremoods/Settings/Hide Frightened in the mood selector := on (was off)
+  now on
+  ext moremoods.disableFrightenedSelection: (none) -> on
+  NOT BACK ext moremoods.disableFrightenedSelection: (none) -> off
+ext:moremoods/Settings/Hide Spent in the mood selector := on (was off)
+  now on
+  ext moremoods.disableSpentSelection: (none) -> on
+  NOT BACK ext moremoods.disableSpentSelection: (none) -> off
+ext:moremoods/Settings/Hide Submissive in the mood selector := on (was off)
+  now on
+  ext moremoods.disableSubmissiveSelection: (none) -> on
+  NOT BACK ext moremoods.disableSubmissiveSelection: (none) -> off
+ext:moremoods/Settings/Hide Depressed in the mood selector := on (was off)
+  now on
+  ext moremoods.disableDepressedSelection: (none) -> on
+  NOT BACK ext moremoods.disableDepressedSelection: (none) -> off
+ext:moremoods/Settings/Hide Nervous in the mood selector := on (was off)
+  now on
+  ext moremoods.disableNervousSelection: (none) -> on
+  NOT BACK ext moremoods.disableNervousSelection: (none) -> off
+ext:moremoods/Settings/Hide Elated in the mood selector := on (was off)
+  now on
+  ext moremoods.disableElatedSelection: (none) -> on
+  NOT BACK ext moremoods.disableElatedSelection: (none) -> off
+ext:moremoods/Settings/Hide Disgusted in the mood selector := on (was off)
+  now on
+  ext moremoods.disableDisgustedSelection: (none) -> on
+  NOT BACK ext moremoods.disableDisgustedSelection: (none) -> off
+ext:moremoods/Settings/Hide Broken in the mood selector := on (was off)
+  now on
+  ext moremoods.disableBrokenSelection: (none) -> on
+  NOT BACK ext moremoods.disableBrokenSelection: (none) -> off
+ext:moremoods/Settings/Hide Excited in the mood selector := on (was off)
+  now on
+  ext moremoods.disableExcitedSelection: (none) -> on
+  NOT BACK ext moremoods.disableExcitedSelection: (none) -> off
+ext:moremoods/Settings/Hide Smug in the mood selector := on (was off)
+  now on
+  ext moremoods.disableSmugSelection: (none) -> on
+  NOT BACK ext moremoods.disableSmugSelection: (none) -> off
+ext:moremoods/Settings/Hide Horny in the mood selector := on (was off)
+  now on
+  ext moremoods.disableHornySelection: (none) -> on
+  NOT BACK ext moremoods.disableHornySelection: (none) -> off
+ext:moremoods/Settings/Hide Tease in the mood selector := on (was off)
+  now on
+  ext moremoods.disableTeaseSelection: (none) -> on
+  NOT BACK ext moremoods.disableTeaseSelection: (none) -> off
+ext:moremoods/Settings/Hide Overwhelmed in the mood selector := on (was off)
+  now on
+  ext moremoods.disableOverwhelmedSelection: (none) -> on
+  NOT BACK ext moremoods.disableOverwhelmedSelection: (none) -> off
+ext:moremoods/Settings/Hide Android in the mood selector := on (was off)
+  now on
+  ext moremoods.disableAndroidSelection: (none) -> on
+  NOT BACK ext moremoods.disableAndroidSelection: (none) -> off
+ext:moremoods/Settings/Hide Devoted in the mood selector := on (was off)
+  now on
+  ext moremoods.disableDevotedSelection: (none) -> on
+  NOT BACK ext moremoods.disableDevotedSelection: (none) -> off
+ext:moremoods/Settings/Hide Professional in the mood selector := on (was off)
+  now on
+  ext moremoods.disableProfessionalSelection: (none) -> on
+  NOT BACK ext moremoods.disableProfessionalSelection: (none) -> off
+ext:moremoods/Settings/Hide Numb in the mood selector := on (was off)
+  now on
+  ext moremoods.disableNumbSelection: (none) -> on
+  NOT BACK ext moremoods.disableNumbSelection: (none) -> off
+ext:moremoods/Settings/Hide Asleep in the mood selector := on (was off)
+  now on
+  ext moremoods.disableAsleepSelection: (none) -> on
+  NOT BACK ext moremoods.disableAsleepSelection: (none) -> off
+ext:moremoods/Settings/Eye roll mode for new characters (0 off, 1 roll, 2 roll + cross-eyed) := 1 (was 0)
+  now 1
+  ext moremoods.startingeyerollmode: (none) -> 1
+  NOT BACK ext moremoods.startingeyerollmode: (none) -> 0
+ext:moremoods/Settings/Upper eyelid mode for new characters (0-3) := 1 (was 0)
+  now 1
+  ext moremoods.startingeyelidmode: (none) -> 1
+  NOT BACK ext moremoods.startingeyelidmode: (none) -> 0
+ext:moremoods/Settings/Upper eyelid limit for new characters := 0.25 (was 0.5)
+  now 0.25
+  ext moremoods.startingeyelidslider: (none) -> 0.25
+  NOT BACK ext moremoods.startingeyelidslider: (none) -> 0.5
+ext:moremoods/Settings/Eye roll angle := 107 (was 62)
+  now 107
+  ext moremoods.eyerolltargetangle: (none) -> 107
+  NOT BACK ext moremoods.eyerolltargetangle: (none) -> 62
+ext:moremoods/Settings/Keep the irises visible when her eyes roll up := off (was on)
+  now off
+  ext moremoods.limiteyerollpassoutangle: (none) -> off
+  NOT BACK ext moremoods.limiteyerollpassoutangle: (none) -> on
+ext:moremoods/Settings/Eye angle limit: base := 99 (was 54)
+  now 99
+  ext moremoods.eyelidslidereyeposbaselimit: (none) -> 99
+  NOT BACK ext moremoods.eyelidslidereyeposbaselimit: (none) -> 54
+ext:moremoods/Settings/Eye angle limit: eyelid scale := 80 (was 35)
+  now 80
+  ext moremoods.eyelidslidereyeposscalelimit: (none) -> 80
+  NOT BACK ext moremoods.eyelidslidereyeposscalelimit: (none) -> 35
+ext:moremoods/Settings/Eye angle limit: pupil scale := 75 (was 30)
+  now 75
+  ext moremoods.eyelidslidereyeposscaley: (none) -> 75
+  NOT BACK ext moremoods.eyelidslidereyeposscaley: (none) -> 30
+ext:moremoods/Settings/Frightened / Nervous / Overwhelmed: eye jitter := 24.75 (was 15)
+  now 24.75
+  ext moremoods.feareyesamount: (none) -> 24.75
+  NOT BACK ext moremoods.feareyesamount: (none) -> 15
+ext:moremoods/Settings/Submissive: where she looks (y) := -915 (was 85)
+  now -915
+  ext moremoods.submissivenormaleye: (none) -> -915
+  NOT BACK ext moremoods.submissivenormaleye: (none) -> 85
+ext:moremoods/Settings/Submissive: where she looks when looking at him (y) := -800 (was 200)
+  now -800
+  ext moremoods.submissivehimeye: (none) -> -800
+  NOT BACK ext moremoods.submissivehimeye: (none) -> 200
+ext:moremoods/Settings/Android: eyelid when passed out := 38 (was 0)
+  now 38
+  ext moremoods.androidmoodpassouteyelid: (none) -> 38
+  NOT BACK ext moremoods.androidmoodpassouteyelid: (none) -> 0
+ext:moremoods/Settings/Android: where she looks when passed out (y) := 3850 (was -150)
+  now 3850
+  ext moremoods.androidmoodpassouteyeycord: (none) -> 3850
+  NOT BACK ext moremoods.androidmoodpassouteyeycord: (none) -> -150
+ext:moremoods/Settings/Asleep: eyelid reaction to deep throat := 12.5 (was 25)
+  now 12.5
+  ext moremoods.asleepclosedeyelidsthroatmax: (none) -> 12.5
+  NOT BACK ext moremoods.asleepclosedeyelidsthroatmax: (none) -> 25
+ext:moremoods/Settings/Asleep: eyebrows (0 normal, 1 worried, 2 angry) := 1 (was 0)
+  now 1
+  ext moremoods.asleepeyebrowshape: (none) -> 1
+  NOT BACK ext moremoods.asleepeyebrowshape: (none) -> 0
+ext:moremoods/Settings/Asleep: in-throat sound := on (was off)
+  now on
+  ext moremoods.asleepthroatsound: (none) -> on
+  NOT BACK ext moremoods.asleepthroatsound: (none) -> off
+ext:moremoods/Settings/Aggressive: never pulls off := on (was off)
+  now on
+  ext moremoods.nopulloffonaggressive: (none) -> on
+  NOT BACK ext moremoods.nopulloffonaggressive: (none) -> off
+ext:moremoods/Settings/Drugged: splat sound when drooling := off (was on)
+  now off
+  ext moremoods.playsoundfordruggeddrool: (none) -> off
+  NOT BACK ext moremoods.playsoundfordruggeddrool: (none) -> on
+ext:moremoods/Settings/Spent / Broken: faster passing out := 0.3 (was 0.05)
+  now 0.3
+  ext moremoods.spentpassoutquicker: (none) -> 0.3
+  NOT BACK ext moremoods.spentpassoutquicker: (none) -> 0.05
+ext:moremoods/Settings/Spent: coughsound := on (was off)
+  now on
+  ext moremoods.spentoffactioncoughsound: (none) -> on
+  NOT BACK ext moremoods.spentoffactioncoughsound: (none) -> off
+ext:moremoods/Settings/Spent: gagsound := on (was off)
+  now on
+  ext moremoods.spentoffactiongagsound: (none) -> on
+  NOT BACK ext moremoods.spentoffactiongagsound: (none) -> off
+ext:moremoods/Settings/Spent: splatsound := on (was off)
+  now on
+  ext moremoods.spentoffactionsplatsound: (none) -> on
+  NOT BACK ext moremoods.spentoffactionsplatsound: (none) -> off
+ext:moremoods/Settings/Spent: quietgagsound := off (was on)
+  now off
+  ext moremoods.spentoffactionquietgagsound: (none) -> off
+  NOT BACK ext moremoods.spentoffactionquietgagsound: (none) -> on
+ext:moremoods/Settings/Spent: swallowsound := off (was on)
+  now off
+  ext moremoods.spentoffactionswallowsound: (none) -> off
+  NOT BACK ext moremoods.spentoffactionswallowsound: (none) -> on
+ext:moremoods/Settings/Spent: wince := off (was on)
+  now off
+  ext moremoods.spentoffactionwince: (none) -> off
+  NOT BACK ext moremoods.spentoffactionwince: (none) -> on
+ext:moremoods/Settings/Spent: addtear := off (was on)
+  now off
+  ext moremoods.spentoffactionaddtear: (none) -> off
+  NOT BACK ext moremoods.spentoffactionaddtear: (none) -> on
+ext:moremoods/Settings/Spent: generatesplat := off (was on)
+  now off
+  ext moremoods.spentoffactiongeneratesplat: (none) -> off
+  NOT BACK ext moremoods.spentoffactiongeneratesplat: (none) -> on
+ext:moremoods/Settings/Spent: accelbreasts := off (was on)
+  now off
+  ext moremoods.spentoffactionaccelbreasts: (none) -> off
+  NOT BACK ext moremoods.spentoffactionaccelbreasts: (none) -> on
+ext:moremoods/Settings/Spent: coughfactor := off (was on)
+  now off
+  ext moremoods.spentoffactioncoughfactor: (none) -> off
+  NOT BACK ext moremoods.spentoffactioncoughfactor: (none) -> on
+ext:moremoods/Settings/Submissive: tongue out on the penis := off (was on)
+  now off
+  ext moremoods.submissivetongueout: (none) -> off
+  NOT BACK ext moremoods.submissivetongueout: (none) -> on
+ext:moremoods/Settings/Strongest mood blush := 0.65 (was 0.9)
+  now 0.65
+  ext moremoods.blushmaxamount: (none) -> 0.65
+  NOT BACK ext moremoods.blushmaxamount: (none) -> 0.9
+ext:moremoods/Settings/Aggressive: blushing := off (was on)
+  now off
+  ext moremoods.aggressiveenableblush: (none) -> off
+  NOT BACK ext moremoods.aggressiveenableblush: (none) -> on
+ext:moremoods/Settings/Frightened: blushing := off (was on)
+  now off
+  ext moremoods.frightenedenableblush: (none) -> off
+  NOT BACK ext moremoods.frightenedenableblush: (none) -> on
+ext:moremoods/Settings/Submissive: blushing := off (was on)
+  now off
+  ext moremoods.submissiveenableblush: (none) -> off
+  NOT BACK ext moremoods.submissiveenableblush: (none) -> on
+ext:moremoods/Settings/Nervous: blushing := off (was on)
+  now off
+  ext moremoods.nervousenableblush: (none) -> off
+  NOT BACK ext moremoods.nervousenableblush: (none) -> on
+ext:moremoods/Settings/Elated: blushing := off (was on)
+  now off
+  ext moremoods.elatedenableblush: (none) -> off
+  NOT BACK ext moremoods.elatedenableblush: (none) -> on
+ext:moremoods/Settings/Excited: blushing := off (was on)
+  now off
+  ext moremoods.excitedenableblush: (none) -> off
+  NOT BACK ext moremoods.excitedenableblush: (none) -> on
+ext:moremoods/Settings/Biting for new characters (0 off, 1 by mood, 2 by slider) := 1 (was 1)
+  now 1
+ext:moremoods/Settings/Biting slider for new characters := 0.35 (was 0.6)
+  now 0.35
+  ext moremoods.startingbiteslider: (none) -> 0.35
+  NOT BACK ext moremoods.startingbiteslider: (none) -> 0.6
+ext:moremoods/Settings/How rarely she bites (higher = rarer) := 289.75 (was 40)
+  now 289.75
+  ext moremoods.biteoccurancedivisor: (none) -> 289.75
+  NOT BACK ext moremoods.biteoccurancedivisor: (none) -> 40
+ext:moremoods/Settings/Angry: bites := on (was off)
+  now on
+  ext moremoods.angrymoodbite: (none) -> on
+  NOT BACK ext moremoods.angrymoodbite: (none) -> off
+ext:moremoods/Settings/Aggressive: bites := off (was on)
+  now off
+  ext moremoods.aggressivemoodbite: (none) -> off
+  NOT BACK ext moremoods.aggressivemoodbite: (none) -> on
+ext:moremoods/Settings/Upset: bites := on (was off)
+  now on
+  ext moremoods.upsetmoodbite: (none) -> on
+  NOT BACK ext moremoods.upsetmoodbite: (none) -> off
+ext:moremoods/Settings/Disgusted: bites := off (was on)
+  now off
+  ext moremoods.disgustedmoodbite: (none) -> off
+  NOT BACK ext moremoods.disgustedmoodbite: (none) -> on
+ext:moremoods/Settings/moremoods_bitten line: life := 2650 (was 150)
+  now 2650
+  ext moremoods.moremoods_bittenlife: (none) -> 2650
+  NOT BACK ext moremoods.moremoods_bittenlife: (none) -> 150
+ext:moremoods/Settings/moremoods_bitten line: priority := 4 (was 1)
+  now 4
+  ext moremoods.moremoods_bittenpriority: (none) -> 4
+  NOT BACK ext moremoods.moremoods_bittenpriority: (none) -> 1
+ext:moremoods/Settings/Save the eye roll mode in the character code := off (was on)
+  now off
+  ext moremoods.enablevanillasavingeyeroll: (none) -> off
+  NOT BACK ext moremoods.enablevanillasavingeyeroll: (none) -> on
+ext:moremoods/Settings/Save the eyelid limit in the character code := off (was on)
+  now off
+  ext moremoods.enablevanillasavingeyelid: (none) -> off
+  NOT BACK ext moremoods.enablevanillasavingeyelid: (none) -> on
+ext:moremoods/Settings/Save the bite mode in the character code := off (was on)
+  now off
+  ext moremoods.enablevanillasavingbitemode: (none) -> off
+  NOT BACK ext moremoods.enablevanillasavingbitemode: (none) -> on
+ext:dasbyaddons/Settings/Line build life := 900 (was 400)
+  now 900
+  ext dasbyaddons.pleasurelinelife: (none) -> 900
+  NOT BACK ext dasbyaddons.pleasurelinelife: (none) -> 400
+ext:dasbyaddons/Settings/Line priority := 3 (was 5)
+  now 3
+  ext dasbyaddons.pleasurelinepriority: (none) -> 3
+  NOT BACK ext dasbyaddons.pleasurelinepriority: (none) -> 5
+ext:dasbyaddons/Settings/Ticks between lines := 180 (was 30)
+  now 180
+  ext dasbyaddons.pleasurelinedelay: (none) -> 180
+  NOT BACK ext dasbyaddons.pleasurelinedelay: (none) -> 30
+ext:dasbyaddons/Settings/Ticks before the first line after a reset := 480 (was 180)
+  now 480
+  ext dasbyaddons.pleasurelineresetdelay: (none) -> 480
+  NOT BACK ext dasbyaddons.pleasurelineresetdelay: (none) -> 180
+ext:dialogpatch/Settings/Fix line priorities := off (was on)
+  now off
+  ext dialogpatch.applyprioritypatch: (none) -> off
+  NOT BACK ext dialogpatch.applyprioritypatch: (none) -> on
+ext:dialogpatch/Settings/Try other lines when one cannot play := off (was on)
+  now off
+  ext dialogpatch.cascadepriorities: (none) -> off
+  NOT BACK ext dialogpatch.cascadepriorities: (none) -> on
+ext:dialogpatch/Settings/Cascade: line types to try := 11 (was 6)
+  now 11
+  ext dialogpatch.skiplimit: (none) -> 11
+  NOT BACK ext dialogpatch.skiplimit: (none) -> 6
+ext:dialogpatch/Settings/Cascade: priority levels below the first := 2 (was 1)
+  now 2
+  ext dialogpatch.skipprioritylimit: (none) -> 2
+  NOT BACK ext dialogpatch.skipprioritylimit: (none) -> 1
+ext:dialogdisplayedit/Her (Speak)/Recolour the box := on (was off)
+  now on
+  ext dialogdisplayedit.speak_box_recolour: (none) -> on
+  NOT BACK ext dialogdisplayedit.speak_box_recolour: (none) -> off
+ext:dialogdisplayedit/Her (Speak)/Box colour := {a=1, b=230, g=230, r=63} (was {a=1, b=230, g=230, r=255})
+  now {a=1, b=230, g=230, r=63}
+  ext dialogdisplayedit.speak_box: (none) -> 3fe6e6ff
+  NOT BACK ext dialogdisplayedit.speak_box: (none) -> ffe6e6ff
+ext:dialogdisplayedit/Her (Speak)/Box opacity := 1.8 (was 1)
+  now 1.8
+  ext dialogdisplayedit.speak_box_alpha: (none) -> 1.8
+  NOT BACK ext dialogdisplayedit.speak_box_alpha: (none) -> 1
+ext:dialogdisplayedit/Her (Speak)/Recolour the text := on (was off)
+  now on
+  ext dialogdisplayedit.speak_text_recolour: (none) -> on
+  NOT BACK ext dialogdisplayedit.speak_text_recolour: (none) -> off
+ext:dialogdisplayedit/Her (Speak)/Text colour := {a=1, b=0, g=0, r=64} (was {a=1, b=0, g=0, r=0})
+  now {a=1, b=0, g=0, r=64}
+  ext dialogdisplayedit.speak_text: (none) -> 400000ff
+  NOT BACK ext dialogdisplayedit.speak_text: (none) -> 000000ff
+ext:dialogdisplayedit/Her (Speak)/Text opacity := 1.8 (was 1)
+  now 1.8
+  ext dialogdisplayedit.speak_text_alpha: (none) -> 1.8
+  NOT BACK ext dialogdisplayedit.speak_text_alpha: (none) -> 1
+ext:dialogdisplayedit/Thought/Recolour the box := on (was off)
+  now on
+  ext dialogdisplayedit.thought_box_recolour: (none) -> on
+  NOT BACK ext dialogdisplayedit.thought_box_recolour: (none) -> off
+ext:dialogdisplayedit/Thought/Box colour := {a=1, b=250, g=250, r=58} (was {a=1, b=250, g=250, r=250})
+  now {a=1, b=250, g=250, r=58}
+  ext dialogdisplayedit.thought_box: (none) -> 3afafaff
+  NOT BACK ext dialogdisplayedit.thought_box: (none) -> fafafaff
+ext:dialogdisplayedit/Thought/Box opacity := 1.8 (was 1)
+  now 1.8
+  ext dialogdisplayedit.thought_box_alpha: (none) -> 1.8
+  NOT BACK ext dialogdisplayedit.thought_box_alpha: (none) -> 1
+ext:dialogdisplayedit/Thought/Recolour the text := on (was off)
+  now on
+  ext dialogdisplayedit.thought_text_recolour: (none) -> on
+  NOT BACK ext dialogdisplayedit.thought_text_recolour: (none) -> off
+ext:dialogdisplayedit/Thought/Text colour := {a=1, b=0, g=0, r=64} (was {a=1, b=0, g=0, r=0})
+  now {a=1, b=0, g=0, r=64}
+  ext dialogdisplayedit.thought_text: (none) -> 400000ff
+  NOT BACK ext dialogdisplayedit.thought_text: (none) -> 000000ff
+ext:dialogdisplayedit/Thought/Text opacity := 1.8 (was 1)
+  now 1.8
+  ext dialogdisplayedit.thought_text_alpha: (none) -> 1.8
+  NOT BACK ext dialogdisplayedit.thought_text_alpha: (none) -> 1
+ext:dialogdisplayedit/Him/Recolour the box := on (was off)
+  now on
+  ext dialogdisplayedit.him_box_recolour: (none) -> on
+  NOT BACK ext dialogdisplayedit.him_box_recolour: (none) -> off
+ext:dialogdisplayedit/Him/Box colour := {a=1, b=185, g=165, r=224} (was {a=1, b=185, g=165, r=160})
+  now {a=1, b=185, g=165, r=224}
+  ext dialogdisplayedit.him_box: (none) -> e0a5b9ff
+  NOT BACK ext dialogdisplayedit.him_box: (none) -> a0a5b9ff
+ext:dialogdisplayedit/Him/Box opacity := 1.8 (was 1)
+  now 1.8
+  ext dialogdisplayedit.him_box_alpha: (none) -> 1.8
+  NOT BACK ext dialogdisplayedit.him_box_alpha: (none) -> 1
+ext:dialogdisplayedit/Him/Recolour the text := on (was off)
+  now on
+  ext dialogdisplayedit.him_text_recolour: (none) -> on
+  NOT BACK ext dialogdisplayedit.him_text_recolour: (none) -> off
+ext:dialogdisplayedit/Him/Text colour := {a=1, b=20, g=20, r=84} (was {a=1, b=20, g=20, r=20})
+  now {a=1, b=20, g=20, r=84}
+  ext dialogdisplayedit.him_text: (none) -> 541414ff
+  NOT BACK ext dialogdisplayedit.him_text: (none) -> 141414ff
+ext:dialogdisplayedit/Him/Text opacity := 1.8 (was 1)
+  now 1.8
+  ext dialogdisplayedit.him_text_alpha: (none) -> 1.8
+  NOT BACK ext dialogdisplayedit.him_text_alpha: (none) -> 1
+ext:dialogdisplayedit/Alt 1/Recolour the box := off (was on)
+  now off
+  ext dialogdisplayedit.alt1_box_recolour: (none) -> off
+  NOT BACK ext dialogdisplayedit.alt1_box_recolour: (none) -> on
+ext:dialogdisplayedit/Alt 1/Box colour := {a=1, b=0, g=250, r=64} (was {a=1, b=0, g=250, r=0})
+  now {a=1, b=0, g=250, r=64}
+  ext dialogdisplayedit.alt1_box: (none) -> 40fa00ff
+  NOT BACK ext dialogdisplayedit.alt1_box: (none) -> 00fa00ff
+ext:dialogdisplayedit/Alt 1/Box opacity := 1.8 (was 1)
+  now 1.8
+  ext dialogdisplayedit.alt1_box_alpha: (none) -> 1.8
+  NOT BACK ext dialogdisplayedit.alt1_box_alpha: (none) -> 1
+ext:dialogdisplayedit/Alt 1/Recolour the text := off (was on)
+  now off
+  ext dialogdisplayedit.alt1_text_recolour: (none) -> off
+  NOT BACK ext dialogdisplayedit.alt1_text_recolour: (none) -> on
+ext:dialogdisplayedit/Alt 1/Text colour := {a=1, b=0, g=0, r=64} (was {a=1, b=0, g=0, r=0})
+  now {a=1, b=0, g=0, r=64}
+  ext dialogdisplayedit.alt1_text: (none) -> 400000ff
+  NOT BACK ext dialogdisplayedit.alt1_text: (none) -> 000000ff
+ext:dialogdisplayedit/Alt 1/Text opacity := 1.8 (was 1)
+  now 1.8
+  ext dialogdisplayedit.alt1_text_alpha: (none) -> 1.8
+  NOT BACK ext dialogdisplayedit.alt1_text_alpha: (none) -> 1
+ext:dialogdisplayedit/Alt 2/Recolour the box := off (was on)
+  now off
+  ext dialogdisplayedit.alt2_box_recolour: (none) -> off
+  NOT BACK ext dialogdisplayedit.alt2_box_recolour: (none) -> on
+ext:dialogdisplayedit/Alt 2/Box colour := {a=1, b=0, g=150, r=214} (was {a=1, b=0, g=150, r=150})
+  now {a=1, b=0, g=150, r=214}
+  ext dialogdisplayedit.alt2_box: (none) -> d69600ff
+  NOT BACK ext dialogdisplayedit.alt2_box: (none) -> 969600ff
+ext:dialogdisplayedit/Alt 2/Box opacity := 1.8 (was 1)
+  now 1.8
+  ext dialogdisplayedit.alt2_box_alpha: (none) -> 1.8
+  NOT BACK ext dialogdisplayedit.alt2_box_alpha: (none) -> 1
+ext:dialogdisplayedit/Alt 2/Recolour the text := off (was on)
+  now off
+  ext dialogdisplayedit.alt2_text_recolour: (none) -> off
+  NOT BACK ext dialogdisplayedit.alt2_text_recolour: (none) -> on
+ext:dialogdisplayedit/Alt 2/Text colour := {a=1, b=0, g=0, r=64} (was {a=1, b=0, g=0, r=0})
+  now {a=1, b=0, g=0, r=64}
+  ext dialogdisplayedit.alt2_text: (none) -> 400000ff
+  NOT BACK ext dialogdisplayedit.alt2_text: (none) -> 000000ff
+ext:dialogdisplayedit/Alt 2/Text opacity := 1.8 (was 1)
+  now 1.8
+  ext dialogdisplayedit.alt2_text_alpha: (none) -> 1.8
+  NOT BACK ext dialogdisplayedit.alt2_text_alpha: (none) -> 1
+ext:dialogdisplayedit/Alt 3/Recolour the box := off (was on)
+  now off
+  ext dialogdisplayedit.alt3_box_recolour: (none) -> off
+  NOT BACK ext dialogdisplayedit.alt3_box_recolour: (none) -> on
+ext:dialogdisplayedit/Alt 3/Box colour := {a=1, b=200, g=0, r=214} (was {a=1, b=200, g=0, r=150})
+  now {a=1, b=200, g=0, r=214}
+  ext dialogdisplayedit.alt3_box: (none) -> d600c8ff
+  NOT BACK ext dialogdisplayedit.alt3_box: (none) -> 9600c8ff
+ext:dialogdisplayedit/Alt 3/Box opacity := 1.8 (was 1)
+  now 1.8
+  ext dialogdisplayedit.alt3_box_alpha: (none) -> 1.8
+  NOT BACK ext dialogdisplayedit.alt3_box_alpha: (none) -> 1
+ext:dialogdisplayedit/Alt 3/Recolour the text := off (was on)
+  now off
+  ext dialogdisplayedit.alt3_text_recolour: (none) -> off
+  NOT BACK ext dialogdisplayedit.alt3_text_recolour: (none) -> on
+ext:dialogdisplayedit/Alt 3/Text colour := {a=1, b=0, g=0, r=64} (was {a=1, b=0, g=0, r=0})
+  now {a=1, b=0, g=0, r=64}
+  ext dialogdisplayedit.alt3_text: (none) -> 400000ff
+  NOT BACK ext dialogdisplayedit.alt3_text: (none) -> 000000ff
+ext:dialogdisplayedit/Alt 3/Text opacity := 1.8 (was 1)
+  now 1.8
+  ext dialogdisplayedit.alt3_text_alpha: (none) -> 1.8
+  NOT BACK ext dialogdisplayedit.alt3_text_alpha: (none) -> 1
+ext:subtitles/Settings/Dialogue look := Classic box (was Subtitles)
+  now Classic box
+  ext subtitles.look: Subtitles -> Classic box
+  rows dialogue/Dialogue/Dialogue look: Subtitles -> Classic box
+ext:subtitles/Settings/Subtitle size := 26 (was 21)
+  now 26
+  ext subtitles.size: 21 -> 26
+  rows dialogue/Dialogue/Subtitle size: 21 -> 26
+ext:subtitles/Settings/Subtitle border := 2 (was 0)
+  now 2
+  ext subtitles.border: 0 -> 2
+  rows dialogue/Dialogue/Subtitle border: 0 -> 2
+ext:gaggeddialog/Settings/When gagged (new characters) := Gagged (was Off)
+  now Gagged
+  ext gaggeddialog.defaultmodegagged: (none) -> Gagged
+  NOT BACK ext gaggeddialog.defaultmodegagged: (none) -> Off
+ext:gaggeddialog/Settings/With him in her mouth (new characters) := on (was off)
+  now on
+  ext gaggeddialog.defaultmodeinmouth: (none) -> on
+  NOT BACK ext gaggeddialog.defaultmodeinmouth: (none) -> off
+ext:gaggeddialog/Settings/Text while gagged := Strongly garbled (was Garbled)
+  now Strongly garbled
+  ext gaggeddialog.enablejumbleddialog: (none) -> Strongly garbled
+  NOT BACK ext gaggeddialog.enablejumbleddialog: (none) -> Garbled
+ext:gaggeddialog/Settings/Small mouth movements while speaking gagged := off (was on)
+  now off
+  ext gaggeddialog.enablesmallmouthmovement: (none) -> off
+  NOT BACK ext gaggeddialog.enablesmallmouthmovement: (none) -> on
+ext:gaggeddialog/Settings/Characters without these modes in their code use the defaults := off (was on)
+  now off
+  ext gaggeddialog.usedefaultonnocharcode: (none) -> off
+  NOT BACK ext gaggeddialog.usedefaultonnocharcode: (none) -> on
+ext:gaggeddialog/Settings/Save the modes in the character code := off (was on)
+  now off
+  ext gaggeddialog.enablevanillasaving: (none) -> off
+  NOT BACK ext gaggeddialog.enablevanillasaving: (none) -> on
+ext:dialogspeed/Settings/Text speed := 75 (was 56)
+  now 75
+  ext dialogspeed.dialogspeed: 56 -> 75
+  rows dialogue/Dialogue/Text speed: 18 -> 13
+ext:monitordialog/Settings/Show the dialogue monitor := on (was off)
+  now on
+  ext monitordialog.visible: off -> on
+  rows dialogue/Dialogue/Show the dialogue monitor: off -> on
+ext:loaderarm/Settings/She can't pull off while it shows := on (was off)
+  now on
+  ext loaderarm.hold: off -> on
+  rows him/Arms/Extra arm holds her: (hidden) off -> (hidden) on
+ext:removedefaultrgb/Settings/Keep colours on items with their own := on (was off)
+  now on
+  ext removedefaultrgb.keep: off -> on
+  rows clothes/Outfit/Keep colours on items with their own: off -> on
+ext:headwearland/Settings/New hair resets the headwear := off (was on)
+  now off
+  ext headwearland.reset_on_hair: (none) -> off
+  NOT BACK ext headwearland.reset_on_hair: (none) -> on
+ext:headwearland/Settings/New headwear resets its placement := on (was off)
+  now on
+  ext headwearland.reset_on_headwear: (none) -> on
+  NOT BACK ext headwearland.reset_on_headwear: (none) -> off
+ext:counters/Settings/Pleasure := off (was on)
+  now off
+  ext counters.pleasure: on -> off
+  rows settings/Counters/Pleasure: on -> off
+ext:counters/Settings/Vigour := off (was on)
+  now off
+  ext counters.vigour: on -> off
+  rows settings/Counters/Vigour: on -> off
+ext:counters/Settings/Breath := off (was on)
+  now off
+  ext counters.breath: on -> off
+  rows settings/Counters/Breath: on -> off
+ext:counters/Settings/Held breath := off (was on)
+  now off
+  ext counters.held_breath: on -> off
+  rows settings/Counters/Held breath: on -> off
+ext:counters/Settings/Cum in mouth := off (was on)
+  now off
+  ext counters.cum_in_mouth: on -> off
+  rows settings/Counters/Cum in mouth: on -> off
+ext:counters/Settings/Finishes := off (was on)
+  now off
+  ext counters.finishes: on -> off
+  rows settings/Counters/Finishes: on -> off
+ext:counters/Settings/Her pleasure := off (was on)
+  now off
+  ext counters.her_pleasure: on -> off
+  rows settings/Counters/Her pleasure: on -> off
+ext:counters/Settings/Exhaustion := off (was on)
+  now off
+  ext counters.exhaustion: on -> off
+  rows settings/Counters/Exhaustion: on -> off
+ext:counters/Settings/Pleasure x := 329 (was 154)
+  now 329
+  ext counters.pleasure_x: (none) -> 329
+  NOT BACK ext counters.pleasure_x: (none) -> 154
+ext:counters/Settings/Pleasure y := 160.75 (was 10.75)
+  now 160.75
+  ext counters.pleasure_y: (none) -> 160.75
+  NOT BACK ext counters.pleasure_y: (none) -> 10.75
+ext:counters/Settings/Vigour x := 410 (was 235)
+  now 410
+  ext counters.vigour_x: (none) -> 410
+  NOT BACK ext counters.vigour_x: (none) -> 235
+ext:counters/Settings/Vigour y := 160.5 (was 10.5)
+  now 160.5
+  ext counters.vigour_y: (none) -> 160.5
+  NOT BACK ext counters.vigour_y: (none) -> 10.5
+ext:counters/Settings/Breath x := 513.15 (was 338.15)
+  now 513.15
+  ext counters.breath_x: (none) -> 513.15
+  NOT BACK ext counters.breath_x: (none) -> 338.15
+ext:counters/Settings/Breath y := 160.75 (was 10.75)
+  now 160.75
+  ext counters.breath_y: (none) -> 160.75
+  NOT BACK ext counters.breath_y: (none) -> 10.75
+ext:counters/Settings/Held breath x := 513.15 (was 338.15)
+  now 513.15
+  ext counters.held_breath_x: (none) -> 513.15
+  NOT BACK ext counters.held_breath_x: (none) -> 338.15
+ext:counters/Settings/Held breath y := 180.25 (was 30.25)
+  now 180.25
+  ext counters.held_breath_y: (none) -> 180.25
+  NOT BACK ext counters.held_breath_y: (none) -> 30.25
+ext:counters/Settings/Cum in mouth x := 251.9 (was 426.9)
+  now 251.9
+  ext counters.cum_in_mouth_x: (none) -> 251.9
+  NOT BACK ext counters.cum_in_mouth_x: (none) -> 426.9
+ext:counters/Settings/Cum in mouth y := 159.95 (was 9.95)
+  now 159.95
+  ext counters.cum_in_mouth_y: (none) -> 159.95
+  NOT BACK ext counters.cum_in_mouth_y: (none) -> 9.95
+ext:counters/Settings/Finishes x := 251.9 (was 426.9)
+  now 251.9
+  ext counters.finishes_x: (none) -> 251.9
+  NOT BACK ext counters.finishes_x: (none) -> 426.9
+ext:counters/Settings/Finishes y := 180.25 (was 30.25)
+  now 180.25
+  ext counters.finishes_y: (none) -> 180.25
+  NOT BACK ext counters.finishes_y: (none) -> 30.25
+ext:counters/Settings/Her pleasure x := 329 (was 154)
+  now 329
+  ext counters.her_pleasure_x: (none) -> 329
+  NOT BACK ext counters.her_pleasure_x: (none) -> 154
+ext:counters/Settings/Her pleasure y := 180.25 (was 30.25)
+  now 180.25
+  ext counters.her_pleasure_y: (none) -> 180.25
+  NOT BACK ext counters.her_pleasure_y: (none) -> 30.25
+ext:counters/Settings/Exhaustion x := 410 (was 235)
+  now 410
+  ext counters.exhaustion_x: (none) -> 410
+  NOT BACK ext counters.exhaustion_x: (none) -> 235
+ext:counters/Settings/Exhaustion y := 180.25 (was 30.25)
+  now 180.25
+  ext counters.exhaustion_y: (none) -> 180.25
+  NOT BACK ext counters.exhaustion_y: (none) -> 30.25
+ext:counters/Settings/Breath shows what she has left := off (was on)
+  now off
+  ext counters.breath_invert: (none) -> off
+  NOT BACK ext counters.breath_invert: (none) -> on
+ext:throatsoundcontrol/Settings/Throat sounds := Only while awake (was Always)
+  now Only while awake
+  ext throatsoundcontrol.mode: Always -> Only while awake
+  rows behaviour/Reactions/Throat sounds: Always -> Only while awake
+ext:wincecontrol/Settings/Wincing := Only while awake (was Always)
+  now Only while awake
+  ext wincecontrol.mode: Always -> Only while awake
+  rows behaviour/Reactions/Wincing: Always -> Only while awake
+ext:pulloff/Settings/Pull off when held := 50 (was 100)
+  now 50
+  ext pulloff.strength: 100 -> 50
+  rows behaviour/Resistance/Pull off when held: 100 -> 50
+ext:menualphatoggle/Settings/See-through menu := on (was off)
+  now on
+  ext menualphatoggle.see_through: off -> on
+  rows settings/Menu/See-through menu: off -> on
+ext:dynamicblushing/Settings/Dynamic blushing := on (was off)
+  now on
+  ext dynamicblushing.on: off -> on
+  rows her/Colours/Dynamic blushing: off -> on; her/Colours/Blush factor: (hidden) 1 -> 1
+ext:alternativepassout/Settings/Alternative pass-out := on (was off)
+  now on
+  ext alternativepassout.on: off -> on
+  rows behaviour/Reactions/Alternative pass-out: off -> on
+ext:alternativepassout/Settings/Eye roll chance := 0.58 (was 0.33)
+  now 0.58
+  ext alternativepassout.eyeroll_chance: (none) -> 0.58
+  NOT BACK ext alternativepassout.eyeroll_chance: (none) -> 0.33
+ext:alternativepassout/Settings/Freeze chance (of the rest) := 0.25 (was 0.5)
+  now 0.25
+  ext alternativepassout.freeze_chance: (none) -> 0.25
+  NOT BACK ext alternativepassout.freeze_chance: (none) -> 0.5
+ext:alternativepassout/Settings/Blank eyes while passed out := off (was on)
+  now off
+  ext alternativepassout.blank_eyes: (none) -> off
+  NOT BACK ext alternativepassout.blank_eyes: (none) -> on
+ext:throatresiststretch/Settings/Throat loosens := on (was off)
+  now on
+  ext throatresiststretch.on: off -> on
+  rows behaviour/Resistance/Throat loosens: off -> on; behaviour/Resistance/Throat recovers: (hidden) 0.25 -> 0.25
+ext:throatresiststretch/Settings/Throat recovers := 0.75 (was 0.25)
+  now 0.75
+  ext throatresiststretch.recover: 0.25 -> 0.75
+  rows behaviour/Resistance/Throat recovers: (hidden) 0.25 -> (hidden) 0.75
+ext:throatcumbulge/Settings/Cum bulge := on (was off)
+  now on
+  ext throatcumbulge.cum_bulge: off -> on
+  rows behaviour/Reactions/Cum bulge: off -> on; behaviour/Reactions/Cum bulge strength: (hidden) 0.5 -> 0.5
+ext:throatcumbulge/Settings/Cum bulge strength := 0.25 (was 0.5)
+  now 0.25
+  ext throatcumbulge.cum_amount: 0.5 -> 0.25
+  rows behaviour/Reactions/Cum bulge strength: (hidden) 0.5 -> (hidden) 0.25
+ext:throatcumbulge/Settings/Swallow bulge := By swallow (was The game's)
+  now By swallow
+  ext throatcumbulge.swallow_mode: The game's -> By swallow
+  rows behaviour/Reactions/Swallow bulge: The game's -> By swallow
+ext:throatcumbulge/Settings/Swallow bulge size := 0.5 (was 0.25)
+  now 0.5
+  ext throatcumbulge.swallow_amount: 0.25 -> 0.5
+  rows behaviour/Reactions/Swallow bulge size: (hidden) 0.25 -> (hidden) 0.5
+ext:throatcumbulge/Settings/Neck follows his size := on (was off)
+  now on
+  ext throatcumbulge.follow_size: off -> on
+  rows behaviour/Reactions/Neck follows his size: off -> on
+ext:throatcumbulge/Settings/Swallow until empty := on (was off)
+  now on
+  ext throatcumbulge.guzzle: off -> on
+  rows behaviour/Reactions/Swallow until empty: off -> on
+ext:throatcumbulge/Settings/Swallow while he cums := When full (was Off)
+  now When full
+  ext throatcumbulge.pump: Off -> When full
+  rows behaviour/Reactions/Swallow while he cums: Off -> When full
+ext:throatcumbulge/Settings/Per swallow := 5 (was 0)
+  now 5
+  ext throatcumbulge.per_swallow: 0 -> 5
+  rows behaviour/Reactions/Per swallow: 0 -> 5
+ext:throatcumbulge/Settings/Swallow queue := 1 (was 0)
+  now 1
+  ext throatcumbulge.queue: 0 -> 1
+  rows behaviour/Reactions/Swallow queue: 0 -> 1; behaviour/Reactions/Pause between swallows: (hidden) 8 -> 8; behaviour/Reactions/Dry swallows: (hidden) on -> on
+ext:throatcumbulge/Settings/Pause between swallows := 16 (was 8)
+  now 16
+  ext throatcumbulge.queue_gap: 8 -> 16
+  rows behaviour/Reactions/Pause between swallows: (hidden) 8 -> (hidden) 16
+ext:throatcumbulge/Settings/Dry swallows := off (was on)
+  now off
+  ext throatcumbulge.dry: on -> off
+  rows behaviour/Reactions/Dry swallows: (hidden) on -> (hidden) off
+ext:throatcumbulge/Settings/Swallow speed := 1.4 (was 1)
+  now 1.4
+  ext throatcumbulge.speed: 1 -> 1.4
+  rows behaviour/Reactions/Swallow speed: 1 -> 1.4
+ext:throatcumbulge/Settings/Squint when swallowing := off (was on)
+  now off
+  ext throatcumbulge.wince: on -> off
+  rows behaviour/Reactions/Squint when swallowing: on -> off
+ext:chokercollarresistance/Settings/Collar holds her throat := on (was off)
+  now on
+  ext chokercollarresistance.on: off -> on
+  rows behaviour/Resistance/Collar holds her throat: off -> on; behaviour/Resistance/Collar stiffness: (hidden) 0.6 -> 0.6; behaviour/Resistance/Collar stretches: (hidden) on -> on; behaviour/Resistance/Wince when it holds: (hidden) on -> on; behaviour/Resistance/Collar can break: (hidden) off -> off
+ext:chokercollarresistance/Settings/Collar stretches := off (was on)
+  now off
+  ext chokercollarresistance.widen: on -> off
+  rows behaviour/Resistance/Collar stretches: (hidden) on -> (hidden) off
+ext:chokercollarresistance/Settings/Wince when it holds := off (was on)
+  now off
+  ext chokercollarresistance.wince: on -> off
+  rows behaviour/Resistance/Wince when it holds: (hidden) on -> (hidden) off
+ext:chokercollarresistance/Settings/Collar can break := on (was off)
+  now on
+  ext chokercollarresistance.breaks: off -> on
+  rows behaviour/Resistance/Collar can break: (hidden) off -> (hidden) on
+ext:penisrange/Settings/Extended size range := on (was off)
+  now on
+  ext penisrange.on: off -> on
+  rows him/Penis/Length: 0.6 -> 0.245; him/Penis/Width: 0.6 -> 0.245; him/Penis/Extended size range: off -> on; him/Penis/Largest size: (hidden) 3 -> 3; him/Penis/Smallest size ÷: (hidden) 2 -> 2; him/Balls/Size: 0.625 -> 0.251
+  NOT BACK him/Balls/Size: 0.625 -> 0.63
+ext:penisrange/Settings/Largest size := 2.3 (was 3)
+  now 2.3
+  ext penisrange.max_size: 3 -> 2.3
+  rows him/Penis/Largest size: (hidden) 3 -> (hidden) 2.3
+ext:penisrange/Settings/Smallest size ÷ := 1.5 (was 2)
+  now 1.5
+  ext penisrange.min_factor: 2 -> 1.5
+  rows him/Penis/Smallest size ÷: (hidden) 2 -> (hidden) 1.5
+ext:tongueguard/Settings/Tongue in when she clenches her teeth := off (was on)
+  now off
+  ext tongueguard.on: on -> off
+  rows behaviour/Reactions/Tongue in when she clenches her teeth: on -> off
+ext:aimpenis/Settings/Aim with the mouse := on (was off)
+  now on
+  ext aimpenis.on: off -> on
+  rows him/Penis/Aim with the mouse: off -> on
+ext:regulaterandom/Shuffle changes/Mood := off (was on)
+  now off
+  ext regulaterandom.mood: (none) -> off
+  NOT BACK ext regulaterandom.mood: (none) -> on
+ext:regulaterandom/Shuffle changes/Body size := off (was on)
+  now off
+  ext regulaterandom.bodyScale: (none) -> off
+  NOT BACK ext regulaterandom.bodyScale: (none) -> on
+ext:regulaterandom/Shuffle changes/Arms := off (was on)
+  now off
+  ext regulaterandom.arms: (none) -> off
+  NOT BACK ext regulaterandom.arms: (none) -> on
+ext:regulaterandom/Shuffle changes/Hair := off (was on)
+  now off
+  ext regulaterandom.hair: (none) -> off
+  NOT BACK ext regulaterandom.hair: (none) -> on
+ext:regulaterandom/Shuffle changes/Iris := off (was on)
+  now off
+  ext regulaterandom.iris: (none) -> off
+  NOT BACK ext regulaterandom.iris: (none) -> on
+ext:regulaterandom/Shuffle changes/Breasts := off (was on)
+  now off
+  ext regulaterandom.breasts: (none) -> off
+  NOT BACK ext regulaterandom.breasts: (none) -> on
+ext:regulaterandom/Shuffle changes/Skin := off (was on)
+  now off
+  ext regulaterandom.skin: (none) -> off
+  NOT BACK ext regulaterandom.skin: (none) -> on
+ext:regulaterandom/Shuffle changes/Background := off (was on)
+  now off
+  ext regulaterandom.bg: (none) -> off
+  NOT BACK ext regulaterandom.bg: (none) -> on
+ext:regulaterandom/Shuffle changes/Him := off (was on)
+  now off
+  ext regulaterandom.him: (none) -> off
+  NOT BACK ext regulaterandom.him: (none) -> on
+ext:regulaterandom/Shuffle changes/Lipstick := off (was on)
+  now off
+  ext regulaterandom.lipstick: (none) -> off
+  NOT BACK ext regulaterandom.lipstick: (none) -> on
+ext:regulaterandom/Shuffle changes/Eye shadow := off (was on)
+  now off
+  ext regulaterandom.eyeshadow: (none) -> off
+  NOT BACK ext regulaterandom.eyeshadow: (none) -> on
+ext:regulaterandom/Shuffle changes/Nail polish := off (was on)
+  now off
+  ext regulaterandom.nailpolish: (none) -> off
+  NOT BACK ext regulaterandom.nailpolish: (none) -> on
+ext:regulaterandom/Shuffle changes/Collar := off (was on)
+  now off
+  ext regulaterandom.collar: (none) -> off
+  NOT BACK ext regulaterandom.collar: (none) -> on
+ext:regulaterandom/Shuffle changes/Cuffs := off (was on)
+  now off
+  ext regulaterandom.cuffs: (none) -> off
+  NOT BACK ext regulaterandom.cuffs: (none) -> on
+ext:regulaterandom/Shuffle changes/Ankle cuffs := off (was on)
+  now off
+  ext regulaterandom.ankleCuffs: (none) -> off
+  NOT BACK ext regulaterandom.ankleCuffs: (none) -> on
+ext:regulaterandom/Shuffle changes/Gag := off (was on)
+  now off
+  ext regulaterandom.gag: (none) -> off
+  NOT BACK ext regulaterandom.gag: (none) -> on
+ext:regulaterandom/Shuffle changes/Panties := off (was on)
+  now off
+  ext regulaterandom.panties: (none) -> off
+  NOT BACK ext regulaterandom.panties: (none) -> on
+ext:regulaterandom/Shuffle changes/Bra := off (was on)
+  now off
+  ext regulaterandom.bra: (none) -> off
+  NOT BACK ext regulaterandom.bra: (none) -> on
+ext:regulaterandom/Shuffle changes/Armwear := off (was on)
+  now off
+  ext regulaterandom.armwear: (none) -> off
+  NOT BACK ext regulaterandom.armwear: (none) -> on
+ext:regulaterandom/Shuffle changes/Bottoms := off (was on)
+  now off
+  ext regulaterandom.bottoms: (none) -> off
+  NOT BACK ext regulaterandom.bottoms: (none) -> on
+ext:regulaterandom/Shuffle changes/Tops := off (was on)
+  now off
+  ext regulaterandom.tops: (none) -> off
+  NOT BACK ext regulaterandom.tops: (none) -> on
+ext:regulaterandom/Shuffle changes/Legwear := off (was on)
+  now off
+  ext regulaterandom.legwear: (none) -> off
+  NOT BACK ext regulaterandom.legwear: (none) -> on
+ext:regulaterandom/Shuffle changes/Legwear 2 := off (was on)
+  now off
+  ext regulaterandom.legwearB: (none) -> off
+  NOT BACK ext regulaterandom.legwearB: (none) -> on
+ext:regulaterandom/Shuffle changes/Footwear := off (was on)
+  now off
+  ext regulaterandom.footwear: (none) -> off
+  NOT BACK ext regulaterandom.footwear: (none) -> on
+ext:regulaterandom/Shuffle changes/Eyewear := off (was on)
+  now off
+  ext regulaterandom.eyewear: (none) -> off
+  NOT BACK ext regulaterandom.eyewear: (none) -> on
+ext:regulaterandom/Shuffle changes/Headwear := off (was on)
+  now off
+  ext regulaterandom.headwear: (none) -> off
+  NOT BACK ext regulaterandom.headwear: (none) -> on
+ext:regulaterandom/Shuffle changes/Tongue piercing := off (was on)
+  now off
+  ext regulaterandom.tonguePiercing: (none) -> off
+  NOT BACK ext regulaterandom.tonguePiercing: (none) -> on
+ext:regulaterandom/Shuffle changes/Nipple piercings := off (was on)
+  now off
+  ext regulaterandom.nipplePiercing: (none) -> off
+  NOT BACK ext regulaterandom.nipplePiercing: (none) -> on
+ext:regulaterandom/Shuffle changes/Belly piercing := off (was on)
+  now off
+  ext regulaterandom.bellyPiercing: (none) -> off
+  NOT BACK ext regulaterandom.bellyPiercing: (none) -> on
+ext:regulaterandom/Shuffle changes/Earrings := off (was on)
+  now off
+  ext regulaterandom.earring: (none) -> off
+  NOT BACK ext regulaterandom.earring: (none) -> on
+ext:regulaterandom/Shuffle changes/Her penis := on (was off)
+  now on
+  ext regulaterandom.herPenis: (none) -> on
+  NOT BACK ext regulaterandom.herPenis: (none) -> off
+ext:regulaterandom/Random transparency/Collar := on (was off)
+  now on
+  ext regulaterandom.alpha_collar: (none) -> on
+  NOT BACK ext regulaterandom.alpha_collar: (none) -> off
+ext:regulaterandom/Random transparency/Gag := on (was off)
+  now on
+  ext regulaterandom.alpha_gag: (none) -> on
+  NOT BACK ext regulaterandom.alpha_gag: (none) -> off
+ext:regulaterandom/Random transparency/Cuffs := on (was off)
+  now on
+  ext regulaterandom.alpha_cuffs: (none) -> on
+  NOT BACK ext regulaterandom.alpha_cuffs: (none) -> off
+ext:regulaterandom/Random transparency/Ankle cuffs := on (was off)
+  now on
+  ext regulaterandom.alpha_ankleCuffs: (none) -> on
+  NOT BACK ext regulaterandom.alpha_ankleCuffs: (none) -> off
+ext:regulaterandom/Random transparency/Eyewear := on (was off)
+  now on
+  ext regulaterandom.alpha_eyewear: (none) -> on
+  NOT BACK ext regulaterandom.alpha_eyewear: (none) -> off
+ext:regulaterandom/Random transparency/Panties := on (was off)
+  now on
+  ext regulaterandom.alpha_panties: (none) -> on
+  NOT BACK ext regulaterandom.alpha_panties: (none) -> off
+ext:regulaterandom/Random transparency/Armwear := on (was off)
+  now on
+  ext regulaterandom.alpha_armwear: (none) -> on
+  NOT BACK ext regulaterandom.alpha_armwear: (none) -> off
+ext:regulaterandom/Random transparency/Legwear := off (was on)
+  now off
+  ext regulaterandom.alpha_legwear: (none) -> off
+  NOT BACK ext regulaterandom.alpha_legwear: (none) -> on
+ext:regulaterandom/Random transparency/Legwear 2 := off (was on)
+  now off
+  ext regulaterandom.alpha_legwearB: (none) -> off
+  NOT BACK ext regulaterandom.alpha_legwearB: (none) -> on
+ext:regulaterandom/Random transparency/Bottoms := on (was off)
+  now on
+  ext regulaterandom.alpha_bottoms: (none) -> on
+  NOT BACK ext regulaterandom.alpha_bottoms: (none) -> off
+ext:regulaterandom/Random transparency/Footwear := on (was off)
+  now on
+  ext regulaterandom.alpha_footwear: (none) -> on
+  NOT BACK ext regulaterandom.alpha_footwear: (none) -> off
+ext:regulaterandom/Random transparency/Tops := off (was on)
+  now off
+  ext regulaterandom.alpha_tops: (none) -> off
+  NOT BACK ext regulaterandom.alpha_tops: (none) -> on
+ext:regulaterandom/Random transparency/Bra := on (was off)
+  now on
+  ext regulaterandom.alpha_bra: (none) -> on
+  NOT BACK ext regulaterandom.alpha_bra: (none) -> off
+ext:regulaterandom/Random transparency/Tongue piercing := on (was off)
+  now on
+  ext regulaterandom.alpha_tonguePiercing: (none) -> on
+  NOT BACK ext regulaterandom.alpha_tonguePiercing: (none) -> off
+ext:regulaterandom/Random transparency/Nipple piercings := on (was off)
+  now on
+  ext regulaterandom.alpha_nipplePiercing: (none) -> on
+  NOT BACK ext regulaterandom.alpha_nipplePiercing: (none) -> off
+ext:regulaterandom/Random transparency/Belly piercing := on (was off)
+  now on
+  ext regulaterandom.alpha_bellyPiercing: (none) -> on
+  NOT BACK ext regulaterandom.alpha_bellyPiercing: (none) -> off
+ext:regulaterandom/Random transparency/Earrings := on (was off)
+  now on
+  ext regulaterandom.alpha_earring: (none) -> on
+  NOT BACK ext regulaterandom.alpha_earring: (none) -> off
+ext:regulaterandom/Random transparency/Headwear := on (was off)
+  now on
+  ext regulaterandom.alpha_headwear: (none) -> on
+  NOT BACK ext regulaterandom.alpha_headwear: (none) -> off
+ext:morespitstrands/Settings/Spit strands when she pulls off := on (was off)
+  now on
+  ext morespitstrands.pulled_off: off -> on
+  rows effects/Fluids and marks/Spit strands when she pulls off: off -> on; effects/Fluids and marks/Max strands: (hidden) 1 -> 1
+ext:morespitstrands/Settings/Max strands := 2 (was 1)
+  now 2
+  ext morespitstrands.pulled_off_max: 1 -> 2
+  rows effects/Fluids and marks/Max strands: (hidden) 1 -> (hidden) 2
+ext:morespitstrands/Settings/Spit strands as she pulls back := on (was off)
+  now on
+  ext morespitstrands.pulling_up: off -> on
+  rows effects/Fluids and marks/Spit strands as she pulls back: off -> on; effects/Fluids and marks/Max strands#2: (hidden) 3 -> 3
+ext:morespitstrands/Settings/Max strands#2 := 5 (was 3)
+  now 5
+  ext morespitstrands.pulling_up_max: 3 -> 5
+  rows effects/Fluids and marks/Max strands#2: (hidden) 3 -> (hidden) 5
+ext:morecumspurts/Cum/Cum amount := 2.2 (was 1)
+  now 2.2
+  ext morecumspurts.amount: 1 -> 2.2
+  rows him/Cum/Cum amount: 1 -> 2.2
+ext:morecumspurts/Cum/Shortest spurt := 15 (was 6)
+  now 15
+  ext morecumspurts.min_spurt: 6 -> 15
+  rows him/Cum/Shortest spurt: 6 -> 15
+ext:morecumspurts/Cum/Longest spurt := 35 (was 21)
+  now 35
+  ext morecumspurts.max_spurt: 21 -> 35
+  rows him/Cum/Longest spurt: 21 -> 35
+ext:morecumspurts/Cum/Pauses between spurts := 0.75 (was 1)
+  now 0.75
+  ext morecumspurts.pause: 1 -> 0.75
+  rows him/Cum/Pauses between spurts: 1 -> 0.75
+ext:morecumspurts/Cum/Cum strand thickness := 2.1 (was 1)
+  now 2.1
+  ext morecumspurts.thickness: 1 -> 2.1
+  rows him/Cum/Cum strand thickness: 1 -> 2.1
+ext:morecumspurts/Cum/Edging := on (was off)
+  now on
+  ext morecumspurts.edging: off -> on
+  rows him/Cum/Edging: off -> on; him/Cum/Most edging boost: (hidden) 3 -> 3; him/Cum/Balls grow with edging: (hidden) on -> on; him/Cum/Most ball growth: (hidden) 1.5 -> 1.5
+ext:morecumspurts/Cum/Most edging boost := 2 (was 3)
+  now 2
+  ext morecumspurts.max_edge: 3 -> 2
+  rows him/Cum/Most edging boost: (hidden) 3 -> (hidden) 2
+ext:morecumspurts/Cum/Balls grow with edging := off (was on)
+  now off
+  ext morecumspurts.ball_growth: on -> off
+  rows him/Cum/Balls grow with edging: (hidden) on -> (hidden) off
+ext:morecumspurts/Cum/Most ball growth := 1.25 (was 1.5)
+  now 1.25
+  ext morecumspurts.max_ball_growth: 1.5 -> 1.25
+  rows him/Cum/Most ball growth: (hidden) 1.5 -> (hidden) 1.25
+ext:lipstickringsmear/Settings/Lipstick ring on him := on (was off)
+  now on
+  ext lipstickringsmear.ring: off -> on
+  rows effects/Fluids and marks/Lipstick ring on him: off -> on; effects/Fluids and marks/Ring strength: (hidden) 5 -> 5
+ext:lipstickringsmear/Settings/Ring strength := 10 (was 5)
+  now 10
+  ext lipstickringsmear.ring_amount: 5 -> 10
+  rows effects/Fluids and marks/Ring strength: (hidden) 5 -> (hidden) 10
+ext:lipstickringsmear/Settings/Her lips push lipstick along := on (was off)
+  now on
+  ext lipstickringsmear.mouth_push: off -> on
+  rows effects/Fluids and marks/Her lips push lipstick along: off -> on
+ext:lipstickringsmear/Settings/Her hand pushes lipstick along := on (was off)
+  now on
+  ext lipstickringsmear.hand_push: off -> on
+  rows effects/Fluids and marks/Her hand pushes lipstick along: off -> on
+ext:lipstickringsmear/Settings/Lipstick on him fades := on (was off)
+  now on
+  ext lipstickringsmear.fade: off -> on
+  rows effects/Fluids and marks/Lipstick on him fades: off -> on
+ext:lipstickringsmear/Settings/Her lipstick wears off := on (was off)
+  now on
+  ext lipstickringsmear.wear_off: off -> on
+  rows effects/Fluids and marks/Her lipstick wears off: off -> on
+ext:strandlimit/Settings/Limit cum strands := on (was off)
+  now on
+  ext strandlimit.limit_cum: off -> on
+  rows effects/Fluids and marks/Limit cum strands: off -> on; effects/Fluids and marks/Max cum strands: (hidden) 40 -> 40
+ext:strandlimit/Settings/Max cum strands := 76 (was 40)
+  now 76
+  ext strandlimit.max_cum: 40 -> 76
+  rows effects/Fluids and marks/Max cum strands: (hidden) 40 -> (hidden) 76
+ext:strandlimit/Settings/Limit spit strands := on (was off)
+  now on
+  ext strandlimit.limit_spit: off -> on
+  rows effects/Fluids and marks/Limit spit strands: off -> on; effects/Fluids and marks/Max spit strands: (hidden) 20 -> 20
+ext:strandlimit/Settings/Max spit strands := 56 (was 20)
+  now 56
+  ext strandlimit.max_spit: 20 -> 56
+  rows effects/Fluids and marks/Max spit strands: (hidden) 20 -> (hidden) 56
+ext:strandlimit/Settings/Faint strands fade quickly := on (was off)
+  now on
+  ext strandlimit.faint: off -> on
+  rows effects/Fluids and marks/Faint strands fade quickly: off -> on
+ext:extramodhim/Settings/His head := Always (was With head mods)
+  now Always
+  ext extramodhim.head: With head mods -> Always
+  rows him/ExtraModHim/His head: With head mods -> Always
+ext:extramodhim/Settings/Style := Anime (was Standard)
+  now Anime
+  ext extramodhim.head_type: Standard -> Anime
+  rows him/ExtraModHim/Style: Standard -> Anime
+ext:extramodhim/Settings/Head moves := off (was on)
+  now off
+  ext extramodhim.head_moves: on -> off
+  rows him/ExtraModHim/Head moves: on -> off
+ext:extramodhim/Settings/Head size := 0.75 (was 1)
+  now 0.75
+  ext extramodhim.head_scale: 1 -> 0.75
+  rows him/ExtraModHim/Head size: 1 -> 0.75
+ext:extramodhim/Settings/Always take off his own clothes := on (was off)
+  now on
+  ext extramodhim.clear_clothes: off -> on
+  rows him/ExtraModHim/Always take off his own clothes: off -> on
+ext:extramodhim/Settings/Futa heels := Always take off (was As the mods say)
+  now Always take off
+  ext extramodhim.futa_heels: As the mods say -> Always take off
+  rows him/ExtraModHim/Futa heels: As the mods say -> Always take off
+ext:extramodhim/Settings/Hide his left arm := on (was off)
+  now on
+  ext extramodhim.hide_left_arm: off -> on
+  rows him/ExtraModHim/Hide his left arm: off -> on
+ext:positions/Settings/Transition := Instant (was Dark fade)
+  now Instant
+  ext positions.transition: Dark fade -> Instant
+  rows positions/Position/Transition: Dark fade -> Instant
+ext:positions/Settings/Fade length := 32 (was 18)
+  now 32
+  ext positions.fade_ticks: (none) -> 32
+  NOT BACK ext positions.fade_ticks: (none) -> 18
+ext:positions/Settings/Random picks from := Favourites (was All positions)
+  now Favourites
+  ext positions.random_from: All positions -> Favourites
+  rows positions/Position/Random picks from: All positions -> Favourites
+ext:bodycontact/Settings/Sexual experience := Tight (was Average)
+  now Tight
+  code animtoolsSexExperience: 0,Average -> 0,Tight
+  ext bodycontact.experience: Average -> Tight
+ext:armoverhaul/Settings/Arm hotkeys := off (was on)
+  now off
+  ext armoverhaul.hotkeys: (none) -> off
+  NOT BACK ext armoverhaul.hotkeys: (none) -> on
+ext:armoverhaul/Settings/His leg in front at the start := on (was off)
+  now on
+  ext armoverhaul.himLegLayerDefault: (none) -> on
+  NOT BACK ext armoverhaul.himLegLayerDefault: (none) -> off
+ext:armoverhaul/Settings/Shaking as she tires := 1.75 (was 1)
+  now 1.75
+  ext armoverhaul.exhaustionJitter: (none) -> 1.75
+  NOT BACK ext armoverhaul.exhaustionJitter: (none) -> 1
+ext:autocloseeye/Settings/On for new characters := on (was off)
+  now on
+  ext autocloseeye.defaultmode: (none) -> on
+  NOT BACK ext autocloseeye.defaultmode: (none) -> off
+ext:autocloseeye/Settings/Depth before closing := 100 (was 0)
+  now 100
+  ext autocloseeye.closeeyedist: (none) -> 100
+  NOT BACK ext autocloseeye.closeeyedist: (none) -> 0
+ext:autocloseeye/Settings/Buffer around that depth := 100 (was 50)
+  now 100
+  ext autocloseeye.bufferdist: (none) -> 100
+  NOT BACK ext autocloseeye.bufferdist: (none) -> 50
+ext:autocloseeye/Settings/Delay before closing / opening (frames) := 270 (was 20)
+  now 270
+  ext autocloseeye.closeeyedelay: (none) -> 270
+  NOT BACK ext autocloseeye.closeeyedelay: (none) -> 20
+ext:autocloseeye/Settings/Faster the further past that depth := 8 (was 3)
+  now 8
+  ext autocloseeye.delaydistmult: (none) -> 8
+  NOT BACK ext autocloseeye.delaydistmult: (none) -> 3
+ext:autocloseeye/Settings/Save on/off in the character code := off (was on)
+  now off
+  ext autocloseeye.enablevanillasaving: (none) -> off
+  NOT BACK ext autocloseeye.enablevanillasaving: (none) -> on
+ext:autoclosemouth/Settings/On for new characters := on (was off)
+  now on
+  ext autoclosemouth.defaultmode: (none) -> on
+  NOT BACK ext autoclosemouth.defaultmode: (none) -> off
+ext:autoclosemouth/Settings/Distance from the tip before closing := 138 (was 38)
+  now 138
+  ext autoclosemouth.closedistance: (none) -> 138
+  NOT BACK ext autoclosemouth.closedistance: (none) -> 38
+ext:autoclosemouth/Settings/Buffer around that distance := 34 (was 9)
+  now 34
+  ext autoclosemouth.bufferdist: (none) -> 34
+  NOT BACK ext autoclosemouth.bufferdist: (none) -> 9
+ext:autoclosemouth/Settings/Frames after sucking before closing := 330 (was 80)
+  now 330
+  ext autoclosemouth.stopsuckingdelay: (none) -> 330
+  NOT BACK ext autoclosemouth.stopsuckingdelay: (none) -> 80
+ext:autoclosemouth/Settings/Frames far enough before closing := 270 (was 20)
+  now 270
+  ext autoclosemouth.distancedelay: (none) -> 270
+  NOT BACK ext autoclosemouth.distancedelay: (none) -> 20
+ext:autoclosemouth/Settings/How far she closes := 0.55 (was 0.8)
+  now 0.55
+  ext autoclosemouth.maxcloseamount: (none) -> 0.55
+  NOT BACK ext autoclosemouth.maxcloseamount: (none) -> 0.8
+ext:autoclosemouth/Settings/Closing speed := 14 (was 1.5)
+  now 14
+  ext autoclosemouth.maxclosespeed: (none) -> 14
+  NOT BACK ext autoclosemouth.maxclosespeed: (none) -> 1.5
+ext:autoclosemouth/Settings/Breath needed before closing := 0.45 (was 0.7)
+  now 0.45
+  ext autoclosemouth.breathlevelpercent: (none) -> 0.45
+  NOT BACK ext autoclosemouth.breathlevelpercent: (none) -> 0.7
+ext:autoclosemouth/Settings/Not while rubbing her face := off (was on)
+  now off
+  ext autoclosemouth.disableonpenisout: (none) -> off
+  NOT BACK ext autoclosemouth.disableonpenisout: (none) -> on
+ext:autoclosemouth/Settings/No licking head bob when closed := off (was on)
+  now off
+  ext autoclosemouth.preventlickbobonclose: (none) -> off
+  NOT BACK ext autoclosemouth.preventlickbobonclose: (none) -> on
+ext:autoclosemouth/Settings/Pull the tongue in when closing := off (was on)
+  now off
+  ext autoclosemouth.pulltongueonclose: (none) -> off
+  NOT BACK ext autoclosemouth.pulltongueonclose: (none) -> on
+ext:autoclosemouth/Settings/Hotkeys (M toggle, N manual/auto) := on (was off)
+  now on
+  ext autoclosemouth.registerkeys: (none) -> on
+  NOT BACK ext autoclosemouth.registerkeys: (none) -> off
+ext:autoclosemouth/Settings/Start in auto mode := off (was on)
+  now off
+  ext autoclosemouth.startauto: (none) -> off
+  NOT BACK ext autoclosemouth.startauto: (none) -> on
+ext:autoclosemouth/Settings/Manual mode starts closed := off (was on)
+  now off
+  ext autoclosemouth.manualstartsclosed: (none) -> off
+  NOT BACK ext autoclosemouth.manualstartsclosed: (none) -> on
+ext:autoclosemouth/Settings/Toggle key pauses auto mode := on (was off)
+  now on
+  ext autoclosemouth.usetogglekeyasdisableinauto: (none) -> on
+  NOT BACK ext autoclosemouth.usetogglekeyasdisableinauto: (none) -> off
+ext:autoclosemouth/Settings/Close when Angry := off (was on)
+  now off
+  ext autoclosemouth.closeonangry: (none) -> off
+  NOT BACK ext autoclosemouth.closeonangry: (none) -> on
+ext:autoclosemouth/Settings/Close when Normal := off (was on)
+  now off
+  ext autoclosemouth.closeonnormal: (none) -> off
+  NOT BACK ext autoclosemouth.closeonnormal: (none) -> on
+ext:autoclosemouth/Settings/Close when Happy := off (was on)
+  now off
+  ext autoclosemouth.closeonhappy: (none) -> off
+  NOT BACK ext autoclosemouth.closeonhappy: (none) -> on
+ext:autoclosemouth/Settings/Close when Ahegao := off (was on)
+  now off
+  ext autoclosemouth.closeonahegao: (none) -> off
+  NOT BACK ext autoclosemouth.closeonahegao: (none) -> on
+ext:autoclosemouth/Settings/Close when Upset := off (was on)
+  now off
+  ext autoclosemouth.closeonupset: (none) -> off
+  NOT BACK ext autoclosemouth.closeonupset: (none) -> on
+ext:autoclosemouth/Settings/Close when Worried := off (was on)
+  now off
+  ext autoclosemouth.closeonworried: (none) -> off
+  NOT BACK ext autoclosemouth.closeonworried: (none) -> on
+ext:autoclosemouth/Settings/Close when Aggressive := off (was on)
+  now off
+  ext autoclosemouth.closeonaggressive: (none) -> off
+  NOT BACK ext autoclosemouth.closeonaggressive: (none) -> on
+ext:autoclosemouth/Settings/Close when Drugged := off (was on)
+  now off
+  ext autoclosemouth.closeondrugged: (none) -> off
+  NOT BACK ext autoclosemouth.closeondrugged: (none) -> on
+ext:autoclosemouth/Settings/Close when Frightened := off (was on)
+  now off
+  ext autoclosemouth.closeonfrightened: (none) -> off
+  NOT BACK ext autoclosemouth.closeonfrightened: (none) -> on
+ext:autoclosemouth/Settings/Close when Spent := off (was on)
+  now off
+  ext autoclosemouth.closeonspent: (none) -> off
+  NOT BACK ext autoclosemouth.closeonspent: (none) -> on
+ext:autoclosemouth/Settings/Close when Submissive := off (was on)
+  now off
+  ext autoclosemouth.closeonsubmissive: (none) -> off
+  NOT BACK ext autoclosemouth.closeonsubmissive: (none) -> on
+ext:autoclosemouth/Settings/Close when Depressed := off (was on)
+  now off
+  ext autoclosemouth.closeondepressed: (none) -> off
+  NOT BACK ext autoclosemouth.closeondepressed: (none) -> on
+ext:autoclosemouth/Settings/Close when Nervous := off (was on)
+  now off
+  ext autoclosemouth.closeonnervous: (none) -> off
+  NOT BACK ext autoclosemouth.closeonnervous: (none) -> on
+ext:autoclosemouth/Settings/Close when Elated := off (was on)
+  now off
+  ext autoclosemouth.closeonelated: (none) -> off
+  NOT BACK ext autoclosemouth.closeonelated: (none) -> on
+ext:autoclosemouth/Settings/Close when Disgusted := off (was on)
+  now off
+  ext autoclosemouth.closeondisgusted: (none) -> off
+  NOT BACK ext autoclosemouth.closeondisgusted: (none) -> on
+ext:autoclosemouth/Settings/Close when Broken := off (was on)
+  now off
+  ext autoclosemouth.closeonbroken: (none) -> off
+  NOT BACK ext autoclosemouth.closeonbroken: (none) -> on
+ext:autoclosemouth/Settings/Save on/off in the character code := off (was on)
+  now off
+  ext autoclosemouth.enablevanillasaving: (none) -> off
+  NOT BACK ext autoclosemouth.enablevanillasaving: (none) -> on
+ext:autoclosemouth/Settings/In oral positions := On (was Character's choice)
+  now On
+  ext autoclosemouth.position_oral: (none) -> On
+  NOT BACK ext autoclosemouth.position_oral: (none) -> Character's choice
+ext:autoclosemouth/Settings/In tit fuck positions := On (was Character's choice)
+  now On
+  ext autoclosemouth.position_titfuck: (none) -> On
+  NOT BACK ext autoclosemouth.position_titfuck: (none) -> Character's choice
+ext:autoclosemouth/Settings/In vaginal positions := On (was Character's choice)
+  now On
+  ext autoclosemouth.position_vaginal: (none) -> On
+  NOT BACK ext autoclosemouth.position_vaginal: (none) -> Character's choice
+ext:autoclosemouth/Settings/In anal positions := On (was Character's choice)
+  now On
+  ext autoclosemouth.position_anal: (none) -> On
+  NOT BACK ext autoclosemouth.position_anal: (none) -> Character's choice
+ext:autoclosemouth/Settings/In other positions := On (was Character's choice)
+  now On
+  ext autoclosemouth.position_other: (none) -> On
+  NOT BACK ext autoclosemouth.position_other: (none) -> Character's choice
+ext:breastfirmness/Settings/Extra firmness with a top or bra on := 0.35 (was 0.1)
+  now 0.35
+  ext breastfirmness.extrafirmnessforcostume: (none) -> 0.35
+  NOT BACK ext breastfirmness.extrafirmnessforcostume: (none) -> 0.1
+ext:breastfirmness/Settings/Change per dialogue word := 0.35 (was 0.1)
+  now 0.35
+  ext breastfirmness.dialogchangerate: (none) -> 0.35
+  NOT BACK ext breastfirmness.dialogchangerate: (none) -> 0.1
+ext:breastfirmness/Settings/Speed kept each frame (the game: 0.7) := 0.475 (was 0.7)
+  now 0.475
+  ext breastfirmness.speedreturn: (none) -> 0.475
+  NOT BACK ext breastfirmness.speedreturn: (none) -> 0.7
+ext:breastfirmness/Settings/Save in the character code := off (was on)
+  now off
+  ext breastfirmness.enablevanillasaving: (none) -> off
+  NOT BACK ext breastfirmness.enablevanillasaving: (none) -> on
+ext:condoms/Settings/Condom colour := {a=1, b=255, g=237, r=27} (was {a=1, b=255, g=237, r=219})
+  now {a=1, b=255, g=237, r=27}
+  ext condoms.colour: dbedffff -> 1bedffff
+  rows him/Condom/Colour: {a=1, b=255, g=237, r=219} -> {a=1, b=255, g=237, r=27}
+ext:condoms/Settings/Condom opacity := 0.58 (was 0.8)
+  now 0.58
+  ext condoms.density: 0.8 -> 0.58
+  rows him/Condom/Condom opacity: 0.8 -> 0.58
+ext:condoms/Settings/Condom length := 0.69 (was 0.86)
+  now 0.69
+  ext condoms.cover: 0.86 -> 0.69
+  rows him/Condom/Condom length: 0.86 -> 0.69
+ext:darkenpassout/Settings/On for new characters := off (was on)
+  now off
+  ext darkenpassout.defaultmode: on -> off
+  rows behaviour/Darkening/On for new characters: on -> off
+ext:darkenpassout/Settings/Darkening while fading := 0.37 (was 0.12)
+  now 0.37
+  ext darkenpassout.fadetarget: 0.12 -> 0.37
+  rows behaviour/Darkening/Darkening while fading: 0.12 -> 0.37
+ext:darkenpassout/Settings/Darkening while passed out := 0.4 (was 0.15)
+  now 0.4
+  ext darkenpassout.fadepassouttarget: 0.15 -> 0.4
+  rows behaviour/Darkening/Darkening while passed out: 0.15 -> 0.4
+ext:darkenpassout/Settings/Ring opacity := 0.75 (was 1)
+  now 0.75
+  ext darkenpassout.darkringalpha: 1 -> 0.75
+  rows behaviour/Darkening/Ring opacity: 1 -> 0.75
+ext:darkenpassout/Settings/Ring pulse opacity := 0.55 (was 0.3)
+  now 0.55
+  ext darkenpassout.darkringpulsealpha: 0.3 -> 0.55
+  rows behaviour/Darkening/Ring pulse opacity: 0.3 -> 0.55
+ext:darkenpassout/Settings/Pulse when she passes out := off (was on)
+  now off
+  ext darkenpassout.pulseonpassedout: on -> off
+  rows behaviour/Darkening/Pulse when she passes out: on -> off
+ext:darkenpassout/Settings/Pulse on coughs while fading := on (was off)
+  now on
+  ext darkenpassout.pulseonpassoutcough: off -> on
+  rows behaviour/Darkening/Pulse on coughs while fading: off -> on
+ext:darkenpassout/Settings/Save on/off in the character code := on (was off)
+  now on
+  ext darkenpassout.enablevanillasaving: (none) -> on
+  NOT BACK ext darkenpassout.enablevanillasaving: (none) -> off
+ext:deepthroatactions/Settings/Gag sound := 0.45 (was 0.7)
+  now 0.45
+  ext deepthroatactions.throat_gag: 0.7 -> 0.45
+  rows behaviour/Deep throat/Gag sound: 0.7 -> 0.45
+ext:deepthroatactions/Settings/Wince := 0.45 (was 0.7)
+  now 0.45
+  ext deepthroatactions.throat_wince: 0.7 -> 0.45
+  rows behaviour/Deep throat/Wince: 0.7 -> 0.45
+ext:deepthroatactions/Settings/Wince while in her throat := on (was off)
+  now on
+  ext deepthroatactions.throat_wince_in: off -> on
+  rows behaviour/Deep throat/Wince while in her throat: off -> on
+ext:deepthroatactions/Settings/Wide eyes := 30 (was 0)
+  now 30
+  ext deepthroatactions.throat_shock: 0 -> 30
+  rows behaviour/Deep throat/Wide eyes: 0 -> 30
+ext:deepthroatactions/Settings/Wide eyes while in her throat := on (was off)
+  now on
+  ext deepthroatactions.throat_shock_in: off -> on
+  rows behaviour/Deep throat/Wide eyes while in her throat: off -> on
+ext:deepthroatactions/Settings/Splat := 18 (was 10)
+  now 18
+  ext deepthroatactions.throat_splat: 10 -> 18
+  rows behaviour/Deep throat/Splat: 10 -> 18
+ext:deepthroatactions/Settings/Splat sound := on (was off)
+  now on
+  ext deepthroatactions.throat_splat_sound: off -> on
+  rows behaviour/Deep throat/Splat sound: off -> on
+ext:deepthroatactions/Settings/His pleasure := 15 (was 5)
+  now 15
+  ext deepthroatactions.throat_pleasure_hit: 5 -> 15
+  rows behaviour/Deep throat/His pleasure: 5 -> 15
+ext:deepthroatactions/Settings/His pleasure while in her throat := 2.4 (was 1.1)
+  now 2.4
+  ext deepthroatactions.throat_pleasure_in: 1.1 -> 2.4
+  rows behaviour/Deep throat/His pleasure while in her throat: 1.1 -> 2.4
+ext:deepthroatactions/Settings/Breath lost := 6 (was 1)
+  now 6
+  ext deepthroatactions.throat_breath_hit: 1 -> 6
+  rows behaviour/Deep throat/Breath lost: 1 -> 6
+ext:deepthroatactions/Settings/Breath lost while in her throat := 0.14 (was 0.01)
+  now 0.14
+  ext deepthroatactions.throat_breath_in: 0.01 -> 0.14
+  rows behaviour/Deep throat/Breath lost while in her throat: 0.01 -> 0.14
+ext:deepthroatactions/Settings/Oxygen lost := 6 (was 1)
+  now 6
+  ext deepthroatactions.throat_oxygen_hit: 1 -> 6
+  rows behaviour/Deep throat/Oxygen lost: 1 -> 6
+ext:deepthroatactions/Settings/Oxygen lost while in her throat := 0.14 (was 0.01)
+  now 0.14
+  ext deepthroatactions.throat_oxygen_in: 0.01 -> 0.14
+  rows behaviour/Deep throat/Oxygen lost while in her throat: 0.01 -> 0.14
+ext:deepthroatactions/Settings/Mood while in her throat := Probe (was Off)
+  now Probe
+  ext deepthroatactions.throat_mood: Off -> Probe
+  rows behaviour/Deep throat/Mood while in her throat: Off -> Probe
+ext:deepthroatactions/Settings/Gag sound#2 := 0.25 (was 0)
+  now 0.25
+  ext deepthroatactions.hilt_gag: 0 -> 0.25
+  rows behaviour/Hilt/Gag sound: 0 -> 0.25
+ext:deepthroatactions/Settings/Wince#2 := 0.45 (was 0.7)
+  now 0.45
+  ext deepthroatactions.hilt_wince: 0.7 -> 0.45
+  rows behaviour/Hilt/Wince: 0.7 -> 0.45
+ext:deepthroatactions/Settings/Wince while hilted := on (was off)
+  now on
+  ext deepthroatactions.hilt_wince_in: off -> on
+  rows behaviour/Hilt/Wince while hilted: off -> on
+ext:deepthroatactions/Settings/Wide eyes#2 := 30 (was 0)
+  now 30
+  ext deepthroatactions.hilt_shock: 0 -> 30
+  rows behaviour/Hilt/Wide eyes: 0 -> 30
+ext:deepthroatactions/Settings/Wide eyes while hilted := on (was off)
+  now on
+  ext deepthroatactions.hilt_shock_in: off -> on
+  rows behaviour/Hilt/Wide eyes while hilted: off -> on
+ext:deepthroatactions/Settings/Splat#2 := 8 (was 0)
+  now 8
+  ext deepthroatactions.hilt_splat: 0 -> 8
+  rows behaviour/Hilt/Splat: 0 -> 8
+ext:deepthroatactions/Settings/Splat sound#2 := on (was off)
+  now on
+  ext deepthroatactions.hilt_splat_sound: off -> on
+  rows behaviour/Hilt/Splat sound: off -> on
+ext:deepthroatactions/Settings/His pleasure#2 := 20 (was 10)
+  now 20
+  ext deepthroatactions.hilt_pleasure_hit: 10 -> 20
+  rows behaviour/Hilt/His pleasure: 10 -> 20
+ext:deepthroatactions/Settings/His pleasure while hilted := 1.8 (was 0.5)
+  now 1.8
+  ext deepthroatactions.hilt_pleasure_in: 0.5 -> 1.8
+  rows behaviour/Hilt/His pleasure while hilted: 0.5 -> 1.8
+ext:deepthroatactions/Settings/Breath lost#2 := 6 (was 1)
+  now 6
+  ext deepthroatactions.hilt_breath_hit: 1 -> 6
+  rows behaviour/Hilt/Breath lost: 1 -> 6
+ext:deepthroatactions/Settings/Breath lost while hilted := 0.14 (was 0.01)
+  now 0.14
+  ext deepthroatactions.hilt_breath_in: 0.01 -> 0.14
+  rows behaviour/Hilt/Breath lost while hilted: 0.01 -> 0.14
+ext:deepthroatactions/Settings/Oxygen lost#2 := 6 (was 1)
+  now 6
+  ext deepthroatactions.hilt_oxygen_hit: 1 -> 6
+  rows behaviour/Hilt/Oxygen lost: 1 -> 6
+ext:deepthroatactions/Settings/Oxygen lost while hilted := 0.14 (was 0.01)
+  now 0.14
+  ext deepthroatactions.hilt_oxygen_in: 0.01 -> 0.14
+  rows behaviour/Hilt/Oxygen lost while hilted: 0.01 -> 0.14
+ext:deepthroatactions/Settings/Mood while hilted := Probe (was Off)
+  now Probe
+  ext deepthroatactions.hilt_mood: Off -> Probe
+  rows behaviour/Hilt/Mood while hilted: Off -> Probe
+ext:deepthroatactions/Settings/Oxygen only when out of breath := off (was on)
+  now off
+  ext deepthroatactions.oxygen_when_breathless: on -> off
+  rows behaviour/Deep throat/Oxygen only when out of breath: on -> off
+ext:eyemakeup/Settings/Glitter sparkles := 230 (was 130)
+  now 230
+  ext eyemakeup.glitcount: (none) -> 230
+  NOT BACK ext eyemakeup.glitcount: (none) -> 130
+ext:eyemakeup/Settings/Smallest sparkle size := 0.8 (was 0.3)
+  now 0.8
+  ext eyemakeup.maxglitsize: (none) -> 0.8
+  NOT BACK ext eyemakeup.maxglitsize: (none) -> 0.3
+ext:eyemakeup/Settings/Sparkles shine := off (was on)
+  now off
+  ext eyemakeup.shine: (none) -> off
+  NOT BACK ext eyemakeup.shine: (none) -> on
+ext:eyemakeup/Settings/Save in the character code := off (was on)
+  now off
+  ext eyemakeup.enablevanillasaving: (none) -> off
+  NOT BACK ext eyemakeup.enablevanillasaving: (none) -> on
+ext:ffbehavior/Settings/Eyes roll up := off (was on)
+  now off
+  ext ffbehavior.eyes_up: on -> off
+  rows behaviour/Out of air/Eyes roll up: on -> off
+ext:ffbehavior/Settings/Eyes open wide := off (was on)
+  now off
+  ext ffbehavior.eyes_open: on -> off
+  rows behaviour/Out of air/Eyes open wide: on -> off
+ext:ffbehavior/Settings/Background brightness := 0.4 (was 0.15)
+  now 0.4
+  ext ffbehavior.darken: 0.15 -> 0.4
+  rows behaviour/Out of air/Background brightness: 0.15 -> 0.4
+ext:ffbehavior/Settings/Pupils shrink := As she runs out of air (was With his depth)
+  now As she runs out of air
+  ext ffbehavior.pupils: With his depth -> As she runs out of air
+  rows behaviour/Out of air/Pupils shrink: With his depth -> As she runs out of air
+ext:ffbehavior/Settings/Smallest pupils := 0.39 (was 0.18)
+  now 0.39
+  ext ffbehavior.pupil_min: 0.18 -> 0.39
+  rows behaviour/Out of air/Smallest pupils: 0.18 -> 0.39
+ext:ffbehavior/Settings/Breath lost while held := 0.4 (was 0.15)
+  now 0.4
+  ext ffbehavior.breath_held: 0.15 -> 0.4
+  rows behaviour/Out of air/Breath lost while held: 0.15 -> 0.4
+ext:ffbehavior/Settings/Air lost while held := 0.18 (was 0.05)
+  now 0.18
+  ext ffbehavior.air_held: 0.05 -> 0.18
+  rows behaviour/Out of air/Air lost while held: 0.05 -> 0.18
+ext:ignoreherclothingpenis/Settings/For new characters := Through clothes (was Off)
+  now Through clothes
+  ext ignoreherclothingpenis.start_mode: (none) -> Through clothes
+  NOT BACK ext ignoreherclothingpenis.start_mode: (none) -> Off
+ext:ignoreherclothingpenis/Settings/She cums with him := Always (was With the arousal angle)
+  now Always
+  ext ignoreherclothingpenis.cum: (none) -> Always
+  NOT BACK ext ignoreherclothingpenis.cum: (none) -> With the arousal angle
+ext:ignoreherclothingpenis/Settings/Strap-on too := on (was off)
+  now on
+  ext ignoreherclothingpenis.strapon: (none) -> on
+  NOT BACK ext ignoreherclothingpenis.strapon: (none) -> off
+ext:ignoreherclothingpenis/Arousal/Angle, not aroused := 13 (was 45)
+  now 13
+  ext ignoreherclothingpenis.low_angle: (none) -> 13
+  NOT BACK ext ignoreherclothingpenis.low_angle: (none) -> 45
+ext:ignoreherclothingpenis/Arousal/Angle, fully aroused := 26 (was -7)
+  now 26
+  ext ignoreherclothingpenis.high_angle: (none) -> 26
+  NOT BACK ext ignoreherclothingpenis.high_angle: (none) -> -7
+ext:ignoreherclothingpenis/Arousal/From her pace := 0.7 (was 0.2)
+  now 0.7
+  ext ignoreherclothingpenis.by_pace: (none) -> 0.7
+  NOT BACK ext ignoreherclothingpenis.by_pace: (none) -> 0.2
+ext:ignoreherclothingpenis/Arousal/Pace for no arousal := 350 (was 100)
+  now 350
+  ext ignoreherclothingpenis.pace_min: (none) -> 350
+  NOT BACK ext ignoreherclothingpenis.pace_min: (none) -> 100
+ext:ignoreherclothingpenis/Arousal/Pace for full arousal := 250 (was 500)
+  now 250
+  ext ignoreherclothingpenis.pace_max: (none) -> 250
+  NOT BACK ext ignoreherclothingpenis.pace_max: (none) -> 500
+ext:ignoreherclothingpenis/Arousal/From how deep he is := 0.25 (was 0)
+  now 0.25
+  ext ignoreherclothingpenis.by_depth: (none) -> 0.25
+  NOT BACK ext ignoreherclothingpenis.by_depth: (none) -> 0
+ext:ignoreherclothingpenis/Arousal/From him in her throat := 0.3 (was 0.05)
+  now 0.3
+  ext ignoreherclothingpenis.by_throat: (none) -> 0.3
+  NOT BACK ext ignoreherclothingpenis.by_throat: (none) -> 0.05
+ext:ignoreherclothingpenis/Arousal/From hilting := 0.75 (was 0.25)
+  now 0.75
+  ext ignoreherclothingpenis.by_hilt: (none) -> 0.75
+  NOT BACK ext ignoreherclothingpenis.by_hilt: (none) -> 0.25
+ext:ignoreherclothingpenis/Arousal/Falls after (ticks) := 450 (was 200)
+  now 450
+  ext ignoreherclothingpenis.fall_delay: (none) -> 450
+  NOT BACK ext ignoreherclothingpenis.fall_delay: (none) -> 200
+ext:ignoreherclothingpenis/Arousal/Fall speed := 0.03 (was 0.005)
+  now 0.03
+  ext ignoreherclothingpenis.fall_speed: (none) -> 0.03
+  NOT BACK ext ignoreherclothingpenis.fall_speed: (none) -> 0.005
+ext:ignoreherclothingpenis/Arousal/Fastest fall := 0.3 (was 0.05)
+  now 0.3
+  ext ignoreherclothingpenis.fall_max: (none) -> 0.3
+  NOT BACK ext ignoreherclothingpenis.fall_max: (none) -> 0.05
+ext:ignoreherclothingpenis/Arousal/Rises while cumming := 8 (was -7)
+  now 8
+  ext ignoreherclothingpenis.cum_angle: (none) -> 8
+  NOT BACK ext ignoreherclothingpenis.cum_angle: (none) -> -7
+ext:progressiveexhaustion/Settings/Exhaustion := off (was on)
+  now off
+  ext progressiveexhaustion.on: on -> off
+  rows behaviour/Exhaustion/Exhaustion: on -> off
+ext:progressiveexhaustion/Settings/Eyes := off (was on)
+  now off
+  ext progressiveexhaustion.eyes: on -> off
+  rows behaviour/Exhaustion/Eyes: on -> off
+ext:progressiveexhaustion/Settings/Breathing and passing out := off (was on)
+  now off
+  ext progressiveexhaustion.breathing: on -> off
+  rows behaviour/Exhaustion/Breathing and passing out: on -> off
+ext:progressiveexhaustion/Settings/Coughs, gags and winces := off (was on)
+  now off
+  ext progressiveexhaustion.coughs: on -> off
+  rows behaviour/Exhaustion/Coughs, gags and winces: on -> off
+ext:progressiveexhaustion/Settings/Blush, hands, face, sweat and tears := off (was on)
+  now off
+  ext progressiveexhaustion.body: on -> off
+  rows behaviour/Exhaustion/Blush, hands, face, sweat and tears: on -> off
+ext:progressiveexhaustion/Settings/Skin colour := off (was on)
+  now off
+  ext progressiveexhaustion.skin: on -> off
+  rows behaviour/Exhaustion/Skin colour: on -> off
+ext:progressiveexhaustion/Settings/Arms on waking := off (was on)
+  now off
+  ext progressiveexhaustion.arms: on -> off
+  rows behaviour/Exhaustion/Arms on waking: on -> off
+ext:progressiveexhaustion/Settings/Face := off (was on)
+  now off
+  ext progressiveexhaustion.face: on -> off
+  rows behaviour/Exhaustion/Face: on -> off
+ext:progressiveexhaustion/Settings/Spent := off (was on)
+  now off
+  ext progressiveexhaustion.spent: on -> off
+  rows behaviour/Exhaustion/Spent: on -> off
+ext:spankanywhere/Settings/Spank anywhere := off (was on)
+  now off
+  ext spankanywhere.on: on -> off
+  rows behaviour/Spanking/Spank anywhere: on -> off
+ext:spankanywhere/Settings/Keep spank marks := on (was off)
+  now on
+  ext spankanywhere.keepSpankMarks: off -> on
+  rows behaviour/Spanking/Keep spank marks: off -> on
+ext:spankanywhere/Settings/Keep punch marks := off (was on)
+  now off
+  ext spankanywhere.keepPunchMarks: on -> off
+  rows behaviour/Spanking/Keep punch marks: on -> off
+ext:xray/Settings/X-ray := on (was off)
+  now on
+  ext xray.on: off -> on
+  rows effects/X-ray/X-ray: off -> on
+ext:xray/Settings/Opacity := 0.58 (was 0.8)
+  now 0.58
+  ext xray.opacity: 0.8 -> 0.58
+  rows effects/X-ray/Opacity: 0.8 -> 0.58
+ext:xray/Settings/Start := 45 (was 20)
+  now 45
+  ext xray.start: 20 -> 45
+  rows effects/X-ray/Start: 20 -> 45
+ext:xray/Settings/Keep mouth := off (was on)
+  now off
+  ext xray.mouth_keep: on -> off
+  rows effects/X-ray/Keep mouth: on -> off
+ext:xray/Settings/Fade := 28 (was 3)
+  now 28
+  ext xray.fade: 3 -> 28
+  rows effects/X-ray/Fade: 3 -> 28
+ext:xray/Settings/Stomach := off (was on)
+  now off
+  ext xray.stomach: on -> off
+  rows effects/X-ray/Stomach: on -> off
+ext:xray/Settings/Show stomach := Always (was When mouth is visible)
+  now Always
+  ext xray.stomach_show: When mouth is visible -> Always
+  rows effects/X-ray/Show stomach: When mouth is visible -> Always
+ext:xray/Settings/Stomach size := 113 (was 150)
+  now 113
+  ext xray.stomach_size: 150 -> 113
+  rows effects/X-ray/Stomach size: 150 -> 113
+ext:xray/Settings/Capacity := 7 (was 5)
+  now 7
+  ext xray.stomach_capacity: 5 -> 7
+  rows effects/X-ray/Capacity: 5 -> 7
+ext:xray/Settings/Digest := 25 (was 0)
+  now 25
+  ext xray.stomach_digest: 0 -> 25
+  rows effects/X-ray/Digest: 0 -> 25
