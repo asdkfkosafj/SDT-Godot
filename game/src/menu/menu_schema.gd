@@ -1,9 +1,10 @@
 class_name MenuSchema
 extends RefCounted
 ## Port addition (not in the original game): the sections, groups and controls of the new menu (SDTMenu), and the
-## generated settings pages of extensions. Each control drives the classic menu (InGameMenu, hidden but still the
-## controller): toggles call the checkbox handlers, sliders move the classic slider and call its handlers, lists
-## call the arrow handlers, so saving, side effects and the classic menu's state stay exactly as in the game.
+## generated settings pages of extensions. Controls being moved off the classic menu (InGameMenu, hidden) read and
+## set the game state through its owners (GameOptions, ...) and carry an id and a scope (global / character /
+## position); the others still drive the classic menu: toggles call the checkbox handlers, sliders move the classic
+## slider and call its handlers, lists call the arrow handlers.
 ## The control spec format is described in MenuWidgets.
 
 
@@ -78,6 +79,13 @@ static func colour(label: String, tip: String, get_fn: Callable, setter: Callabl
 static func hsl(label: String, tip: String, get_fn: Callable, apply: Callable, remove: Callable) -> Dictionary:
 	return {"type": "hsl", "label": label, "tip": tip, "get": get_fn, "set": apply, "remove": func(): remove.call(); _save_char(),
 		"release": _save_char}
+
+
+## A game switch kept in g (GameOptions): on = g.<key>, set = GameOptions.set<Key>(on), which saves it. Global.
+static func option(label: String, tip: String, key: String, extra := {}) -> Dictionary:
+	var setter := Callable(GameOptions, "set" + key[0].to_upper() + key.substr(1))
+	return toggle(label, tip, func(): return bool(g.get(key)), func(on: bool): setter.call(on),
+		_with({"id": key, "scope": "global"}, extra))
 
 
 static func note(text: String) -> Dictionary:
@@ -513,8 +521,7 @@ static func _scene() -> Dictionary:
 		{"title": "Camera", "controls": [
 			slider("Zoom", "", func(): return _m().sceneMenu.zoomSlider, _m().zoomSliderChanged, _m().zoomSliderReleased,
 				_m().mbDefaultZoomClicked),
-			check("Mirror the scene", "Flips the scene left to right.", func(): return _m().optionsMenu.cbMirrored,
-				_m().cbMirroredClicked),
+			option("Mirror the scene", "Flips the scene left to right.", "mirrored"),
 		]},
 		{"title": "Auto mode", "controls": [
 			check("Auto mode", "He moves by himself (A).", func(): return _m().sceneMenu.cbAuto, _m().cbAutoClicked),
@@ -530,13 +537,12 @@ static func _scene() -> Dictionary:
 						_m().style1Clicked()
 					else:
 						_m().style2Clicked(), {"visible": func(): return not Extensions.is_on("positions")}),
-			check("Invert controls", "", func(): return _m().optionsMenu.cbInvertControls, _m().cbInvertControlsClicked),
+			option("Invert controls", "", "invertControls"),
 		]},
 	]}
 
 
 static func _behaviour() -> Dictionary:
-	var om := func(): return _m().optionsMenu
 	# its cards fold (all open at first: MenuFold) and reset as a whole; "default": the game's starting values of its
 	# checkboxes (g.gd), for that reset
 	return {"id": "behaviour", "name": "Behaviour", "fold": {}, "groups": [
@@ -550,34 +556,35 @@ static func _behaviour() -> Dictionary:
 				_m().cbResetResistanceClicked),
 		]},
 		{"title": "Reactions", "controls": [
-			check("Breathing", "", func(): return om.call().cbBreathing, _m().cbBreathingClicked, {"default": true}),
-			check("Coughing", "", func(): return om.call().cbCoughing, _m().cbCoughingClicked, {"default": true}),
-			check("Gagging", "", func(): return om.call().cbGagging, _m().cbGaggingClicked, {"default": true}),
-			check("Tongue", "She sticks her tongue out at times.", func(): return om.call().cbTongue, _m().cbTongueClicked,
-				{"default": true}),
-			slider("Throat bulge", "How much her throat bulges.", func(): return om.call().throatBulgeSlider,
-				_m().throatBulgeSliderChanged, _m().throatBulgeSliderReleased, _m().mbDefaultThroatBulgeClicked),
+			option("Breathing", "", "breathing", {"default": true}),
+			option("Coughing", "", "coughing", {"default": true}),
+			option("Gagging", "", "gagging", {"default": true}),
+			option("Tongue", "She sticks her tongue out at times.", "tongue", {"default": true}),
+			# 0..1 = the classic slider's handle: 0..1.5 in steps of 0.01
+			_with({"type": "slider", "label": "Throat bulge", "tip": "How much her throat bulges.", "id": "throatBulgeAmount",
+				"scope": "global", "step": 1.0 / 150, "get": func(): return g.throatBulgeAmount / 1.5,
+				"set": func(v: float): GameOptions.setThroatBulge(Maths.round(v * 150) / 100.0, false),
+				"release": GameOptions.saveThroatBulge, "reset": func(): GameOptions.setThroatBulge(1.0)}, {}),
 		]},
 	]}
 
 
 static func _effects() -> Dictionary:
-	var om := func(): return _m().optionsMenu
 	return {"id": "effects", "name": "Effects", "groups": [
 		{"title": "Fluids and marks", "controls": [
-			check("Spit", "", func(): return om.call().cbSpit, _m().cbSpitClicked),
-			check("Tears", "", func(): return om.call().cbTears, _m().cbTearsClicked),
-			check("Running mascara", "", func(): return om.call().cbMascara, _m().cbMascaraClicked),
-			check("Smudging", "Lipstick and mascara smudge on contact.", func(): return om.call().cbSmudging, _m().cbSmudgingClicked),
+			option("Spit", "", "spit"),
+			option("Tears", "", "tears"),
+			option("Running mascara", "", "mascara", {"enabled": func(): return g.tears}),
+			option("Smudging", "Lipstick and mascara smudge on contact.", "smudging"),
 			check("Lipstick smearing", "Her lipstick smears onto him.", func(): return _m().customMenu.cbLipstickSmearing,
 				_m().lipstickSmearingClicked),
-			check("Sweat", "", func(): return om.call().cbSweat, _m().cbSweatClicked),
-			check("Nostril spray", "", func(): return om.call().cbNostrilSpray, _m().cbNostrilSprayClicked),
+			option("Sweat", "", "sweat"),
+			option("Nostril spray", "", "nostrilSpray"),
 		]},
 		{"title": "Clean up", "controls": [
-			actions("", "", [["Clear all", func(): _m().clearAllClicked()], ["Cum", func(): _m().clearCumClicked()],
-				["Spit", func(): _m().clearSpitClicked()], ["Lipstick", func(): _m().clearLipstickClicked()],
-				["Mascara", func(): _m().clearMascaraClicked()]], {"keywords": "clear clean wipe"}),
+			actions("", "", [["Clear all", func(): GameOptions.clearAll()], ["Cum", func(): GameOptions.clearCum()],
+				["Spit", func(): g.strandControl.clearSpitStrands()], ["Lipstick", func(): g.him.clearLipstick()],
+				["Mascara", func(): g.her.clearMascara()]], {"keywords": "clear clean wipe"}),
 		]},
 	]}
 
@@ -585,7 +592,7 @@ static func _effects() -> Dictionary:
 static func _dialogue() -> Dictionary:
 	return {"id": "dialogue", "name": "Dialogue", "groups": [
 		{"title": "Dialogue", "controls": [
-			check("Show dialogue", "", func(): return _m().optionsMenu.cbDialogue, _m().cbDialogueClicked),
+			option("Show dialogue", "", "dialogue"),
 			pick("Dialogue", "Default, or a dialogue file from Mods/Dialogue (loading one replaces the current dialogue).",
 				func(): return ["Default"] + InGameMenu._dialogueFiles().map(func(f): return f.get_file().get_basename()),
 				func(): return _m().dialogueFileIndex + 1 if _m().dialogueFileIndex >= 0 else 0,
@@ -646,7 +653,6 @@ static func _mods() -> Dictionary:
 
 
 static func _settings() -> Dictionary:
-	var om := func(): return _m().optionsMenu
 	return {"id": "settings", "name": "Settings", "groups": [
 		{"title": "Window", "controls": [
 			choice("Window size", "Size of the game window (shrunk to fit a smaller screen). The game fills its height; the room beside it holds the menu.",
@@ -680,18 +686,17 @@ static func _settings() -> Dictionary:
 				{"visible": PortSettings.msaa_supported}),
 			choice("Render scale", "Draws the game at a lower resolution and stretches it to the window: faster on weak graphics cards, a little softer. The menu stays sharp. 100 %: full resolution.",
 				PortSettings.RENDER_SCALES, func(): return PortSettings.render_scale(), func(v: String): PortSettings.set_render_scale(v)),
-			check("Strand shading", "", func(): return om.call().cbStrandShaders, _m().cbStrandShadersClicked),
-			check("Show the mouse pointer", "", func(): return om.call().cbShowMouse, _m().cbShowMouseClicked),
-			check("Double-size screenshots", "Screenshots (/) at twice the size.", func(): return om.call().cbDoubleSizeScreenshot,
-				_m().cbDoubleSizeScreenshotClicked),
+			option("Strand shading", "", "strandShaders"),
+			option("Show the mouse pointer", "", "showMouse"),
+			option("Double-size screenshots", "Screenshots (/) at twice the size.", "doubleSizeScreenshot"),
 		]},
 		{"title": "Sound", "controls": [
-			_with({"type": "slider", "label": "Volume", "tip": "",
-				"get": func(): return om.call().volumeSlider.currentValue(),
-				"set": func(v: float): om.call().volumeSlider.setPos(v),
-				"release": func(): _m().volumeChanged(),
-				"reset": func(): om.call().volumeSlider.setPos(1.0); _m().volumeChanged()}, {}),
-			check("Intro sound", "", func(): return om.call().cbIntroSound, _m().cbIntroSoundClicked),
+			_with({"type": "slider", "label": "Volume", "tip": "", "id": "volume", "scope": "global",
+				"get": func(): return 0.0 if g.mute else g.soundControl.globalVol,
+				"set": func(v: float): GameOptions.setVolume(v, false),
+				"release": func(): GameOptions.setVolume(g.soundControl.globalVol),
+				"reset": func(): GameOptions.setVolume(1.0)}, {}),
+			option("Intro sound", "", "introSound"),
 		]},
 	] + hotkey_groups()}
 

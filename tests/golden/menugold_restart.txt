@@ -52,7 +52,6 @@ him/Condom/Condom: on -> off
 scene/Auto mode/Auto mode: on -> off
 positions/Position/Who leads: Him -> All
 positions/Browse/Find: Probe -> 
-behaviour/Reactions/Throat bulge: 0.417 -> 0.42
 behaviour/Biting/Biting: By slider -> By mood
 behaviour/Biting/Bite chance: 0.35 -> (hidden) 0.35
 behaviour/Spanking/Spank mode: Punch -> Spank

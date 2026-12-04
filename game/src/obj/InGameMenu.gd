@@ -391,44 +391,7 @@ func _init():
 	charStoring.addEventListener("CHAR_DELETED",characterDeleted)
 	charStoring.closeButton.addEventListener(FlashEvent.CLICK,charStoringCloseClicked)
 	charStoring.visible = false
-	optionsMenu.cbStrandShaders.addEventListener(FlashEvent.CLICK,cbStrandShadersClicked)
-	optionsMenu.cbShowMouse.addEventListener(FlashEvent.CLICK,cbShowMouseClicked)
-	optionsMenu.cbHoverOptions.addEventListener(FlashEvent.CLICK,cbHoverOptionsClicked)
-	optionsMenu.cbLowQuality.addEventListener(FlashEvent.CLICK,cbLowQualityClicked)
-	optionsMenu.cbMedQuality.addEventListener(FlashEvent.CLICK,cbMedQualityClicked)
-	optionsMenu.cbHighQuality.addEventListener(FlashEvent.CLICK,cbHighQualityClicked)
-	optionsMenu.cbMirrored.addEventListener(FlashEvent.CLICK,cbMirroredClicked)
-	optionsMenu.volumeSlider.addEventListener("handleReleased",volumeChanged)
-	optionsMenu.cbSpit.addEventListener(FlashEvent.CLICK,cbSpitClicked)
-	optionsMenu.cbTears.addEventListener(FlashEvent.CLICK,cbTearsClicked)
-	optionsMenu.cbMascara.addEventListener(FlashEvent.CLICK,cbMascaraClicked)
-	optionsMenu.cbSmudging.addEventListener(FlashEvent.CLICK,cbSmudgingClicked)
-	optionsMenu.cbNostrilSpray.addEventListener(FlashEvent.CLICK,cbNostrilSprayClicked)
-	optionsMenu.cbSweat.addEventListener(FlashEvent.CLICK,cbSweatClicked)
-	optionsMenu.cbDialogue.addEventListener(FlashEvent.CLICK,cbDialogueClicked)
-	optionsMenu.throatBulgeSlider.setRangeEnd(100)
-	optionsMenu.throatBulgeSlider.addEventListener("handleReleased",throatBulgeSliderReleased)
-	optionsMenu.throatBulgeSlider.addEventListener("sliderChanged",throatBulgeSliderChanged)
-	optionsMenu.mbDefaultThroatBulge.addEventListener(FlashEvent.CLICK,mbDefaultThroatBulgeClicked)
-	optionsMenu.cbInvertControls.addEventListener(FlashEvent.CLICK,cbInvertControlsClicked)
-	optionsMenu.cbDoubleSizeScreenshot.addEventListener(FlashEvent.CLICK,cbDoubleSizeScreenshotClicked)
-	optionsMenu.cbIntroSound.addEventListener(FlashEvent.CLICK,cbIntroSoundClicked)
-	optionsMenu.cbBreathing.addEventListener(FlashEvent.CLICK,cbBreathingClicked)
-	optionsMenu.cbGagging.addEventListener(FlashEvent.CLICK,cbGaggingClicked)
-	optionsMenu.cbCoughing.addEventListener(FlashEvent.CLICK,cbCoughingClicked)
-	optionsMenu.cbTongue.addEventListener(FlashEvent.CLICK,cbTongueClicked)
-	optionsMenu.mbClearSpit.addEventListener(FlashEvent.CLICK,clearSpitClicked)
-	optionsMenu.mbClearCum.addEventListener(FlashEvent.CLICK,clearCumClicked)
-	optionsMenu.mbClearMascara.addEventListener(FlashEvent.CLICK,clearMascaraClicked)
-	optionsMenu.mbClearLipstick.addEventListener(FlashEvent.CLICK,clearLipstickClicked)
-	optionsMenu.mbClearAll.addEventListener(FlashEvent.CLICK,clearAllClicked)
-	optionsMenu.secretOptions.cbBukkakeMode.addEventListener(FlashEvent.CLICK,cbBukkakeModeClicked)
 	costumeMenu.mbSelectCostume.labelContainer.buttonLabel.text = "Select..."
-	optionsMenu.mbClearSpit.labelContainer.buttonLabel.text = "Spit"
-	optionsMenu.mbClearCum.labelContainer.buttonLabel.text = "Cum"
-	optionsMenu.mbClearMascara.labelContainer.buttonLabel.text = "Mascara"
-	optionsMenu.mbClearAll.labelContainer.buttonLabel.text = "All"
-	optionsMenu.mbClearLipstick.labelContainer.buttonLabel.text = "Lipstick"
 	customMenu.mbShuffle.labelContainer.buttonLabel.text = "Shuffle"
 	customMenu.mbClearTints.labelContainer.buttonLabel.text = "Clear All"
 	moddingMenu.mbGenerate.labelContainer.buttonLabel.text = "Generate"
@@ -471,26 +434,7 @@ func _init():
 	updateMascaraSlider()
 	updateFrecklesSlider()
 	updateLipstickSmearing()
-	updateCBSpit()
-	updateCBSweat()
-	updateCBTears()
-	updateCBMascara()
-	updateCBSmudging()
-	updateCBNostrilSpray()
-	updateCBIntroSound()
-	updateCBBreathing()
-	updateCBGagging()
-	updateCBCoughing()
-	updateCBTongue()
-	updateThroatBulgeSlider()
-	updateCBDialogue()
-	updateCBDoubleSizeScreenshot()
 	updateTabs()
-	setcbStrandShaders()
-	setcbShowMouse()
-	setQualityCBs()
-	setcbHoverOptions()
-	setcbMirrored()
 	setBGCheckboxes()
 	setStyleCheckboxes()
 	setDialogueLibraryName("Default")
@@ -535,6 +479,7 @@ func loadData(param1, param2 = true, param3 = false, param4 = null):
 	CharacterCode.apply(param1, param2, param3, param4)
 
 
+## Kept for plugins (does nothing): the classic widget is gone, the new menu reads the game state itself.
 func showError(param1):
 	pass
 
@@ -2133,124 +2078,68 @@ func updateHSLPicker(param1):
 
 
 func cbStrandShadersClicked(param1 = null):
-	g.strandShaders = not g.strandShaders
-	updateStrandShaders()
-	g.saveData.saveOptionsData()
+	GameOptions.setStrandShaders(not g.strandShaders)
 
 
 func updateStrandShaders():
-	setcbStrandShaders()
-	if g.strandShaders:
-		g.strandBackLayer.filters = g.spitShaders
-		g.strandFrontLayer.filters = g.spitShaders
-		g.cumLayer.filters = g.cumShaders
-		g.strandBackLayer.alpha = 1
-		g.strandFrontLayer.alpha = 1
-	else:
-		g.strandBackLayer.filters = []
-		g.strandFrontLayer.filters = []
-		g.cumLayer.filters = []
-		g.strandBackLayer.alpha = 0.25
-		g.strandFrontLayer.alpha = 0.25
+	GameOptions.applyStrandShaders()
 
 
+## Kept for plugins (does nothing): the classic widget is gone, the new menu reads the game state itself.
 func setcbStrandShaders():
-	if g.strandShaders:
-		optionsMenu.cbStrandShaders.setOn()
-	else:
-		optionsMenu.cbStrandShaders.setOff()
+	pass
 
 
 func cbShowMouseClicked(param1 = null):
-	g.showMouse = not g.showMouse
-	setcbShowMouse()
-	g.saveData.saveOptionsData()
+	GameOptions.setShowMouse(not g.showMouse)
 
 
+## Kept for plugins (does nothing): the classic widget is gone, the new menu reads the game state itself.
 func setcbShowMouse():
-	if g.showMouse:
-		optionsMenu.cbShowMouse.setOn()
-	else:
-		optionsMenu.cbShowMouse.setOff()
+	pass
 
 
 func cbLowQualityClicked(param1 = null):
-	setQualityTo(0)
-	setQualityCBs()
-	g.saveData.saveOptionsData()
+	GameOptions.setQuality(0)
 
 
 func cbMedQualityClicked(param1 = null):
-	setQualityTo(1)
-	setQualityCBs()
-	g.saveData.saveOptionsData()
+	GameOptions.setQuality(1)
 
 
 func cbHighQualityClicked(param1 = null):
-	setQualityTo(2)
-	setQualityCBs()
-	g.saveData.saveOptionsData()
+	GameOptions.setQuality(2)
 
 
 func setQualityTo(param1):
-	g.qualitySetting = param1
-	if param1 == 0:
-		stage.quality = "low"
-	elif param1 == 1:
-		stage.quality = "medium"
-	elif param1 == 2:
-		stage.quality = "high"
-	setQualityCBs()
+	GameOptions.setQuality(param1, false)
 
 
+## Kept for plugins (does nothing): the classic widget is gone, the new menu reads the game state itself.
 func setQualityCBs():
-	optionsMenu.cbLowQuality.setOff()
-	optionsMenu.cbMedQuality.setOff()
-	optionsMenu.cbHighQuality.setOff()
-	if g.qualitySetting == 0:
-		optionsMenu.cbLowQuality.setOn()
-	elif g.qualitySetting == 1:
-		optionsMenu.cbMedQuality.setOn()
-	elif g.qualitySetting == 2:
-		optionsMenu.cbHighQuality.setOn()
+	pass
 
 
 func cbHoverOptionsClicked(param1 = null):
-	g.hoverOptions = not g.hoverOptions
-	setcbHoverOptions()
-	g.saveData.saveOptionsData()
+	GameOptions.setHoverOptions(not g.hoverOptions)
 
 
+## Kept for plugins (does nothing): the classic widget is gone, the new menu reads the game state itself.
 func setcbHoverOptions():
-	if g.hoverOptions:
-		optionsMenu.cbHoverOptions.setOn()
-	else:
-		optionsMenu.cbHoverOptions.setOff()
+	pass
 
 
 func cbMirroredClicked(param1 = null):
-	g.sceneLayer.toggleMirrored()
-	setcbMirrored()
-	g.saveData.saveOptionsData()
+	GameOptions.setMirrored(not g.mirrored)
 
 
+## Kept for plugins (does nothing): the classic widget is gone, the new menu reads the game state itself.
 func setcbMirrored():
-	if g.mirrored:
-		optionsMenu.cbMirrored.setOn()
-	else:
-		optionsMenu.cbMirrored.setOff()
-
-
-func volumeChanged(param1 = null):
-	g.soundControl.changeVolume(optionsMenu.volumeSlider.currentValue())
-	g.saveData.saveOptionsData()
+	pass
 
 
 func updateVolumeSlider(param1):
-	if g.mute:
-		optionsMenu.volumeSlider.setPos(0)
-	else:
-		optionsMenu.volumeSlider.setPos(param1)
+	pass
 
 
 func clearSpitClicked(param1 = null):
@@ -2258,8 +2147,7 @@ func clearSpitClicked(param1 = null):
 
 
 func clearCumClicked(param1 = null):
-	g.strandControl.clearCumStrands()
-	g.her.openEye()
+	GameOptions.clearCum()
 
 
 func clearMascaraClicked(param1 = null):
@@ -2271,234 +2159,149 @@ func clearLipstickClicked(param1 = null):
 
 
 func clearAllClicked(param1 = null):
-	g.strandControl.clearSpitStrands()
-	g.strandControl.clearCumStrands()
-	g.her.clearMascara()
-	g.him.clearLipstick()
+	GameOptions.clearAll()
 
 
 func cbSpitClicked(param1 = null):
-	g.spit = not g.spit
-	if not g.spit:
-		g.strandControl.clearSpitStrands()
-	updateCBSpit()
-	g.saveData.saveCharOptionsData()
+	GameOptions.setSpit(not g.spit)
 
 
+## Kept for plugins (does nothing): the classic widget is gone, the new menu reads the game state itself.
 func updateCBSpit():
-	if g.spit:
-		optionsMenu.cbSpit.setOn()
-	else:
-		optionsMenu.cbSpit.setOff()
+	pass
 
 
 func cbTearsClicked(param1 = null):
-	g.tears = not g.tears
-	if not g.tears:
-		g.her.clearMascara()
-		g.her.clearTearSpots()
-	updateCBTears()
-	g.saveData.saveCharOptionsData()
+	GameOptions.setTears(not g.tears)
 
 
+## Kept for plugins (does nothing): the classic widget is gone, the new menu reads the game state itself.
 func updateCBTears():
-	if g.tears:
-		optionsMenu.cbTears.setOn()
-		optionsMenu.cbMascara.enable()
-	else:
-		optionsMenu.cbTears.setOff()
-		optionsMenu.cbMascara.disable()
+	pass
 
 
 func cbMascaraClicked(param1 = null):
-	g.mascara = not g.mascara
-	updateCBMascara()
-	g.saveData.saveCharOptionsData()
+	GameOptions.setMascara(not g.mascara)
 
 
+## Kept for plugins (does nothing): the classic widget is gone, the new menu reads the game state itself.
 func updateCBMascara():
-	if g.mascara:
-		optionsMenu.cbMascara.setOn()
-	else:
-		optionsMenu.cbMascara.setOff()
+	pass
 
 
 func cbSmudgingClicked(param1 = null):
-	g.smudging = not g.smudging
-	updateCBSmudging()
-	g.saveData.saveCharOptionsData()
+	GameOptions.setSmudging(not g.smudging)
 
 
+## Kept for plugins (does nothing): the classic widget is gone, the new menu reads the game state itself.
 func updateCBSmudging():
-	if g.smudging:
-		optionsMenu.cbSmudging.setOn()
-	else:
-		optionsMenu.cbSmudging.setOff()
+	pass
 
 
 func cbNostrilSprayClicked(param1 = null):
-	g.nostrilSpray = not g.nostrilSpray
-	updateCBNostrilSpray()
-	g.saveData.saveCharOptionsData()
+	GameOptions.setNostrilSpray(not g.nostrilSpray)
 
 
+## Kept for plugins (does nothing): the classic widget is gone, the new menu reads the game state itself.
 func updateCBNostrilSpray():
-	if g.nostrilSpray:
-		optionsMenu.cbNostrilSpray.setOn()
-	else:
-		optionsMenu.cbNostrilSpray.setOff()
+	pass
 
 
 func cbSweatClicked(param1 = null):
-	g.sweat = not g.sweat
-	if not g.sweat:
-		Sweat.clearDroplets()
-	updateCBSweat()
-	g.saveData.saveCharOptionsData()
+	GameOptions.setSweat(not g.sweat)
 
 
+## Kept for plugins (does nothing): the classic widget is gone, the new menu reads the game state itself.
 func updateCBSweat():
-	if g.sweat:
-		optionsMenu.cbSweat.setOn()
-	else:
-		optionsMenu.cbSweat.setOff()
+	pass
 
 
 func cbIntroSoundClicked(param1 = null):
-	g.introSound = not g.introSound
-	updateCBIntroSound()
-	g.saveData.saveOptionsData()
+	GameOptions.setIntroSound(not g.introSound)
 
 
+## Kept for plugins (does nothing): the classic widget is gone, the new menu reads the game state itself.
 func updateCBIntroSound():
-	if g.introSound:
-		optionsMenu.cbIntroSound.setOn()
-	else:
-		optionsMenu.cbIntroSound.setOff()
+	pass
 
 
 func cbBreathingClicked(param1 = null):
-	g.breathing = not g.breathing
-	g.her.breathingToggled()
-	updateCBBreathing()
-	g.saveData.saveOptionsData()
+	GameOptions.setBreathing(not g.breathing)
 
 
+## Kept for plugins (does nothing): the classic widget is gone, the new menu reads the game state itself.
 func updateCBBreathing():
-	if g.breathing:
-		optionsMenu.cbBreathing.setOn()
-	else:
-		optionsMenu.cbBreathing.setOff()
+	pass
 
 
 func cbGaggingClicked(param1 = null):
-	g.gagging = not g.gagging
-	updateCBGagging()
-	g.saveData.saveCharOptionsData()
+	GameOptions.setGagging(not g.gagging)
 
 
+## Kept for plugins (does nothing): the classic widget is gone, the new menu reads the game state itself.
 func updateCBGagging():
-	if g.gagging:
-		optionsMenu.cbGagging.setOn()
-	else:
-		optionsMenu.cbGagging.setOff()
+	pass
 
 
 func cbCoughingClicked(param1 = null):
-	g.coughing = not g.coughing
-	updateCBCoughing()
-	g.saveData.saveCharOptionsData()
+	GameOptions.setCoughing(not g.coughing)
 
 
+## Kept for plugins (does nothing): the classic widget is gone, the new menu reads the game state itself.
 func updateCBCoughing():
-	if g.coughing:
-		optionsMenu.cbCoughing.setOn()
-	else:
-		optionsMenu.cbCoughing.setOff()
+	pass
 
 
 func cbTongueClicked(param1 = null):
-	g.tongue = not g.tongue
-	g.her.tongueToggled()
-	updateCBTongue()
-	g.saveData.saveCharOptionsData()
+	GameOptions.setTongue(not g.tongue)
 
 
+## Kept for plugins (does nothing): the classic widget is gone, the new menu reads the game state itself.
 func updateCBTongue():
-	if g.tongue:
-		optionsMenu.cbTongue.setOn()
-	else:
-		optionsMenu.cbTongue.setOff()
-
-
-func throatBulgeSliderReleased(param1 = null):
-	g.saveData.saveCharOptionsData()
-
-
-func throatBulgeSliderChanged(param1 = null):
-	g.throatBulgeAmount = optionsMenu.throatBulgeSlider.currentValue(150) / 100
-	g.her.throatBulgeChanged()
+	pass
 
 
 func updateThroatBulgeSlider():
-	optionsMenu.throatBulgeSlider.setPos(g.throatBulgeAmount / 1.5)
+	pass
 
 
 func mbDefaultThroatBulgeClicked(param1 = null):
-	g.throatBulgeAmount = 1
-	g.her.throatBulgeChanged()
-	updateThroatBulgeSlider()
-	g.saveData.saveCharOptionsData()
+	GameOptions.setThroatBulge(1)
 
 
 func cbDialogueClicked(param1 = null):
-	g.dialogue = not g.dialogue
-	g.dialogueControl.dialogueToggled()
-	updateCBDialogue()
-	g.saveData.saveCharOptionsData()
+	GameOptions.setDialogue(not g.dialogue)
 
 
+## Kept for plugins (does nothing): the classic widget is gone, the new menu reads the game state itself.
 func updateCBDialogue():
-	if g.dialogue:
-		optionsMenu.cbDialogue.setOn()
-	else:
-		optionsMenu.cbDialogue.setOff()
+	pass
 
 
 func cbInvertControlsClicked(param1 = null):
-	g.invertControls = not g.invertControls
-	updateCBInvertControls()
-	g.saveData.saveOptionsData()
+	GameOptions.setInvertControls(not g.invertControls)
 
 
+## Kept for plugins (does nothing): the classic widget is gone, the new menu reads the game state itself.
 func updateCBInvertControls():
-	if g.invertControls:
-		optionsMenu.cbInvertControls.setOn()
-	else:
-		optionsMenu.cbInvertControls.setOff()
+	pass
 
 
 func cbDoubleSizeScreenshotClicked(param1 = null):
-	g.doubleSizeScreenshot = not g.doubleSizeScreenshot
-	g.screenShotScale = 2 if g.doubleSizeScreenshot else 1
-	updateCBDoubleSizeScreenshot()
-	g.saveData.saveOptionsData()
+	GameOptions.setDoubleSizeScreenshot(not g.doubleSizeScreenshot)
 
 
+## Kept for plugins (does nothing): the classic widget is gone, the new menu reads the game state itself.
 func updateCBDoubleSizeScreenshot():
-	if g.doubleSizeScreenshot:
-		optionsMenu.cbDoubleSizeScreenshot.setOn()
-	else:
-		optionsMenu.cbDoubleSizeScreenshot.setOff()
+	pass
 
 
 func cbBukkakeModeClicked(param1 = null):
-	g.bukkakeMode = not g.bukkakeMode
-	setcbBukkakeMode()
+	GameOptions.setBukkakeMode(not g.bukkakeMode)
 
 
+## Kept for plugins (does nothing): the classic widget is gone, the new menu reads the game state itself.
 func setcbBukkakeMode():
-	if g.bukkakeMode:
-		optionsMenu.secretOptions.cbBukkakeMode.setOn()
-	else:
-		optionsMenu.secretOptions.cbBukkakeMode.setOff()
+	pass
+
+

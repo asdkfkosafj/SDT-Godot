@@ -157,7 +157,7 @@ func open() -> void:
 	g.controlLocked = true
 	g.inTextField = true
 	gameQuality = g.qualitySetting
-	g.inGameMenu.setQualityTo(2)
+	GameOptions.setQuality(2, false)
 	g.freezeScreen()
 
 
@@ -170,7 +170,7 @@ func close() -> void:
 	g.gamePaused = false
 	g.controlLocked = false
 	g.inTextField = false
-	g.inGameMenu.setQualityTo(gameQuality)
+	GameOptions.setQuality(gameQuality, false)
 	g.thawScreen()
 	stage.removeEventListener(FlashEvent.CLICK, globalClick)
 
@@ -622,7 +622,7 @@ func previewClicked(e: FlashEvent) -> void:
 	g.gamePaused = false
 	g.currentPos.x = 0
 	g.currentPos.y = 0
-	g.inGameMenu.setQualityTo(gameQuality)
+	GameOptions.setQuality(gameQuality, false)
 	g.thawScreen()
 	lineToSpeak = e.target.parent
 	outputDialogue()
@@ -635,7 +635,7 @@ func previewClicked(e: FlashEvent) -> void:
 func globalClick(_e = null) -> void:
 	g.dialogueControl.instantStop()
 	g.gamePaused = true
-	g.inGameMenu.setQualityTo(2)
+	GameOptions.setQuality(2, false)
 	g.freezeScreen()
 	slideUp = true
 	slideDown = false

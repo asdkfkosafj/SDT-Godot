@@ -115,7 +115,7 @@ func _control_checks() -> void:
 
 	var spit := _spec("effects", "Spit")
 	spit["set"].call(false)
-	_check("toggle: Spit off", not g.spit and not g.inGameMenu.optionsMenu.cbSpit.on and not spit["get"].call())
+	_check("toggle: Spit off", not g.spit and not spit["get"].call())
 	spit["set"].call(true)
 	_check("toggle: Spit on", g.spit and spit["get"].call())
 
@@ -291,15 +291,13 @@ func _fold_checks() -> void:
 	# a card's reset: change a game checkbox, a game slider and extension settings in Reactions and the collar's
 	# stiffness in Resistance; ↺ once only asks, twice sets Reactions back and leaves Resistance as it is
 	var x = Extensions.get_extension("throatcumbulge")
-	var om = g.inGameMenu.optionsMenu
 	if g.breathing:
-		g.inGameMenu.cbBreathingClicked()
+		GameOptions.setBreathing(false)
 	x.set_setting("queue", 3)
 	x.set_setting("speed", 1.5)
-	g.inGameMenu.mbDefaultThroatBulgeClicked()
+	GameOptions.setThroatBulge(1.0)
 	var bulge0: float = g.throatBulgeAmount
-	om.throatBulgeSlider.setPos(0.9)
-	g.inGameMenu.throatBulgeSliderChanged()
+	GameOptions.setThroatBulge(1.35, false)
 	ThroatRings.set_stiffness(0.9)
 	var hx: HBoxContainer = cards["REACTIONS"][0]
 	var r: Button = hx.get_child(hx.get_child_count() - 1)

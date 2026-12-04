@@ -328,8 +328,7 @@ func toggleQuality() -> void:
 		qualitySetting = 0
 	else:
 		qualitySetting += 1
-	inGameMenu.setQualityTo(qualitySetting)
-	inGameMenu.setQualityCBs()
+	GameOptions.setQuality(qualitySetting, false)
 
 
 var breathLevel: float:
@@ -438,9 +437,9 @@ func stopEyedropper() -> void:
 ## Saves a PNG of the game screen (Flash prompted with a save dialog; here it goes to the screenshots folder).
 func takeScreenShot() -> void:
 	var oldQuality := qualitySetting
-	inGameMenu.setQualityTo(3)
+	GameOptions.setQuality(3, false)
 	var img := Flash.capture_screen(screenSize, screenShotScale)
-	inGameMenu.setQualityTo(oldQuality)
+	GameOptions.setQuality(oldQuality, false)
 	if img == null:
 		return
 	var id := str(_screenshotNum).pad_zeros(4)

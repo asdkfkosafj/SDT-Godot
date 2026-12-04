@@ -408,7 +408,7 @@ func _register_options() -> void:
 		vars.register("da.sdtoptions." + name, func(): return 1 if g.get(name) else 0, func(v):
 			var want := AS3.Number(v) == 1 or str(v) == "true"
 			if bool(g.get(name)) != want:
-				g.inGameMenu.call("cb" + name[0].to_upper() + name.substr(1) + "Clicked", null))
+				Callable(GameOptions, "set" + name[0].to_upper() + name.substr(1)).call(want))
 
 
 # ---------------------------------------------------------------- dialogue buttons

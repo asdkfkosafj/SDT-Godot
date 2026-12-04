@@ -164,7 +164,6 @@ func _set_bulge(v: float) -> void:
 	g.throatBulgeAmount = v   # direct: the setting itself, loaded from her character code
 	if g.her != null:
 		g.her.throatBulgeChanged()
-	g.inGameMenu.updateThroatBulgeSlider()
 
 
 func _tick() -> void:

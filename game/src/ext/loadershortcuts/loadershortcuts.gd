@@ -46,7 +46,7 @@ func _enable() -> void:
 	on_key(KEY_3, toggle_cum_gen, "cum from the mouse", "cum_gen")
 	on_key(KEY_4, func(): keep_cum = not keep_cum, "keep cum from fading", "keep_cum")
 	on_key(KEY_5, func(): hold = not hold, "hold her", "auto_hold")
-	on_key(KEY_6, func(): g.inGameMenu.cbBukkakeModeClicked(), "bukkake mode", "bukkake")
+	on_key(KEY_6, func(): GameOptions.setBukkakeMode(not g.bukkakeMode), "bukkake mode", "bukkake")
 	on_key(KEY_NUMPAD_1, func(): add_pleasure(PLEASURE_STEP), "his pleasure +", "pleasure_up")
 	on_key(KEY_NUMPAD_3, func(): add_pleasure(-PLEASURE_STEP), "his pleasure -", "pleasure_down")
 	modify(&"Her.lookTarget", {"phase": Hooks.OVERRIDE, "op": "fn", "when": func(_her): return look != Look.DEFAULT,

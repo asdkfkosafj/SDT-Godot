@@ -261,35 +261,27 @@ func loadCurrentData() -> void:
 		menu.charStoring.populateDefaultFolders()
 	if _has("strandShaders"):
 		g.strandShaders = _d("strandShaders")
-		menu.updateStrandShaders()
+		GameOptions.applyStrandShaders()
 	if _has("showMouse"):
 		g.showMouse = _d("showMouse")
-		menu.setcbShowMouse()
 	if not _has("quality"):
 		if _has("highQuality"):
-			menu.setQualityTo(2 if _d("highQuality") else 0)
-			menu.setQualityCBs()
+			GameOptions.setQuality(2 if _d("highQuality") else 0, false)
 	else:
-		menu.setQualityTo(int(_d("quality")))
-		menu.setQualityCBs()
+		GameOptions.setQuality(int(_d("quality")), false)
 	if _has("hoverOptions"):
 		g.hoverOptions = _d("hoverOptions")
-		menu.setcbHoverOptions()
 	if _has("mirrored"):
 		g.mirrored = _d("mirrored")
-		menu.setcbMirrored()
 	if _has("vol"):
 		g.soundControl.changeVolume(_d("vol"))
-		menu.updateVolumeSlider(g.soundControl.globalVol)
 	if _has("mute") and _d("mute"):
 		g.soundControl.muteSound()
 	if _has("introSound"):
 		g.introSound = _d("introSound")
-		menu.updateCBIntroSound()
 	if _has("breathing"):
 		g.breathing = _d("breathing")
 		g.her.breathingToggled()
-		menu.updateCBBreathing()
 	if _has("autoMode"):
 		g.automaticControl.findAutoMode(_d("autoMode"))
 	if _has("himArmPos"):
@@ -307,50 +299,36 @@ func loadCurrentData() -> void:
 		menu.updateZoomSlider()
 	if _has("spit"):
 		g.spit = _d("spit")
-		menu.updateCBSpit()
 	if _has("tears"):
 		g.tears = _d("tears")
-		menu.updateCBTears()
 	if _has("mascara"):
 		g.mascara = _d("mascara")
-		menu.updateCBMascara()
 	if _has("smudging"):
 		g.smudging = _d("smudging")
-		menu.updateCBSmudging()
 	if _has("nostrilSpray"):
 		g.nostrilSpray = _d("nostrilSpray")
-		menu.updateCBNostrilSpray()
 	if _has("sweat"):
 		g.sweat = _d("sweat")
-		menu.updateCBSweat()
 	if _has("gagging"):
 		g.gagging = _d("gagging")
-		menu.updateCBGagging()
 	if _has("coughing"):
 		g.coughing = _d("coughing")
-		menu.updateCBCoughing()
 	if _has("tongue"):
 		g.tongue = _d("tongue")
-		menu.updateCBTongue()
 	if _has("throatBulge"):
 		g.throatBulgeAmount = 1
 		g.her.throatBulgeChanged()
-		menu.updateThroatBulgeSlider()
 	if _has("throatBulgeAmount"):
 		g.throatBulgeAmount = _d("throatBulgeAmount")
 		g.her.throatBulgeChanged()
-		menu.updateThroatBulgeSlider()
 	if _has("dialogue"):
 		g.dialogue = _d("dialogue")
-		menu.updateCBDialogue()
 		g.dialogueControl.dialogueToggled()
 	if _has("invertControls"):
 		g.invertControls = _d("invertControls")
-		menu.updateCBInvertControls()
 	if _has("screenShotScale"):
 		g.screenShotScale = int(Maths.round(_d("screenShotScale")))
 		g.doubleSizeScreenshot = g.screenShotScale != 1
-		menu.updateCBDoubleSizeScreenshot()
 	if _has("customDialogue"):
 		g.dialogueControl.loadCustomDialogue(_d("customDialogue"), false)
 	if _has("customName"):

@@ -132,7 +132,6 @@ static func _ms(v) -> float:
 func _tongue(on: bool) -> void:
 	g.tongue = on   # direct: a trigger switches the tongue setting
 	g.her.tongueToggled()
-	g.inGameMenu.updateCBTongue()
 
 
 func _resistance(v) -> void:

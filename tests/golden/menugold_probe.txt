@@ -1201,10 +1201,10 @@ behaviour/Reactions/Gagging := off (was on)
 behaviour/Reactions/Tongue := off (was on)
   now off
   save tongue
-behaviour/Reactions/Throat bulge := 0.417 (was 0.667)
-  now 0.417
+behaviour/Reactions/Throat bulge := 0.4133 (was 0.6667)
+  now 0.4133
   save throatBulgeAmount
-  code throatvanillabulge: 1.00000 -> 0.63000
+  code throatvanillabulge: 1.00000 -> 0.62000
 behaviour/Reactions/Cum bulge := on (was off)
   now on
   ext throatcumbulge.cum_bulge: (none) -> on
@@ -1801,10 +1801,9 @@ settings/Graphics/Show the mouse pointer := off (was on)
 settings/Graphics/Double-size screenshots := on (was off)
   now on
   save screenShotScale
-settings/Sound/Volume := 0.25 (was 0)
-  now 0.25
+settings/Sound/Volume := 0.75 (was 1)
+  now 0.75
   save vol
-  NOT BACK save vol
 settings/Sound/Intro sound := off (was on)
   now off
   save introSound

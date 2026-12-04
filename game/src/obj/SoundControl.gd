@@ -138,13 +138,11 @@ func changeVolume(v: float) -> void:
 func increaseVolume() -> void:
 	globalVol = minf(1.0, Maths.round(globalVol * 10.0 + 1.0) / 10.0)
 	changeVolume(globalVol)
-	g.inGameMenu.updateVolumeSlider(globalVol)
 
 
 func decreaseVolume() -> void:
 	globalVol = maxf(0.0, Maths.round(globalVol * 10.0 - 1.0) / 10.0)
 	changeVolume(globalVol)
-	g.inGameMenu.updateVolumeSlider(globalVol)
 
 
 func toggleMute() -> void:
@@ -153,13 +151,11 @@ func toggleMute() -> void:
 	else:
 		g.mute = false
 		Flash.set_master_volume(globalVol)
-		g.inGameMenu.updateVolumeSlider(globalVol)
 
 
 func muteSound() -> void:
 	g.mute = true
 	Flash.set_master_volume(0)
-	g.inGameMenu.updateVolumeSlider(0)
 
 
 func startBreathingWithCough() -> bool:
