@@ -60,7 +60,6 @@ func checkMissingDialogue(lib: Dictionary, t: String) -> void:
 
 func setLibraryName(n: String) -> void:
 	dialogueLibraryName = n
-	g.inGameMenu.setDialogueLibraryName(dialogueLibraryName)
 
 
 func getMoodLibrary() -> Dictionary:

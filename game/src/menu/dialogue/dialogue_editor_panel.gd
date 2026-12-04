@@ -223,7 +223,6 @@ func _output() -> void:
 		return
 	dirty = false
 	g.dialogueControl.resetCustomDialogue(false)
-	g.inGameMenu.setDialogueLibraryName(library_name)
 	g.dialogueControl.setDialogueLibraryName(library_name)
 	g.dialogueControl.loadFromDialogueEditor(entries)
 

@@ -647,7 +647,6 @@ func globalClick(_e = null) -> void:
 
 func outputDialogue() -> void:
 	g.dialogueControl.resetCustomDialogue(false)
-	g.inGameMenu.setDialogueLibraryName(dialogueLibraryName.text)
 	g.dialogueControl.setDialogueLibraryName(dialogueLibraryName.text)
 	g.dialogueControl.loadFromDialogueEditor(lines)
 

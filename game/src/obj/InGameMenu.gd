@@ -65,9 +65,6 @@ var clipboardARGB
 var storedCharsBackup
 var savingStoredCharsBackup = false
 var browsingForStoredCharsBackup = false
-var dialogueFile
-var savingDialogue = false
-var browsingForDialogue = false
 
 
 func _init():
@@ -80,11 +77,6 @@ func _init():
 	storedCharsBackup.addEventListener(FlashEvent.COMPLETE,storedCharsCompleteHandler)
 	storedCharsBackup.addEventListener(FlashEvent.SELECT,storedCharsSelectHandler)
 	storedCharsBackup.addEventListener(FlashEvent.CANCEL,storedCharsCancelHandler)
-	dialogueFile = FlashFileReference.new()
-	dialogueFile.start_dir = Flash.mods_dir("Dialogue")
-	dialogueFile.addEventListener(FlashEvent.COMPLETE,dialogueCompleteHandler)
-	dialogueFile.addEventListener(FlashEvent.SELECT,dialogueSelectHandler)
-	dialogueFile.addEventListener(FlashEvent.CANCEL,dialogueCancelHandler)
 	clipboardSwatch = Flash.create("PickerSwatch")
 	clipboardSwatch.cross.visible = false
 	clipboardSwatch.visible = false
@@ -197,7 +189,6 @@ func _init():
 	sceneMenu.addChild(costumeMenuScroller)
 	g.her.setupPenis()
 	g.characterControl.setupSlots()
-	_setupDialoguePicker()
 	rgbPicker.closeButton.addEventListener(FlashEvent.CLICK,rgbPickerCloseClicked)
 	rgbPicker.rSlider.addEventListener("handleReleased",rgbPickerReleased)
 	rgbPicker.gSlider.addEventListener("handleReleased",rgbPickerReleased)
@@ -229,28 +220,18 @@ func _init():
 	hslPicker.cLabel.addEventListener(FlashEvent.CHANGE,hslPickerLabelChanged)
 	moddingMenu.mbGenerate.addEventListener(FlashEvent.CLICK,generateClicked)
 	moddingMenu.mbLoad.addEventListener(FlashEvent.CLICK,loadClicked)
-	moddingMenu.mbSaveDialogue.addEventListener(FlashEvent.CLICK,saveDialogueClicked)
-	moddingMenu.mbLoadDialogue.addEventListener(FlashEvent.CLICK,loadDialogueClicked)
-	moddingMenu.mbResetDefaultDialogue.addEventListener(FlashEvent.CLICK,resetDefaultDialogueClicked)
-	moddingMenu.mbEditDialogue.addEventListener(FlashEvent.CLICK,editDialogueClicked)
 	moddingMenu.mbStoreChar.addEventListener(FlashEvent.CLICK,storeCharClicked)
 	moddingMenu.mbSaveBackup.addEventListener(FlashEvent.CLICK,saveBackupClicked)
 	moddingMenu.mbLoadBackup.addEventListener(FlashEvent.CLICK,loadBackupClicked)
 	moddingMenu.cbOverwriteCharList.addEventListener(FlashEvent.CLICK,cbOverwriteCharListClicked)
 	moddingMenu.saveDataTF.addEventListener(FlashEvent.FOCUS_IN,textFieldFocusIn)
 	moddingMenu.saveDataTF.addEventListener(FlashEvent.FOCUS_OUT,textFieldFocusOut)
-	moddingMenu.dialogueLibraryName.addEventListener(FlashEvent.FOCUS_IN,textFieldFocusIn)
-	moddingMenu.dialogueLibraryName.addEventListener(FlashEvent.FOCUS_OUT,textFieldFocusOut)
-	moddingMenu.dialogueLibraryName.addEventListener(FlashEvent.CHANGE,dialogueLibraryNameChanged)
 	charStoring.addEventListener("CHAR_STORED",characterStoredSuccessfully)
 	charStoring.addEventListener("CHAR_DELETED",characterDeleted)
 	charStoring.closeButton.addEventListener(FlashEvent.CLICK,charStoringCloseClicked)
 	charStoring.visible = false
 	moddingMenu.mbGenerate.labelContainer.buttonLabel.text = "Generate"
 	moddingMenu.mbLoad.labelContainer.buttonLabel.text = "Load"
-	moddingMenu.mbSaveDialogue.labelContainer.buttonLabel.text = "Save..."
-	moddingMenu.mbLoadDialogue.labelContainer.buttonLabel.text = "Load..."
-	moddingMenu.mbEditDialogue.labelContainer.buttonLabel.text = "Edit..."
 	moddingMenu.mbImportHair.labelContainer.buttonLabel.text = "Hair..."
 	moddingMenu.mbImportBackground.labelContainer.buttonLabel.text = "Background..."
 	moddingMenu.mbImportMod.labelContainer.buttonLabel.text = "Swf mod..."
@@ -260,23 +241,7 @@ func _init():
 	eyedropperCursor = Flash.create("EyedropperIcon")
 	addChild(eyedropperCursor)
 	eyedropperCursor.visible = false
-	updateArmsList()
-	updateResistanceSlider()
-	setCBResetResistance()
-	updateThroatResistanceSlider()
-	updateHairList()
-	updateIrisList()
-	updateSkinList()
-	updateNoseList()
-	updateEyebrowsList()
-	updateEarList()
-	updateBreastSlider()
-	updateBodySlider()
-	updateMascaraSlider()
-	updateFrecklesSlider()
-	updateLipstickSmearing()
 	updateTabs()
-	setDialogueLibraryName("Default")
 	updateOverwriteCharList()
 
 
@@ -349,59 +314,20 @@ func setBGCheckboxes():
 const BG_NAMES := CharacterControl.BG_NAMES
 
 
-## Port extension: the custom dialogue name in the Modding tab becomes a picker: Default, then the dialogue files
-## (.txt) in Mods/Dialogue, re-read on every step. Choosing one loads it like "Load..."; Default resets like the
-## reset button. The label shows the current dialogue's name (also after Load... or the editor).
-var dialoguePicker: FlashMovieClip = null
-var dialogueFileIndex := -1
+## Kept for plugins: Dialogue.fileIndex (the dialogue file chosen in the menu's picker).
+var dialogueFileIndex: int:
+	get: return g.dialogueControl.fileIndex
+	set(value): g.dialogueControl.fileIndex = value
 
 
-func _setupDialoguePicker():
-	var field = moddingMenu.dialogueLibraryName
-	dialoguePicker = Flash.create_char(costumeMenu.mlCollar._library, costumeMenu.mlCollar._char_id)
-	moddingMenu.addChild(dialoguePicker)
-	dialoguePicker.itemLabel.autoSize = "center"
-	var b: Rect2 = dialoguePicker.getBounds(dialoguePicker)
-	var fb: Rect2 = field.getBounds(moddingMenu)
-	dialoguePicker.x = fb.get_center().x - b.get_center().x
-	dialoguePicker.y = fb.get_center().y - b.get_center().y
-	field.visible = false
-	dialoguePicker.leftArrow.addEventListener(FlashEvent.CLICK, func(_e = null): _stepDialogue(-1))
-	dialoguePicker.rightArrow.addEventListener(FlashEvent.CLICK, func(_e = null): _stepDialogue(1))
-	CharacterElementHelper.setPickerLabel(dialoguePicker, str(field.text))
-
-
+## Kept for plugins: Dialogue.dialogueFiles.
 static func _dialogueFiles(dir: String = "") -> Array:
-	if dir == "":
-		dir = Flash.mods_dir("Dialogue")
-	var out: Array = []
-	var d := DirAccess.open(dir)
-	if d == null:
-		return out
-	for f in d.get_files():
-		if f.get_extension().to_lower() == "txt":
-			out.append(dir.path_join(f))
-	for sub in d.get_directories():
-		out.append_array(_dialogueFiles(dir.path_join(sub)))
-	out.sort()
-	return out
+	return Dialogue.dialogueFiles(dir)
 
 
+## Kept for plugins: steps the dialogue picker (Dialogue.chooseFile) by d.
 func _stepDialogue(d: int):
-	var files := _dialogueFiles()
-	var cur: int = dialogueFileIndex + 1 if dialogueFileIndex >= 0 and dialogueFileIndex < files.size() else 0
-	var i: int = max(0, min(files.size(), cur + d))
-	if i == cur:
-		return
-	if i == 0:
-		dialogueFileIndex = -1
-		g.dialogueControl.resetCustomDialogue()
-	else:
-		dialogueFileIndex = i - 1
-		g.dialogueControl.loadCustomDialogue(Flash.bytes_to_string(FileAccess.get_file_as_bytes(files[i - 1])))
-		if moddingMenu.dialogueLibraryName.text == "No name":
-			# dialogue without a dialogue_name line: show which file it is
-			CharacterElementHelper.setPickerLabel(dialoguePicker, files[i - 1].get_file().get_basename())
+	g.dialogueControl.chooseFile(g.dialogueControl.fileChoice() + d)
 
 
 ## Kept for plugins (does nothing): the classic widget is gone, the new menu reads the game state itself.
@@ -452,7 +378,7 @@ func tick(param1 = null):
 		overTimer += 1
 		if overTimer >= openDelay:
 			openMenu()
-	if g.hoverOptions and menuOpen and not menuOver and not charStoringOpen and not g.customElementLoader.browsing and not savingStoredCharsBackup and not browsingForStoredCharsBackup and not savingDialogue and not browsingForDialogue:
+	if g.hoverOptions and menuOpen and not menuOver and not charStoringOpen and not g.customElementLoader.browsing and not savingStoredCharsBackup and not browsingForStoredCharsBackup and not g.dialogueControl._browsing:
 		offTimer += 1
 		if offTimer >= closeDelay:
 			closeMenu()
@@ -1056,38 +982,21 @@ func shuffle():
 	g.characterControl.shuffle()
 
 
+## Kept for plugins (does nothing): the classic widget is gone, the new menu reads the game state itself.
 func setDialogueLibraryName(param1):
-	moddingMenu.dialogueLibraryName.text = param1
-	if dialoguePicker != null:
-		CharacterElementHelper.setPickerLabel(dialoguePicker, str(param1))
-	if param1 == DialogueLibrary.DEFAULT_NAME:
-		moddingMenu.dialogueLibraryName.type = "dynamic"
-		moddingMenu.dialogueLibraryName.textColor = 6784420
-	else:
-		moddingMenu.dialogueLibraryName.type = "input"
-		moddingMenu.dialogueLibraryName.textColor = 9030
-
-
-func dialogueLibraryNameChanged(param1 = null):
-	g.dialogueControl.setDialogueLibraryName(moddingMenu.dialogueLibraryName.text)
-	moddingMenu.dialogueLibraryName.textColor = 9030
+	pass
 
 
 func resetDefaultDialogueClicked(param1 = null):
-	g.dialogueControl.resetCustomDialogue()
+	g.dialogueControl.useDefault()
 
 
 func saveDialogueClicked(param1 = null):
-	var _loc2_ = g.dialogueControl.exportDialogue()
-	dialogueFile.save(_loc2_,"Dialogue.txt")
-	savingDialogue = true
-	browsingForDialogue = false
+	g.dialogueControl.saveFile()
 
 
 func loadDialogueClicked(param1 = null):
-	browsingForDialogue = true
-	savingDialogue = false
-	dialogueFile.browse()
+	g.dialogueControl.browseFile()
 
 
 func editDialogueClicked(param1 = null):
@@ -1095,28 +1004,6 @@ func editDialogueClicked(param1 = null):
 	finishSlideout()
 	g.dialogueEditor.open()
 	g.dialogueEditor.showDialogue(g.dialogueControl.getCurrentDialogue(),g.dialogueControl.getCurrentFinishes())
-
-
-func dialogueSelectHandler(param1 = null):
-	if browsingForDialogue:
-		dialogueFile.load()
-
-
-func dialogueCompleteHandler(param1 = null):
-	var dialogueBA = null
-	var loadedDialogue = null
-	var e = param1
-	if browsingForDialogue:
-		dialogueBA = dialogueFile.data
-		loadedDialogue = Flash.bytes_to_string(dialogueBA)
-		g.dialogueControl.loadCustomDialogue(loadedDialogue)
-	elif savingDialogue:
-		savingDialogue = false
-
-
-func dialogueCancelHandler(param1 = null):
-	browsingForDialogue = false
-	savingDialogue = false
 
 
 func storeCharClicked(param1 = null):

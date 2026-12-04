@@ -621,14 +621,11 @@ static func _dialogue() -> Dictionary:
 		{"title": "Dialogue", "controls": [
 			option("Show dialogue", "", "dialogue"),
 			pick("Dialogue", "Default, or a dialogue file from Mods/Dialogue (loading one replaces the current dialogue).",
-				func(): return ["Default"] + InGameMenu._dialogueFiles().map(func(f): return f.get_file().get_basename()),
-				func(): return _m().dialogueFileIndex + 1 if _m().dialogueFileIndex >= 0 else 0,
-				func(i: int):
-					var cur: int = _m().dialogueFileIndex + 1 if _m().dialogueFileIndex >= 0 else 0
-					_m()._stepDialogue(i - cur)),
-			actions("", "", [["Load…", func(): _m().loadDialogueClicked(), "Loads a dialogue file from anywhere."],
-				["Save…", func(): _m().saveDialogueClicked()], ["Edit…", func(): close_then(DialogueEditorPanel.open_editor), "The dialogue editor: line types, lines, actions."],
-				["Default", func(): _m().resetDefaultDialogueClicked(), "Back to the game's own dialogue."]]),
+				func(): return Dialogue.fileNames(), func(): return g.dialogueControl.fileChoice(),
+				func(i: int): g.dialogueControl.chooseFile(i), {"id": "dialogueFile", "scope": "character"}),
+			actions("", "", [["Load…", func(): g.dialogueControl.browseFile(), "Loads a dialogue file from anywhere."],
+				["Save…", func(): g.dialogueControl.saveFile()], ["Edit…", func(): close_then(DialogueEditorPanel.open_editor), "The dialogue editor: line types, lines, actions."],
+				["Default", func(): g.dialogueControl.useDefault(), "Back to the game's own dialogue."]]),
 		]},
 	]}
 

@@ -231,6 +231,93 @@ func setDialogueLibraryName(n: String) -> void:
 	library.setDialogueLibraryName(n)
 
 
+# ---------------------------------------------------------------- dialogue files (the menu's Dialogue picker)
+# Port extension: the classic menu's custom dialogue name became a picker: Default, then the dialogue files (.txt)
+# in Mods/Dialogue, read again each time. Choosing one loads it like Load…; Default resets like the reset button.
+
+## The file chosen in the picker (an index in dialogueFiles(); -1: Default, or a dialogue from elsewhere).
+var fileIndex := -1
+var _file: FlashFileReference = null
+var _browsing := false
+
+
+## The dialogue files in Mods/Dialogue and its subfolders, sorted.
+static func dialogueFiles(dir: String = "") -> Array:
+	if dir == "":
+		dir = Flash.mods_dir("Dialogue")
+	var out: Array = []
+	var d := DirAccess.open(dir)
+	if d == null:
+		return out
+	for f in d.get_files():
+		if f.get_extension().to_lower() == "txt":
+			out.append(dir.path_join(f))
+	for sub in d.get_directories():
+		out.append_array(dialogueFiles(dir.path_join(sub)))
+	out.sort()
+	return out
+
+
+## The picker's entries: Default, then the files' names.
+static func fileNames() -> Array:
+	return ["Default"] + dialogueFiles().map(func(f): return f.get_file().get_basename())
+
+
+## The picker's entry in use (0: Default).
+func fileChoice() -> int:
+	return fileIndex + 1 if fileIndex >= 0 and fileIndex < dialogueFiles().size() else 0
+
+
+## Loads entry i of fileNames() (0: the game's own dialogue); choosing the entry in use does nothing.
+func chooseFile(i: int) -> void:
+	var files := dialogueFiles()
+	var cur := fileChoice()
+	i = clampi(i, 0, files.size())
+	if i == cur:
+		return
+	if i == 0:
+		fileIndex = -1
+		resetCustomDialogue()
+	else:
+		fileIndex = i - 1
+		loadCustomDialogue(Flash.bytes_to_string(FileAccess.get_file_as_bytes(files[i - 1])))
+
+
+## Back to the game's own dialogue (the picker shows Default).
+func useDefault() -> void:
+	fileIndex = -1
+	resetCustomDialogue()
+
+
+## Loads a dialogue file the player picks from anywhere.
+func browseFile() -> void:
+	_fileRef()
+	_browsing = true
+	_file.browse()
+
+
+## Saves the current dialogue to a file the player names.
+func saveFile() -> void:
+	_fileRef()
+	_browsing = false
+	_file.save(exportDialogue(), "Dialogue.txt")
+
+
+func _fileRef() -> void:
+	if _file != null:
+		return
+	_file = FlashFileReference.new()
+	_file.start_dir = Flash.mods_dir("Dialogue")
+	_file.addEventListener(FlashEvent.SELECT, func(_e = null):
+		if _browsing:
+			_file.load())
+	_file.addEventListener(FlashEvent.COMPLETE, func(_e = null):
+		if _browsing:
+			_browsing = false
+			loadCustomDialogue(Flash.bytes_to_string(_file.data)))
+	_file.addEventListener(FlashEvent.CANCEL, func(_e = null): _browsing = false)
+
+
 func dialogueToggled() -> void:
 	if not g.dialogue and speaking:
 		stopSpeaking()
