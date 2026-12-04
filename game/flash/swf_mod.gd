@@ -18,15 +18,12 @@ const CONVERTER_VERSION := 9
 ## Conversions by an older converter that stay current unless their library.json holds one of these texts (what that
 ## version changed matters only for them): version -> texts. Not every mod is converted again for a change few use.
 const STILL_CURRENT := {7: ['"bl":"alpha"', '"bl":"erase"'], 8: ['"bl":"erase"']}
-## Costume colour fills (the shapes inside sprites named rgbFill / rgbFill2) are grown outward by this many pixels
-## (at 1x, solid parts only, see SWFFile.render): where a piece's edge lies exactly on her outline or on the next
-## piece's edge, the two anti-aliased edges otherwise let what is underneath show through as a light line, much more
-## than in Flash (whose renderer anti-aliases within a screen pixel; here the 2x textures are filtered down).
-## They are also kept as drawn (entry "drawn": the image named with DRAWN_SUFFIX, same size and position): hair has no
-## such seams, and its grown fills poke past the outline at the thin tips, so hair mods use those
-## (FlashLibrary.use_drawn_fills). Shapes drawn with ERASE are grown (and kept as drawn) the same way: they cut those
-## fills (a rope's back strap erased where her near buttock covers it), and a grown fill's edge poked out past them
-## as a thin line.
+## Costume colour fills (the shapes inside sprites named rgbFill / rgbFill2) are rendered twice: grown outward by
+## this many pixels (at 1x, solid parts only, see SWFFile.render), and as drawn (entry "drawn": the image named with
+## DRAWN_SUFFIX, same size and position). Shapes drawn with ERASE, which cut those fills, the same way. The game shows
+## only the drawn images (FlashLibrary._use_drawn_fills, since 2026-12-04): the growth hid light seams where a piece's
+## edge lies on her outline, but made clothes thicker than drawn, and those seams no longer show with the current
+## converter. The grown images are unused until the converter stops writing them.
 const COSTUME_FILL_GROW := 1.5
 const COSTUME_FILLS := ["rgbFill", "rgbFill2"]
 const DRAWN_SUFFIX := "d"

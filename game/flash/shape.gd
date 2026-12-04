@@ -149,13 +149,6 @@ func texture_now() -> Texture2D:
 	return _texture
 
 
-## The library switched the file of the entry's picture (FlashLibrary.use_drawn_fills): load it again.
-func _picture_changed() -> void:
-	if _entry.has("img"):
-		_await = ""
-		_show(_entry, _library.get_texture(_entry["img"]))
-
-
 func _show(e: Dictionary, t: Texture2D) -> void:
 	_await = ""
 	if t == _texture and e == _draw_entry:
