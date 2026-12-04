@@ -200,8 +200,8 @@ func _pick_character(i: int) -> void:
 
 
 func _load_code(code: String) -> void:
-	g.inGameMenu.moddingMenu.saveDataTF.text = code
-	g.inGameMenu.loadClicked()
+	CharacterCode.codeText = code
+	CharacterCode.applyText()
 	await _frames(3)
 
 

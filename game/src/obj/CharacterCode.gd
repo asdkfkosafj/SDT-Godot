@@ -8,6 +8,18 @@ extends RefCounted
 ## Set while only a stored character's costume loads (the character menu's costume button, Manage characters'
 ## "clothes only"): apply() then keeps her body, face and the scene.
 static var onlyLoadCostume := false
+## The Mods page's Code box (was the classic Modding tab's text field): Generate fills it, Load applies it.
+static var codeText := ""
+
+
+## Generate: her current code in the Code box.
+static func generateText() -> void:
+	codeText = make()
+
+
+## Load: applies the code in the Code box.
+static func applyText() -> void:
+	apply(codeText)
 
 
 static func _rgba(c) -> String:

@@ -119,6 +119,11 @@ static func setCustomName(t: String) -> void:
 	g.saveData.saveCharOptionsData()
 
 
+## Loading a backup replaces the stored characters instead of adding to them (not saved: it starts off).
+static func setOverwriteCharList(on: bool) -> void:
+	g.overwriteCharList = on
+
+
 # ---------------------------------------------------------------- clean up (nothing saved)
 
 static func clearAll() -> void:

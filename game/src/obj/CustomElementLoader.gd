@@ -69,14 +69,10 @@ static func _b(v) -> bool:
 	return v != null and FlashAbc._truthy(v)
 
 
+## Kept for plugins (does nothing): the classic Modding tab's buttons are gone; the new menu's Mods page calls
+## browseModClicked / browseCustomHairClicked / browseCustomBackgroundClicked.
 func addListeners() -> void:
-	var mm = g.inGameMenu.moddingMenu
-	mm.mbImportHair.addEventListener(FlashEvent.CLICK, browseCustomHairClicked)
-	mm.mbClearHair.addEventListener(FlashEvent.CLICK, clearCustomHairClicked)
-	mm.mbImportBackground.addEventListener(FlashEvent.CLICK, browseCustomBackgroundClicked)
-	mm.mbClearBackground.addEventListener(FlashEvent.CLICK, clearCustomBackgroundClicked)
-	mm.mbImportMod.addEventListener(FlashEvent.CLICK, browseModClicked)
-	mm.mbClearSwfMod.addEventListener(FlashEvent.CLICK, clearSwfModClicked)
+	pass
 
 
 var swfModsLoaded: bool:

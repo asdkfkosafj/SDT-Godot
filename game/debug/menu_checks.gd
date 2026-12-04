@@ -225,13 +225,13 @@ func _control_checks() -> void:
 	le.grab_focus()
 	le.text = "charName:pasted"
 	le.text_changed.emit(le.text)
-	_check("code field: pasted text reaches Load", g.inGameMenu.moddingMenu.saveDataTF.text == "charName:pasted",
-		g.inGameMenu.moddingMenu.saveDataTF.text.left(40))
-	g.inGameMenu.generateClicked()
+	_check("code field: pasted text reaches Load", CharacterCode.codeText == "charName:pasted",
+		CharacterCode.codeText.left(40))
+	CharacterCode.generateText()
 	code_row.get_meta("refresh").call()
 	le.release_focus()
 	_check("code field: Generate shown while focused", le.text.begins_with("charName:") and le.text != "charName:pasted"
-		and g.inGameMenu.moddingMenu.saveDataTF.text == le.text, le.text.left(40))
+		and CharacterCode.codeText == le.text, le.text.left(40))
 	code_row.queue_free()
 
 	# sliders and dropdowns: the label always on a line of its own (short or long); other controls: a label that does

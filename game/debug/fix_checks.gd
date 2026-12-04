@@ -132,5 +132,5 @@ func _sol() -> void:
 			_info("sol " + f, "missing")
 			continue
 		AMF3.lastError = ""
-		var r = g.inGameMenu._storedCharsFromSol(FileAccess.get_file_as_bytes(p), p)
+		var r = CharacterBackups.fromSol(FileAccess.get_file_as_bytes(p), p)
 		_info("sol " + f, "%s err=%s" % [r.size() if r is Array else r, AMF3.lastError])

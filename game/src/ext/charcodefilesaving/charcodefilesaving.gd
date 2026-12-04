@@ -109,4 +109,4 @@ func import_text(text: String) -> void:
 		list.append(entry)
 		i = j
 	if not list.is_empty():
-		g.inGameMenu.instanceStoredCharFile(list)
+		CharacterBackups.addCharacters(list)

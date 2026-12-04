@@ -62,9 +62,6 @@ var underwearSwatch
 var currentSwatch
 var clipboardSwatch
 var clipboardARGB
-var storedCharsBackup
-var savingStoredCharsBackup = false
-var browsingForStoredCharsBackup = false
 
 
 func _init():
@@ -72,11 +69,6 @@ func _init():
 	var _loc2_ = null
 	var _loc3_ = null
 	y = slideOut
-	storedCharsBackup = FlashFileReference.new()
-	storedCharsBackup.start_dir = Flash.mods_dir("Characters")
-	storedCharsBackup.addEventListener(FlashEvent.COMPLETE,storedCharsCompleteHandler)
-	storedCharsBackup.addEventListener(FlashEvent.SELECT,storedCharsSelectHandler)
-	storedCharsBackup.addEventListener(FlashEvent.CANCEL,storedCharsCancelHandler)
 	clipboardSwatch = Flash.create("PickerSwatch")
 	clipboardSwatch.cross.visible = false
 	clipboardSwatch.visible = false
@@ -218,31 +210,14 @@ func _init():
 	hslPicker.sLabel.addEventListener(FlashEvent.CHANGE,hslPickerLabelChanged)
 	hslPicker.lLabel.addEventListener(FlashEvent.CHANGE,hslPickerLabelChanged)
 	hslPicker.cLabel.addEventListener(FlashEvent.CHANGE,hslPickerLabelChanged)
-	moddingMenu.mbGenerate.addEventListener(FlashEvent.CLICK,generateClicked)
-	moddingMenu.mbLoad.addEventListener(FlashEvent.CLICK,loadClicked)
-	moddingMenu.mbStoreChar.addEventListener(FlashEvent.CLICK,storeCharClicked)
-	moddingMenu.mbSaveBackup.addEventListener(FlashEvent.CLICK,saveBackupClicked)
-	moddingMenu.mbLoadBackup.addEventListener(FlashEvent.CLICK,loadBackupClicked)
-	moddingMenu.cbOverwriteCharList.addEventListener(FlashEvent.CLICK,cbOverwriteCharListClicked)
-	moddingMenu.saveDataTF.addEventListener(FlashEvent.FOCUS_IN,textFieldFocusIn)
-	moddingMenu.saveDataTF.addEventListener(FlashEvent.FOCUS_OUT,textFieldFocusOut)
 	charStoring.addEventListener("CHAR_STORED",characterStoredSuccessfully)
 	charStoring.addEventListener("CHAR_DELETED",characterDeleted)
 	charStoring.closeButton.addEventListener(FlashEvent.CLICK,charStoringCloseClicked)
 	charStoring.visible = false
-	moddingMenu.mbGenerate.labelContainer.buttonLabel.text = "Generate"
-	moddingMenu.mbLoad.labelContainer.buttonLabel.text = "Load"
-	moddingMenu.mbImportHair.labelContainer.buttonLabel.text = "Hair..."
-	moddingMenu.mbImportBackground.labelContainer.buttonLabel.text = "Background..."
-	moddingMenu.mbImportMod.labelContainer.buttonLabel.text = "Swf mod..."
-	moddingMenu.mbStoreChar.labelContainer.buttonLabel.text = "Save Character..."
-	moddingMenu.mbSaveBackup.labelContainer.buttonLabel.text = "Save..."
-	moddingMenu.mbLoadBackup.labelContainer.buttonLabel.text = "Load..."
 	eyedropperCursor = Flash.create("EyedropperIcon")
 	addChild(eyedropperCursor)
 	eyedropperCursor.visible = false
 	updateTabs()
-	updateOverwriteCharList()
 
 
 ## Kept for plugins (does nothing): the classic widget is gone, the new menu reads the game state itself.
@@ -378,7 +353,7 @@ func tick(param1 = null):
 		overTimer += 1
 		if overTimer >= openDelay:
 			openMenu()
-	if g.hoverOptions and menuOpen and not menuOver and not charStoringOpen and not g.customElementLoader.browsing and not savingStoredCharsBackup and not browsingForStoredCharsBackup and not g.dialogueControl._browsing:
+	if g.hoverOptions and menuOpen and not menuOver and not charStoringOpen and not g.customElementLoader.browsing and not CharacterBackups.busy() and not g.dialogueControl._browsing:
 		offTimer += 1
 		if offTimer >= closeDelay:
 			closeMenu()
@@ -1049,166 +1024,38 @@ func charStoringCloseClicked(param1 = null):
 func editCharListClicked(param1 = null):
 	pass
 
+## Kept for plugins: CharacterBackups.saveFile.
 func saveBackupClicked(param1 = null):
-	# The backup file is an AMF3-serialized Array, as written by Flash's ByteArray.writeObject.
-	var _loc3_ = []
-	for _loc4_ in g.storedChars:
-		_loc3_.append(_loc4_.saveFileObject())
-	_loc3_.append(characterMenu.getCharOrderObject())
-	storedCharsBackup.save(AMF3.encode(_loc3_), "CustomChars.sdt")
-	savingStoredCharsBackup = true
-	browsingForStoredCharsBackup = false
+	CharacterBackups.saveFile()
 
 
+## Kept for plugins: CharacterBackups.browseFile.
 func loadBackupClicked(param1 = null):
-	browsingForStoredCharsBackup = true
-	savingStoredCharsBackup = false
-	storedCharsBackup.browse()
+	CharacterBackups.browseFile()
 
 
-func storedCharsSelectHandler(param1 = null):
-	if browsingForStoredCharsBackup:
-		storedCharsBackup.load()
-
-
-func storedCharsCompleteHandler(param1 = null):
-	var storedCharsBA = null
-	var newStoredChars = null
-	var fileLoadedOkay = false
-	var fileOkay = false
-	var e = param1
-	if browsingForStoredCharsBackup:
-		storedCharsBA = storedCharsBackup.data
-		fileLoadedOkay = false
-		if storedCharsBA.size() > 1 and storedCharsBA[0] == 0x00 and storedCharsBA[1] == 0xBF:
-			# Port extension: a Flash save (ChoIrrumatio.sol) instead of a backup file
-			newStoredChars = _storedCharsFromSol(storedCharsBA, storedCharsBackup._path)
-		else:
-			newStoredChars = AMF3.decode(storedCharsBA)
-		fileLoadedOkay = AMF3.lastError == ""
-		if not fileLoadedOkay:
-			showError("Error loading character file.")
-		if fileLoadedOkay:
-			fileOkay = true
-			if not (newStoredChars is Array):
-				fileOkay = false
-			if fileOkay:
-				instanceStoredCharFile(newStoredChars)
-			else:
-				showError("Error loading character file.")
-	elif savingStoredCharsBackup:
-		savingStoredCharsBackup = false
-
-
-## Port extension: imports a backup file or a Flash save (.sol) from a path, like Load Backup.
+## Kept for plugins: CharacterBackups.importFile.
 func importStoredCharsFile(path: String) -> bool:
-	var bytes := FileAccess.get_file_as_bytes(path)
-	var chars = _storedCharsFromSol(bytes, path) if bytes.size() > 1 and bytes[0] == 0x00 and bytes[1] == 0xBF 		else AMF3.decode(bytes)
-	if not chars is Array:
-		showError("Error loading character file.")
-		return false
-	instanceStoredCharFile(chars)
-	return true
+	return CharacterBackups.importFile(path)
 
 
-## Port extension: the saved characters of a Flash save (ChoIrrumatio.sol from SDT / the Loader, with thumbnails
-## from ChoIrrumatio_thumbs.sol next to it) as backup-file entries.
+## Kept for plugins: CharacterBackups.fromSol.
 func _storedCharsFromSol(bytes: PackedByteArray, path: String):
-	var data = AMF3.decode_sol(bytes)
-	if data == null:
-		return null
-	if data.get("customCharNames") == null:
-		# e.g. ChoIrrumatio_thumbs.sol or another game's save: not an error-free empty list, which "overwrite
-		# list" would turn into deleting every stored character
-		AMF3.lastError = "No saved characters in this file"
-		return null
-	var names := _solList(data.get("customCharNames"))
-	var datas := _solList(data.get("customCharData"))
-	var dialogues := _solList(data.get("customCharDialogue"))
-	var shots = null
-	var thumbs := path.get_base_dir().path_join("ChoIrrumatio_thumbs.sol")
-	if path != "" and FileAccess.file_exists(thumbs):
-		var t = AMF3.decode_sol(FileAccess.get_file_as_bytes(thumbs))
-		if t != null:
-			shots = _solList(t.get("customCharShots"))
-		AMF3.lastError = ""
-	var out := []
-	for i in names.size():
-		if names[i] == null:
-			continue
-		var o := {"charName": str(names[i]), "charData": str(datas[i]) if i < datas.size() and datas[i] != null else ""}
-		if i < dialogues.size() and dialogues[i] != null:
-			o["dialogue"] = dialogues[i]
-		if shots is Array and i < shots.size() and shots[i] is PackedByteArray:
-			o["shotBytes"] = shots[i]
-		out.append(o)
-	if data.get("baseCharOrder") != null and data.get("customCharOrder") != null:
-		out.append({"charName": "", "baseCharOrder": _solList(data["baseCharOrder"]),
-			"customCharOrder": _solList(data["customCharOrder"])})
-	return out
+	return CharacterBackups.fromSol(bytes, path)
 
 
-## Flash arrays with gaps decode as Dictionaries (index -> value); turn them back into Arrays.
-static func _solList(v) -> Array:
-	if v is Array:
-		return v
-	var out := []
-	if v is Dictionary:
-		for k in v:
-			var s := str(k)
-			if s.is_valid_int() and int(s) >= 0:
-				var i := int(s)
-				if i >= out.size():
-					out.resize(i + 1)
-				out[i] = v[k]
-	return out
-
-
-func storedCharsCancelHandler(param1 = null):
-	browsingForStoredCharsBackup = false
-	savingStoredCharsBackup = false
-
-
+## Kept for plugins: CharacterBackups.addCharacters.
 func instanceStoredCharFile(param1):
-	var _loc6_ = null
-	if g.overwriteCharList:
-		characterMenu.clearStoredChars()
-	var _loc2_ = []
-	var _loc3_ = []
-	var _loc4_ = []
-	for _loc5_ in param1:
-		if _loc5_["charName"]:
-			# port: adding to the list skips characters it has already (same name and code), so loading a file twice
-			# (or importing from the Loader again) does not double them
-			if not g.overwriteCharList and g.storedChars.any(func(c): return c.charName == str(_loc5_.charName) \
-					and c.charData == str(_loc5_.charData)):
-				continue
-			_loc6_ = { "name":_loc5_.charName, "data":_loc5_.charData, "shotBytes":_loc5_.get("shotBytes") }
-			if _loc5_.get("dialogue") != null:
-				_loc6_["dialogue"] = _loc5_["dialogue"]
-			_loc2_.append(_loc6_)
-		elif _loc5_["baseCharOrder"]:
-			_loc3_ = _loc5_["baseCharOrder"]
-			_loc4_ = _loc5_["customCharOrder"]
-	characterMenu.loadCustomChars(_loc2_)
-	if _loc3_ and _loc4_:
-		characterMenu.updateCharOrder(_loc3_,_loc4_)
-		characterMenu.saveOrder()
-	currentTab = 1
-	updateTabs()
-	openCharacterMenu()
+	CharacterBackups.addCharacters(param1)
 
 
 func cbOverwriteCharListClicked(param1 = null):
-	g.overwriteCharList = not g.overwriteCharList
-	updateOverwriteCharList()
+	GameOptions.setOverwriteCharList(not g.overwriteCharList)
 
 
+## Kept for plugins (does nothing): the classic widget is gone, the new menu reads the game state itself.
 func updateOverwriteCharList():
-	if g.overwriteCharList:
-		moddingMenu.cbOverwriteCharList.setOn()
-	else:
-		moddingMenu.cbOverwriteCharList.setOff()
+	pass
 
 
 func editChar(param1):
@@ -1216,19 +1063,18 @@ func editChar(param1):
 	openCharStoring()
 
 
+## Kept for plugins: CharacterCode.generateText (the code goes to the Mods page's Code box).
 func generateClicked(param1 = null):
-	generateSaveData()
+	CharacterCode.generateText()
 
 
 func generateSaveData():
-	var _loc1_ = CharacterCode.make()
-	moddingMenu.saveDataTF.text = _loc1_
-	stage.focus = moddingMenu.saveDataTF
-	moddingMenu.saveDataTF.setSelection(0,moddingMenu.saveDataTF.text.length())
+	CharacterCode.generateText()
 
 
+## Kept for plugins: CharacterCode.applyText.
 func loadClicked(param1 = null):
-	CharacterCode.apply(moddingMenu.saveDataTF.text)
+	CharacterCode.applyText()
 
 
 func modIOError(param1 = null):

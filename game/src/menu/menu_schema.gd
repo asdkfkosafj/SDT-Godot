@@ -638,7 +638,6 @@ static func close_then(fn: Callable) -> void:
 
 
 static func _mods() -> Dictionary:
-	var md := func(): return _m().moddingMenu
 	return {"id": "mods", "name": "Mods", "groups": [
 		{"title": "Load mods", "controls": [
 			actions("", "Loads a file once. To load it every time, put it in the matching Mods folder.", [
@@ -655,20 +654,21 @@ static func _mods() -> Dictionary:
 		{"title": "Character code", "controls": [
 			_with({"type": "text", "label": "Code", "placeholder": "paste a character code",
 				"tip": "Her whole look and settings as text: paste one and press Load, or Generate one from her current look.",
-				"get": func(): return md.call().saveDataTF.text, "set": func(t: String): md.call().saveDataTF.text = t,
+				"get": func(): return CharacterCode.codeText, "set": func(t: String): CharacterCode.codeText = t,
 				"wide": true, "live": true}, {}),   # live: Load / Copy read it without the field losing focus first
-			actions("", "", [["Load", func(): _m().loadClicked()], ["Generate", func(): _m().generateClicked()],
-				["Copy", func(): DisplayServer.clipboard_set(str(md.call().saveDataTF.text)), "Copies the code."]]),
+			actions("", "", [["Load", func(): CharacterCode.applyText()], ["Generate", func(): CharacterCode.generateText()],
+				["Copy", func(): DisplayServer.clipboard_set(CharacterCode.codeText), "Copies the code."]]),
 		]},
 		{"title": "Character list", "controls": [
-			actions("", "", [["Save backup…", func(): _m().saveBackupClicked(), "All stored characters in one file (CustomChars.sdt)."],
-				["Load backup…", func(): _m().loadBackupClicked(), "Characters from a backup file, or from a Flash save (ChoIrrumatio.sol)."]],
+			actions("", "", [["Save backup…", func(): CharacterBackups.saveFile(), "All stored characters in one file (CustomChars.sdt)."],
+				["Load backup…", func(): CharacterBackups.browseFile(), "Characters from a backup file, or from a Flash save (ChoIrrumatio.sol)."]],
 				{"keywords": "characters backup import export sol"}),
 			actions("", "", [["Import from the Loader…", func(): LoaderImport.choose(),
 				"Pick the Loader's folder: its stored characters come in with the clothing and hair mods they wear (copied into Mods/, never over your files)."]],
 				{"keywords": "loader import characters mods moreclothing"}),
-			check("Replace the list when loading", "Off: loaded characters are added to the list.",
-				func(): return md.call().cbOverwriteCharList, _m().cbOverwriteCharListClicked),
+			toggle("Replace the list when loading", "Off: loaded characters are added to the list.",
+				func(): return g.overwriteCharList, func(on: bool): GameOptions.setOverwriteCharList(on),
+				{"id": "overwriteCharList", "scope": "global"}),
 		]},
 		{"title": "Extensions", "controls": [
 			{"type": "custom", "label": "", "build": MenuExtensions.build_list},

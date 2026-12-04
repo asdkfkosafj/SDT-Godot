@@ -73,7 +73,7 @@ static func run(dir: String) -> LoaderImport:
 	if sol == "":
 		li.error = "No Flash save found for the Loader in %s. Use Load backup with its ChoIrrumatio.sol instead." % li.loader
 		return li
-	var c = g.inGameMenu._storedCharsFromSol(FileAccess.get_file_as_bytes(sol), sol)
+	var c = CharacterBackups.fromSol(FileAccess.get_file_as_bytes(sol), sol)
 	if not c is Array:
 		li.error = "Could not read the Loader's characters (%s)." % sol
 		return li
@@ -84,7 +84,7 @@ static func run(dir: String) -> LoaderImport:
 			li._import_code(str(ch.get("charData", "")))
 	g.modCatalog.rescan()
 	var before: int = 0 if g.overwriteCharList else g.storedChars.size()
-	g.inGameMenu.instanceStoredCharFile(li.chars)
+	CharacterBackups.addCharacters(li.chars)
 	li.added = g.storedChars.size() - before
 	return li
 

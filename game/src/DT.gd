@@ -209,7 +209,6 @@ func initGame() -> void:
 	uiLayer.addChild(clickPrompt)
 	g.container.addChild(g.dialogueControl)
 	inGameMenu = g.newInGameMenu()
-	customElementLoader.addListeners()
 	g.container.addChild(inGameMenu)
 	customElementLoader.prepareModTargetElementsDictionary()
 	characterControl.registerComponents()
