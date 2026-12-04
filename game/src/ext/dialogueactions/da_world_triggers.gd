@@ -291,8 +291,7 @@ func _register_body() -> void:
 	vars.register("da.her.body.tan.amount", func(): return tan._currentTanAlpha, func(v):
 		var n := relative(tan._currentTanAlpha, v)
 		if is_nan(n): return
-		tan.setTanAlpha(clampf(n, 0, 1))
-		tan.updateAlphaSlider())
+		tan.setTanAlpha(clampf(n, 0, 1)))
 	var hp = her._penisControl
 	vars.register("da.her.body.penis", func(): return hp.penisNameList[hp.currentPenisID], func(v):
 		var i: int = hp.penisNameList.find(v)

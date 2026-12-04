@@ -48,13 +48,10 @@ func start() -> void:
 	_ext.hook_before(&"Her.startArmsPassOut", _drop, -10)   # before armoverhaul's, which drops by these args
 	_ext.modify(&"InGameMenu.savedArms", {"op": "fn", "fn": _saved_arms})
 	_ext.on_tick(_tick)
-	g.inGameMenu.updateArmsList()
 
 
 func stop() -> void:
 	Her.removeArmPositions(OWNER)
-	if g.inGameMenu != null:
-		g.inGameMenu.updateArmsList()
 	if _anti_her != null:
 		_anti_her.free()
 		_anti_her = null
@@ -95,7 +92,6 @@ func show(values) -> void:
 			player_arms[s] = _name(left)
 		held[s] = want
 		_put(her, left, i)
-	g.inGameMenu.updateArmsList()
 
 
 ## Whether the position holds that arm now (it set it, and it is still there): other code that moves her arms by

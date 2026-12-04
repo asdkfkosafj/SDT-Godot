@@ -11,8 +11,6 @@ var _currentTanID: int = 0
 var _preModTanID: int = 0
 var _currentAlphaScaling: float = 1.0
 var _currentTanAlpha: float = 0.0
-var _menuList = null
-var _alphaSlider = null
 
 
 func _init() -> void:
@@ -20,16 +18,9 @@ func _init() -> void:
 	prepScalingDictionary()
 
 
-func registerMenuItems(menuList, slider) -> void:
-	_menuList = menuList
-	_menuList.leftArrow.addEventListener(FlashEvent.CLICK, tanLeftClicked)
-	_menuList.rightArrow.addEventListener(FlashEvent.CLICK, tanRightClicked)
-	_alphaSlider = slider
-	_alphaSlider.setRangeEnd(119)
-	_alphaSlider.addEventListener("handleReleased", alphaSliderReleased)
-	_alphaSlider.addEventListener("sliderChanged", alphaSliderChanged)
-	updateMenuList()
-	updateAlphaSlider()
+## Kept for plugins (does nothing): the classic widgets are gone.
+func registerMenuItems(_menuList = null, _slider = null) -> void:
+	pass
 
 
 func updateSkin(skin: String = "") -> void:
@@ -54,10 +45,8 @@ func loadDataPairs(pairs: Array) -> void:
 				var vals: PackedStringArray = String(pair[1]).split(",")
 				if vals.size() == 2:
 					CharacterControl.findName(vals[0], _tanNameList, setTan)
-					updateMenuList()
 					if vals[1].is_valid_float():
 						setTanAlpha(maxf(0.0, minf(1.0, float(vals[1]))))
-						updateAlphaSlider()
 					found = true
 	if not found:
 		setTan(0)
@@ -145,29 +134,30 @@ func tanRightClicked(_e = null) -> void:
 	g.saveData.saveCharData()
 
 
+## The tan style as the menu chooses it (an index in the tan list); saves the character.
+func chooseTan(i: int) -> void:
+	setTan(clampi(i, 0, _tanNameList.size() - 1))
+	g.saveData.saveCharData()
+
+
+## Kept for plugins (does nothing): the classic widget is gone, the new menu reads the game state itself.
 func updateMenuList() -> void:
-	if _menuList:
-		_menuList.itemLabel.text = _tanNameList[_currentTanID]
+	pass
 
 
 func alphaSliderReleased(_e = null) -> void:
 	g.saveData.saveCharData()
 
 
-func alphaSliderChanged(_e = null) -> void:
-	setTanAlpha(_alphaSlider.currentValue(100) * 0.01)
-
-
 ## Port (the new menu's reset): full strength (the game starts at 0, which hides a picked tan).
 func resetAlpha() -> void:
 	setTanAlpha(1.0)
-	updateAlphaSlider()
 	g.saveData.saveCharData()
 
 
+## Kept for plugins (does nothing): the classic widget is gone, the new menu reads the game state itself.
 func updateAlphaSlider() -> void:
-	if _alphaSlider:
-		_alphaSlider.setPos(_currentTanAlpha)
+	pass
 
 
 func prepItems() -> void:

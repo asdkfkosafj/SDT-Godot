@@ -136,7 +136,6 @@ func _tongue(on: bool) -> void:
 
 func _resistance(v) -> void:
 	g.her.setIntroResistance(clampf(AS3.Number(v), 0.0, 100.0))
-	g.inGameMenu.updateResistanceSlider(false)
 
 
 ## [TOGGLE_LOADER_ARM_ON] / [TOGGLE_LOADER_ARM_OFF]: the Loader's extra arm (extension loaderarm).
@@ -361,11 +360,8 @@ func _tick_growth() -> void:
 		gr["his_penis"] -= signi(gr["his_penis"])
 	if gr["her_penis"] != 0:
 		var pc = g.her._penisControl
-		var sl = pc.penisMenu.penisLengthSlider if pc.penisMenu != null else null
-		var v: float = sl.currentValue(100) / 100.0 if sl != null else 0.5
+		var v: float = Maths.round(pc.penisLengthSlider * 100) / 100.0   # (the classic slider's steps)
 		pc.setPenisLength(clampf(v + 0.01 * signi(gr["her_penis"]), 0.0, 1.0))
-		pc.updatePenisLengthSlider()
-		pc.updatePenisWidthSlider()
 		gr["her_penis"] -= signi(gr["her_penis"])
 	if gr["his_balls"] != 0:
 		var him = g.him

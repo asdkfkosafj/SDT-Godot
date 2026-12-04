@@ -170,7 +170,6 @@ func _enable() -> void:
 	her.setRightArmPosition()
 	if restrained_type != 3:
 		res.set_type(restrained_type, false)
-	g.inGameMenu.updateArmsList()
 
 
 func _disable() -> void:
@@ -182,7 +181,6 @@ func _disable() -> void:
 	if leg_on_top:
 		_toggle_leg()
 	Her.removeArmPositions(id)
-	g.inGameMenu.updateArmsList()
 
 
 func _load_values() -> void:
@@ -562,7 +560,6 @@ func set_dynamic(mode: int) -> void:
 ## Restrained mode: 0 loose, 1 tight, 2 fixed, 3 off (hotkey, menu, [RESTRAINED_MODE_n], character code)
 func set_restrained(t: int, save := true) -> void:
 	res.set_type(t, V["restrainedModeTransitions"] == 1)
-	g.inGameMenu.updateArmsList()
 	if save:
 		g.saveData.saveCharData()
 
@@ -641,7 +638,6 @@ func _cycle(left: bool, dir: int) -> void:
 	if nxt == cur:   # the mod wraps around
 		nxt = Her.stepArmPosition(Her.armPositions.size() if dir < 0 else -1, dir, left)
 	transition(left, Her.armPositions[nxt], V["hotkeyTransitions"] == 1)
-	g.inGameMenu.updateArmsList()
 	g.saveData.saveCharData()
 
 
@@ -650,7 +646,6 @@ func _position_key(code: int) -> void:
 		if Her.armPositionAllowed(Her.armPositions.find(pair[1]), pair[0]):
 			transition(pair[0], pair[1], V["hotkeyTransitions"] == 1)
 			dyn.key_weight(pair[0], pair[1])
-	g.inGameMenu.updateArmsList()
 	g.saveData.saveCharData()
 
 

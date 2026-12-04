@@ -280,9 +280,8 @@ func _stop_sfx() -> void:
 
 func _reset_resist() -> void:
 	var her = g.her
-	var menu = g.inGameMenu
-	her.setIntroResistance(menu.costumeMenu.resistanceSlider.currentValue(100))
-	her.setThroatResistance(menu.costumeMenu.throatResistanceSlider.currentValue(100))
+	her.setIntroResistance(Maths.round(g.introResistance))   # (whole numbers: the classic sliders' steps)
+	her.setThroatResistance(Maths.round(g.throatResistance))
 	her.maxIntroDist = her.introStartDist   # direct: a trigger restarts her intro
 	her.firstDT = true   # direct: a trigger restarts her intro
 	her.intro = true   # direct: a trigger restarts her intro
@@ -322,7 +321,6 @@ func _arms_his_crotch() -> void:
 	var her = g.her
 	her.setRightArmPosition(2)
 	her.setLeftArmPosition(2)
-	g.inGameMenu.updateArmsList()
 	her.rightArmIK.newTarget(Vector2(her.rightHandOnHim.x - 20, her.rightHandOnHim.y - 100), g.him.leftLeg, true)
 	her.leftArmIK.newTarget(Vector2(her.leftHandOnHim.x - 20, her.leftHandOnHim.y - 100), g.him.rightLeg, true)
 	her.rightArmIK.setEndRotationTarget(-170, [g.him.leftLeg])
@@ -365,7 +363,6 @@ func _rub(on: bool) -> void:
 		g.her.setRightArmPosition(2)
 		g.her.rightArmIK.reversedEnd = false   # direct: a trigger takes her hand off him
 		g.her.rightArmIK.setEndRotationTarget(-170, [g.him.leftLeg])
-		g.inGameMenu.updateArmsList()
 	elif _rubbing:
 		_rubbing = false
 		g.her.setRightArmPosition(2)

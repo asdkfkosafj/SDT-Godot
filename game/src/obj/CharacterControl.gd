@@ -315,7 +315,6 @@ func initChar(save: bool = true) -> void:
 			g.dialogueControl.resetCustomDialogue(save)
 		g.her.setBodyScale(c.bodyScale)
 		g.her.setMood(c.mood)
-		g.inGameMenu.updateArmsList()
 		setSkin(c.skinType)
 		setNose(c.noseType)
 		setEyebrows(c.eyebrowType)
@@ -366,7 +365,6 @@ func initChar(save: bool = true) -> void:
 	g.mascaraAmount = 20
 	if not CharacterCode.onlyLoadCostume:
 		g.her.setThroatResistance(g.defaultThroatResistance)
-		g.inGameMenu.updateThroatResistanceSlider()
 		removeHairHSL()
 		removeSkinHSL()
 		removeHisSkinHSL()
@@ -438,6 +436,20 @@ func pickBackground(i: int) -> void:
 		else:
 			g.modCatalog.apply(e)
 	g.saveData.saveCharData()
+
+
+
+## Her costume slots are pickers in the menu, with one colour or two (the classic costume menu's lists and colour
+## buttons did this).
+func setupSlots() -> void:
+	for h in [collarControl, cuffsControl, ankleCuffsControl, bottomsControl, legwearControl, legwearBControl,
+			footwearControl, headwearControl]:
+		h.usePicker()
+		h.useColours(true)
+	for h in [gagControl, armwearControl, topControl, eyewearControl, pantiesControl, braControl,
+			tonguePiercingControl, nipplePiercingControl, bellyPiercingControl, earringControl]:
+		h.usePicker()
+		h.useColours()
 
 
 # ---------------------------------------------------------------- her look as the menu chooses it
@@ -626,7 +638,6 @@ func shuffle() -> void:
 		setNailPolish(PaletteUtils.randomSwatch(lips))
 	if parts.get("arms", false):
 		g.her.setRandomArmPosition()
-		g.inGameMenu.updateArmsList()
 	if parts.get("mood", false):
 		var moods := [Her.NORMAL_MOOD, Her.HAPPY_MOOD, Her.ANGRY_MOOD, Her.AHEGAO_MOOD]
 		g.her.setMood(str(moods[int(floor(randf() * moods.size()))]))

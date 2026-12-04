@@ -183,7 +183,8 @@ static func _guests(x: CharacterElementHelper, slots: Array) -> Array:
 
 ## A costume slot (CharacterElementHelper): the list (built-in items, then clothing mods) and its colours. `slots`
 ## ([label, helper, alpha] of the page's slots): a worn item's colours from those slots show with it (_guests).
-static func element(label: String, tip: String, helper: Callable, alpha := false, slots: Array = []) -> Array:
+## id: the list row's id (scope character).
+static func element(label: String, tip: String, helper: Callable, alpha := false, slots: Array = [], id := "") -> Array:
 	var out: Array = []
 	out.append(pick(label, tip,
 		func():
@@ -195,8 +196,8 @@ static func element(label: String, tip: String, helper: Callable, alpha := false
 		func(i: int):
 			var h: CharacterElementHelper = helper.call()
 			var cur: int = h.elementNameList.size() + h.modEntryIndex if h.modEntryIndex >= 0 else h.selection
-			h._step(i - cur), {"keywords": "clothes costume", "wide": true,
-			"list": func(): return _element_list(label, helper)}))
+			h._step(i - cur), _with({"keywords": "clothes costume", "wide": true,
+			"list": func(): return _element_list(label, helper)}, {"id": id, "scope": "character"} if id else {})))
 	# a worn mod without colourable parts gets the whole-piece tint and opacity instead of the colours
 	var whole := func(): return helper.call().canTintWhole()
 	var vis1 := func(): return _colour_shows(helper.call(), "rgbFill") and _colours_home(helper.call(), slots)
@@ -322,25 +323,33 @@ static func _her() -> Dictionary:
 				"set": func(v: float): cc.call().chooseBreasts(Maths.round(v * 149), false),
 				"release": func(): cc.call().saveBreasts(),
 				"reset": func(): cc.call().chooseBreasts(cc.call().defaultBreastSize())}, {}),
-		] + element("Penis", "Gives her a penis (futa) or a strapon.", func(): return g.her._penisControl.penisControl) + [
-			slider("Penis length", "", func(): return g.her._penisControl.penisMenu.penisLengthSlider,
-				func(): g.her._penisControl.penisLengthSliderChanged(), func(): g.her._penisControl.penisLengthSliderReleased(),
-				func(): g.her._penisControl.mbDefaultPenisLengthClicked(), {"visible": func(): return g.her._penisControl.currentPenisID != 0}),
-			slider("Penis width", "", func(): return g.her._penisControl.penisMenu.penisWidthSlider,
-				func(): g.her._penisControl.penisWidthSliderChanged(), func(): g.her._penisControl.penisWidthSliderReleased(),
-				func(): g.her._penisControl.mbDefaultPenisWidthClicked(), {"visible": func(): return g.her._penisControl.currentPenisID != 0}),
+		] + element("Penis", "Gives her a penis (futa) or a strapon.", func(): return g.her._penisControl.penisControl,
+				false, [], "herPenis") + [
+			# 0..1 of her size range in steps of 0.01 (the classic sliders' steps); the length keeps the width's ratio
+			_with({"type": "slider", "label": "Penis length", "tip": "", "id": "herPenisLength", "scope": "character",
+				"step": 0.01, "get": func(): return g.her._penisControl.penisLengthSlider,
+				"set": func(v: float): g.her._penisControl.setPenisLength(Maths.round(v * 100) / 100.0), "release": _save_char,
+				"reset": func(): g.her._penisControl.mbDefaultPenisLengthClicked(),
+				"visible": func(): return g.her._penisControl.currentPenisID != 0}, {}),
+			_with({"type": "slider", "label": "Penis width", "tip": "", "id": "herPenisWidth", "scope": "character",
+				"step": 0.01, "get": func(): return g.her._penisControl.penisWidthSlider,
+				"set": func(v: float): g.her._penisControl.setPenisWidth(Maths.round(v * 100) / 100.0), "release": _save_char,
+				"reset": func(): g.her._penisControl.mbDefaultPenisWidthClicked(),
+				"visible": func(): return g.her._penisControl.currentPenisID != 0}, {}),
 			{"type": "custom", "label": "Body mods", "wide": true, "keywords": "body mod thighs breasts shape",
 				"tip": "Mods that change her body (thicker thighs, other breasts...) from Mods/Clothing. Several can be on.",
 				"build": func(): return ModSwitchList.build(ModCatalog.BODY_MODS_LIST, _toggle_body, "None found in Mods/Clothing.",
 					_switch_list.bind("Body mods", ModCatalog.BODY_MODS_LIST))},
 		]},
 		{"title": "Arms", "controls": [
-			arrows("Left arm", "Where she keeps her left arm.", func(): return Her.armPositionsFor(true),
+			pick("Left arm", "Where she keeps her left arm.", func(): return Her.armPositionsFor(true),
 				func(): return Her.armPositionsFor(true).find(Her.armPositions[g.her.currentLeftArmPosition]),
-				_m().leftArmLeftClicked, _m().leftArmRightClicked),
-			arrows("Right arm", "Where she keeps her right arm.", func(): return Her.armPositionsFor(false),
+				func(i: int): g.her.chooseLeftArmPosition(Her.armPositions.find(Her.armPositionsFor(true)[i])),
+				{"id": "herLeftArm", "scope": "character"}),
+			pick("Right arm", "Where she keeps her right arm.", func(): return Her.armPositionsFor(false),
 				func(): return Her.armPositionsFor(false).find(Her.armPositions[g.her.currentRightArmPosition]),
-				_m().rightArmLeftClicked, _m().rightArmRightClicked),
+				func(i: int): g.her.chooseRightArmPosition(Her.armPositions.find(Her.armPositionsFor(false)[i])),
+				{"id": "herRightArm", "scope": "character"}),
 		]},
 		{"title": "Hair", "controls": [
 			pick("Hairstyle", "The game's hairstyles, then hair mods from the Mods folders.",
@@ -420,22 +429,22 @@ static func _clothes() -> Dictionary:
 	var head: Array = []
 	for e in [["Headwear", "headwearControl"], ["Eyewear", "eyewearControl"], ["Earrings", "earringControl"],
 			["Collar", "collarControl"], ["Gag", "gagControl"]]:
-		head.append_array(element(e[0], "", func(): return cc.call().get(e[1]), false, slots))
+		head.append_array(element(e[0], "", func(): return cc.call().get(e[1]), false, slots, e[1].trim_suffix("Control")))
 		if e[0] == "Collar":
 			head.append(_leash())
 			head.append(_leash_colour())
 	var upper: Array = []
 	for e in [["Top", "topControl", true], ["Bra", "braControl", false], ["Armwear", "armwearControl", false],
 			["Cuffs", "cuffsControl", false]]:
-		upper.append_array(element(e[0], "", func(): return cc.call().get(e[1]), e[2], slots))
+		upper.append_array(element(e[0], "", func(): return cc.call().get(e[1]), e[2], slots, e[1].trim_suffix("Control")))
 	var lower: Array = []
 	for e in [["Bottoms", "bottomsControl", false], ["Panties", "pantiesControl", false], ["Legwear", "legwearControl", true],
 			["Second legwear", "legwearBControl", true], ["Footwear", "footwearControl", false],
 			["Ankle cuffs", "ankleCuffsControl", false]]:
-		lower.append_array(element(e[0], "", func(): return cc.call().get(e[1]), e[2], slots))
+		lower.append_array(element(e[0], "", func(): return cc.call().get(e[1]), e[2], slots, e[1].trim_suffix("Control")))
 	var pierce: Array = []
 	for e in [["Tongue", "tonguePiercingControl"], ["Nipples", "nipplePiercingControl"], ["Belly", "bellyPiercingControl"]]:
-		pierce.append_array(element(e[0], "", func(): return cc.call().get(e[1]), false, slots))
+		pierce.append_array(element(e[0], "", func(): return cc.call().get(e[1]), false, slots, e[1].trim_suffix("Control")))
 	var tan := func(): return g.her.tan
 	return {"id": "clothes", "name": "Clothes", "groups": [
 		{"title": "Outfit", "controls": [
@@ -453,17 +462,19 @@ static func _clothes() -> Dictionary:
 		]},
 		{"title": "Piercings", "controls": pierce},
 		{"title": "Tan lines", "controls": [
-			arrows("Tan", "", func(): return tan.call()._tanNameList, func(): return tan.call()._currentTanID,
-				func(): tan.call().tanLeftClicked(), func(): tan.call().tanRightClicked()),
-			slider("Tan strength", "", func(): return tan.call()._alphaSlider, func(): tan.call().alphaSliderChanged(),
-				func(): tan.call().alphaSliderReleased(), func(): tan.call().resetAlpha()),
+			pick("Tan", "", func(): return tan.call()._tanNameList, func(): return tan.call()._currentTanID,
+				func(i: int): tan.call().chooseTan(i), {"id": "herTan", "scope": "character"}),
+			_with({"type": "slider", "label": "Tan strength", "tip": "", "id": "herTanAlpha", "scope": "character",
+				"step": 0.01, "get": func(): return tan.call()._currentTanAlpha,
+				"set": func(v: float): tan.call().setTanAlpha(Maths.round(v * 100) / 100.0), "release": _save_char,
+				"reset": func(): tan.call().resetAlpha()}, {}),
 		]},
 	]}
 
 
 static func _him() -> Dictionary:
 	var him := func(): return g.him
-	var penis: Array = element("Penis", "", func(): return g.him.penisControl)
+	var penis: Array = element("Penis", "", func(): return g.him.penisControl, false, [], "hisPenis")
 	# 0..1 of his size range, in steps of 0.01 (the classic sliders' steps); the length keeps the width's ratio
 	penis.append(_with({"type": "slider", "label": "Length", "tip": "", "id": "hisPenisLength", "scope": "character",
 		"step": 0.01, "get": func(): return g.him.penisLengthSlider,
@@ -477,12 +488,12 @@ static func _him() -> Dictionary:
 	var male := func(): return g.him.currentBodyID == 0
 	var clothes: Array = []
 	for e in [["Top", "topControl"], ["Bottoms", "bottomsControl"]]:
-		for spec in element(e[0], "", func(): return g.him.bodies[0].get(e[1])):
+		for spec in element(e[0], "", func(): return g.him.bodies[0].get(e[1]), false, [], "his" + e[0]):
 			var vis = spec.get("visible")
 			spec["visible"] = (func(): return male.call() and vis.call()) if vis is Callable else male
 			clothes.append(spec)
 	clothes.append_array(element("Footwear", "Loafers on his male body, heels on the futa body.",
-		func(): return Him.feet_control(g.him.currentBody)))
+		func(): return Him.feet_control(g.him.currentBody), false, [], "hisFootwear"))
 	return {"id": "him", "name": "Him", "groups": [
 		{"title": "Body", "controls": [
 			pick("Body", "", func(): return Him.bodyNameList, func(): return him.call().currentBodyID,
@@ -559,13 +570,17 @@ static func _behaviour() -> Dictionary:
 	# checkboxes (g.gd), for that reset
 	return {"id": "behaviour", "name": "Behaviour", "fold": {}, "groups": [
 		{"title": "Resistance", "controls": [
-			slider("Resistance", "How much she resists at first; it wears off while you play.",
-				func(): return _m().costumeMenu.resistanceSlider, _m().resistanceSliderChanged, _m().resistanceSliderReleased,
-				_m().mbDefaultResistanceClicked),
-			slider("Throat resistance", "How hard it is to go deep.", func(): return _m().costumeMenu.throatResistanceSlider,
-				_m().throatResistanceSliderChanged, _m().throatResistanceSliderReleased, _m().mbDefaultThroatResistanceClicked),
-			check("Reset resistance for each character", "", func(): return _m().costumeMenu.cbResetResistance,
-				_m().cbResetResistanceClicked),
+			# 0..100 in whole steps (the classic sliders' steps)
+			_with({"type": "slider", "label": "Resistance", "tip": "How much she resists at first; it wears off while you play.",
+				"id": "introResistance", "scope": "global", "step": 0.01, "get": func(): return g.introResistance / 100.0,
+				"set": func(v: float): GameOptions.setIntroResistance(Maths.round(v * 100), false),
+				"release": GameOptions.saveIntroResistance, "reset": GameOptions.resetIntroResistance}, {}),
+			_with({"type": "slider", "label": "Throat resistance", "tip": "How hard it is to go deep.",
+				"id": "throatResistance", "scope": "character", "step": 0.01, "get": func(): return g.throatResistance / 100.0,
+				"set": func(v: float): g.her.setThroatResistance(Maths.round(v * 100)), "release": _save_char,
+				"reset": func(): g.her.setThroatResistance(g.defaultThroatResistance); _save_char()}, {}),
+			toggle("Reset resistance for each character", "", func(): return g.resetIntroOnNewChar,
+				func(on: bool): GameOptions.setResetIntroOnNewChar(on), {"id": "resetIntroOnNewChar", "scope": "global"}),
 		]},
 		{"title": "Reactions", "controls": [
 			option("Breathing", "", "breathing", {"default": true}),

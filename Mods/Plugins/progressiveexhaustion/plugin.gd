@@ -501,7 +501,6 @@ func _wake_arms() -> void:
 				her.setLeftArmPosition(to)
 			else:
 				her.setRightArmPosition(to)
-	g.inGameMenu.updateArmsList()
 
 
 func _restore_arms() -> void:
@@ -510,7 +509,6 @@ func _restore_arms() -> void:
 		her.setLeftArmPosition(_saved_arms[0])
 	if _saved_arms[1] >= 0 and her.currentRightArmPosition != _saved_arms[1]:
 		her.setRightArmPosition(_saved_arms[1])
-	g.inGameMenu.updateArmsList()
 
 
 func _woke() -> void:

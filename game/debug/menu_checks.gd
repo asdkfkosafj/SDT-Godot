@@ -145,7 +145,7 @@ func _control_checks() -> void:
 	var res := _spec("behaviour", "Resistance")
 	res["set"].call(0.25)
 	res["release"].call()
-	var want: float = g.inGameMenu.costumeMenu.resistanceSlider.currentValue(100)
+	var want: float = 25.0
 	_check("slider: resistance", absf(res["get"].call() - 0.25) < 0.01 and absf(g.introResistance - want) < 0.5,
 		"%s %s" % [res["get"].call(), g.introResistance])
 	res["reset"].call()

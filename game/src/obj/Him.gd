@@ -23,7 +23,6 @@ var leftLeg
 
 var currentBody = null
 var bodies: Array = []
-var characterMenu = null
 const bodyNameList := ["Male", "Female"]
 var currentBodyID: int = 0
 var currentArmPosition: int = 0
@@ -341,11 +340,9 @@ func setPenis(id: int) -> void:
 	updatePenis()
 	currentPenis = penisTypes[id]
 	if currentPenisID == penisNameList.find("Strapon"):
-		characterMenu.rgbPenis.visible = true
 		straponStraps.visible = not bodyHidden
 		penisControl.resetFills()
 	else:
-		characterMenu.rgbPenis.visible = false
 		straponStraps.visible = false
 	g.characterControl.updateHisSkinHSL()
 
@@ -933,10 +930,10 @@ func getRandomAnchor(p: float) -> AnchorProp:
 	return AnchorProp.new(pt, penis)
 
 
-func setHimMenu(menu, rgbItems: Array) -> void:
-	characterMenu = menu
-	penisControl.registerMenuList(characterMenu.mlPenis)
-	penisControl.registerRGBButton(characterMenu.rgbPenis, rgbItems, 489, false)
+## His penis slot is a picker with a colour (the strapon's) in the menu.
+func setupPenisSlot() -> void:
+	penisControl.usePicker()
+	penisControl.useColours()
 
 
 var currentPenisID: int:

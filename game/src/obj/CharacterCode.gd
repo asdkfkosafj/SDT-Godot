@@ -135,8 +135,6 @@ static func apply(param1, param2 = true, param3 = false, param4 = null):
 		if g.modCatalog:
 			g.modCatalog.forget_named(null)   # port: mods the previous code named, still waiting for the mod scan
 	if not onlyLoadCostume:
-		m.updateArmsList()
-	if not onlyLoadCostume:
 		for _loc8_ in _loc6_:
 			match _loc8_[0]:
 				"charName":
@@ -159,10 +157,8 @@ static func apply(param1, param2 = true, param3 = false, param4 = null):
 					elif _loc15_.size() == 2:
 						g.her.findLeftArmPosition(_loc15_[0])
 						g.her.findRightArmPosition(_loc15_[1])
-					m.updateArmsList()
 				"throatResist":
 					g.her.setThroatResistance(max(0,min(100,_num0(_loc8_[1]))))
-					m.updateThroatResistanceSlider()
 				"hair":
 					_loc10_ = str(_loc8_[1])
 				"iris":

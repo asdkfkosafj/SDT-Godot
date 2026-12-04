@@ -376,13 +376,14 @@ func setupTan() -> void:
 	_tan = Tan.new()
 
 
-func setMenu(menu, items: Array) -> void:
+## Makes her penis (HerPenisControl: none at first).
+func setupPenis() -> void:
 	_penisControl = HerPenisControl.new()
-	_penisControl.setMenu(menu, items)
+	_penisControl.setup()
 
 
 func initialise() -> void:
-	setIntroResistance(g.defaultResistance)
+	setIntroResistance(g.introResistance)   # port fix: the saved resistance (the original reset it to 50 after loading)
 	startIntro()
 	hisPenisSizeChanged(g.him.currentPenisLength)
 	updatePenisTipPos()
@@ -633,6 +634,17 @@ static func armPositionsFor(left: bool) -> Array:
 		if armPositionAllowed(i, left):
 			out.append(armPositions[i])
 	return out
+
+
+## Her left arm's position as the menu chooses it (an index in armPositions); saves the character.
+func chooseLeftArmPosition(p: int) -> void:
+	setLeftArmPosition(p)
+	g.saveData.saveCharData()
+
+
+func chooseRightArmPosition(p: int) -> void:
+	setRightArmPosition(p)
+	g.saveData.saveCharData()
 
 
 ## The next position that arm can take from `from` in direction dir (+1 / -1), or `from` at the end of the list.

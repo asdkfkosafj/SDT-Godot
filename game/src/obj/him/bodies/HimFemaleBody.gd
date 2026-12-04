@@ -11,7 +11,6 @@ var leftBreastController: BreastController = null
 var rightBreastController: BreastController = null
 var femaleFootwearControl: CharacterElementHelper
 var femaleFootwearNameList := ["None", "Highheel"]
-var herSwatch: Array = []
 
 
 func _init(him: Him) -> void:
@@ -55,13 +54,8 @@ func initElements() -> void:
 
 
 func initMenu() -> void:
-	_bodyMenu = Flash.create("HimFemaleBodyMenu")
-	herSwatch = [
-		{"r": 22, "g": 8, "b": 0, "a": 1}, {"r": 82, "g": 0, "b": 6, "a": 1}, {"r": 255, "g": 126, "b": 167, "a": 1},
-		{"r": 0, "g": 26, "b": 114, "a": 1}, {"r": 63, "g": 118, "b": 162, "a": 1}, {"r": 238, "g": 242, "b": 245, "a": 1},
-		{"r": 27, "g": 29, "b": 29, "a": 1}, {"r": 0, "g": 0, "b": 0, "a": 1}, {"r": 255, "g": 255, "b": 255, "a": 1}]
-	femaleFootwearControl.registerMenuList(_bodyMenu.mlFootwear)
-	femaleFootwearControl.registerRGBButton(_bodyMenu.rgbFootwear, herSwatch, 489, false)
+	femaleFootwearControl.usePicker()
+	femaleFootwearControl.useColours()
 
 
 func animationChanged() -> void:

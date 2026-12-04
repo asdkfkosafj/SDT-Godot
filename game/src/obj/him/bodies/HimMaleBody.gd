@@ -23,7 +23,6 @@ var bottomsNameList := ["None", "Slacks"]
 var footwearNameList := ["None", "Loafers"]
 var skinNameList := ["Light", "Dark"]
 var currentSkinID: int = 0
-var hisSwatch: Array = []
 
 
 func move(p: float, hand: float, yp: float) -> void:
@@ -169,17 +168,9 @@ func initElements() -> void:
 
 
 func initMenu() -> void:
-	_bodyMenu = Flash.create("HimMaleBodyMenu")
-	hisSwatch = [
-		{"r": 22, "g": 8, "b": 0, "a": 1}, {"r": 82, "g": 0, "b": 6, "a": 1}, {"r": 255, "g": 126, "b": 167, "a": 1},
-		{"r": 0, "g": 26, "b": 114, "a": 1}, {"r": 63, "g": 118, "b": 162, "a": 1}, {"r": 238, "g": 242, "b": 245, "a": 1},
-		{"r": 27, "g": 29, "b": 29, "a": 1}, {"r": 0, "g": 0, "b": 0, "a": 1}, {"r": 255, "g": 255, "b": 255, "a": 1}]
-	topControl.registerMenuList(_bodyMenu.mlTop)
-	topControl.registerRGBButton(_bodyMenu.rgbTop, hisSwatch, 489, false)
-	bottomsControl.registerMenuList(_bodyMenu.mlBottoms)
-	bottomsControl.registerRGBButton(_bodyMenu.rgbBottoms, hisSwatch, 489, false)
-	footwearControl.registerMenuList(_bodyMenu.mlFootwear)
-	footwearControl.registerRGBButton(_bodyMenu.rgbFootwear, hisSwatch, 489, false)
+	for c in [topControl, bottomsControl, footwearControl]:
+		c.usePicker()
+		c.useColours()
 	topControl.select(1)
 	bottomsControl.select(1)
 	footwearControl.select(1)

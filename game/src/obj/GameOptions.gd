@@ -43,6 +43,30 @@ static func saveThroatBulge() -> void:
 	g.saveData.saveCharOptionsData()
 
 
+## How much she resists at first, 0..100 (main save). save = false while a slider is dragged (saveIntroResistance on
+## release, which also restarts her intro).
+static func setIntroResistance(v: float, save := true) -> void:
+	g.her.setIntroResistance(clampf(v, 0.0, 100.0))
+	if save:
+		saveIntroResistance()
+
+
+static func saveIntroResistance() -> void:
+	g.her.startIntro()
+	g.him.resetSpit()
+	g.saveData.saveOptionsData()
+
+
+static func resetIntroResistance() -> void:
+	setIntroResistance(g.defaultResistance)
+
+
+## Her resistance starts again for each character (main save).
+static func setResetIntroOnNewChar(on: bool) -> void:
+	g.resetIntroOnNewChar = on
+	g.saveData.saveOptionsData()
+
+
 # ---------------------------------------------------------------- fluids and marks (second options save)
 
 static func setSpit(on: bool) -> void:

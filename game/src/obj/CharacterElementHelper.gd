@@ -1,7 +1,7 @@
 class_name CharacterElementHelper
 extends RefCounted
 ## Port of obj.CharacterElementHelper: one selectable costume / body element (name list, frame selection on its
-## components, one or two RGB fills, menu list and colour-picker wiring, save-data strings).
+## components, one or two RGB fills, save-data strings). The new menu (MenuSchema.element) shows its list and colours.
 
 var elementNameList: Array
 var findFunction: Callable
@@ -11,14 +11,14 @@ var selection: int = 0
 var nameDictionary: Dictionary = {}
 var defaultRGB: Dictionary = {}
 var defaultRGB2: Dictionary = {}
+## Port: the slot is a picker in the menu (usePicker): stepping to a built-in item forgets the worn mod
+## (updateMenuList without a name).
 var haveMenuList := false
-var menuList = null
-## No-op until a menu list is registered (the original would throw).
+## No-op until the slot is a picker (the original would throw).
 var updateMenuList: Callable = func(_n: String = "") -> void: pass
+## The slot has a colour (rgbFill) / a second colour (rgbFill2): useColours.
 var haveRGBFill := false
 var haveRGBFill2 := false
-var rgbButton = null
-var rgbButton2 = null
 var rgb1 = {"r": 0, "g": 0, "b": 0, "a": 1}
 var rgb2 = {"r": 0, "g": 0, "b": 0, "a": 1}
 ## Port: every colour picker shows its alpha (the allalphasliders extension sets this).
@@ -235,17 +235,24 @@ func readRGB(vals: Array, fillName: String) -> void:
 	setFill({"r": int(r), "g": int(gg), "b": int(b), "a": a}, fillName)
 
 
-func registerMenuList(ml) -> void:
+## Port: makes the slot a picker of the menu (the classic menu's arrow list did this).
+func usePicker() -> void:
 	haveMenuList = true
-	menuList = ml
-	menuList.itemLabel.autoSize = "center"
 	updateMenuList = func(n: String = "") -> void:
 		if not n:
-			n = String(elementNameList[selection])
 			modEntryIndex = -1
-		setPickerLabel(menuList, n)
-	menuList.leftArrow.addEventListener(FlashEvent.CLICK, func(_e = null) -> void: _step(-1))
-	menuList.rightArrow.addEventListener(FlashEvent.CLICK, func(_e = null) -> void: _step(1))
+
+
+## Port: the slot has a colour, and a second colour if `second` (the classic menu's colour buttons did this).
+func useColours(second := false) -> void:
+	haveRGBFill = true
+	if second:
+		haveRGBFill2 = true
+
+
+## Kept for plugins: usePicker (the classic widget is gone).
+func registerMenuList(_ml = null) -> void:
+	usePicker()
 
 
 ## Shows 'n' in a picker's label, shrunk to fit.
@@ -317,18 +324,14 @@ func _wearModEntry(e: Dictionary, vals: PackedStringArray) -> void:
 	_readFills(vals)
 
 
-func registerRGBButton(button, swatch: Array, xPos: float, showAlpha: bool = true) -> void:
-	rgbButton = button
+## Kept for plugins: useColours (the classic button is gone).
+func registerRGBButton(_button = null, _swatch: Array = [], _xPos: float = 0, _showAlpha: bool = true) -> void:
 	haveRGBFill = true
-	rgbButton.addEventListener(FlashEvent.CLICK, func(_e = null) -> void:
-		g.inGameMenu.openRGBPicker(xPos, -157, swatch, rgb1, setFill, showAlpha or all_alpha, "rgbFill"))
 
 
-func registerSecondaryRGBButton(button, swatch: Array, xPos: float, showAlpha: bool = true) -> void:
-	rgbButton2 = button
+## Kept for plugins: useColours(true) (the classic button is gone).
+func registerSecondaryRGBButton(_button = null, _swatch: Array = [], _xPos: float = 0, _showAlpha: bool = true) -> void:
 	haveRGBFill2 = true
-	rgbButton2.addEventListener(FlashEvent.CLICK, func(_e = null) -> void:
-		g.inGameMenu.openRGBPicker(xPos, -157, swatch, rgb2, setFill, showAlpha or all_alpha, "rgbFill2"))
 
 
 func select(i: int) -> void:

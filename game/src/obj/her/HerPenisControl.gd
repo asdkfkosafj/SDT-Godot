@@ -13,8 +13,6 @@ var currentPenisLengthScale: float = 0.85
 var currentPenisWidthScale: float = 0.85
 var weightScaling: float = 1.0
 var penisControl: CharacterElementHelper
-var characterMenu = null
-var penisMenu = null
 var penisContainer
 var penis
 var angSpeed: float = 0.0
@@ -39,23 +37,10 @@ func _init() -> void:
 	updateScaling()
 
 
-func setMenu(menu, rgbItems: Array) -> void:
-	characterMenu = menu
-	penisMenu = characterMenu.penisMenu
-	penisControl.registerMenuList(menu.mlPenis)
-	penisControl.registerRGBButton(menu.rgbPenis, rgbItems, 489, false)
-	penisMenu.penisLengthSlider.setRangeEnd(98)
-	penisMenu.penisLengthSlider.addEventListener("handleReleased", penisLengthSliderReleased)
-	penisMenu.penisLengthSlider.addEventListener("sliderChanged", penisLengthSliderChanged)
-	penisMenu.mbDefaultPenisLength.addEventListener(FlashEvent.CLICK, mbDefaultPenisLengthClicked)
-	penisMenu.penisWidthSlider.setRangeEnd(98)
-	penisMenu.penisWidthSlider.addEventListener("handleReleased", penisWidthSliderReleased)
-	penisMenu.penisWidthSlider.addEventListener("sliderChanged", penisWidthSliderChanged)
-	penisMenu.mbDefaultPenisWidth.addEventListener(FlashEvent.CLICK, mbDefaultPenisWidthClicked)
-	updatePenisWidthSlider()
-	updatePenisLengthSlider()
-	penisMenu.visible = false
-	penisMenu.scaleY = 0
+## The penis slot is a picker with a colour (the strapon's) in the menu; starts with none.
+func setup() -> void:
+	penisControl.usePicker()
+	penisControl.useColours()
 	penisControl.select(0)
 
 
@@ -167,26 +152,15 @@ var hslShiftPenis: bool:
 func setPenis(_id: int = 0) -> void:
 	updatePenis()
 	if currentPenisID == penisNameList.find("Strapon"):
-		characterMenu.rgbPenis.visible = true
 		penisControl.resetFills()
-	else:
-		characterMenu.rgbPenis.visible = false
 	g.characterControl.updateSkinHSL()
 
 
 func updatePenis() -> void:
 	if currentPenisID == 0:
 		penis.visible = false
-		if penisMenu.visible:
-			penisMenu.visible = false
-			penisMenu.scaleY = 0
-			g.inGameMenu.updateCostumeMenuContent()
 		g.strandControl.checkElementAnchors(penisContainer)
 	else:
-		if not penisMenu.visible:
-			penisMenu.visible = true
-			penisMenu.scaleY = 1
-			g.inGameMenu.updateCostumeMenuContent()
 		penis.visible = true
 		if currentPenisID == penisNameList.find("Strapon"):
 			penis.gotoAndStop(penisNameList[currentPenisID])
@@ -243,14 +217,9 @@ func penisLengthSliderReleased(_e = null) -> void:
 	g.saveData.saveCharData()
 
 
-func penisLengthSliderChanged(_e = null) -> void:
-	setPenisLength(penisMenu.penisLengthSlider.currentValue(100) * 0.01)
-	updatePenisWidthSlider()
-
-
+## Kept for plugins (does nothing): the classic widget is gone, the new menu reads the game state itself.
 func updatePenisLengthSlider() -> void:
-	if penisMenu:
-		penisMenu.penisLengthSlider.setPos(penisLengthSlider)
+	pass
 
 
 func mbDefaultPenisLengthClicked(_e = null) -> void:
@@ -262,19 +231,14 @@ func penisWidthSliderReleased(_e = null) -> void:
 	g.saveData.saveCharData()
 
 
-func penisWidthSliderChanged(_e = null) -> void:
-	setPenisWidth(penisMenu.penisWidthSlider.currentValue(100) * 0.01)
-
-
+## Kept for plugins (does nothing): the classic widget is gone, the new menu reads the game state itself.
 func updatePenisWidthSlider() -> void:
-	if penisMenu:
-		penisMenu.penisWidthSlider.setPos(penisWidthSlider)
+	pass
 
 
 func mbDefaultPenisWidthClicked(_e = null) -> void:
 	# (sic) the original resets the width to the current length scale
 	loadPenisScales(penisLengthScale, penisLengthScale)
-	updatePenisWidthSlider()
 	g.saveData.saveCharData()
 
 

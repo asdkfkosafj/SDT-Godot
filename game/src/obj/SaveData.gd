@@ -290,10 +290,8 @@ func loadCurrentData() -> void:
 		g.him.findLeftArmPosition(_d("himLeftArmPos"))
 	if _has("resetIntro"):
 		g.resetIntroOnNewChar = _d("resetIntro")
-		menu.setCBResetResistance()
 	if _has("introResistance"):
-		g.introResistance = _d("introResistance")
-		menu.updateResistanceSlider(true)
+		g.her.setIntroResistance(Maths.round(float(_d("introResistance"))))   # (whole numbers: the classic slider's steps)
 	if _has("sceneZoom"):
 		g.sceneLayer.zoomTo(_d("sceneZoom"), true)
 	if _has("spit"):

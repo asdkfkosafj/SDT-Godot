@@ -89,7 +89,7 @@ her/Body/Penis opacity := 0.75 (was 1)
   now (hidden) 0.75
 her/Body/Penis length := 0.75 (was 1)
   now (hidden) 0.75
-  rows her/Body/Penis width: (hidden) 0.2 -> (hidden) 0.033
+  rows her/Body/Penis width: (hidden) 0.2 -> (hidden) 0.0333
 her/Body/Penis width := 0.45 (was 0.2)
   now (hidden) 0.45
 her/Body/Penis through clothes := on (was off)
@@ -938,9 +938,8 @@ him/Clothes/Footwear opacity := 0.75 (was 1)
   now (hidden) 0.75
 him/Arms/Right arm := 1 (was 0)
   now 1 Free
-  save introResistance, himArmPos
+  save himArmPos
   code himRightArmPosition: Holding -> Free
-  NOT BACK save introResistance
 him/Arms/Left arm := 2 (was 1)
   now 2 Holding Leash
   save himLeftArmPos, lastCharData
@@ -1139,10 +1138,9 @@ positions/Position/Who leads := Him (was All)
   now Him
 positions/Browse/Find := Probe (was )
   now Probe
-behaviour/Resistance/Resistance := 0.25 (was 0)
+behaviour/Resistance/Resistance := 0.25 (was 0.5)
   now 0.25
   save introResistance
-  NOT BACK save introResistance
 behaviour/Resistance/Throat resistance := 0.25 (was 0.5)
   now 0.25
   save lastCharData

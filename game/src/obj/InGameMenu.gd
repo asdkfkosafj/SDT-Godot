@@ -185,78 +185,19 @@ func _init():
 	characterMenu.visible = false
 	sceneMenu.mbCharacterMenu.addEventListener(FlashEvent.CLICK,mbCharacterMenuClicked)
 	himMenu = sceneMenu.himMenu
-	HimBody.setBodyMenuContainer(himMenu.bodyMenuContainer)
 	himMenuScroller = ScrollingArea.new(200,180,himMenu,60)
 	himMenuScroller.x = 135
 	himMenuScroller.y = -91
 	sceneMenu.addChild(himMenuScroller)
-	g.him.setHimMenu(himMenu,underwearSwatch)
+	g.him.setupPenisSlot()
 	costumeMenu = sceneMenu.costumeMenu
 	costumeMenuScroller = ScrollingArea.new(220,180,costumeMenu,60)
 	costumeMenuScroller.x = -98
 	costumeMenuScroller.y = -91
 	sceneMenu.addChild(costumeMenuScroller)
-	g.her.setMenu(costumeMenu,underwearSwatch)
-	costumeMenu.resistanceSlider.setRangeEnd(119)
-	costumeMenu.resistanceSlider.addEventListener("handleReleased",resistanceSliderReleased)
-	costumeMenu.resistanceSlider.addEventListener("sliderChanged",resistanceSliderChanged)
-	costumeMenu.cbResetResistance.addEventListener(FlashEvent.CLICK,cbResetResistanceClicked)
-	costumeMenu.mbDefaultResistance.addEventListener(FlashEvent.CLICK,mbDefaultResistanceClicked)
-	costumeMenu.throatResistanceSlider.setRangeEnd(119)
-	costumeMenu.throatResistanceSlider.addEventListener("handleReleased",throatResistanceSliderReleased)
-	costumeMenu.throatResistanceSlider.addEventListener("sliderChanged",throatResistanceSliderChanged)
-	costumeMenu.mbDefaultThroatResistance.addEventListener(FlashEvent.CLICK,mbDefaultThroatResistanceClicked)
-	costumeMenu.mlLeftArm.leftArrow.addEventListener(FlashEvent.CLICK,leftArmLeftClicked)
-	costumeMenu.mlLeftArm.rightArrow.addEventListener(FlashEvent.CLICK,leftArmRightClicked)
-	costumeMenu.mlRightArm.leftArrow.addEventListener(FlashEvent.CLICK,rightArmLeftClicked)
-	costumeMenu.mlRightArm.rightArrow.addEventListener(FlashEvent.CLICK,rightArmRightClicked)
-	g.her.tan.registerMenuItems(costumeMenu.mlTan,costumeMenu.tanAlphaSlider)
-	costumeMenu.mbSelectCostume.addEventListener(FlashEvent.CLICK,selectCostumeClicked)
-	g.characterControl.collarControl.registerMenuList(costumeMenu.mlCollar)
-	g.characterControl.collarControl.registerRGBButton(costumeMenu.rgbCollar,underwearSwatch,256,false)
-	g.characterControl.collarControl.registerSecondaryRGBButton(costumeMenu.rgbCollar2,underwearSwatch,256,false)
-	g.characterControl.gagControl.registerMenuList(costumeMenu.mlGag)
-	g.characterControl.gagControl.registerRGBButton(costumeMenu.rgbGag,underwearSwatch,256,false)
-	g.characterControl.cuffsControl.registerMenuList(costumeMenu.mlCuffs)
-	g.characterControl.cuffsControl.registerRGBButton(costumeMenu.rgbCuffs,underwearSwatch,256,false)
-	g.characterControl.cuffsControl.registerSecondaryRGBButton(costumeMenu.rgbCuffs2,underwearSwatch,256,false)
-	g.characterControl.ankleCuffsControl.registerMenuList(costumeMenu.mlAnkleCuffs)
-	g.characterControl.ankleCuffsControl.registerRGBButton(costumeMenu.rgbAnkleCuffs,underwearSwatch,256,false)
-	g.characterControl.ankleCuffsControl.registerSecondaryRGBButton(costumeMenu.rgbAnkleCuffs2,underwearSwatch,256,false)
-	g.characterControl.armwearControl.registerMenuList(costumeMenu.mlArmwear)
-	g.characterControl.armwearControl.registerRGBButton(costumeMenu.rgbArmwear,underwearSwatch,256,false)
-	g.characterControl.topControl.registerMenuList(costumeMenu.mlTop)
-	g.characterControl.topControl.registerRGBButton(costumeMenu.rgbTop,underwearSwatch,256)
-	g.characterControl.bottomsControl.registerMenuList(costumeMenu.mlBottoms)
-	g.characterControl.bottomsControl.registerRGBButton(costumeMenu.rgbBottoms,underwearSwatch,256,false)
-	g.characterControl.bottomsControl.registerSecondaryRGBButton(costumeMenu.rgbBottoms2,underwearSwatch,256,false)
-	g.characterControl.legwearControl.registerMenuList(costumeMenu.mlLegwear)
-	g.characterControl.legwearControl.registerRGBButton(costumeMenu.rgbLegwear,legwearSwatch,256)
-	g.characterControl.legwearControl.registerSecondaryRGBButton(costumeMenu.rgbLegwear2,legwearSwatch,256)
-	g.characterControl.legwearBControl.registerMenuList(costumeMenu.mlLegwearB)
-	g.characterControl.legwearBControl.registerRGBButton(costumeMenu.rgbLegwearB,legwearSwatch,256)
-	g.characterControl.legwearBControl.registerSecondaryRGBButton(costumeMenu.rgbLegwearB2,legwearSwatch,256)
-	g.characterControl.footwearControl.registerMenuList(costumeMenu.mlFootwear)
-	g.characterControl.footwearControl.registerRGBButton(costumeMenu.rgbFootwear,underwearSwatch,256,false)
-	g.characterControl.footwearControl.registerSecondaryRGBButton(costumeMenu.rgbFootwear2,underwearSwatch,256,false)
-	g.characterControl.eyewearControl.registerMenuList(costumeMenu.mlEyewear)
-	g.characterControl.eyewearControl.registerRGBButton(costumeMenu.rgbEyewear,underwearSwatch,256,false)
-	g.characterControl.pantiesControl.registerMenuList(costumeMenu.mlPanties)
-	g.characterControl.pantiesControl.registerRGBButton(costumeMenu.rgbPanties,underwearSwatch,256,false)
-	g.characterControl.braControl.registerMenuList(costumeMenu.mlBra)
-	g.characterControl.braControl.registerRGBButton(costumeMenu.rgbBra,underwearSwatch,256,false)
-	g.characterControl.tonguePiercingControl.registerMenuList(costumeMenu.mlTonguePiercing)
-	g.characterControl.tonguePiercingControl.registerRGBButton(costumeMenu.rgbTonguePiercing,underwearSwatch,256,false)
-	g.characterControl.nipplePiercingControl.registerMenuList(costumeMenu.mlNipplePiercing)
-	g.characterControl.nipplePiercingControl.registerRGBButton(costumeMenu.rgbNipplePiercing,underwearSwatch,256,false)
-	g.characterControl.bellyPiercingControl.registerMenuList(costumeMenu.mlBellyPiercing)
-	g.characterControl.bellyPiercingControl.registerRGBButton(costumeMenu.rgbBellyPiercing,underwearSwatch,256,false)
-	g.characterControl.earringControl.registerMenuList(costumeMenu.mlEarring)
-	g.characterControl.earringControl.registerRGBButton(costumeMenu.rgbEarring,underwearSwatch,256,false)
-	g.characterControl.headwearControl.registerMenuList(costumeMenu.mlHeadwear)
+	g.her.setupPenis()
+	g.characterControl.setupSlots()
 	_setupDialoguePicker()
-	g.characterControl.headwearControl.registerRGBButton(costumeMenu.rgbHeadwear,underwearSwatch,256,false)
-	g.characterControl.headwearControl.registerSecondaryRGBButton(costumeMenu.rgbHeadwear2,underwearSwatch,256,false)
 	rgbPicker.closeButton.addEventListener(FlashEvent.CLICK,rgbPickerCloseClicked)
 	rgbPicker.rSlider.addEventListener("handleReleased",rgbPickerReleased)
 	rgbPicker.gSlider.addEventListener("handleReleased",rgbPickerReleased)
@@ -305,7 +246,6 @@ func _init():
 	charStoring.addEventListener("CHAR_DELETED",characterDeleted)
 	charStoring.closeButton.addEventListener(FlashEvent.CLICK,charStoringCloseClicked)
 	charStoring.visible = false
-	costumeMenu.mbSelectCostume.labelContainer.buttonLabel.text = "Select..."
 	moddingMenu.mbGenerate.labelContainer.buttonLabel.text = "Generate"
 	moddingMenu.mbLoad.labelContainer.buttonLabel.text = "Load"
 	moddingMenu.mbSaveDialogue.labelContainer.buttonLabel.text = "Save..."
@@ -345,8 +285,9 @@ func updateHimMenuContent():
 	pass
 
 
+## Kept for plugins (does nothing): the classic widget is gone, the new menu reads the game state itself.
 func updateCostumeMenuContent():
-	costumeMenuScroller.updateContent()
+	pass
 
 
 ## Old names kept for plugins (the code is CharacterCode's, the lists and the mod indexes CharacterControl's and
@@ -760,36 +701,24 @@ func style2Clicked(param1 = null):
 
 
 func leftArmLeftClicked(param1 = null):
-	var _loc2_ = Her.stepArmPosition(g.her.currentLeftArmPosition, -1, true)
-	g.her.setLeftArmPosition(_loc2_)
-	updateArmsList()
-	g.saveData.saveCharData()
+	g.her.chooseLeftArmPosition(Her.stepArmPosition(g.her.currentLeftArmPosition, -1, true))
 
 
 func leftArmRightClicked(param1 = null):
-	var _loc2_ = Her.stepArmPosition(g.her.currentLeftArmPosition, +1, true)
-	g.her.setLeftArmPosition(_loc2_)
-	updateArmsList()
-	g.saveData.saveCharData()
+	g.her.chooseLeftArmPosition(Her.stepArmPosition(g.her.currentLeftArmPosition, +1, true))
 
 
 func rightArmLeftClicked(param1 = null):
-	var _loc2_ = Her.stepArmPosition(g.her.currentRightArmPosition, -1, false)
-	g.her.setRightArmPosition(_loc2_)
-	updateArmsList()
-	g.saveData.saveCharData()
+	g.her.chooseRightArmPosition(Her.stepArmPosition(g.her.currentRightArmPosition, -1, false))
 
 
 func rightArmRightClicked(param1 = null):
-	var _loc2_ = Her.stepArmPosition(g.her.currentRightArmPosition, +1, false)
-	g.her.setRightArmPosition(_loc2_)
-	updateArmsList()
-	g.saveData.saveCharData()
+	g.her.chooseRightArmPosition(Her.stepArmPosition(g.her.currentRightArmPosition, +1, false))
 
 
+## Kept for plugins (does nothing): the classic widget is gone, the new menu reads the game state itself.
 func updateArmsList():
-	costumeMenu.mlLeftArm.itemLabel.text = Her.armPositions[g.her.currentLeftArmPosition]
-	costumeMenu.mlRightArm.itemLabel.text = Her.armPositions[g.her.currentRightArmPosition]
+	pass
 
 
 func hisBodyLeftClicked(param1 = null):
@@ -859,57 +788,40 @@ func mbDefaultBallSizeClicked(param1 = null):
 
 
 func resistanceSliderReleased(param1 = null):
-	g.her.startIntro()
-	g.him.resetSpit()
-	g.saveData.saveOptionsData()
+	GameOptions.saveIntroResistance()
 
 
-func resistanceSliderChanged(param1 = null):
-	g.her.setIntroResistance(costumeMenu.resistanceSlider.currentValue(100))
-
-
+## Kept for plugins: the classic slider is gone. With param1 her resistance is rounded to a whole number, as the
+## slider's steps did.
 func updateResistanceSlider(param1 = false):
-	costumeMenu.resistanceSlider.setPos(g.introResistance / 100)
 	if param1:
-		g.her.setIntroResistance(costumeMenu.resistanceSlider.currentValue(100))
+		g.her.setIntroResistance(Maths.round(g.introResistance))
 
 
 func cbResetResistanceClicked(param1 = null):
-	g.resetIntroOnNewChar = not g.resetIntroOnNewChar
-	setCBResetResistance()
-	g.saveData.saveOptionsData()
+	GameOptions.setResetIntroOnNewChar(not g.resetIntroOnNewChar)
 
 
+## Kept for plugins (does nothing): the classic widget is gone, the new menu reads the game state itself.
 func setCBResetResistance():
-	if g.resetIntroOnNewChar:
-		costumeMenu.cbResetResistance.setOn()
-	else:
-		costumeMenu.cbResetResistance.setOff()
+	pass
 
 
 func mbDefaultResistanceClicked(param1 = null):
-	g.her.setIntroResistance(g.defaultResistance)
-	updateResistanceSlider()
-	g.her.startIntro()
-	g.him.resetSpit()
-	g.saveData.saveOptionsData()
+	GameOptions.resetIntroResistance()
 
 
 func throatResistanceSliderReleased(param1 = null):
 	g.saveData.saveCharData()
 
 
-func throatResistanceSliderChanged(param1 = null):
-	g.her.setThroatResistance(costumeMenu.throatResistanceSlider.currentValue(100))
-
-
+## Kept for plugins (does nothing): the classic widget is gone, the new menu reads the game state itself.
 func updateThroatResistanceSlider():
-	costumeMenu.throatResistanceSlider.setPos(g.throatResistance / 100)
+	pass
 
 
 func mbDefaultThroatResistanceClicked(param1 = null):
 	g.her.setThroatResistance(g.defaultThroatResistance)
-	updateThroatResistanceSlider()
 	g.saveData.saveCharData()
 
 
