@@ -43,8 +43,7 @@ var wholeHSL := BLANK_HSL.duplicate()
 var wholeAlpha := 1.0
 var _tinted: Array = []
 var _tintableFor: Array = []
-var _tintable := false
-var _codeOnly := false
+var _tintable := false   # the worn pieces have no colour parts (canTintWhole)
 
 
 func _init(names: Array, selecter: Callable = Callable(), filler: Callable = Callable(), finder: Callable = Callable()) -> void:
@@ -358,23 +357,26 @@ func setFill(c, fillName: String) -> void:
 
 
 ## Port: a mod is worn in this slot, none of its pieces has rgbFill or rgbFill2 parts (the menu then offers the
-## whole-piece tint instead of the colours), and no package's code colours them (codeColours). Cached until the
-## slot's mod pieces change.
+## whole-piece tint instead of the colours), and no package's code colours them (codeColours). The parts are looked
+## at again only when the slot's mod pieces change; the code's reads once a tick (they are noted only once the code
+## has run: often in its first frame after the piece went on).
 func canTintWhole() -> bool:
-	var pieces := _modPieces()
-	if pieces != _tintableFor:
-		_tintableFor = pieces
-		var plain := not pieces.is_empty() and not pieces.any(_hasFillParts)
-		_codeOnly = plain and bool(_codeColours().get("pieces", false))
-		_tintable = plain and not _codeOnly
-	return _tintable
+	return _plainPieces() and not bool(_codeColours().get("pieces", false))
 
 
 ## Port: the worn mod's pieces in this slot have no rgbFill parts and a package's code colours them (with the colours
 ## it reads, codeReads): this slot's colours show only where that code reads them.
 func codeColoursPieces() -> bool:
-	canTintWhole()
-	return _codeOnly
+	return _plainPieces() and bool(_codeColours().get("pieces", false))
+
+
+## A mod is worn in this slot and none of its pieces has rgbFill or rgbFill2 parts. Cached until the pieces change.
+func _plainPieces() -> bool:
+	var pieces := _modPieces()
+	if pieces != _tintableFor:
+		_tintableFor = pieces
+		_tintable = not pieces.is_empty() and not pieces.any(_hasFillParts)
+	return _tintable
 
 
 ## Port: whether this slot's colour `fill` ("rgbFill" / "rgbFill2") reaches a worn mod piece: one has a part of that

@@ -11,7 +11,8 @@ extends RefCounted
 ## it comes off with the package), getLoaderClass for Modules.lProxy (hooks on game methods, through the port's hook points: Hooks),
 ## lDOM / eDOM getDefinition (the Loader's and the game's classes: GAME_CLASSES), the variables g / her / him, and
 ## the objects extensions offer by name (SDTExtension.loader_comms, e.g. hairRGB_comm). Anything else is null.
-## Game state Loader code mods replace (RESTORED, keep_game_state) is put back when the package goes.
+## Game state a package's code replaces (RESTORED, keep_game_state) is put back when the package goes, in whatever
+## order the packages go.
 
 var comms: Dictionary
 var lProxy := LProxyClass.new()   # Modules.lProxy (the class mods get from getLoaderClass or their lProxy variable)
@@ -31,14 +32,59 @@ func _init(p_comms: Dictionary = {}) -> void:
 	comms = p_comms
 
 
-## For a Loader code mod (ModCatalog: one at a time puts on): RESTORED as it is now goes back when the package goes.
+## The stand-ins that keep game state (keep_game_state), in the order their packages went on.
+static var _keeping: Array = []
+
+
+## RESTORED as it is now goes back when the package goes (as far as no package put on later changed it since:
+## _put_back_state).
 func keep_game_state() -> void:
+	if _ended or _keeping.has(self):
+		return
 	for o in RESTORED:
 		var obj = g.get(o) if g != null else null
 		if obj != null:
 			for k in RESTORED[o]:
 				var v = obj.get(k)
 				_saved.append([obj, k, v.duplicate() if v is Array else v])
+	_keeping.append(self)
+
+
+## Puts back what this package's code changed of RESTORED, whatever order the packages go in. A value a package put
+## on later saved as it found it (this package's) is handed down: that one puts back the value from before this one.
+## A value no later package changed since goes back now.
+func _put_back_state() -> bool:
+	var i := _keeping.find(self)
+	if i < 0:
+		return false
+	_keeping.remove_at(i)
+	var later: Array = _keeping.slice(i)
+	var changed := false
+	for s in _saved:
+		if not is_instance_valid(s[0]):
+			continue
+		var now = s[0].get(s[1])
+		var after = now   # the value this package left: what the next package found
+		for l in later:
+			var ls = l._saved_entry(s[0], s[1])
+			if ls != null:
+				after = ls[2]
+				break
+		for l in later:
+			var ls = l._saved_entry(s[0], s[1])
+			if ls != null and ls[2] == after:
+				ls[2] = s[2].duplicate() if s[2] is Array else s[2]
+		if now == after and now != s[2]:
+			s[0].set(s[1], s[2].duplicate() if s[2] is Array else s[2])
+			changed = changed or s[0] == g.him
+	return changed
+
+
+func _saved_entry(obj, prop: String):
+	for s in _saved:
+		if s[0] == obj and s[1] == prop:
+			return s
+	return null
 
 
 func _get(property: StringName):
@@ -179,10 +225,7 @@ func unload() -> void:
 	_frame.clear()
 	Flash.remove_enter_frame(self, _tick)
 	lProxy.restoreProxies(true)
-	for s in _saved:
-		if is_instance_valid(s[0]) and s[0].get(s[1]) != s[2]:
-			s[0].set(s[1], s[2])
-	if g.him != null and is_instance_valid(g.him) and _saved.any(func(s): return s[0] == g.him):
+	if _put_back_state() and g.him != null and is_instance_valid(g.him):
 		g.him.currentPenis = g.him.penisTypes[g.him.currentPenisID]
 
 

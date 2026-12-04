@@ -22,7 +22,7 @@ extends RefCounted
 ## (the mod lists' right-click "Move to", ModPickList): kept in port.cfg, applied when the entries are made
 ## (_apply_moves). A moved mod is still the same mod: its art goes where its own type puts it.
 const BODY_LIST := "body"
-## Mods of body parts only (ThickerThighs, HardBod, breast mods): the "Body mods" list in Her > Body. A body part that
+## Mods of body parts only (thighs, torso and breast mods): the "Body mods" list in Her > Body. A body part that
 ## comes with clothing stays a companion of the clothing's picker entry.
 const BODY_MODS_LIST := "bodymods"
 ## Loader code mods (no items: a MainTimeline whose initl(loader) does it all, e.g. his penis art): Mods > Loader
@@ -67,6 +67,9 @@ var _waiting: Array = []          # [path, cache dir] of new mods waiting for a 
 ## Converted mods without a current catalog, read on a thread (FlashSwfMod.preload_async: their library.json and
 ## pictures, 100-650 ms on the main thread for a big face mod) before their inspection: [path, cache dir, bytes]
 var _reading: Array = []
+## Converted mods waiting for a free read slot: [path, cache dir] (their file is read again when their turn comes, not
+## kept: after a converter change that is most of the collection)
+var _read_waiting: Array = []
 ## Main-thread time per tick for reading cached catalogs (the file read and hash of each .swf are most of it)
 const TICK_BUDGET_US := 3000
 var _busy := false
@@ -154,6 +157,9 @@ func _tick() -> void:
 			var job: Array = _reading.pop_at(i)
 			_inspect(job[0], job[2])
 			return
+	while not _read_waiting.is_empty() and _reading.size() < _slots:
+		var w: Array = _read_waiting.pop_front()
+		_read([w[0], w[1], FileAccess.get_file_as_bytes(w[0])])
 	while not _waiting.is_empty() and _converting.size() < _slots:
 		_convert(_waiting.pop_front())
 	var t0 := Time.get_ticks_usec()
@@ -161,7 +167,7 @@ func _tick() -> void:
 		if not _step(_queue.pop_front()):
 			return
 	if _queue.is_empty() and _waiting.is_empty():
-		if _converting.is_empty() and _reading.is_empty():
+		if _converting.is_empty() and _reading.is_empty() and _read_waiting.is_empty():
 			Flash.remove_enter_frame(self, _tick)
 			_sync_loaded()
 			_scanned = true
@@ -181,10 +187,11 @@ func _step(path: String) -> bool:
 	var cat := _read_catalog(dir)
 	var cv := int(cat.get("converter", 0)) if not cat.is_empty() else 0
 	# (a catalog without items from before Loader code mods were looked for is inspected again)
-	if cv == FlashSwfMod.CONVERTER_VERSION and (cat.has("code") or not cat.get("items", []).is_empty()):
+	var complete: bool = cat.has("code") or not cat.get("items", []).is_empty()
+	if cv == FlashSwfMod.CONVERTER_VERSION and complete:
 		_add(path, cat)
 		return true
-	if FlashSwfMod.STILL_CURRENT.has(cv) and FlashSwfMod.is_converted(dir):
+	if complete and FlashSwfMod.STILL_CURRENT.has(cv) and FlashSwfMod.is_converted(dir):
 		# by an older converter whose change does not touch this mod (FlashSwfMod.STILL_CURRENT): only stamped
 		cat["converter"] = FlashSwfMod.CONVERTER_VERSION
 		_write_catalog(dir, cat)
@@ -195,8 +202,10 @@ func _step(path: String) -> bool:
 	# on the converter thread (thousands of files: seconds on the main thread). Not deleted here: it can be loaded.
 	if FlashSwfMod.is_converted(dir):
 		if _reading.size() >= _slots:
-			_queue.push_front(path)   # (a thread each: not a hundred at once after a converter change)
-			return false
+			# (a thread each: not a hundred at once after a converter change. Not queued again: the file would be read
+			# and hashed again every tick until a slot is free.)
+			_read_waiting.append([path, dir])
+			return true
 		_read([path, dir, bytes])
 		return true
 	if _converting.size() < _slots:
@@ -229,6 +238,7 @@ func shutdown() -> void:
 	FlashSwfMod.stop_all()
 	_converting.clear()
 	_reading.clear()
+	_read_waiting.clear()
 	_waiting.clear()
 	_queue.clear()
 
@@ -242,7 +252,8 @@ func progress() -> Dictionary:
 		if FlashSwfMod.converting(_pending[k][1]):   # (not the ones only being read: a frame or a few)
 			pending.append([_pending[k][0]["title"], _pending[k][2]])
 	return {"finished": _scanned and _pending.is_empty(), "scanned": _scanned,
-		"done": _total - _queue.size() - _waiting.size() - _converting.size() - _reading.size(), "total": _total,
+		"done": _total - _queue.size() - _waiting.size() - _converting.size() - _reading.size() \
+			- _read_waiting.size(), "total": _total,
 		"converting": names,
 		"pending": pending}
 
@@ -517,7 +528,7 @@ func _add_entries(path: String, cat: Dictionary, only_key = null, remember := tr
 	var moved = g.characterControl.get(named[1] + "Control") if named[1] != "" else null
 	# one option per picker: the mod's items for that picker are applied together
 	var groups: Array = []   # [picker key, entry]
-	# items no picker shows (a set's body part: ThickerThighs' socks come with the thicker thighs they fit) go on and
+	# items no picker shows (a set's body part: a set's socks come with the thighs they fit) go on and
 	# off with the mod's picker entries, as loading the whole mod in the original did
 	var companions: Array = []
 	var companion_types: Array = []
@@ -628,7 +639,7 @@ static func _slot_rank(e: Dictionary) -> int:
 	return best
 
 
-## Mods of a set often share their name (ThickerThighs' variants are all "Thicker Thighs"): in one list, those show
+## Mods of a set often share their name (a set's variants can all have the same name): in one list, those show
 ## their file names instead.
 static func _dedupe(list: Array, e: Dictionary) -> bool:
 	var name: String = e.get("modName", e["title"])
@@ -1069,14 +1080,17 @@ func _apply_now(e: Dictionary, bytes := PackedByteArray(), full := "") -> void:
 	var mods = root.get("mods") if root != null else null
 	if not mods is Array:
 		return
-	var loader := Extensions.loader_stand_in()
-	FlashSwfMod.run_package_code(root, loader)
 	var pkg := LoadedModPackage.new("swfMod")
-	pkg.loaderStandIn = loader
 	var items := _applied_items(e)
 	pkg.setFilePath("%s|%s" % [e["path"], "+".join(PackedStringArray(items.map(func(i): return str(i))))])
 	pkg.filePathOkay = true
 	pkg.setModDetails(root.get("modName"), root.get("modCreator"))
+	var loader := Extensions.loader_stand_in()
+	loader.package = pkg   # (what its code puts in with loadManual comes off with it)
+	loader.keep_game_state()
+	pkg.loaderStandIn = loader
+	# (run before the package is in the list, as before: code that resets her clears mods, which would end it)
+	FlashSwfMod.run_package_code(root, loader)
 	cel.loadedModPackages.append(pkg)
 	cel.loadingModPackage = pkg
 	cel.blockSwfCharData = true
@@ -1201,7 +1215,8 @@ func remove(e: Dictionary) -> void:
 	for o in entries:   # another entry of the same mod still on (its top and its skirt): the companions stay
 		if o != e and o["path"] == e["path"]:
 			for lm in cel.instancedModElements:
-				if o["modTypes"].has(lm.modType) and lm.sourcePackage != null 						and _same_path(lm.sourcePackage.filePath.get_slice("|", 0), e["path"]):
+				if o["modTypes"].has(lm.modType) and lm.sourcePackage != null \
+						and _same_path(lm.sourcePackage.filePath.get_slice("|", 0), e["path"]):
 					return
 	_kill_from(e["path"], types)
 
@@ -1215,7 +1230,8 @@ func _kill_from(path: String, types: Array) -> void:
 	var i := 0
 	while i < cel.instancedModElements.size():
 		var lm: LoadedMod = cel.instancedModElements[i]
-		if (types.is_empty() or types.has(lm.modType)) and lm.sourcePackage != null 				and _same_path(lm.sourcePackage.filePath.get_slice("|", 0), path):
+		if (types.is_empty() or types.has(lm.modType)) and lm.sourcePackage != null \
+				and _same_path(lm.sourcePackage.filePath.get_slice("|", 0), path):
 			resets[cel.getResetFunction(lm.modType)] = true
 			lm.kill()
 			cel.instancedModElements.remove_at(i)

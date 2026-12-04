@@ -870,7 +870,8 @@ func outside_click(event: InputEvent) -> bool:
 	if not is_open or open_popups > 0 or not (event is InputEventMouseButton and event.pressed):
 		return false
 	var b: MouseButton = event.button_index
-	if b == MOUSE_BUTTON_WHEEL_UP or b == MOUSE_BUTTON_WHEEL_DOWN or b == MOUSE_BUTTON_WHEEL_LEFT 			or b == MOUSE_BUTTON_WHEEL_RIGHT:
+	if b == MOUSE_BUTTON_WHEEL_UP or b == MOUSE_BUTTON_WHEEL_DOWN or b == MOUSE_BUTTON_WHEEL_LEFT \
+			or b == MOUSE_BUTTON_WHEEL_RIGHT:
 		return false
 	if _over_other(event.position):   # the other panel: clicking it keeps this one open
 		return false

@@ -194,7 +194,8 @@ script_errors() {   # each error line with the "at:" line after it
 	awk '/SCRIPT ERROR|^ERROR/ { e = $0; getline n; print e " | " n }' "$1" \
 		| grep -v -E "at exit|gdscript://|mods_ext/Plugins|missing or duplicate id|a problem it reports itself|gave no position|already used|contains ';'|has errors|uses class_name" | head -5
 }
-if [ -n "$(script_errors "$WORK/ext_checks.log")" ] || [ -n "$(script_errors "$WORK/da_checks.log")" ] 		|| [ -n "$(script_errors "$WORK/menu_checks.log")" ] || [ -n "$(script_errors "$WORK/defaults_checks.log")" ] \
+if [ -n "$(script_errors "$WORK/ext_checks.log")" ] || [ -n "$(script_errors "$WORK/da_checks.log")" ] \
+		|| [ -n "$(script_errors "$WORK/menu_checks.log")" ] || [ -n "$(script_errors "$WORK/defaults_checks.log")" ] \
 		|| [ -n "$(script_errors "$WORK/condom_checks.log")" ] || [ -n "$(script_errors "$WORK/positions_checks.log")" ]; then
 	echo "FAIL script errors in the checks:"
 	script_errors "$WORK/ext_checks.log"

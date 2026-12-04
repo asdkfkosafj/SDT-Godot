@@ -1405,7 +1405,10 @@ func _play_clicked() -> void:
 	g.gamePaused = false
 	g.currentPos.x = 0
 	g.currentPos.y = 0
-	g.dialogueControl.startSpeakingPhrase(_sel[0].getDialogueLine())
+	if not g.dialogueControl.startSpeakingPhrase(_sel[0].getDialogueLine()):
+		# an extension stopped the line (the before-hook Dialogue.startSpeakingPhrase): nothing to wait for
+		_stop_playing()
+		g.dialogueControl.outputLog("An extension stopped the line")
 
 
 func _stop_playing() -> void:

@@ -369,7 +369,8 @@ func rebuild_animation(p) -> void:
 	_anim = build_animation(p)
 	g.animationControl.addAnimation(ANIM, _anim)
 	g.animationControl.dispatchUpdates()
-	_knee_moves = p.values["torsox"] != p.values["torsox2"] or p.values["torsoy"] != p.values["torsoy2"] 		or (p.values["savedBodySize"] != -999 and _setting_global("enablelegmountbodyscaling") == 1)
+	_knee_moves = p.values["torsox"] != p.values["torsox2"] or p.values["torsoy"] != p.values["torsoy2"] \
+			or (p.values["savedBodySize"] != -999 and _setting_global("enablelegmountbodyscaling") == 1)
 	_knee = Vector2(INF, INF)
 	_update_knee()
 

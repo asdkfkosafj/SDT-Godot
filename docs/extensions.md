@@ -117,7 +117,7 @@ id="myplugin"                 ; unique; also the name of its settings section
 name="My plugin"
 author="me"
 version="1"                   ; the plugin's own version
-api_version=1                 ; the extension API it was written for (see below); missing = 1
+api_version=3                 ; the extension API it was written for (see below); missing = 1
 main="plugin.gd"              ; extends SDTExtension
 depends=["otherplugin"]       ; optional: loaded after these
 enabled_by_default=true       ; optional

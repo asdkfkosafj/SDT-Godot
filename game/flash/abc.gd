@@ -406,6 +406,11 @@ var watched_reads: Dictionary = {}
 var coloured: Dictionary = {}
 
 
+## The static methods taken as values: method index -> Callable, one per method (as abc_bound for instance methods),
+## so that removeEventListener / removePost find them again.
+var static_bound: Dictionary = {}
+
+
 ## Notes from now on which host objects interpreted code reads property `n` of (watched_reads).
 static func watch_reads(n: String) -> void:
 	_watched[n] = true
@@ -1098,7 +1103,11 @@ func _prop_get(obj, key):
 			var smi: int = obj["__abc__"].find_static_method(obj["__class__"], str(key))
 			if smi >= 0:
 				var sa: FlashAbc = obj["__abc__"]
-				return func(...fa: Array): return sa.run(smi, obj, fa)
+				var sf = sa.static_bound.get(smi)
+				if sf == null:
+					sf = func(...fa: Array): return sa.run(smi, obj, fa)
+					sa.static_bound[smi] = sf
+				return sf
 		match obj.get("__host_object__"):
 			"Math":
 				if str(key) == "PI":
@@ -1202,10 +1211,14 @@ func _call(obj, n: String, args: Array):
 		return host.abc_call_global(n, args) if host != null else null
 	if obj is Dictionary and obj.has("__host_object__"):
 		return host.abc_call_object(obj, n, args) if host != null else null
-	if (n == "tryToSetFill" or n == "tryToSetFillChildren") and args.size() == 3 and args[1] is String 			and args[2] is FlashColorTransform and (args[0] == null or args[0] is FlashSprite):
+	if (n == "tryToSetFill" or n == "tryToSetFillChildren") and args.size() == 3 and args[1] is String \
+			and args[2] is FlashColorTransform and (args[0] == null or args[0] is FlashSprite):
 		# the game's own CharacterControl.tryToSetFill(Children), which mods copy (a package's own method, a static
-		# helper class): run natively, it is often their busiest per-frame code
-		CharacterControl.tryToSetFill(args[0], args[1], args[2])
+		# helper class): run natively, it is often their busiest per-frame code. The parts it colours are noted as
+		# with a colorTransform set by the code (coloured).
+		if args[0] != null:
+			CharacterControl.tryToSetFillChildren(args[0], args[1], args[2],
+				coloured if args[1].begins_with("rgbFill") else null)
 		return null
 	if obj is Dictionary:
 		if obj.has("__abc__"):   # a static method of the mod's own class
@@ -1253,7 +1266,7 @@ func _call(obj, n: String, args: Array):
 				var at := int(_num(args[0])) if args.size() > 0 else 0
 				if at < 0:
 					at = maxi(0, obj.size() + at)
-				var cnt: int = int(_num(args[1])) if args.size() > 1 else obj.size() - at
+				var cnt: int = maxi(0, int(_num(args[1]))) if args.size() > 1 else obj.size() - at   # (AS3: < 0 removes none)
 				var removed: Array = obj.slice(at, at + cnt)
 				for k in removed.size():
 					obj.remove_at(at)

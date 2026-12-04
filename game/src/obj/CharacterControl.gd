@@ -171,7 +171,8 @@ static func tryToSetFill(mc, fillName: String, ct: FlashColorTransform) -> void:
 		tryToSetFillChildren(mc, fillName, ct)
 
 
-static func tryToSetFillChildren(mc, fillName: String, ct: FlashColorTransform) -> void:
+## (Port: `touched`, when given, gets the parts coloured: FlashAbc.coloured, for mod code that calls this.)
+static func tryToSetFillChildren(mc, fillName: String, ct: FlashColorTransform, touched = null) -> void:
 	# a mod piece's fillOverrides ({"rgbFill2": "rgbFill3"}, set by its package's initl) send a colour to other parts
 	# of it: a bikini's second colour goes to its straps, not to its printed spots (dynamicHairExtender's fix of this
 	# function, which such mods count on)
@@ -183,8 +184,10 @@ static func tryToSetFillChildren(mc, fillName: String, ct: FlashColorTransform) 
 		var c = mc.getChildAt(i)
 		if c.flash_name == fillName:
 			c.colorTransform = ct
+			if touched != null:
+				touched[c] = true
 		elif c is FlashSprite:
-			tryToSetFillChildren(c, fillName, ct)
+			tryToSetFillChildren(c, fillName, ct, touched)
 
 
 static func _ct(c) -> FlashColorTransform:
@@ -781,7 +784,8 @@ func setBreastFrame(mc) -> void:
 
 func _bodyModOverwrites(target) -> bool:
 	for m in g.customElementLoader.instancedModElements:
-		if m.overwrite and m.modType == ModTypes.BODY and m._mod != null and is_instance_valid(m._mod) 				and m._mod._flash_parent == target:
+		if m.overwrite and m.modType == ModTypes.BODY and m._mod != null and is_instance_valid(m._mod) \
+				and m._mod._flash_parent == target:
 			return true
 	return false
 

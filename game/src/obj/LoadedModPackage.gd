@@ -77,8 +77,15 @@ func dispose_root() -> void:
 		loaderStandIn = null
 	# port: its code's methods it gave the game as listeners go with it (a breast mod's breast size listener, called
 	# after its pieces were freed). The Loader kept them, harmless there: the pieces lived on off stage.
-	if modRoot != null and is_instance_valid(modRoot) and modRoot.has_meta(&"abc_bound") and g.characterControl != null:
-		for f in modRoot.get_meta(&"abc_bound").values():
+	if modRoot != null and is_instance_valid(modRoot) and g.characterControl != null:
+		var fns: Array = modRoot.get_meta(&"abc_bound").values() if modRoot.has_meta(&"abc_bound") else []
+		# its classes' static methods too, unless another package of the same mod is still loaded (they share them)
+		var a = modRoot.get_meta(&"abc") if modRoot.has_meta(&"abc") else null
+		if a != null and g.customElementLoader != null and not g.customElementLoader.loadedModPackages.any(
+				func(p): return p != self and p.hasInstancedMods() and is_instance_valid(p.modRoot) \
+					and p.modRoot.get_meta(&"abc", null) == a):
+			fns.append_array(a.static_bound.values())
+		for f in fns:
 			g.characterControl.breastSizeChangeListeners.erase(f)
 			g.characterControl.braChangeListeners.erase(f)
 	if modRoot != null and is_instance_valid(modRoot):

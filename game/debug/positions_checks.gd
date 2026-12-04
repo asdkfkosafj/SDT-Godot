@@ -1040,7 +1040,9 @@ func _layers_vanilla() -> bool:
 	return her.leftLegContainer.parent == her and her.torsoBack.leftBreast.parent == her.torsoBack \
 		and her.torsoBack.leftBreast.filters.is_empty() and g.sceneLayer.rotation_degrees == 0.0 \
 		and g.backLayer.rotation_degrees == 0.0 and x.layers._shadow().visible and x.props.shown().is_empty() \
-		and is_equal_approx(g.sceneZoom, _player_zoom) 		and Her.armPositions[her.currentLeftArmPosition] == _player_arms[0] 		and Her.armPositions[her.currentRightArmPosition] == _player_arms[1]
+		and is_equal_approx(g.sceneZoom, _player_zoom) \
+		and Her.armPositions[her.currentLeftArmPosition] == _player_arms[0] \
+		and Her.armPositions[her.currentRightArmPosition] == _player_arms[1]
 
 
 func _layers_state() -> String:

@@ -1935,11 +1935,6 @@ bool SWFFile::shape_for(int id, int ratio, Shape &out) {
 	return false;
 }
 
-// Grows the solid parts of a premultiplied RGBA image outward by n pixels, keeping the anti-aliased edge's profile and
-// colour. Only into the outside (transparent pixels connected to the image border: enclosed holes, like a net's, stay)
-// and only from parts at least ~2n+1 pixels thick (straps, strings and lace stay as drawn). Used for the colour fills of
-// mod costume pieces: where a piece's edge lies exactly on her outline or on the next piece's edge, both edges are
-// partly transparent and what is underneath shows through as a light line; Flash's renderer shows much less of it.
 void SWFFile::fix_alpha_edges(const Ref<Image> &p_image) const {
 	if (p_image.is_null() || p_image->is_empty() || p_image->get_format() != Image::FORMAT_RGBA8) {
 		return;
@@ -2002,6 +1997,11 @@ void SWFFile::fix_alpha_edges(const Ref<Image> &p_image) const {
 	}
 }
 
+// Grows the solid parts of a premultiplied RGBA image outward by n pixels, keeping the anti-aliased edge's profile and
+// colour. Only into the outside (transparent pixels connected to the image border: enclosed holes, like a net's, stay)
+// and only from parts at least ~2n+1 pixels thick (straps, strings and lace stay as drawn). Used for the colour fills of
+// mod costume pieces: where a piece's edge lies exactly on her outline or on the next piece's edge, both edges are
+// partly transparent and what is underneath shows through as a light line; Flash's renderer shows much less of it.
 static void grow_outward(std::vector<float> &img, int w, int h, int n) {
 	if (n <= 0) {
 		return;

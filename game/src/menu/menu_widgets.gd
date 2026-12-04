@@ -364,7 +364,7 @@ Click for the list: search, folders, and right-click a mod to move it."
 	return h
 
 
-## Long names (mods: "ThickerThighs Over-Knee Socks Squish") wrap onto a second line in the list button instead of
+## Long names (mods: a set's name, the piece and its variant) wrap onto a second line in the list button instead of
 ## being cut; shorter ones stay on one line.
 static func _fit_text(ob: Button) -> void:
 	if ob.size.x <= 0:

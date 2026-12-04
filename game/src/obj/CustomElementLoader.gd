@@ -135,8 +135,11 @@ func tryModLoadingInitHandler(e: FlashEvent) -> void:
 	if content is FlashDisplayObject:
 		loadingModPackage.modRoot = content   # port: kept until the package goes (its scripts keep running)
 		if _p(content, "MOD_VERSION"):   # what the Loader did to every mod package (its prepLoaderMod)
-			loadingModPackage.loaderStandIn = Extensions.loader_stand_in()
-			FlashSwfMod.run_package_code(content, loadingModPackage.loaderStandIn)
+			var loader := Extensions.loader_stand_in()
+			loader.package = loadingModPackage   # (what its code puts in with loadManual comes off with it)
+			loader.keep_game_state()
+			loadingModPackage.loaderStandIn = loader
+			FlashSwfMod.run_package_code(content, loader)
 	if _p(content, "MOD_VERSION") and not loadingModPackage.items.is_empty():
 		# items chosen from a picker (ModCatalog)
 		var mods = _p(content, "mods")
@@ -362,7 +365,7 @@ func clearInstancedMods() -> void:
 	var resets: Dictionary = {}
 	for m in instancedModElements:
 		if m.modType == ModCatalog.CODE_TYPE:
-			continue   # port: Loader code mods are not hers (Mods > Loader code mods)
+			continue   # port: Loader code mods are not hers (Mods > Loader code mods); other code pieces: _dropCodePieces
 		if g.inGameMenu.onlyLoadingCostume:
 			if m.modType.to_lower().contains("costume"):
 				resets[getResetFunction(m.modType)] = true
@@ -370,6 +373,7 @@ func clearInstancedMods() -> void:
 		else:
 			resets[getResetFunction(m.modType)] = true
 			m.kill()
+	_dropCodePieces()
 	updateInstancedModElements()
 	for fn in resets:
 		fn.call()
@@ -421,6 +425,7 @@ func _noop() -> void:
 
 
 func checkLoadedModPackages() -> void:
+	_dropCodePieces()
 	var gone := loadedModPackages.filter(func(p): return not p.hasInstancedMods() and p != loadingModPackage)
 	for p in gone:
 		loadedModPackages.erase(p)
@@ -428,6 +433,25 @@ func checkLoadedModPackages() -> void:
 	# checks the list again (it removed past the end of it).
 	for p in gone:
 		p.dispose_root()
+
+
+## Port: what a mod package's code put into the game (loadManual: items of ModCatalog.CODE_TYPE) comes off once the
+## package's own items are all off, so the package goes (Loader code mods excepted: their packages are only code).
+func _dropCodePieces() -> void:
+	# (on: not killed. `active` is also false for a costume she took off by a click, which keeps its package.)
+	var on := func(m): return m.modElement != null and is_instance_valid(m.modElement)
+	var gone: Array = []
+	for pkg in loadedModPackages:
+		if pkg.loaderCode or pkg == loadingModPackage:
+			continue
+		var code: Array = pkg.modElements.filter(func(m): return m.modType == ModCatalog.CODE_TYPE and on.call(m))
+		if code.is_empty() or pkg.modElements.any(func(m): return m.modType != ModCatalog.CODE_TYPE and on.call(m)):
+			continue
+		for m in code:
+			m.kill()
+		gone.append_array(code)
+	if not gone.is_empty():
+		instancedModElements = instancedModElements.filter(func(m): return not gone.has(m))
 
 
 func clearModTypes(types: Array) -> void:

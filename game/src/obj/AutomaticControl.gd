@@ -135,8 +135,10 @@ func set_driver(fn: Callable, owner: String) -> bool:
 	transitioning = false
 	_driver_from = _raw_pos
 	_driver_fade = 0.0
-	if is_instance_valid(g.her):
-		g.her.movementRelease()   # (outsideLickBalls leaves the mouse held: his penis would stay out)
+	# (outsideLickBalls leaves the mouse held: his penis would stay out. Only with the auto mode on: else the hold is
+	# the player's.)
+	if is_instance_valid(g.her) and g.autoModeOn:
+		g.her.movementRelease()
 	return true
 
 

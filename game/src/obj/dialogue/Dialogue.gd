@@ -448,12 +448,19 @@ func _sayRandomPhrase(stateName: String, reduceOthers: bool) -> void:
 			var throat_before := firstThroatSpoken
 			if stateName == FIRST_THROAT and line.style == DialogueLine.SPEAKING_STYLE:
 				firstThroatSpoken = true
+			# port: the other states' build-up as it was, for a line an extension stops (reduced before the line
+			# starts, as in the game: a line's queued next line gets its full build-up)
+			var builds: Array = states.values().map(func(s): return [s, s._buildLevel, s._noBuildDelay]) \
+				if reduceOthers and Hooks.has(&"Dialogue.startSpeakingPhrase") else []
 			if reduceOthers:
 				reduceStates()
 			if startSpeakingPhrase(line, stateName):
 				sayingState = stateName
 			else:   # port: an extension stopped the line: it was not spoken
 				firstThroatSpoken = throat_before
+				for b in builds:
+					b[0]._buildLevel = b[1]
+					b[0]._noBuildDelay = b[2]
 			nextLineTimer = 0
 	else:
 		nextLineTimer = 0

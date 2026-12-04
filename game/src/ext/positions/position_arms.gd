@@ -138,7 +138,8 @@ func _on_point(left: bool) -> bool:
 func _legs_custom(left: bool) -> bool:
 	var v = _values()
 	var s := "armpos2" if left else "armpos"
-	return v != null and (g.her.currentLeftArmPosition if left else g.her.currentRightArmPosition) == 1 		and _ext.setting_value("preV33herarmonlegs") == 1 and v[s + "x"] != -5000 and v[s + "y"] != -5000
+	return v != null and (g.her.currentLeftArmPosition if left else g.her.currentRightArmPosition) == 1 \
+			and _ext.setting_value("preV33herarmonlegs") == 1 and v[s + "x"] != -5000 and v[s + "y"] != -5000
 
 
 ## The arm names the character code saves: the player's, not a position's.

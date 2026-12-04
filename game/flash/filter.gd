@@ -117,4 +117,7 @@ func clone() -> FlashFilter:
 
 
 func equals(o: FlashFilter) -> bool:
-	return o != null and type == o.type and blurX == o.blurX and blurY == o.blurY and color == o.color 		and alpha == o.alpha and angle == o.angle and distance == o.distance and strength == o.strength 		and quality == o.quality and inner == o.inner and knockout == o.knockout and hideObject == o.hideObject 		and shader == o.shader and matrix == o.matrix and shaderParams == o.shaderParams
+	return o != null and type == o.type and blurX == o.blurX and blurY == o.blurY and color == o.color \
+			and alpha == o.alpha and angle == o.angle and distance == o.distance and strength == o.strength \
+			and quality == o.quality and inner == o.inner and knockout == o.knockout and hideObject == o.hideObject \
+			and shader == o.shader and matrix == o.matrix and shaderParams == o.shaderParams

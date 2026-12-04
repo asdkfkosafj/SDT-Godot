@@ -73,7 +73,8 @@ const CONFIG_FILE := "extensions.cfg"
 ## plugins may use: plugins written for an older API are refused instead of failing during play.
 const API_VERSION := 3   # 2: FlashGroupProxy.of / render_texture / render_rect / set_cut, Presentation.field_fit
 	# 3: drive_auto, Him.pleasureMax, DT.mousePressed, add_mouse_blocker, runAction, triggers(), the line gate, muffle
-const MIN_API_VERSION := 1
+const MIN_API_VERSION := 3   # 3: SDTExtension.menu_button / menu_add / menu_slider / menu_label and ExtButton,
+	# ExtSlider, ExtList removed (the classic menu is gone)
 
 static var all: Array[SDTExtension] = []
 static var by_id: Dictionary = {}

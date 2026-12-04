@@ -1953,7 +1953,7 @@ func _plugin_checks() -> void:
 	_check("class_name plugin refused", P["classname"]["error"] != "" and Extensions.get_extension("classname") == null
 		and g.her.get_script() == Her)
 	_check("missing dependency reported", "missing dependency" in P["missing_dep"]["error"] and Extensions.get_extension("missing_dep") == null)
-	_check("plugin api_version read", P["example"]["api_version"] == 1 and P["needs_example"]["api_version"] == 1)
+	_check("plugin api_version read", P["example"]["api_version"] == 3 and P["needs_example"]["api_version"] == 3)
 	_check("plugin for a newer extension API refused", "newer game" in P["newer_api"]["error"]
 		and Extensions.get_extension("newer_api") == null, P["newer_api"]["error"])
 	var up = Extensions.get_extension("unknown_point")

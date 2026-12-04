@@ -104,6 +104,7 @@ static func convert_async(bytes: PackedByteArray, source_path: String, urgent :=
 		return dir
 	var job := {"name": source_path.get_file() if source_path != "" else dir.get_file(), "bytes": bytes,
 		"scale": Flash.base_library.scale if Flash.base_library else 2.0, "done": false}
+	_fast_webp()
 	_lock.lock()
 	_jobs[dir] = job
 	_lock.unlock()
@@ -226,6 +227,18 @@ static var _save_lock := Mutex.new()
 
 ## Queues a job (render and save one shape) on the save threads; `batch` is the conversion's
 ## {"done": Semaphore, "n": jobs queued and not waited for}.
+## The fastest lossless WebP method for the conversions: encoding takes less than half the time, the files are about
+## 13 % larger. Set while the game runs only (the editor's import of the game's own textures keeps project.godot's
+## value), and on the main thread before a conversion starts (not on a converter thread while others read settings).
+static var _webp_set := false
+
+
+static func _fast_webp() -> void:
+	if not _webp_set:
+		_webp_set = true
+		ProjectSettings.set_setting(WEBP_METHOD_SETTING, 0)
+
+
 static func _save_async(job: Callable, batch: Dictionary) -> void:
 	if batch["n"] >= SAVE_AHEAD:
 		batch["done"].wait()
@@ -237,10 +250,6 @@ static func _save_async(job: Callable, batch: Dictionary) -> void:
 	batch["n"] += 1
 	_save_queue.push_back([job, batch["done"]])
 	if _save_threads.size() < save_threads:
-		if _save_threads.is_empty():
-			# the fastest lossless WebP method: encoding takes less than half the time, the files are about 13 % larger.
-			# Set while the game runs only (the editor's import of the game's own textures keeps project.godot's value).
-			ProjectSettings.set_setting(WEBP_METHOD_SETTING, 0)
 		var t := Thread.new()
 		t.start(_save_main, Thread.PRIORITY_LOW)
 		_save_threads.append(t)
@@ -414,6 +423,7 @@ static func load_mod(bytes: PackedByteArray, source_path: String = "") -> FlashS
 		if _loaded.has(digest):
 			return _loaded[digest]
 	if not is_converted(dir):
+		_fast_webp()
 		var t0 := Time.get_ticks_msec()
 		if not convert_swf(bytes, dir, Flash.base_library.scale if Flash.base_library else 2.0):
 			push_error("SWF mod: could not convert %s" % source_path)
