@@ -384,8 +384,6 @@ func initChar(save: bool = true) -> void:
 		if g.resetIntroOnNewChar:
 			g.resetIntro()
 		g.inGameMenu.updateCharMenu(currentChar)
-		g.inGameMenu.updateMoods()
-		g.inGameMenu.setBGCheckboxes()
 		g.inGameMenu.updateHairList()
 		g.inGameMenu.updateIrisList()
 		g.inGameMenu.updateNoseList()
@@ -412,7 +410,44 @@ func setBackground(id: int) -> void:
 	g.bg.gotoAndStop(id)
 	g.bgID = id
 	g.bgModIndex = -1  # port: the background picker shows the built-in background again
-	g.inGameMenu.updateBGPicker()
+
+
+## Port extension (the classic menu's four BG checkboxes became a picker): the built-in backgrounds, then the
+## background mods and images in Mods/Backgrounds (ModCatalog.bg_entries); g.bgModIndex is the mod applied.
+const BG_NAMES := ["Lab", "Dungeon", "Classroom", "White"]
+
+
+func backgroundNames() -> Array:
+	return BG_NAMES + (g.modCatalog.bg_entries.map(func(e): return e["title"]) if g.modCatalog else [])
+
+
+func backgroundIndex() -> int:
+	var mods: Array = g.modCatalog.bg_entries if g.modCatalog else []
+	if g.bgModIndex >= 0 and g.bgModIndex < mods.size():
+		return BG_NAMES.size() + g.bgModIndex
+	return clampi(g.bgID - 1, 0, BG_NAMES.size() - 1)
+
+
+## Applies entry i of backgroundNames() and saves the character (picking the mod already applied does nothing).
+func pickBackground(i: int) -> void:
+	var n: int = BG_NAMES.size()
+	var mods: Array = g.modCatalog.bg_entries if g.modCatalog else []
+	var cur := backgroundIndex()
+	i = clampi(i, 0, n + mods.size() - 1)
+	if i == cur and i >= n:
+		return
+	g.customElementLoader.clearCustomBackground()
+	if i < n:
+		g.bgModIndex = -1
+		setBackground(i + 1)
+	else:
+		g.bgModIndex = i - n
+		var e: Dictionary = mods[g.bgModIndex]
+		if e.get("image", false):
+			g.customElementLoader.tryToLoadBGFile(Flash.resolve_content_path(e["path"]))
+		else:
+			g.modCatalog.apply(e)
+	g.saveData.saveCharData()
 
 
 func initHim() -> void:
@@ -1273,7 +1308,6 @@ func toggleBackground() -> void:
 	else:
 		g.bgID += 1
 	g.bg.gotoAndStop(g.bgID)
-	g.inGameMenu.setBGCheckboxes()
 
 
 func toggleHim() -> void:

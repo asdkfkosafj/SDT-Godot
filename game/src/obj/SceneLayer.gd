@@ -139,13 +139,11 @@ func zoomTo(z: float, instant: bool = false) -> void:
 func zoomIn(amount: float = 0.25) -> void:
 	var step := maxf(0.05, g.sceneZoom * g.sceneZoom * amount)
 	zoomTo(minf(1.0, g.sceneZoom + step))
-	g.inGameMenu.updateZoomSlider()
 
 
 func zoomOut(amount: float = 0.25) -> void:
 	var step := maxf(0.05, g.sceneZoom * g.sceneZoom * amount)
 	zoomTo(maxf(0.0, g.sceneZoom - step))
-	g.inGameMenu.updateZoomSlider()
 
 
 func aimCamera(cx: float, cy: float) -> void:

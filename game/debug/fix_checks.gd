@@ -57,10 +57,10 @@ func step(frame: int) -> void:
 			g.characterControl.setChar(0, false)
 			_check("no hair mod after a character change", g.characterControl.hairModIndex == -1, g.characterControl.hairModIndex)
 		440:
-			g.inGameMenu._stepBG(4)
+			g.characterControl.pickBackground(g.characterControl.backgroundIndex() + 4)
 			_check("background picker without mods: no mod background", g.bgModIndex == -1, g.bgModIndex)
 			g.characterControl.setBackground(2)
-			var bg := [g.bgModIndex, g.inGameMenu.bgPicker.itemLabel.text]
+			var bg := [g.bgModIndex, g.characterControl.backgroundNames()[g.characterControl.backgroundIndex()]]
 			_check("setBackground shows the background's name in the picker", bg == [-1, "Dungeon"], bg)
 			_pending_arm()
 		700:

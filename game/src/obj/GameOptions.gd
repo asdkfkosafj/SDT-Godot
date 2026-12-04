@@ -105,6 +105,39 @@ static func clearCum() -> void:
 
 # ---------------------------------------------------------------- scene, controls, graphics, sound (main save)
 
+## Zoom 0..1 (g.sceneZoom). save = false while a slider is dragged.
+static func setZoom(z: float, save := true) -> void:
+	g.sceneLayer.zoomTo(z)
+	if save:
+		g.saveData.saveOptionsData()
+
+
+static func resetZoom() -> void:
+	setZoom(g.defaultZoom)
+
+
+## Auto mode on / off (not saved: it starts off).
+static func setAutoMode(on: bool) -> void:
+	if on != g.autoModeOn:
+		g.toggleAutoMode()
+
+
+## How auto mode moves: an index in AutomaticControl.autoModeNameList.
+static func setAutoStyle(i: int) -> void:
+	g.setAuto(clampi(i, 0, AutomaticControl.autoModeNameList.size() - 1))
+	g.saveData.saveOptionsData()
+
+
+## Mouse control style 1 (AnimationControl.DEFAULT) or 2 (FACE_FUCK); second options save.
+static func setControlStyle(style: int) -> void:
+	if style == 1:
+		g.animationControl.heldStyle = ""   # port: the player chose style 1 (a held face fuck style is dropped)
+		g.animationControl.setAnimation(AnimationControl.DEFAULT)
+	else:
+		g.animationControl.setAnimation(AnimationControl.FACE_FUCK)
+	g.saveData.saveCharOptionsData()
+
+
 static func setMirrored(on: bool) -> void:
 	if on != g.mirrored:
 		g.sceneLayer.toggleMirrored()

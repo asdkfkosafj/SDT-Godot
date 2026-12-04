@@ -174,7 +174,7 @@ func _control_checks() -> void:
 
 	var auto := _spec("scene", "Auto mode")
 	auto["set"].call(true)
-	_check("auto mode on", g.autoModeOn and g.inGameMenu.sceneMenu.cbAuto.on)
+	_check("auto mode on", g.autoModeOn)
 	auto["set"].call(false)
 	_check("auto mode off", not g.autoModeOn)
 
@@ -186,7 +186,7 @@ func _control_checks() -> void:
 	mood["set"].call("Smug")
 	_check("mood: Smug", Moods.current() == "Smug")
 	mood["set"].call("Happy")
-	_check("mood: Happy", Moods.current() == "Happy" and g.inGameMenu.sceneMenu.cbMoodHappy.on)
+	_check("mood: Happy", Moods.current() == "Happy")
 	mood["set"].call("Normal")
 
 	var msaa := _spec("settings", "MSAA")

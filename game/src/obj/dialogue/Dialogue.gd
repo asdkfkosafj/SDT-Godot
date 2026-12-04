@@ -650,12 +650,10 @@ func wordAction(name: String) -> Array:
 			action = func():
 				g.animationControl.setAnimation(AnimationControl.DEFAULT)
 				g.saveData.saveCharOptionsData()
-				g.inGameMenu.setStyleCheckboxes()
 		"FACE_FUCK_STYLE":
 			action = func():
 				g.animationControl.setAnimation(AnimationControl.FACE_FUCK)
 				g.saveData.saveCharOptionsData()
-				g.inGameMenu.setStyleCheckboxes()
 		"EJACULATE":
 			action = g.him.ejaculate
 		"ADD_TEARS":

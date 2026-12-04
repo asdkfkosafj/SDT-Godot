@@ -184,21 +184,6 @@ func _init():
 	characterMenu.instanceBaseChars(g.characterControl.charNames)
 	characterMenu.visible = false
 	sceneMenu.mbCharacterMenu.addEventListener(FlashEvent.CLICK,mbCharacterMenuClicked)
-	_loc1_ = 1
-	while _loc1_ <= g.bgNum:
-		_loc3_ = getBGHandler(_loc1_)
-		sceneMenu["cbBG" + str(_loc1_)].addEventListener(FlashEvent.CLICK,_loc3_)
-		_loc1_ += 1
-	sceneMenu.cbStyle1.addEventListener(FlashEvent.CLICK,style1Clicked)
-	sceneMenu.cbStyle2.addEventListener(FlashEvent.CLICK,style2Clicked)
-	sceneMenu.cbMoodNormal.addEventListener(FlashEvent.CLICK,moodNormalClicked)
-	sceneMenu.cbMoodHappy.addEventListener(FlashEvent.CLICK,moodHappyClicked)
-	sceneMenu.cbMoodAngry.addEventListener(FlashEvent.CLICK,moodAngryClicked)
-	sceneMenu.cbMoodAhegao.addEventListener(FlashEvent.CLICK,moodAhegaoClicked)
-	sceneMenu.zoomSlider.setRangeEnd(75)
-	sceneMenu.zoomSlider.addEventListener("handleReleased",zoomSliderReleased)
-	sceneMenu.zoomSlider.addEventListener("sliderChanged",zoomSliderChanged)
-	sceneMenu.mbDefaultZoom.addEventListener(FlashEvent.CLICK,mbDefaultZoomClicked)
 	himMenu = sceneMenu.himMenu
 	HimBody.setBodyMenuContainer(himMenu.bodyMenuContainer)
 	himMenuScroller = ScrollingArea.new(200,180,himMenu,60)
@@ -289,13 +274,9 @@ func _init():
 	g.characterControl.earringControl.registerMenuList(costumeMenu.mlEarring)
 	g.characterControl.earringControl.registerRGBButton(costumeMenu.rgbEarring,underwearSwatch,256,false)
 	g.characterControl.headwearControl.registerMenuList(costumeMenu.mlHeadwear)
-	_setupBGPicker()
 	_setupDialoguePicker()
 	g.characterControl.headwearControl.registerRGBButton(costumeMenu.rgbHeadwear,underwearSwatch,256,false)
 	g.characterControl.headwearControl.registerSecondaryRGBButton(costumeMenu.rgbHeadwear2,underwearSwatch,256,false)
-	sceneMenu.cbAuto.addEventListener(FlashEvent.CLICK,cbAutoClicked)
-	sceneMenu.mlAuto.leftArrow.addEventListener(FlashEvent.CLICK,autoLeftClicked)
-	sceneMenu.mlAuto.rightArrow.addEventListener(FlashEvent.CLICK,autoRightClicked)
 	customMenu.mlHair.leftArrow.addEventListener(FlashEvent.CLICK,hairLeftClicked)
 	customMenu.mlHair.rightArrow.addEventListener(FlashEvent.CLICK,hairRightClicked)
 	customMenu.mlIris.leftArrow.addEventListener(FlashEvent.CLICK,irisLeftClicked)
@@ -408,7 +389,6 @@ func _init():
 	eyedropperCursor = Flash.create("EyedropperIcon")
 	addChild(eyedropperCursor)
 	eyedropperCursor.visible = false
-	updateMoods()
 	updateHisBodyList()
 	updateArmsList()
 	updateHisArmList()
@@ -417,9 +397,6 @@ func _init():
 	updateResistanceSlider()
 	setCBResetResistance()
 	updateThroatResistanceSlider()
-	setCBAuto()
-	updateAutoList()
-	updateZoomSlider()
 	updatePenisLengthSlider()
 	updatePenisWidthSlider()
 	updateBallSizeSlider()
@@ -435,8 +412,6 @@ func _init():
 	updateFrecklesSlider()
 	updateLipstickSmearing()
 	updateTabs()
-	setBGCheckboxes()
-	setStyleCheckboxes()
 	setDialogueLibraryName("Default")
 	updateOverwriteCharList()
 
@@ -499,47 +474,13 @@ func getSwatchHandler(param1):
 	return swatchFunc
 
 
-func getBGHandler(param1):
-	var bgID = param1
-	var bgCBFunc = func(_e = null):
-		g.characterControl.setBackground(bgID)
-		g.saveData.saveCharData()
-		setBGCheckboxes()
-	return bgCBFunc
-
-
+## Kept for plugins (does nothing): the classic widget is gone, the new menu reads the game state itself.
 func setBGCheckboxes():
-	var _loc1_ = 1
-	while _loc1_ <= g.bgNum:
-		if _loc1_ == g.bgID:
-			sceneMenu["cbBG" + str(_loc1_)].setOn()
-		else:
-			sceneMenu["cbBG" + str(_loc1_)].setOff()
-		_loc1_ += 1
-	updateBGPicker()
+	pass
 
 
-## Port extension: the four BG checkboxes are replaced by a picker like the costume ones: the built-in
-## backgrounds, then the background mods and images in Mods/Backgrounds (see ModCatalog). g.bgModIndex is the one
-## applied through the picker.
-const BG_NAMES := ["Lab", "Dungeon", "Classroom", "White"]
-var bgPicker: FlashMovieClip = null
-
-
-func _setupBGPicker():
-	var first = sceneMenu.cbBG1
-	for i in range(1, g.bgNum + 1):
-		sceneMenu["cbBG" + str(i)].visible = false
-	bgPicker = Flash.create_char(costumeMenu.mlCollar._library, costumeMenu.mlCollar._char_id)
-	sceneMenu.addChild(bgPicker)
-	bgPicker.itemLabel.autoSize = "center"
-	var b: Rect2 = bgPicker.getBounds(bgPicker)
-	var cb: Rect2 = first.getBounds(sceneMenu)
-	bgPicker.x = cb.position.x - b.position.x - 2
-	bgPicker.y = cb.get_center().y - b.get_center().y
-	bgPicker.leftArrow.addEventListener(FlashEvent.CLICK, func(_e = null): _stepBG(-1))
-	bgPicker.rightArrow.addEventListener(FlashEvent.CLICK, func(_e = null): _stepBG(1))
-	updateBGPicker()
+## The backgrounds' names: CharacterControl.BG_NAMES (kept for plugins).
+const BG_NAMES := CharacterControl.BG_NAMES
 
 
 ## Port extension: the custom dialogue name in the Modding tab becomes a picker: Default, then the dialogue files
@@ -597,47 +538,18 @@ func _stepDialogue(d: int):
 			CharacterElementHelper.setPickerLabel(dialoguePicker, files[i - 1].get_file().get_basename())
 
 
+## Kept for plugins (does nothing): the classic widget is gone, the new menu reads the game state itself.
 func updateBGPicker():
-	if bgPicker == null:
-		return
-	var mods: Array = g.modCatalog.bg_entries if g.modCatalog else []
-	if bgModIndex >= 0 and bgModIndex < mods.size():
-		CharacterElementHelper.setPickerLabel(bgPicker, mods[bgModIndex]["title"])
-	else:
-		bgModIndex = -1
-		CharacterElementHelper.setPickerLabel(bgPicker, BG_NAMES[clampi(g.bgID - 1, 0, BG_NAMES.size() - 1)])
+	pass
 
 
 func _stepBG(d: int):
-	var n: int = BG_NAMES.size()
-	var mods: Array = g.modCatalog.bg_entries if g.modCatalog else []
-	var cur: int = n + bgModIndex if bgModIndex >= 0 else g.bgID - 1
-	var i: int = max(0, min(n + mods.size() - 1, cur + d))
-	if i == cur and i >= n:
-		return
-	g.customElementLoader.clearCustomBackground()
-	if i < n:
-		bgModIndex = -1
-		g.characterControl.setBackground(i + 1)
-	else:
-		bgModIndex = i - n
-		var e: Dictionary = mods[bgModIndex]
-		if e.get("image", false):
-			g.customElementLoader.tryToLoadBGFile(Flash.resolve_content_path(e["path"]))
-		else:
-			g.modCatalog.apply(e)
-	setBGCheckboxes()
-	g.saveData.saveCharData()
+	g.characterControl.pickBackground(g.characterControl.backgroundIndex() + d)
 
 
+## Kept for plugins (does nothing): the classic widget is gone, the new menu reads the game state itself.
 func setStyleCheckboxes():
-	var _loc1_ = 1
-	while _loc1_ < 3:
-		if _loc1_ == g.animationControl.currentAnimationID:
-			sceneMenu["cbStyle" + str(_loc1_)].setOn()
-		else:
-			sceneMenu["cbStyle" + str(_loc1_)].setOff()
-		_loc1_ += 1
+	pass
 
 
 func mouseReleased(param1 = null):
@@ -891,54 +803,35 @@ func updateCharMenu(param1, param2 = false, param3 = false):
 
 func moodNormalClicked(param1 = null):
 	g.her.setMood(Her.NORMAL_MOOD)
-	updateMoods()
 	g.saveData.saveCharData()
 
 
 func moodHappyClicked(param1 = null):
 	g.her.setMood(Her.HAPPY_MOOD)
-	updateMoods()
 	g.saveData.saveCharData()
 
 
 func moodAngryClicked(param1 = null):
 	g.her.setMood(Her.ANGRY_MOOD)
-	updateMoods()
 	g.saveData.saveCharData()
 
 
 func moodAhegaoClicked(param1 = null):
 	g.her.setMood(Her.AHEGAO_MOOD)
-	updateMoods()
 	g.saveData.saveCharData()
 
 
+## Kept for plugins (does nothing): the classic widget is gone, the new menu reads the game state itself.
 func updateMoods():
-	sceneMenu.cbMoodNormal.setOff()
-	sceneMenu.cbMoodHappy.setOff()
-	sceneMenu.cbMoodAngry.setOff()
-	sceneMenu.cbMoodAhegao.setOff()
-	if g.her.mood == Her.NORMAL_MOOD:
-		sceneMenu.cbMoodNormal.setOn()
-	elif g.her.mood == Her.HAPPY_MOOD:
-		sceneMenu.cbMoodHappy.setOn()
-	elif g.her.mood == Her.ANGRY_MOOD:
-		sceneMenu.cbMoodAngry.setOn()
-	elif g.her.mood == Her.AHEGAO_MOOD:
-		sceneMenu.cbMoodAhegao.setOn()
+	pass
 
 
 func style1Clicked(param1 = null):
-	g.animationControl.heldStyle = ""   # port: the player chose style 1 (a held face fuck style is dropped)
-	g.animationControl.setAnimation(AnimationControl.DEFAULT)
-	g.saveData.saveCharOptionsData()
-	setStyleCheckboxes()
+	GameOptions.setControlStyle(1)
 
 
 func style2Clicked(param1 = null):
-	g.animationControl.setAnimation(AnimationControl.FACE_FUCK)
-	g.saveData.saveCharOptionsData()
-	setStyleCheckboxes()
+	GameOptions.setControlStyle(2)
 
 
 func leftArmLeftClicked(param1 = null):
@@ -1115,18 +1008,13 @@ func zoomSliderReleased(param1 = null):
 	g.saveData.saveOptionsData()
 
 
-func zoomSliderChanged(param1 = null):
-	g.sceneLayer.zoomTo(sceneMenu.zoomSlider.currentValue(100) * 0.01)
-
-
+## Kept for plugins (does nothing): the classic widget is gone, the new menu reads the game state itself.
 func updateZoomSlider():
-	sceneMenu.zoomSlider.setPos(g.sceneZoom)
+	pass
 
 
 func mbDefaultZoomClicked(param1 = null):
-	g.sceneLayer.zoomTo(g.defaultZoom)
-	updateZoomSlider()
-	g.saveData.saveOptionsData()
+	GameOptions.resetZoom()
 
 
 func penisLengthSliderReleased(param1 = null):
@@ -1167,33 +1055,25 @@ func mbDefaultPenisWidthClicked(param1 = null):
 
 
 func autoLeftClicked(param1 = null):
-	var _loc2_ = max(0,min(AutomaticControl.autoModeNameList.size() - 1,g.autoMode - 1))
-	g.setAuto(_loc2_)
-	updateAutoList()
-	g.saveData.saveOptionsData()
+	GameOptions.setAutoStyle(g.autoMode - 1)
 
 
 func autoRightClicked(param1 = null):
-	var _loc2_ = max(0,min(AutomaticControl.autoModeNameList.size() - 1,g.autoMode + 1))
-	g.setAuto(_loc2_)
-	updateAutoList()
-	g.saveData.saveOptionsData()
+	GameOptions.setAutoStyle(g.autoMode + 1)
 
 
+## Kept for plugins (does nothing): the classic widget is gone, the new menu reads the game state itself.
 func updateAutoList():
-	sceneMenu.mlAuto.itemLabel.text = AutomaticControl.autoModeNameList[g.autoMode]
+	pass
 
 
 func cbAutoClicked(param1 = null):
 	g.toggleAutoMode()
-	setCBAuto()
 
 
+## Kept for plugins (does nothing): the classic widget is gone, the new menu reads the game state itself.
 func setCBAuto():
-	if g.autoModeOn:
-		sceneMenu.cbAuto.setOn()
-	else:
-		sceneMenu.cbAuto.setOff()
+	pass
 
 
 func hairLeftClicked(param1 = null):

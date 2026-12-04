@@ -296,7 +296,6 @@ func loadCurrentData() -> void:
 		menu.updateResistanceSlider(true)
 	if _has("sceneZoom"):
 		g.sceneLayer.zoomTo(_d("sceneZoom"), true)
-		menu.updateZoomSlider()
 	if _has("spit"):
 		g.spit = _d("spit")
 	if _has("tears"):
@@ -336,7 +335,6 @@ func loadCurrentData() -> void:
 		menu.customMenu.dialogueNameTF.text = g.customName
 	if _has("animationStyle"):
 		g.animationControl.loadStyle(_d("animationStyle"))
-		menu.setStyleCheckboxes()
 	if _has("gameMode") and AS3.looseEquals(_d("gameMode"), 2):
 		g.her.findRightArmPosition("Hand Job")
 		sdtSave.data["gameMode"] = null

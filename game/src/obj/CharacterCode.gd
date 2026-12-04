@@ -144,7 +144,6 @@ static func apply(param1, param2 = true, param3 = false, param4 = null):
 					g.characterControl.currentName = _loc8_[1]
 				"mood":
 					g.her.setMood(_loc8_[1])
-					m.updateMoods()
 				"customHair":
 					_loc9_ = ":".join(PackedStringArray(_loc8_.slice(1)))
 				"customBG":
@@ -360,7 +359,6 @@ static func apply(param1, param2 = true, param3 = false, param4 = null):
 		_loc32_ = min(g.bgNum,_loc32_)
 		g.bg.gotoAndStop(_loc32_)
 		g.bgID = _loc32_
-		m.setBGCheckboxes()
 	m.updateHairList()
 	m.updateBreastSlider()
 	m.updateIrisList()

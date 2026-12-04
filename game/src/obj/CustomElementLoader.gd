@@ -826,7 +826,6 @@ func clearCustomBackground(clearProxy: bool = true) -> void:
 		if clearProxy:
 			proxyBGPackage = null
 		g.bgModIndex = -1
-		g.inGameMenu.updateBGPicker()
 
 
 func prepareModTargetElementsDictionary() -> void:

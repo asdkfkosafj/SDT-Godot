@@ -1290,7 +1290,6 @@ func mark_selected(path: String, items: Array) -> void:
 		pass   # on / off lists read is_applied()
 	elif e.get("picker") == "bg":
 		g.bgModIndex = bg_entries.find(e)
-		g.inGameMenu.updateBGPicker()
 	else:
 		g.characterControl.hairModIndex = hair_entries.find(e)
 		g.inGameMenu.customMenu.mlHair.itemLabel.text = e["title"]

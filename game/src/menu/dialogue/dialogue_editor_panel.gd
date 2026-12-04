@@ -1479,7 +1479,6 @@ func _restore_scene(s: Dictionary) -> void:
 	if s.has("animation") and g.animationControl.currentAnimation != s["animation"]:   # [NORMAL_STYLE] / [FACE_FUCK_STYLE]
 		g.animationControl.setAnimation(s["animation"])
 		g.saveData.saveCharOptionsData()
-		g.inGameMenu.setStyleCheckboxes()
 	var st: Dictionary = g.dialogueControl.advancedController._dialogueDataStore
 	st.clear()
 	st.merge(s["store"])

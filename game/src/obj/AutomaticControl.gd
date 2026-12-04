@@ -96,7 +96,6 @@ func findAutoMode(n: String) -> void:
 	for i in autoModeNameList.size():
 		if n == autoModeNameList[i]:
 			g.setAuto(i)
-			g.inGameMenu.updateAutoList()
 			break
 
 

@@ -648,7 +648,6 @@ func clear() -> void:
 		arms.show(null)
 	if had and g.sceneLayer != null:
 		g.sceneLayer.zoomTo(player_zoom, true)
-		g.inGameMenu.updateZoomSlider()
 
 
 # ---------------------------------------------------------------- camera
@@ -676,7 +675,6 @@ func _apply_camera(p, zoom := true) -> void:
 		modify(&"Rope.gravityOffset", {"op": "fn", "fn": _hair_offset})
 	if zoom and _setting_global("allowcamerazoomchanges") == 1:
 		g.sceneLayer.zoomTo(p.values["zoom"] - 0.4, true)
-		g.inGameMenu.updateZoomSlider()
 	else:
 		g.sceneLayer.updateCamera()
 

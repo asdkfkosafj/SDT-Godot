@@ -316,8 +316,6 @@ func _auto(mode: int) -> void:
 		g.setAuto(mode)
 		g.autoModeOn = true   # direct: a trigger switches auto mode
 	g.automaticControl.startAuto(g.currentPos)
-	g.inGameMenu.updateAutoList()
-	g.inGameMenu.setCBAuto()
 
 
 func _arms_his_crotch() -> void:

@@ -287,9 +287,9 @@ static func _her() -> Dictionary:
 			_with({"type": "chips", "label": "", "tip": "How she reacts: her face, eyes, breathing and dialogue. Normal, Happy, Angry and Ahegao are the game's own moods; the outlined ones come from extensions.",
 				"options": func(): return Moods.selectable(), "get": func(): return Moods.current(),
 				"marked": func(m): return not m in Moods.VANILLA,
+				"id": "mood", "scope": "character",
 				"set": func(m: String):
 					g.her.setMood(m)
-					_m().updateMoods()
 					_save_char(), "keywords": "mood emotion"}, {}),
 		]},
 		{"title": "Face", "controls": [
@@ -512,31 +512,27 @@ static func _scene() -> Dictionary:
 	return {"id": "scene", "name": "Scene", "groups": [
 		{"title": "Background", "controls": [
 			pick("Background", "The game's backgrounds, then background mods and images from Mods/Backgrounds (B toggles the background).",
-				func(): return InGameMenu.BG_NAMES + (g.modCatalog.bg_entries.map(func(e): return e["title"]) if g.modCatalog else []),
-				func(): return InGameMenu.BG_NAMES.size() + g.bgModIndex if g.bgModIndex >= 0 else g.bgID - 1,
-				func(i: int):
-					var cur: int = InGameMenu.BG_NAMES.size() + g.bgModIndex if g.bgModIndex >= 0 else g.bgID - 1
-					_m()._stepBG(i - cur)),
+				func(): return g.characterControl.backgroundNames(), func(): return g.characterControl.backgroundIndex(),
+				func(i: int): g.characterControl.pickBackground(i), {"id": "background", "scope": "character"}),
 		]},
 		{"title": "Camera", "controls": [
-			slider("Zoom", "", func(): return _m().sceneMenu.zoomSlider, _m().zoomSliderChanged, _m().zoomSliderReleased,
-				_m().mbDefaultZoomClicked),
+			_with({"type": "slider", "label": "Zoom", "tip": "", "id": "sceneZoom", "scope": "global", "step": 0.01,
+				"get": func(): return g.sceneZoom, "set": func(v: float): GameOptions.setZoom(v, false),
+				"release": func(): GameOptions.setZoom(g.sceneZoom), "reset": GameOptions.resetZoom}, {}),
 			option("Mirror the scene", "Flips the scene left to right.", "mirrored"),
 		]},
 		{"title": "Auto mode", "controls": [
-			check("Auto mode", "He moves by himself (A).", func(): return _m().sceneMenu.cbAuto, _m().cbAutoClicked),
-			arrows("Style", "How auto mode moves: Normal, Soft, Hard, or Self (she moves).",
-				func(): return AutomaticControl.autoModeNameList, func(): return g.autoMode, _m().autoLeftClicked,
-				_m().autoRightClicked),
+			toggle("Auto mode", "He moves by himself (A).", func(): return g.autoModeOn,
+				func(on: bool): GameOptions.setAutoMode(on), {"id": "autoModeOn", "scope": "global"}),
+			pick("Style", "How auto mode moves: Normal, Soft, Hard, or Self (she moves).",
+				func(): return AutomaticControl.autoModeNameList, func(): return g.autoMode,
+				func(i: int): GameOptions.setAutoStyle(i), {"id": "autoMode", "scope": "global"}),
 		]},
 		{"title": "Controls", "controls": [
 			choice("Mouse control", "The game's two control styles.", ["Style 1", "Style 2"],
 				func(): return "Style 1" if g.animationControl.currentAnimationID == 1 else "Style 2",
-				func(v: String):
-					if v == "Style 1":
-						_m().style1Clicked()
-					else:
-						_m().style2Clicked(), {"visible": func(): return not Extensions.is_on("positions")}),
+				func(v: String): GameOptions.setControlStyle(1 if v == "Style 1" else 2),
+				{"id": "controlStyle", "scope": "global", "visible": func(): return not Extensions.is_on("positions")}),
 			option("Invert controls", "", "invertControls"),
 		]},
 	]}
