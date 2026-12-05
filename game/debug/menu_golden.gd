@@ -100,6 +100,10 @@ func _all_rows() -> Array:
 					out.append([key, c])
 					for sub in MenuWidgets.swatches(c):   # a colour on the row's label line
 						out.append([key + "/" + str(sub.get("label", "")), sub])
+					var cells = c.get("cells")   # a pair row's two settings, by column
+					if cells is Array:
+						for j in cells.size():
+							out.append([key + "/" + str(c["heads"][j]), cells[j]])
 					var subs = c.get("specs")   # a custom control's own rows (MenuOptOuts)
 					if subs is Callable:
 						for sub in subs.call():

@@ -937,6 +937,7 @@ const GROUP_ALIASES := {
 	"mods/Load mods": ["mods", "Load"], "mods/Loader code mods": ["mods", "Code mods"],
 	"mods/Character code": ["characters", "Character code"], "mods/Character list": ["characters", "Character list"],
 	"settings/Counters": ["effects", "Counters"], "him/Condom": ["him", "Penis"],
+	"behaviour/Deep throat": ["behaviour", "Deep throat and hilt"], "behaviour/Hilt": ["behaviour", "Deep throat and hilt"],
 }
 
 

@@ -52,7 +52,7 @@ static func fine_tune(body: VBoxContainer, sec: Dictionary, grp: Dictionary) -> 
 	body.add_child(box)
 	var key := _key(sec, grp)
 	var shown := func() -> int:
-		return box.get_children().filter(func(c): return (c as Control).visible).size()
+		return box.get_children().filter(func(c): return (c as Control).visible and not MenuWidgets.is_heads(c.get_meta("spec", {}))).size()
 	var apply := func(open: bool):
 		box.visible = open
 		b.text = ("▾ Fine-tune" if open else "▸ Fine-tune (%d)" % shown.call())
@@ -95,7 +95,7 @@ static func card(h: HBoxContainer, hl: Label, cv: VBoxContainer, sec: Dictionary
 	h.move_child(fold, 0)
 	h.add_theme_constant_override("separation", 5)
 	var count := Label.new()
-	count.text = "(%d)" % specs.size()
+	count.text = "(%d)" % specs.filter(func(s): return not MenuWidgets.is_heads(s)).size()
 	count.add_theme_font_size_override("font_size", MenuTheme.HEADING)
 	count.add_theme_color_override("font_color", MenuTheme.MUTED)
 	hl.get_parent().add_child(count)

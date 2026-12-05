@@ -22,6 +22,10 @@ extends RefCounted
 ##   hotkey   action: a Hotkeys action id. A key button (click, then press the key; Esc cancels, Delete clears it),
 ##            a reset button while it is not the default; a key another action also uses shows in WARN
 ##   custom   build() -> Control (its own refresh: give the Control a "refresh" meta Callable)
+##   pair     cells: two specs (slider / toggle / choice), heads: their column names. One row for one thing done in two
+##            places ("Wince": in her throat | hilted): the label line, then a control per column side by side; the
+##            label line's back-to-the-default button resets both. MenuSchema.pair builds it.
+##   heads    heads: the column names, a line over the pair rows that follow (one in the Fine-tune fold too)
 ## Optional for all: visible() -> bool, enabled() -> bool, wide (label above the control), scope ("character": a
 ## small person mark after the label, the value is saved with each character; "global" / "position": no mark),
 ## level ("detail": the row goes under its card's "Fine-tune" fold, SDTMenu; "main" or none: always shown),
@@ -41,7 +45,7 @@ static func build(spec: Dictionary, on_hover: Callable) -> Control:
 	var dropdown := t == "choice" and _is_dropdown(spec)   # (its options read once: they can be a folder listing)
 	var wide: bool = spec.get("wide", spec.get("label", "") != "" and (t in ["chips", "note", "custom", "actions", "slider",
 		"pick"] or dropdown))
-	if t in ["note"] or (t in ["actions", "custom", "chips"] and spec.get("label", "") == ""):
+	if t in ["note", "heads", "pair"] or (t in ["actions", "custom", "chips"] and spec.get("label", "") == ""):
 		row = VBoxContainer.new()
 		wide = true
 	elif wide:
@@ -101,6 +105,17 @@ static func build(spec: Dictionary, on_hover: Callable) -> Control:
 			ctl = spec["build"].call()
 			if ctl.has_meta("refresh"):
 				refreshers.append(ctl.get_meta("refresh"))
+		"pair":
+			ctl = _pair(spec, refreshers, on_hover)
+			if label_text != "" and spec.has("restore"):
+				var r := _icon_button("↺", "Back to the defaults (both)")
+				r.pressed.connect(func():
+					spec["restore"].call()
+					for f in refreshers:
+						f.call())
+				row.get_child(0).add_child(r)
+		"heads":
+			ctl = _heads(spec)
 	if ctl != null:
 		ctl.size_flags_horizontal = Control.SIZE_EXPAND_FILL if wide else Control.SIZE_SHRINK_END
 		row.add_child(ctl)
@@ -476,6 +491,64 @@ static func _slider(spec: Dictionary, refreshers: Array) -> Control:
 			return
 		s.set_value_no_signal(float(spec["get"].call()))
 		val.text = fmt.call(s.value))
+	return h
+
+
+## A pair row's controls: one per column, each half the row. A cell's tooltip names its column; pointing at it shows
+## its own description in the help line.
+static func _pair(spec: Dictionary, refreshers: Array, on_hover: Callable) -> Control:
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 12)
+	var heads: Array = spec.get("heads", [])
+	var cells: Array = spec["cells"]
+	for i in cells.size():
+		var sub: Dictionary = cells[i].duplicate()
+		sub.erase("reset")   # (one button on the label line for both)
+		var c: Control
+		match str(sub.get("type", "")):
+			"slider":
+				c = _slider(sub, refreshers)
+			"toggle":
+				c = _toggle(sub, refreshers)
+			"choice":
+				c = _choice(sub, refreshers, _is_dropdown(sub))
+			_:
+				c = Control.new()
+		var cell := HBoxContainer.new()
+		cell.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		cell.size_flags_stretch_ratio = 1.0
+		cell.custom_minimum_size.x = 40
+		cell.mouse_filter = Control.MOUSE_FILTER_PASS
+		var head: String = str(heads[i]) if i < heads.size() else ""
+		cell.tooltip_text = head + (": " if head != "" else "") + str(sub.get("tip", ""))
+		cell.mouse_entered.connect(func(): on_hover.call(sub))
+		if c is OptionButton:
+			c.custom_minimum_size.x = 0
+		c.size_flags_horizontal = Control.SIZE_EXPAND_FILL if sub.get("type") != "toggle" else Control.SIZE_SHRINK_BEGIN
+		cell.add_child(c)
+		h.add_child(cell)
+	return h
+
+
+## Whether a spec is a column-name line (not counted as a setting).
+static func is_heads(spec: Dictionary) -> bool:
+	return spec.get("type", "") == "heads"
+
+
+## The column names over pair rows, each over its column.
+static func _heads(spec: Dictionary) -> Control:
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 12)
+	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for t in spec.get("heads", []):
+		var l := Label.new()
+		l.text = str(t)
+		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		l.clip_text = true
+		l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		l.add_theme_font_size_override("font_size", MenuTheme.HEADING)
+		l.add_theme_color_override("font_color", MenuTheme.MUTED)
+		h.add_child(l)
 	return h
 
 

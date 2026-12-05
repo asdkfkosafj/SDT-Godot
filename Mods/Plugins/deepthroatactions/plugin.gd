@@ -2,8 +2,8 @@ extends SDTExtension
 ## Port of sby's deepthroatactionsV6 Loader mod: what happens when he reaches her throat (past the game's deepthroat
 ## distance) and when he hilts (past its hilt distance): once when he gets there ("reaching") and every tick while he
 ## stays. Gag sound, wince, wide eyes, a splat of droplets, pleasure for him, breath and oxygen she loses, her mood.
-## Behaviour > Deep throat and Behaviour > Hilt; the Loader pack's values by default (PACK), each row's description
-## says what 0 / off does.
+## Behaviour > Deep throat and hilt (a column for each); the Loader pack's values by default (PACK), each setting's
+## description says what 0 / off does.
 ## Adapted:
 ## - each "amount" is one slider: the mod's random part is kept as the pack's share of it (pleasure on reaching her
 ##   throat: 5 + up to 10 -> the slider is the 5, up to twice it comes on top), its on/off switches are the slider at 0;
@@ -18,7 +18,15 @@ extends SDTExtension
 ## Kept from the mod: wide eyes reach at most 120, a wince is held for 6 ticks after reaching.
 
 const ZONES := ["throat", "hilt"]
-const ZONE_CARDS := {"throat": "Deep throat", "hilt": "Hilt"}
+const CARD := "Deep throat and hilt"
+const HEADS := ["In her throat", "Hilted"]   # the card's columns, ZONES' order
+## the card's rows (a column per zone): setting key after the zone's "_", the row's label (the settings' own labels
+## name the zone, for their settings page)
+const ROWS := [["gag", "Gag sound"], ["wince", "Wince"], ["shock", "Wide eyes"], ["splat", "Splat"],
+	["pleasure_hit", "His pleasure"], ["breath_hit", "Breath lost"], ["oxygen_hit", "Oxygen lost"],
+	["mood", "Mood while he stays"], ["wince_in", "Wince while he stays"], ["shock_in", "Wide eyes while he stays"],
+	["splat_sound", "Splat sound"], ["pleasure_in", "His pleasure while he stays"],
+	["breath_in", "Breath lost while he stays"], ["oxygen_in", "Oxygen lost while he stays"]]
 const WINCE_HOLD := 6
 const SHOCK_MAX := 120
 ## the mod's shock "normalize faster" rates: linear (share of the shock amount), then towards the amount
@@ -87,24 +95,31 @@ func _setup() -> void:
 
 
 func _enable() -> void:
-	for z in ZONES:
-		var card: String = ZONE_CARDS[z]
-		for key in ["gag", "wince", "wince_in", "shock", "shock_in", "splat", "splat_sound", "pleasure_hit", "pleasure_in",
-				"breath_hit", "breath_in", "oxygen_hit", "oxygen_in"]:
-			var extra := {"wide": true}
-			if key in ["gag", "wince"]:
-				extra["format"] = func(v): return "%d%%" % roundi(v * 100.0)
-			menu_control("behaviour", card, MenuSchema.setting_control(self, z + "_" + key, extra))
-		var mk: String = z + "_mood"
-		var mood := MenuSchema.choice(_label(mk), _desc(mk), func(): return [OFF] + Moods.selectable(), func(): return str(get_setting(mk)),
-			func(v: String): set_setting(mk, v), {"wide": true})
-		mood["restore"] = func(): set_setting(mk, OFF)
-		menu_control("behaviour", card, mood)
-	menu_control("behaviour", ZONE_CARDS["throat"], MenuSchema.setting_control(self, "oxygen_when_breathless"))
+	menu_control("behaviour", CARD, MenuSchema.heads(HEADS))
+	menu_control("behaviour", CARD, MenuSchema.heads(HEADS, "detail"))
+	for r in ROWS:
+		var cells: Array = []
+		for z in ZONES:
+			cells.append(_cell(z + "_" + r[0]))
+		menu_control("behaviour", CARD, MenuSchema.pair(r[1], HEADS, cells))
+	menu_control("behaviour", CARD, MenuSchema.setting_control(self, "oxygen_when_breathless"))
 	_apply_holds()
 	# while he stays in her throat or at the hilt she runs out of air (value point Her.passOutExtra)
 	modify(&"Her.passOutExtra", {"phase": Hooks.MOOD, "op": "fn", "fn": _air_in})
 	on_late_tick(_tick)
+
+
+## A setting's control in its column of the card.
+func _cell(key: String) -> Dictionary:
+	if key.ends_with("_mood"):
+		var mood := MenuSchema.choice(_label(key), _desc(key), func(): return [OFF] + Moods.selectable(),
+			func(): return str(get_setting(key)), func(v: String): set_setting(key, v), {"dropdown": true})
+		mood["restore"] = func(): set_setting(key, OFF)
+		return mood
+	var extra := {}
+	if key.ends_with("_gag") or key.ends_with("_wince"):
+		extra["format"] = func(v): return "%d%%" % roundi(v * 100.0)
+	return MenuSchema.setting_control(self, key, extra)
 
 
 func _disable() -> void:

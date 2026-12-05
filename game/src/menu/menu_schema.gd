@@ -65,6 +65,27 @@ static func choice(label: String, tip: String, options, get_fn: Callable, set_fn
 	return _with({"type": "choice", "label": label, "tip": tip, "options": options, "get": get_fn, "set": set_fn}, extra)
 
 
+## One thing done in two places, side by side under column names (a "heads" row above them): `cells` are two specs
+## (setting_control, ...), one per name in `heads`. The row takes the cells' level; its reset sets both back.
+static func pair(label: String, heads: Array, cells: Array, extra := {}) -> Dictionary:
+	var tips: PackedStringArray = []
+	for i in cells.size():
+		tips.append("%s: %s" % [heads[i] if i < heads.size() else "", cells[i].get("tip", "")])
+	var spec := {"type": "pair", "label": label, "tip": "\n".join(tips), "heads": heads, "cells": cells,
+		"restore": func(): MenuFold.reset(cells)}
+	if cells[0].has("level"):
+		spec["level"] = cells[0]["level"]
+	return _with(spec, extra)
+
+
+## The column names over the pair rows that follow (`level` "detail": the line inside the Fine-tune fold).
+static func heads(names: Array, level := "") -> Dictionary:
+	var spec := {"type": "heads", "label": "", "heads": names}
+	if level != "":
+		spec["level"] = level
+	return spec
+
+
 static func actions(label: String, tip: String, buttons: Array, extra := {}) -> Dictionary:
 	return _with({"type": "actions", "label": label, "tip": tip, "buttons": buttons}, extra)
 
@@ -608,8 +629,7 @@ static func _behaviour() -> Dictionary:
 				"set": func(v: float): GameOptions.setThroatBulge(Maths.round(v * 150) / 100.0, false),
 				"release": GameOptions.saveThroatBulge, "reset": func(): GameOptions.setThroatBulge(1.0)}, {}),
 		]},
-		{"title": "Deep throat", "controls": []},
-		{"title": "Hilt", "controls": []},
+		{"title": "Deep throat and hilt", "controls": []},
 		{"title": "Swallowing", "controls": []},
 		{"title": "Breath and passing out", "controls": [
 			option("Breathing", "", "breathing", {"default": true}),

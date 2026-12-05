@@ -1260,151 +1260,151 @@ behaviour/Throat/Wincing := Only while awake (was Always)
   ext wincecontrol.mode: (none) -> Only while awake
   rows ext:wincecontrol/Settings/Wincing: Always -> Only while awake
   NOT BACK ext wincecontrol.mode: (none) -> Always
-behaviour/Deep throat/Gag sound := 0.45 (was 0.7)
+behaviour/Deep throat and hilt/Gag sound/In her throat := 0.45 (was 0.7)
   now 0.45
   ext deepthroatactions.throat_gag: (none) -> 0.45
   rows ext:deepthroatactions/Settings/Gag sound: 0.7 -> 0.45
   NOT BACK ext deepthroatactions.throat_gag: (none) -> 0.7
-behaviour/Deep throat/Wince := 0.45 (was 0.7)
-  now 0.45
-  ext deepthroatactions.throat_wince: (none) -> 0.45
-  rows ext:deepthroatactions/Settings/Wince: 0.7 -> 0.45
-  NOT BACK ext deepthroatactions.throat_wince: (none) -> 0.7
-behaviour/Deep throat/Wince while in her throat := on (was off)
-  now on
-  ext deepthroatactions.throat_wince_in: (none) -> on
-  rows ext:deepthroatactions/Settings/Wince while in her throat: off -> on
-  NOT BACK ext deepthroatactions.throat_wince_in: (none) -> off
-behaviour/Deep throat/Wide eyes := 30 (was 0)
-  now 30
-  ext deepthroatactions.throat_shock: (none) -> 30
-  rows ext:deepthroatactions/Settings/Wide eyes: 0 -> 30
-  NOT BACK ext deepthroatactions.throat_shock: (none) -> 0
-behaviour/Deep throat/Wide eyes while in her throat := on (was off)
-  now on
-  ext deepthroatactions.throat_shock_in: (none) -> on
-  rows ext:deepthroatactions/Settings/Wide eyes while in her throat: off -> on
-  NOT BACK ext deepthroatactions.throat_shock_in: (none) -> off
-behaviour/Deep throat/Splat := 18 (was 10)
-  now 18
-  ext deepthroatactions.throat_splat: (none) -> 18
-  rows ext:deepthroatactions/Settings/Splat: 10 -> 18
-  NOT BACK ext deepthroatactions.throat_splat: (none) -> 10
-behaviour/Deep throat/Splat sound := on (was off)
-  now on
-  ext deepthroatactions.throat_splat_sound: (none) -> on
-  rows ext:deepthroatactions/Settings/Splat sound: off -> on
-  NOT BACK ext deepthroatactions.throat_splat_sound: (none) -> off
-behaviour/Deep throat/His pleasure := 15 (was 5)
-  now 15
-  ext deepthroatactions.throat_pleasure_hit: (none) -> 15
-  rows ext:deepthroatactions/Settings/His pleasure: 5 -> 15
-  NOT BACK ext deepthroatactions.throat_pleasure_hit: (none) -> 5
-behaviour/Deep throat/His pleasure while in her throat := 2.4 (was 1.1)
-  now 2.4
-  ext deepthroatactions.throat_pleasure_in: (none) -> 2.4
-  rows ext:deepthroatactions/Settings/His pleasure while in her throat: 1.1 -> 2.4
-  NOT BACK ext deepthroatactions.throat_pleasure_in: (none) -> 1.1
-behaviour/Deep throat/Breath lost := 6 (was 1)
-  now 6
-  ext deepthroatactions.throat_breath_hit: (none) -> 6
-  rows ext:deepthroatactions/Settings/Breath lost: 1 -> 6
-  NOT BACK ext deepthroatactions.throat_breath_hit: (none) -> 1
-behaviour/Deep throat/Breath lost while in her throat := 0.14 (was 0.01)
-  now 0.14
-  ext deepthroatactions.throat_breath_in: (none) -> 0.14
-  rows ext:deepthroatactions/Settings/Breath lost while in her throat: 0.01 -> 0.14
-  NOT BACK ext deepthroatactions.throat_breath_in: (none) -> 0.01
-behaviour/Deep throat/Oxygen lost := 6 (was 1)
-  now 6
-  ext deepthroatactions.throat_oxygen_hit: (none) -> 6
-  rows ext:deepthroatactions/Settings/Oxygen lost: 1 -> 6
-  NOT BACK ext deepthroatactions.throat_oxygen_hit: (none) -> 1
-behaviour/Deep throat/Oxygen lost while in her throat := 0.14 (was 0.01)
-  now 0.14
-  ext deepthroatactions.throat_oxygen_in: (none) -> 0.14
-  rows ext:deepthroatactions/Settings/Oxygen lost while in her throat: 0.01 -> 0.14
-  NOT BACK ext deepthroatactions.throat_oxygen_in: (none) -> 0.01
-behaviour/Deep throat/Mood while in her throat := Aggressive (was Off)
-  now Aggressive
-  ext deepthroatactions.throat_mood: (none) -> Aggressive
-  rows ext:deepthroatactions/Settings/Mood while in her throat: Off -> Aggressive
-  NOT BACK ext deepthroatactions.throat_mood: (none) -> Off
-behaviour/Deep throat/Oxygen only when out of breath := off (was on)
-  now off
-  ext deepthroatactions.oxygen_when_breathless: (none) -> off
-  rows ext:deepthroatactions/Settings/Oxygen only when out of breath: on -> off
-  NOT BACK ext deepthroatactions.oxygen_when_breathless: (none) -> on
-behaviour/Hilt/Gag sound := 0.25 (was 0)
+behaviour/Deep throat and hilt/Gag sound/Hilted := 0.25 (was 0)
   now 0.25
   ext deepthroatactions.hilt_gag: (none) -> 0.25
   rows ext:deepthroatactions/Settings/Gag sound#2: 0 -> 0.25
   NOT BACK ext deepthroatactions.hilt_gag: (none) -> 0
-behaviour/Hilt/Wince := 0.45 (was 0.7)
+behaviour/Deep throat and hilt/Wince/In her throat := 0.45 (was 0.7)
+  now 0.45
+  ext deepthroatactions.throat_wince: (none) -> 0.45
+  rows ext:deepthroatactions/Settings/Wince: 0.7 -> 0.45
+  NOT BACK ext deepthroatactions.throat_wince: (none) -> 0.7
+behaviour/Deep throat and hilt/Wince/Hilted := 0.45 (was 0.7)
   now 0.45
   ext deepthroatactions.hilt_wince: (none) -> 0.45
   rows ext:deepthroatactions/Settings/Wince#2: 0.7 -> 0.45
   NOT BACK ext deepthroatactions.hilt_wince: (none) -> 0.7
-behaviour/Hilt/Wince while hilted := on (was off)
-  now on
-  ext deepthroatactions.hilt_wince_in: (none) -> on
-  rows ext:deepthroatactions/Settings/Wince while hilted: off -> on
-  NOT BACK ext deepthroatactions.hilt_wince_in: (none) -> off
-behaviour/Hilt/Wide eyes := 30 (was 0)
+behaviour/Deep throat and hilt/Wide eyes/In her throat := 30 (was 0)
+  now 30
+  ext deepthroatactions.throat_shock: (none) -> 30
+  rows ext:deepthroatactions/Settings/Wide eyes: 0 -> 30
+  NOT BACK ext deepthroatactions.throat_shock: (none) -> 0
+behaviour/Deep throat and hilt/Wide eyes/Hilted := 30 (was 0)
   now 30
   ext deepthroatactions.hilt_shock: (none) -> 30
   rows ext:deepthroatactions/Settings/Wide eyes#2: 0 -> 30
   NOT BACK ext deepthroatactions.hilt_shock: (none) -> 0
-behaviour/Hilt/Wide eyes while hilted := on (was off)
-  now on
-  ext deepthroatactions.hilt_shock_in: (none) -> on
-  rows ext:deepthroatactions/Settings/Wide eyes while hilted: off -> on
-  NOT BACK ext deepthroatactions.hilt_shock_in: (none) -> off
-behaviour/Hilt/Splat := 8 (was 0)
+behaviour/Deep throat and hilt/Splat/In her throat := 18 (was 10)
+  now 18
+  ext deepthroatactions.throat_splat: (none) -> 18
+  rows ext:deepthroatactions/Settings/Splat: 10 -> 18
+  NOT BACK ext deepthroatactions.throat_splat: (none) -> 10
+behaviour/Deep throat and hilt/Splat/Hilted := 8 (was 0)
   now 8
   ext deepthroatactions.hilt_splat: (none) -> 8
   rows ext:deepthroatactions/Settings/Splat#2: 0 -> 8
   NOT BACK ext deepthroatactions.hilt_splat: (none) -> 0
-behaviour/Hilt/Splat sound := on (was off)
-  now on
-  ext deepthroatactions.hilt_splat_sound: (none) -> on
-  rows ext:deepthroatactions/Settings/Splat sound#2: off -> on
-  NOT BACK ext deepthroatactions.hilt_splat_sound: (none) -> off
-behaviour/Hilt/His pleasure := 20 (was 10)
+behaviour/Deep throat and hilt/His pleasure/In her throat := 15 (was 5)
+  now 15
+  ext deepthroatactions.throat_pleasure_hit: (none) -> 15
+  rows ext:deepthroatactions/Settings/His pleasure: 5 -> 15
+  NOT BACK ext deepthroatactions.throat_pleasure_hit: (none) -> 5
+behaviour/Deep throat and hilt/His pleasure/Hilted := 20 (was 10)
   now 20
   ext deepthroatactions.hilt_pleasure_hit: (none) -> 20
   rows ext:deepthroatactions/Settings/His pleasure#2: 10 -> 20
   NOT BACK ext deepthroatactions.hilt_pleasure_hit: (none) -> 10
-behaviour/Hilt/His pleasure while hilted := 1.8 (was 0.5)
-  now 1.8
-  ext deepthroatactions.hilt_pleasure_in: (none) -> 1.8
-  rows ext:deepthroatactions/Settings/His pleasure while hilted: 0.5 -> 1.8
-  NOT BACK ext deepthroatactions.hilt_pleasure_in: (none) -> 0.5
-behaviour/Hilt/Breath lost := 6 (was 1)
+behaviour/Deep throat and hilt/Breath lost/In her throat := 6 (was 1)
+  now 6
+  ext deepthroatactions.throat_breath_hit: (none) -> 6
+  rows ext:deepthroatactions/Settings/Breath lost: 1 -> 6
+  NOT BACK ext deepthroatactions.throat_breath_hit: (none) -> 1
+behaviour/Deep throat and hilt/Breath lost/Hilted := 6 (was 1)
   now 6
   ext deepthroatactions.hilt_breath_hit: (none) -> 6
   rows ext:deepthroatactions/Settings/Breath lost#2: 1 -> 6
   NOT BACK ext deepthroatactions.hilt_breath_hit: (none) -> 1
-behaviour/Hilt/Breath lost while hilted := 0.14 (was 0.01)
-  now 0.14
-  ext deepthroatactions.hilt_breath_in: (none) -> 0.14
-  rows ext:deepthroatactions/Settings/Breath lost while hilted: 0.01 -> 0.14
-  NOT BACK ext deepthroatactions.hilt_breath_in: (none) -> 0.01
-behaviour/Hilt/Oxygen lost := 6 (was 1)
+behaviour/Deep throat and hilt/Oxygen lost/In her throat := 6 (was 1)
+  now 6
+  ext deepthroatactions.throat_oxygen_hit: (none) -> 6
+  rows ext:deepthroatactions/Settings/Oxygen lost: 1 -> 6
+  NOT BACK ext deepthroatactions.throat_oxygen_hit: (none) -> 1
+behaviour/Deep throat and hilt/Oxygen lost/Hilted := 6 (was 1)
   now 6
   ext deepthroatactions.hilt_oxygen_hit: (none) -> 6
   rows ext:deepthroatactions/Settings/Oxygen lost#2: 1 -> 6
   NOT BACK ext deepthroatactions.hilt_oxygen_hit: (none) -> 1
-behaviour/Hilt/Oxygen lost while hilted := 0.14 (was 0.01)
-  now 0.14
-  ext deepthroatactions.hilt_oxygen_in: (none) -> 0.14
-  rows ext:deepthroatactions/Settings/Oxygen lost while hilted: 0.01 -> 0.14
-  NOT BACK ext deepthroatactions.hilt_oxygen_in: (none) -> 0.01
-behaviour/Hilt/Mood while hilted := Aggressive (was Off)
+behaviour/Deep throat and hilt/Mood while he stays/In her throat := Aggressive (was Off)
+  now Aggressive
+  ext deepthroatactions.throat_mood: (none) -> Aggressive
+  rows ext:deepthroatactions/Settings/Mood while in her throat: Off -> Aggressive
+  NOT BACK ext deepthroatactions.throat_mood: (none) -> Off
+behaviour/Deep throat and hilt/Mood while he stays/Hilted := Aggressive (was Off)
   now Aggressive
   ext deepthroatactions.hilt_mood: (none) -> Aggressive
   rows ext:deepthroatactions/Settings/Mood while hilted: Off -> Aggressive
   NOT BACK ext deepthroatactions.hilt_mood: (none) -> Off
+behaviour/Deep throat and hilt/Wince while he stays/In her throat := on (was off)
+  now on
+  ext deepthroatactions.throat_wince_in: (none) -> on
+  rows ext:deepthroatactions/Settings/Wince while in her throat: off -> on
+  NOT BACK ext deepthroatactions.throat_wince_in: (none) -> off
+behaviour/Deep throat and hilt/Wince while he stays/Hilted := on (was off)
+  now on
+  ext deepthroatactions.hilt_wince_in: (none) -> on
+  rows ext:deepthroatactions/Settings/Wince while hilted: off -> on
+  NOT BACK ext deepthroatactions.hilt_wince_in: (none) -> off
+behaviour/Deep throat and hilt/Wide eyes while he stays/In her throat := on (was off)
+  now on
+  ext deepthroatactions.throat_shock_in: (none) -> on
+  rows ext:deepthroatactions/Settings/Wide eyes while in her throat: off -> on
+  NOT BACK ext deepthroatactions.throat_shock_in: (none) -> off
+behaviour/Deep throat and hilt/Wide eyes while he stays/Hilted := on (was off)
+  now on
+  ext deepthroatactions.hilt_shock_in: (none) -> on
+  rows ext:deepthroatactions/Settings/Wide eyes while hilted: off -> on
+  NOT BACK ext deepthroatactions.hilt_shock_in: (none) -> off
+behaviour/Deep throat and hilt/Splat sound/In her throat := on (was off)
+  now on
+  ext deepthroatactions.throat_splat_sound: (none) -> on
+  rows ext:deepthroatactions/Settings/Splat sound: off -> on
+  NOT BACK ext deepthroatactions.throat_splat_sound: (none) -> off
+behaviour/Deep throat and hilt/Splat sound/Hilted := on (was off)
+  now on
+  ext deepthroatactions.hilt_splat_sound: (none) -> on
+  rows ext:deepthroatactions/Settings/Splat sound#2: off -> on
+  NOT BACK ext deepthroatactions.hilt_splat_sound: (none) -> off
+behaviour/Deep throat and hilt/His pleasure while he stays/In her throat := 2.4 (was 1.1)
+  now 2.4
+  ext deepthroatactions.throat_pleasure_in: (none) -> 2.4
+  rows ext:deepthroatactions/Settings/His pleasure while in her throat: 1.1 -> 2.4
+  NOT BACK ext deepthroatactions.throat_pleasure_in: (none) -> 1.1
+behaviour/Deep throat and hilt/His pleasure while he stays/Hilted := 1.8 (was 0.5)
+  now 1.8
+  ext deepthroatactions.hilt_pleasure_in: (none) -> 1.8
+  rows ext:deepthroatactions/Settings/His pleasure while hilted: 0.5 -> 1.8
+  NOT BACK ext deepthroatactions.hilt_pleasure_in: (none) -> 0.5
+behaviour/Deep throat and hilt/Breath lost while he stays/In her throat := 0.14 (was 0.01)
+  now 0.14
+  ext deepthroatactions.throat_breath_in: (none) -> 0.14
+  rows ext:deepthroatactions/Settings/Breath lost while in her throat: 0.01 -> 0.14
+  NOT BACK ext deepthroatactions.throat_breath_in: (none) -> 0.01
+behaviour/Deep throat and hilt/Breath lost while he stays/Hilted := 0.14 (was 0.01)
+  now 0.14
+  ext deepthroatactions.hilt_breath_in: (none) -> 0.14
+  rows ext:deepthroatactions/Settings/Breath lost while hilted: 0.01 -> 0.14
+  NOT BACK ext deepthroatactions.hilt_breath_in: (none) -> 0.01
+behaviour/Deep throat and hilt/Oxygen lost while he stays/In her throat := 0.14 (was 0.01)
+  now 0.14
+  ext deepthroatactions.throat_oxygen_in: (none) -> 0.14
+  rows ext:deepthroatactions/Settings/Oxygen lost while in her throat: 0.01 -> 0.14
+  NOT BACK ext deepthroatactions.throat_oxygen_in: (none) -> 0.01
+behaviour/Deep throat and hilt/Oxygen lost while he stays/Hilted := 0.14 (was 0.01)
+  now 0.14
+  ext deepthroatactions.hilt_oxygen_in: (none) -> 0.14
+  rows ext:deepthroatactions/Settings/Oxygen lost while hilted: 0.01 -> 0.14
+  NOT BACK ext deepthroatactions.hilt_oxygen_in: (none) -> 0.01
+behaviour/Deep throat and hilt/Oxygen only when out of breath := off (was on)
+  now off
+  ext deepthroatactions.oxygen_when_breathless: (none) -> off
+  rows ext:deepthroatactions/Settings/Oxygen only when out of breath: on -> off
+  NOT BACK ext deepthroatactions.oxygen_when_breathless: (none) -> on
 behaviour/Swallowing/Swallow until empty := on (was off)
   now on
   ext throatcumbulge.guzzle: (none) -> on
@@ -3211,119 +3211,119 @@ ext:darkenpassout/Settings/Pulse on coughs while fading := on (was off)
 ext:deepthroatactions/Settings/Gag sound := 0.45 (was 0.7)
   now 0.45
   ext deepthroatactions.throat_gag: 0.7 -> 0.45
-  rows behaviour/Deep throat/Gag sound: 0.7 -> 0.45
+  rows behaviour/Deep throat and hilt/Gag sound/In her throat: 0.7 -> 0.45
 ext:deepthroatactions/Settings/Wince := 0.45 (was 0.7)
   now 0.45
   ext deepthroatactions.throat_wince: 0.7 -> 0.45
-  rows behaviour/Deep throat/Wince: 0.7 -> 0.45
+  rows behaviour/Deep throat and hilt/Wince/In her throat: 0.7 -> 0.45
 ext:deepthroatactions/Settings/Wince while in her throat := on (was off)
   now on
   ext deepthroatactions.throat_wince_in: off -> on
-  rows behaviour/Deep throat/Wince while in her throat: off -> on
+  rows behaviour/Deep throat and hilt/Wince while he stays/In her throat: off -> on
 ext:deepthroatactions/Settings/Wide eyes := 30 (was 0)
   now 30
   ext deepthroatactions.throat_shock: 0 -> 30
-  rows behaviour/Deep throat/Wide eyes: 0 -> 30
+  rows behaviour/Deep throat and hilt/Wide eyes/In her throat: 0 -> 30
 ext:deepthroatactions/Settings/Wide eyes while in her throat := on (was off)
   now on
   ext deepthroatactions.throat_shock_in: off -> on
-  rows behaviour/Deep throat/Wide eyes while in her throat: off -> on
+  rows behaviour/Deep throat and hilt/Wide eyes while he stays/In her throat: off -> on
 ext:deepthroatactions/Settings/Splat := 18 (was 10)
   now 18
   ext deepthroatactions.throat_splat: 10 -> 18
-  rows behaviour/Deep throat/Splat: 10 -> 18
+  rows behaviour/Deep throat and hilt/Splat/In her throat: 10 -> 18
 ext:deepthroatactions/Settings/Splat sound := on (was off)
   now on
   ext deepthroatactions.throat_splat_sound: off -> on
-  rows behaviour/Deep throat/Splat sound: off -> on
+  rows behaviour/Deep throat and hilt/Splat sound/In her throat: off -> on
 ext:deepthroatactions/Settings/His pleasure := 15 (was 5)
   now 15
   ext deepthroatactions.throat_pleasure_hit: 5 -> 15
-  rows behaviour/Deep throat/His pleasure: 5 -> 15
+  rows behaviour/Deep throat and hilt/His pleasure/In her throat: 5 -> 15
 ext:deepthroatactions/Settings/His pleasure while in her throat := 2.4 (was 1.1)
   now 2.4
   ext deepthroatactions.throat_pleasure_in: 1.1 -> 2.4
-  rows behaviour/Deep throat/His pleasure while in her throat: 1.1 -> 2.4
+  rows behaviour/Deep throat and hilt/His pleasure while he stays/In her throat: 1.1 -> 2.4
 ext:deepthroatactions/Settings/Breath lost := 6 (was 1)
   now 6
   ext deepthroatactions.throat_breath_hit: 1 -> 6
-  rows behaviour/Deep throat/Breath lost: 1 -> 6
+  rows behaviour/Deep throat and hilt/Breath lost/In her throat: 1 -> 6
 ext:deepthroatactions/Settings/Breath lost while in her throat := 0.14 (was 0.01)
   now 0.14
   ext deepthroatactions.throat_breath_in: 0.01 -> 0.14
-  rows behaviour/Deep throat/Breath lost while in her throat: 0.01 -> 0.14
+  rows behaviour/Deep throat and hilt/Breath lost while he stays/In her throat: 0.01 -> 0.14
 ext:deepthroatactions/Settings/Oxygen lost := 6 (was 1)
   now 6
   ext deepthroatactions.throat_oxygen_hit: 1 -> 6
-  rows behaviour/Deep throat/Oxygen lost: 1 -> 6
+  rows behaviour/Deep throat and hilt/Oxygen lost/In her throat: 1 -> 6
 ext:deepthroatactions/Settings/Oxygen lost while in her throat := 0.14 (was 0.01)
   now 0.14
   ext deepthroatactions.throat_oxygen_in: 0.01 -> 0.14
-  rows behaviour/Deep throat/Oxygen lost while in her throat: 0.01 -> 0.14
+  rows behaviour/Deep throat and hilt/Oxygen lost while he stays/In her throat: 0.01 -> 0.14
 ext:deepthroatactions/Settings/Mood while in her throat := Probe (was Off)
   now Probe
   ext deepthroatactions.throat_mood: Off -> Probe
-  rows behaviour/Deep throat/Mood while in her throat: Off -> Probe
+  rows behaviour/Deep throat and hilt/Mood while he stays/In her throat: Off -> Probe
 ext:deepthroatactions/Settings/Gag sound#2 := 0.25 (was 0)
   now 0.25
   ext deepthroatactions.hilt_gag: 0 -> 0.25
-  rows behaviour/Hilt/Gag sound: 0 -> 0.25
+  rows behaviour/Deep throat and hilt/Gag sound/Hilted: 0 -> 0.25
 ext:deepthroatactions/Settings/Wince#2 := 0.45 (was 0.7)
   now 0.45
   ext deepthroatactions.hilt_wince: 0.7 -> 0.45
-  rows behaviour/Hilt/Wince: 0.7 -> 0.45
+  rows behaviour/Deep throat and hilt/Wince/Hilted: 0.7 -> 0.45
 ext:deepthroatactions/Settings/Wince while hilted := on (was off)
   now on
   ext deepthroatactions.hilt_wince_in: off -> on
-  rows behaviour/Hilt/Wince while hilted: off -> on
+  rows behaviour/Deep throat and hilt/Wince while he stays/Hilted: off -> on
 ext:deepthroatactions/Settings/Wide eyes#2 := 30 (was 0)
   now 30
   ext deepthroatactions.hilt_shock: 0 -> 30
-  rows behaviour/Hilt/Wide eyes: 0 -> 30
+  rows behaviour/Deep throat and hilt/Wide eyes/Hilted: 0 -> 30
 ext:deepthroatactions/Settings/Wide eyes while hilted := on (was off)
   now on
   ext deepthroatactions.hilt_shock_in: off -> on
-  rows behaviour/Hilt/Wide eyes while hilted: off -> on
+  rows behaviour/Deep throat and hilt/Wide eyes while he stays/Hilted: off -> on
 ext:deepthroatactions/Settings/Splat#2 := 8 (was 0)
   now 8
   ext deepthroatactions.hilt_splat: 0 -> 8
-  rows behaviour/Hilt/Splat: 0 -> 8
+  rows behaviour/Deep throat and hilt/Splat/Hilted: 0 -> 8
 ext:deepthroatactions/Settings/Splat sound#2 := on (was off)
   now on
   ext deepthroatactions.hilt_splat_sound: off -> on
-  rows behaviour/Hilt/Splat sound: off -> on
+  rows behaviour/Deep throat and hilt/Splat sound/Hilted: off -> on
 ext:deepthroatactions/Settings/His pleasure#2 := 20 (was 10)
   now 20
   ext deepthroatactions.hilt_pleasure_hit: 10 -> 20
-  rows behaviour/Hilt/His pleasure: 10 -> 20
+  rows behaviour/Deep throat and hilt/His pleasure/Hilted: 10 -> 20
 ext:deepthroatactions/Settings/His pleasure while hilted := 1.8 (was 0.5)
   now 1.8
   ext deepthroatactions.hilt_pleasure_in: 0.5 -> 1.8
-  rows behaviour/Hilt/His pleasure while hilted: 0.5 -> 1.8
+  rows behaviour/Deep throat and hilt/His pleasure while he stays/Hilted: 0.5 -> 1.8
 ext:deepthroatactions/Settings/Breath lost#2 := 6 (was 1)
   now 6
   ext deepthroatactions.hilt_breath_hit: 1 -> 6
-  rows behaviour/Hilt/Breath lost: 1 -> 6
+  rows behaviour/Deep throat and hilt/Breath lost/Hilted: 1 -> 6
 ext:deepthroatactions/Settings/Breath lost while hilted := 0.14 (was 0.01)
   now 0.14
   ext deepthroatactions.hilt_breath_in: 0.01 -> 0.14
-  rows behaviour/Hilt/Breath lost while hilted: 0.01 -> 0.14
+  rows behaviour/Deep throat and hilt/Breath lost while he stays/Hilted: 0.01 -> 0.14
 ext:deepthroatactions/Settings/Oxygen lost#2 := 6 (was 1)
   now 6
   ext deepthroatactions.hilt_oxygen_hit: 1 -> 6
-  rows behaviour/Hilt/Oxygen lost: 1 -> 6
+  rows behaviour/Deep throat and hilt/Oxygen lost/Hilted: 1 -> 6
 ext:deepthroatactions/Settings/Oxygen lost while hilted := 0.14 (was 0.01)
   now 0.14
   ext deepthroatactions.hilt_oxygen_in: 0.01 -> 0.14
-  rows behaviour/Hilt/Oxygen lost while hilted: 0.01 -> 0.14
+  rows behaviour/Deep throat and hilt/Oxygen lost while he stays/Hilted: 0.01 -> 0.14
 ext:deepthroatactions/Settings/Mood while hilted := Probe (was Off)
   now Probe
   ext deepthroatactions.hilt_mood: Off -> Probe
-  rows behaviour/Hilt/Mood while hilted: Off -> Probe
+  rows behaviour/Deep throat and hilt/Mood while he stays/Hilted: Off -> Probe
 ext:deepthroatactions/Settings/Oxygen only when out of breath := off (was on)
   now off
   ext deepthroatactions.oxygen_when_breathless: on -> off
-  rows behaviour/Deep throat/Oxygen only when out of breath: on -> off
+  rows behaviour/Deep throat and hilt/Oxygen only when out of breath: on -> off
 ext:eyemakeup/Settings/Glitter sparkles := 230 (was 130)
   now 230
   ext eyemakeup.glitcount: (none) -> 230
