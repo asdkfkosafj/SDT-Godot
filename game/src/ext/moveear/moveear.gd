@@ -20,7 +20,7 @@ func _enable() -> void:
 				set_on(v == "EarUnder"),
 		func(_l): set_on(false))
 	menu_control("her", "Face", MenuSchema.toggle("Ear under hair", "Her ear (and earrings) under her hair.",
-		func(): return on, func(v: bool): set_on(v); g.saveData.saveCharData(), {"after": "Ears"}))
+		func(): return on, func(v: bool): set_on(v); g.saveData.saveCharData(), {"after": "Ears", "scope": "character"}))
 
 
 func _disable() -> void:

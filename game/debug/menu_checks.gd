@@ -386,7 +386,12 @@ func _fold_checks() -> void:
 	var gd_spec: Dictionary = MenuOptOuts.specs().filter(func(s): return s.get("owner") == "gaggeddialog")[0]
 	gd_spec["set"].call(false)
 	_check("opt-outs: the table's switch sets the setting", gd.get_setting("enablevanillasaving") == false)
+	var speech: Dictionary = SDTMenu._ext_controls.filter(func(s): return s.get("label") == "Speech when gagged")[0]
+	_check("opt-outs: Code off leaves the field out at once, and the mark", not CharacterCode.make(false).contains("gaggeddialog:")
+		and not MenuWidgets.per_character(speech))
 	gd_spec["set"].call(true)
+	_check("opt-outs: Code on puts it back, and the mark", CharacterCode.make(false).contains("gaggeddialog:")
+		and MenuWidgets.per_character(speech))
 	menu.query = ""
 	menu._show()
 	menu.close_menu()

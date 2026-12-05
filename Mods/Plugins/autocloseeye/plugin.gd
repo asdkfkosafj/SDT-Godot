@@ -37,11 +37,10 @@ func _enable() -> void:
 	modify(&"Her.lookTarget", {"phase": Hooks.MOOD, "op": "fn", "when": func(_her): return on and _look_him,
 		"fn": func(_v, her): return her.hisFace})
 	menu_control("behaviour", "Mouth", MenuSchema.toggle("Close her eyes while sucking",
-		"She closes her eyes while the penis is in her mouth and opens them, looking at him, once it is out. Saved with the character.",
-		func(): return on, func(v: bool): on = v; g.saveData.saveCharData(), {"keywords": "eyes close autocloseeye"}))
-	if get_setting("enablevanillasaving"):
-		charcode_field("autoCloseEye", func(): return "CloseEye" if on else "Normal", _load_code,
-			func(_l): on = get_setting("defaultmode"))
+		"She closes her eyes while the penis is in her mouth and opens them, looking at him, once it is out.",
+		func(): return on, func(v: bool): on = v; g.saveData.saveCharData(), {"keywords": "eyes close autocloseeye", "scope": scope_if("enablevanillasaving")}))
+	charcode_field("autoCloseEye", func(): return "CloseEye" if on else "Normal", _load_code,
+		func(_l): on = get_setting("defaultmode"), false, "enablevanillasaving")
 
 
 func _load_code(v: String, _l) -> void:

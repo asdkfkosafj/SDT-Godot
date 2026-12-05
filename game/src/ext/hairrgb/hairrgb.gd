@@ -57,7 +57,7 @@ func _enable() -> void:
 	for i in SLOTS:
 		colours.append(MenuSchema.colour("Hair colour %d" % (i + 1), "", func(): return _rgb[i],
 			func(c, _f): set_colour(i, c), "rgbFill", true, {"visible": func(): return _present[i]}))
-	menu_control("her", "Hair", {"type": "colors", "label": "Hair mod colours", "tip": "Colours of hair mods made for hairRGB.",
+	menu_control("her", "Hair", {"type": "colors", "label": "Hair mod colours", "tip": "Colours of hair mods made for hairRGB.", "scope": "character",
 		"keywords": "hair colour rgb", "visible": func(): return _present.has(true), "colors": colours})
 	_apply()
 

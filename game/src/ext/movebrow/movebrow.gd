@@ -25,7 +25,7 @@ func _enable() -> void:
 				set_on(v == "BrowOver"),
 		func(_l): set_on(false))
 	menu_control("her", "Face", MenuSchema.toggle("Eyebrow over hair", "Her eyebrow shows through her hair.",
-		func(): return on, func(v: bool): set_on(v); g.saveData.saveCharData(), {"after": "Eyebrows"}))
+		func(): return on, func(v: bool): set_on(v); g.saveData.saveCharData(), {"after": "Eyebrows", "scope": "character"}))
 
 
 func _disable() -> void:

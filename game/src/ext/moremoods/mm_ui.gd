@@ -41,24 +41,26 @@ func add_menu_controls() -> void:
 	mm.menu_control("her", "Face", MenuSchema.choice("Eye roll",
 		"Her eyes roll back as she nears passing out. Roll + cross-eyed: she also goes cross-eyed when she passes out.",
 		EYEROLL, func(): return EYEROLL[clampi(face.eyeroll_mode, 0, 2)], func(v: String): set_eyeroll(EYEROLL.find(v)),
-		{"keywords": "eyeroll eyes moremoods", "wide": true}))
+		{"keywords": "eyeroll eyes moremoods", "wide": true, "scope": mm.scope_if("enablevanillasavingeyeroll")}))
 	mm.menu_control("her", "Face", MenuSchema.choice("Upper eyelids",
 		"Normal: the mood decides. Auto: they lower with where she looks. Limit: they stay at least as closed as the slider below. Both: auto and limit.",
 		EYELID, func(): return EYELID[clampi(face.eyelid_mode, 0, 3)], func(v: String): set_eyelid(EYELID.find(v)),
-		{"keywords": "eyelid lids moremoods", "wide": true}))
+		{"keywords": "eyelid lids moremoods", "wide": true, "scope": mm.scope_if("enablevanillasavingeyelid")}))
 	mm.menu_control("her", "Face", {"level": "detail", "type": "slider", "label": "Eyelid limit",
 		"tip": "How closed her upper eyelids stay at least (Upper eyelids: Limit or Both).",
 		"get": func(): return face.eyelid_slider,
 		"set": func(v: float): face.eyelid_slider = v; g.her.updateEyes(),
 		"reset": func(): face.eyelid_slider = mm.get_setting("startingeyelidslider"); g.her.updateEyes(),
-		"visible": func(): return face.eyelid_mode >= 2, "keywords": "eyelid lids moremoods"})
+		"visible": func(): return face.eyelid_mode >= 2, "keywords": "eyelid lids moremoods",
+		"scope": mm.scope_if("enablevanillasavingeyelid")})
 	mm.menu_control("behaviour", "Mouth", MenuSchema.choice("Biting",
 		"By mood: she bites when angry, upset, disgusted, aggressive or teasing, more as she runs out of breath. By slider: in any mood, as much as the slider below.",
 		BITE, func(): return BITE[clampi(beh.bite_mode, 0, 2)], func(v: String): set_bite(BITE.find(v)),
-		{"keywords": "bite moremoods", "wide": true}))
+		{"keywords": "bite moremoods", "wide": true, "scope": mm.scope_if("enablevanillasavingbitemode")}))
 	mm.menu_control("behaviour", "Mouth", {"level": "detail", "type": "slider", "label": "Bite chance",
 		"tip": "Low: she bites when close to passing out; higher: also when out of breath; highest: also when he is deep.",
 		"get": func(): return beh.bite_slider,
 		"set": func(v: float): beh.bite_slider = v,
 		"reset": func(): beh.bite_slider = mm.get_setting("startingbiteslider"),
-		"visible": func(): return beh.bite_mode == 2, "keywords": "bite moremoods"})
+		"visible": func(): return beh.bite_mode == 2, "keywords": "bite moremoods",
+		"scope": mm.scope_if("enablevanillasavingbitemode")})

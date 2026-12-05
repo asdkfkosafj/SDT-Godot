@@ -27,6 +27,7 @@ extends RefCounted
 ##            label line's back-to-the-default button resets both. MenuSchema.pair builds it.
 ##   heads    heads: the column names, a line over the pair rows that follow (one in the Fine-tune fold too)
 ## Optional for all: visible() -> bool, enabled() -> bool, wide (label above the control), scope ("character": a
+## (or a Callable returning it, for a value saved with the character only while a setting says so, SDTExtension.scope_if)
 ## small person mark after the label, the value is saved with each character; "global" / "position": no mark),
 ## level ("detail": the row goes under its card's "Fine-tune" fold, SDTMenu; "main" or none: always shown),
 ## swatch (a color spec, or an Array of them: colour buttons at the end of the label line, so a thing's amount or
@@ -191,8 +192,11 @@ static func _label_row(spec: Dictionary, expand: bool, refreshers: Array) -> Con
 	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL   # clip_text: without expanding it would get no width
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	h.add_child(l)
-	if per_character(spec):
-		h.add_child(person_mark())
+	if per_character(spec) or spec.get("scope") is Callable:
+		var mark := person_mark()
+		h.add_child(mark)
+		if spec.get("scope") is Callable:   # (comes and goes with the setting)
+			refreshers.append(func(): mark.visible = per_character(spec))
 	if spec.get("owner", "") != "" and not spec.get("tagless", false):
 		h.add_child(marker())   # a dot, so the label keeps its width; the tooltip and help line name the extension
 	for sw in swatches(spec):   # (after the marks, as a colour row's button)
@@ -215,7 +219,8 @@ static func swatches(spec: Dictionary) -> Array:
 
 ## A row whose value each character keeps (spec "scope": "character").
 static func per_character(spec: Dictionary) -> bool:
-	return spec.get("scope", "") == "character"
+	var s = spec.get("scope", "")
+	return (s.call() if s is Callable else s) == "character"
 
 
 ## The per-character mark: a small head and shoulders in the muted colour (drawn: the menu font has no such glyph).

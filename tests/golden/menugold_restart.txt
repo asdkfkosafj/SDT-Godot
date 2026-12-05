@@ -3,7 +3,6 @@ hairhsl: 0.2,1,1,1 -> 0,1,1,1
 skinhsl: 0.2,1,1,1 -> 0,1,1,1
 hisskinhsl: 0.2,1,1,1 -> 0,1,1,1
 headwearland: 1,-150,-150,-90,1.73,1.73 -> (none)
-darkenpassout: (none) -> 0
 rows that differ after a restart (before -> after):
 her/Makeup/Eye liner: {a=0, b=0, g=0, r=64} -> {a=0, b=0, g=0, r=0}
 her/Makeup/Smoky eye shadow: {a=0, b=0, g=0, r=64} -> {a=0, b=0, g=0, r=0}
@@ -50,8 +49,6 @@ him/Penis/Condom: on -> off
 scene/Play/Auto mode: on -> off
 positions/Position/Who leads: Him -> All
 positions/Browse/Find: Probe -> 
-behaviour/Mouth/Biting: By slider -> By mood
-behaviour/Mouth/Bite chance: 0.35 -> (hidden) 0.35
 behaviour/Spanking/Spank mode: Punch -> Spank
 characters/Character code/Code: charName:SD chan;mood:Normal;bodyScale:1;arms:onhislegs,onhi…(1735) -> 
 characters/Character list/Replace the list when loading: on -> off

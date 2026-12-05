@@ -54,13 +54,13 @@ func _setup() -> void:
 	setting("alphabetizemoods", true, {"label": "Mood selector in alphabetical order"})
 	setting("shufflemoods", true, {"label": "Shuffle picks the added moods too"})
 	setting("spenttongueout", true, {"label": "Spent: tongue always out"})
-	setting("asleepmouthshape", 2, {"label": "Asleep: mouth shape (0 normal, 1 happy, 2 angry)", "min": 0, "max": 2})
+	setting("asleepmouthshape", 2, {"label": "Asleep: mouth shape", "min": 0, "max": 2, "names": ["Normal", "Happy", "Angry"]})
 	setting("asleepspeakingdialog", false, {"label": "Asleep: allow speaking dialogue"})
 	for m in MOODS:
 		setting("disable" + m + "Selection", false, {"label": "Hide %s in the mood selector" % m})
 	# eyes (moremoods settings file values)
-	setting("startingeyerollmode", 0, {"label": "Eye roll mode for new characters (0 off, 1 roll, 2 roll + cross-eyed)", "min": 0, "max": 2})
-	setting("startingeyelidmode", 0, {"label": "Upper eyelid mode for new characters (0-3)", "min": 0, "max": 3})
+	setting("startingeyerollmode", 0, {"label": "Eye roll for new characters", "min": 0, "max": 2, "names": UiScript.EYEROLL})
+	setting("startingeyelidmode", 0, {"label": "Upper eyelids for new characters", "min": 0, "max": 3, "names": UiScript.EYELID})
 	setting("startingeyelidslider", 0.5, {"label": "Upper eyelid limit for new characters", "min": 0.0, "max": 1.0})
 	setting("eyerolltargetangle", 62.0, {"label": "Eye roll angle", "min": 0.0, "max": 180.0})
 	setting("limiteyerollpassoutangle", true, {"label": "Keep the irises visible when her eyes roll up"})
@@ -73,7 +73,7 @@ func _setup() -> void:
 	setting("androidmoodpassouteyelid", 0, {"label": "Android: eyelid when passed out", "min": 0, "max": 150})
 	setting("androidmoodpassouteyeycord", -150.0, {"label": "Android: where she looks when passed out (y)", "min": -8000.0, "max": 8000.0})
 	setting("asleepclosedeyelidsthroatmax", 25.0, {"label": "Asleep: eyelid reaction to deep throat", "min": 0.0, "max": 50.0})
-	setting("asleepeyebrowshape", 0, {"label": "Asleep: eyebrows (0 normal, 1 worried, 2 angry)", "min": 0, "max": 2})
+	setting("asleepeyebrowshape", 0, {"label": "Asleep: eyebrows", "min": 0, "max": 2, "names": ["Normal", "Worried", "Angry"]})
 	# behaviour
 	setting("asleepthroatsound", false, {"label": "Asleep: in-throat sound"})
 	setting("nopulloffonaggressive", false, {"label": "Aggressive: never pulls off"})
@@ -88,7 +88,7 @@ func _setup() -> void:
 	setting("blushmaxamount", 0.9, {"label": "Strongest mood blush", "min": 0.0, "max": 1.0})
 	for k in ["aggressive", "frightened", "submissive", "nervous", "elated", "excited"]:
 		setting(k + "enableblush", true, {"label": k.capitalize() + ": blushing"})
-	setting("startingbitemode", 1, {"label": "Biting for new characters (0 off, 1 by mood, 2 by slider)", "min": 0, "max": 2})
+	setting("startingbitemode", 1, {"label": "Biting for new characters", "min": 0, "max": 2, "names": UiScript.BITE})
 	setting("startingbiteslider", 0.6, {"label": "Biting slider for new characters", "min": 0.0, "max": 1.0})
 	setting("biteoccurancedivisor", 40.0, {"label": "How rarely she bites (higher = rarer)", "min": 1.0, "max": 1000.0})
 	setting("angrymoodbite", false, {"label": "Angry: bites"})
@@ -119,18 +119,17 @@ func _enable() -> void:
 	hook_before(&"Her.setMood", func(c): c.cancel(); set_mood(c.args[0]))
 	_register_triggers()
 	charcode_field("moremoods", func(): return mood_name, func(v, _l): _load_code_mood(v), Callable(), false)
-	if get_setting("enablevanillasavingeyeroll"):
-		charcode_field("eyeroll", func(): return "1" if face.eyeroll_enabled() else "0",
-			func(v, _l): face.eyeroll_mode = clampi(int(v.get_slice(",", 0)), 0, 2),
-			func(_l): face.eyeroll_mode = get_setting("startingeyerollmode"))
-	if get_setting("enablevanillasavingeyelid"):
-		charcode_field("uppereyelidlimit", func(): return "%d,%.2f" % [face.eyelid_mode, face.eyelid_slider],
-			func(v, _l): face.eyelid_mode = clampi(int(v.get_slice(",", 0)), 0, 3); face.eyelid_slider = clampf(float(v.get_slice(",", 1)), 0, 1),
-			func(_l): face.eyelid_mode = get_setting("startingeyelidmode"); face.eyelid_slider = get_setting("startingeyelidslider"))
-	if get_setting("enablevanillasavingbitemode"):
-		charcode_field("bitemode", func(): return "%d,%.2f" % [behaviour.bite_mode, behaviour.bite_slider],
-			func(v, _l): behaviour.bite_mode = clampi(int(v.get_slice(",", 0)), 0, 2); behaviour.bite_slider = clampf(float(v.get_slice(",", 1)), 0, 1),
-			func(_l): behaviour.bite_mode = get_setting("startingbitemode"); behaviour.bite_slider = get_setting("startingbiteslider"))
+	charcode_field("eyeroll", func(): return "1" if face.eyeroll_enabled() else "0",
+		func(v, _l): face.eyeroll_mode = clampi(int(v.get_slice(",", 0)), 0, 2),
+		func(_l): face.eyeroll_mode = get_setting("startingeyerollmode"), false, "enablevanillasavingeyeroll")
+	charcode_field("uppereyelidlimit", func(): return "%d,%.2f" % [face.eyelid_mode, face.eyelid_slider],
+		func(v, _l): face.eyelid_mode = clampi(int(v.get_slice(",", 0)), 0, 3); face.eyelid_slider = clampf(float(v.get_slice(",", 1)), 0, 1),
+		func(_l): face.eyelid_mode = get_setting("startingeyelidmode"); face.eyelid_slider = get_setting("startingeyelidslider"),
+		false, "enablevanillasavingeyelid")
+	charcode_field("bitemode", func(): return "%d,%.2f" % [behaviour.bite_mode, behaviour.bite_slider],
+		func(v, _l): behaviour.bite_mode = clampi(int(v.get_slice(",", 0)), 0, 2); behaviour.bite_slider = clampf(float(v.get_slice(",", 1)), 0, 1),
+		func(_l): behaviour.bite_mode = get_setting("startingbitemode"); behaviour.bite_slider = get_setting("startingbiteslider"),
+		false, "enablevanillasavingbitemode")
 	ui = UiScript.new(self)
 	ui.add_menu_controls()
 	mood_name = g.her.currentMood

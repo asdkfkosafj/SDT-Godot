@@ -1812,18 +1812,22 @@ dialogue/Look/Subtitle border := 2 (was 0)
   NOT BACK ext subtitles.border: (none) -> 0
 mods/New characters and codes//moremoods/Save the eye roll mode in the character code := off (was on)
   now off
+  code eyeroll: 0 -> (none)
   ext moremoods.enablevanillasavingeyeroll: (none) -> off
   NOT BACK ext moremoods.enablevanillasavingeyeroll: (none) -> on
 mods/New characters and codes//moremoods/Save the eyelid limit in the character code := off (was on)
   now off
+  code uppereyelidlimit: 0,0.50 -> (none)
   ext moremoods.enablevanillasavingeyelid: (none) -> off
   NOT BACK ext moremoods.enablevanillasavingeyelid: (none) -> on
 mods/New characters and codes//moremoods/Save the bite mode in the character code := off (was on)
   now off
+  code bitemode: 1,0.60 -> (none)
   ext moremoods.enablevanillasavingbitemode: (none) -> off
   NOT BACK ext moremoods.enablevanillasavingbitemode: (none) -> on
 mods/New characters and codes//gaggeddialog/Save the modes in the character code := off (was on)
   now off
+  code gaggeddialog: Disabled,InMouthDisabled -> (none)
   ext gaggeddialog.enablevanillasaving: (none) -> off
   NOT BACK ext gaggeddialog.enablevanillasaving: (none) -> on
 mods/New characters and codes//autocloseeye/On for new characters := on (was off)
@@ -1832,6 +1836,7 @@ mods/New characters and codes//autocloseeye/On for new characters := on (was off
   NOT BACK ext autocloseeye.defaultmode: (none) -> off
 mods/New characters and codes//autocloseeye/Save on/off in the character code := off (was on)
   now off
+  code autoCloseEye: Normal -> (none)
   ext autocloseeye.enablevanillasaving: (none) -> off
   NOT BACK ext autocloseeye.enablevanillasaving: (none) -> on
 mods/New characters and codes//autoclosemouth/On for new characters := on (was off)
@@ -1840,10 +1845,12 @@ mods/New characters and codes//autoclosemouth/On for new characters := on (was o
   NOT BACK ext autoclosemouth.defaultmode: (none) -> off
 mods/New characters and codes//autoclosemouth/Save on/off in the character code := off (was on)
   now off
+  code autoCloseMouth: Normal -> (none)
   ext autoclosemouth.enablevanillasaving: (none) -> off
   NOT BACK ext autoclosemouth.enablevanillasaving: (none) -> on
 mods/New characters and codes//breastfirmness/Save in the character code := off (was on)
   now off
+  code breastfirmness: Manual,0.20000 -> (none); breastforce: Manual,0.25000 -> (none)
   ext breastfirmness.enablevanillasaving: (none) -> off
   NOT BACK ext breastfirmness.enablevanillasaving: (none) -> on
 mods/New characters and codes//darkenpassout/On for new characters := off (was on)
@@ -1852,10 +1859,12 @@ mods/New characters and codes//darkenpassout/On for new characters := off (was o
   NOT BACK ext darkenpassout.defaultmode: (none) -> on
 mods/New characters and codes//darkenpassout/Save on/off in the character code := on (was off)
   now on
+  code darkenpassout: (none) -> 1
   ext darkenpassout.enablevanillasaving: (none) -> on
   NOT BACK ext darkenpassout.enablevanillasaving: (none) -> off
 mods/New characters and codes//eyemakeup/Save in the character code := off (was on)
   now off
+  code eyelinemakeup: 0,0,0,0.00000 -> (none); eyesmokemakeup: 0,0,0,0.00000 -> (none); eyestainmakeup: 0,0,0,0.00000 -> (none); eyeglitter: 0 -> (none)
   ext eyemakeup.enablevanillasaving: (none) -> off
   NOT BACK ext eyemakeup.enablevanillasaving: (none) -> on
 characters/Character list/Replace the list when loading := on (was off)
@@ -1900,8 +1909,10 @@ ext:moremoods/Settings/Spent: tongue always out := off (was on)
   now off
   ext moremoods.spenttongueout: (none) -> off
   NOT BACK ext moremoods.spenttongueout: (none) -> on
-ext:moremoods/Settings/Asleep: mouth shape (0 normal, 1 happy, 2 angry) := 2 (was 2)
-  now 2
+ext:moremoods/Settings/Asleep: mouth shape := Normal (was Angry)
+  now Normal
+  ext moremoods.asleepmouthshape: (none) -> 0
+  NOT BACK ext moremoods.asleepmouthshape: (none) -> 2
 ext:moremoods/Settings/Asleep: allow speaking dialogue := on (was off)
   now on
   ext moremoods.asleepspeakingdialog: (none) -> on
@@ -2010,12 +2021,12 @@ ext:moremoods/Settings/Hide Asleep in the mood selector := on (was off)
   now on
   ext moremoods.disableAsleepSelection: (none) -> on
   NOT BACK ext moremoods.disableAsleepSelection: (none) -> off
-ext:moremoods/Settings/Eye roll mode for new characters (0 off, 1 roll, 2 roll + cross-eyed) := 1 (was 0)
-  now 1
+ext:moremoods/Settings/Eye roll for new characters := Roll (was Off)
+  now Roll
   ext moremoods.startingeyerollmode: (none) -> 1
   NOT BACK ext moremoods.startingeyerollmode: (none) -> 0
-ext:moremoods/Settings/Upper eyelid mode for new characters (0-3) := 1 (was 0)
-  now 1
+ext:moremoods/Settings/Upper eyelids for new characters := Auto (was Normal)
+  now Auto
   ext moremoods.startingeyelidmode: (none) -> 1
   NOT BACK ext moremoods.startingeyelidmode: (none) -> 0
 ext:moremoods/Settings/Upper eyelid limit for new characters := 0.25 (was 0.5)
@@ -2066,8 +2077,8 @@ ext:moremoods/Settings/Asleep: eyelid reaction to deep throat := 12.5 (was 25)
   now 12.5
   ext moremoods.asleepclosedeyelidsthroatmax: (none) -> 12.5
   NOT BACK ext moremoods.asleepclosedeyelidsthroatmax: (none) -> 25
-ext:moremoods/Settings/Asleep: eyebrows (0 normal, 1 worried, 2 angry) := 1 (was 0)
-  now 1
+ext:moremoods/Settings/Asleep: eyebrows := Worried (was Normal)
+  now Worried
   ext moremoods.asleepeyebrowshape: (none) -> 1
   NOT BACK ext moremoods.asleepeyebrowshape: (none) -> 0
 ext:moremoods/Settings/Asleep: in-throat sound := on (was off)
@@ -2158,8 +2169,10 @@ ext:moremoods/Settings/Excited: blushing := off (was on)
   now off
   ext moremoods.excitedenableblush: (none) -> off
   NOT BACK ext moremoods.excitedenableblush: (none) -> on
-ext:moremoods/Settings/Biting for new characters (0 off, 1 by mood, 2 by slider) := 1 (was 1)
-  now 1
+ext:moremoods/Settings/Biting for new characters := By slider (was By mood)
+  now By slider
+  ext moremoods.startingbitemode: (none) -> 2
+  NOT BACK ext moremoods.startingbitemode: (none) -> 1
 ext:moremoods/Settings/Biting slider for new characters := 0.35 (was 0.6)
   now 0.35
   ext moremoods.startingbiteslider: (none) -> 0.35

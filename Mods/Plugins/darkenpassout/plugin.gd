@@ -50,18 +50,17 @@ func _enable() -> void:
 	_flash.whiteout.alpha = get_setting("darkringalpha")
 	_match_screen()
 	menu_control("behaviour", "Breath and passing out", MenuSchema.toggle("Darken pass out", "Dark rings close in and the whole "
-		+ "screen darkens as she runs out of air (this character).",
-		func(): return on, _set_on))
+		+ "screen darkens as she runs out of air.",
+		func(): return on, _set_on, {"scope": scope_if("enablevanillasaving")}))
 	for k in ["fadetarget", "fadepassouttarget", "darkringalpha", "darkringpulsealpha"]:
 		menu_control("behaviour", "Breath and passing out", MenuSchema.setting_control(self, k, {"wide": true, "level": "detail"}))
 	for k in ["pulseonpassedout", "pulseonpassoutcough"]:
 		menu_control("behaviour", "Breath and passing out", MenuSchema.setting_control(self, k, {"level": "detail"}))
 	on_late_tick(_tick)
 	hook_after(&"Her.passOut", func(_c): _passed_out())
-	if get_setting("enablevanillasaving"):
-		charcode_field("darkenpassout", func(): return "1" if on else "0",
-			func(v, _l): on = v == "1"; _match_screen(),
-			func(_l): on = get_setting("defaultmode"))
+	charcode_field("darkenpassout", func(): return "1" if on else "0",
+		func(v, _l): on = v == "1"; _match_screen(),
+		func(_l): on = get_setting("defaultmode"), false, "enablevanillasaving")
 
 
 func _disable() -> void:

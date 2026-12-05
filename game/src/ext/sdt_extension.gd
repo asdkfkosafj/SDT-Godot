@@ -168,9 +168,32 @@ func on_event(name: String, fn: Callable) -> void:
 
 ## Adds a field to the character code (see CharCode): `getter()` returns the value String (or null to leave it
 ## out), `setter(value: String, load: CharCode.Load)` applies it, `reset(load)` applies the default when a full
-## code lacks the field. after_mods: apply once the code's mods have loaded.
-func charcode_field(key: String, getter: Callable, setter: Callable, reset := Callable(), after_mods := false) -> void:
+## code lacks the field. after_mods: apply once the code's mods have loaded. saved_if: a bool setting ("optout":
+## "code") that switches the field on and off at once: while it is off, codes leave the field out and loading one
+## does not change the value.
+func charcode_field(key: String, getter: Callable, setter: Callable, reset := Callable(), after_mods := false,
+		saved_if := "") -> void:
+	if saved_if != "":
+		var saved := func() -> bool: return bool(get_setting(saved_if))
+		var get0 := getter
+		var set0 := setter
+		var reset0 := reset
+		getter = func():
+			return get0.call() if saved.call() else null
+		setter = func(v, l):
+			if saved.call():
+				set0.call(v, l)
+		if reset0.is_valid():
+			reset = func(l):
+				if saved.call():
+					reset0.call(l)
 	CharCode.add_field(key, id, getter, setter, reset, after_mods)
+
+
+## A menu row's "scope" for a value that goes in the character code while the bool setting `saved_if` is on (see
+## charcode_field): the row has the per-character mark only then.
+func scope_if(saved_if: String) -> Callable:
+	return func(): return "character" if get_setting(saved_if) else ""
 
 
 ## Adds triggers and variables to DialogueActions: `setup(da)` runs now if DialogueActions is on, and again each time
@@ -215,7 +238,8 @@ func file_path(rel_path: String) -> String:
 # ---------------------------------------------------------------- settings
 
 ## Declares a setting. The default's type is the setting's type (bool, int, float, String). `info` keys, all
-## optional: "label", "desc", "min", "max", "step" (numbers), "options" (Array of allowed values), "level"
+## optional: "label", "desc", "min", "max", "step" (numbers), "options" (Array of allowed values), "names" (an int
+## setting's values by name, value 0 first: the menu shows the names), "level"
 ## ("detail": shown under its card's "Fine-tune" fold; "main" or none: always shown), "optout" ("new": a bool that
 ## turns the feature on for new characters, "code": a bool that saves its state in the character code; shown in the
 ## menu's one table for them, MenuOptOuts, not on the settings page) with "part" (which feature, when several). The

@@ -61,15 +61,14 @@ func _enable() -> void:
 		"fn": func(t, _her): return _speaking_mouth(t)})
 	hook_after(&"Dialogue.startSpeakingPhrase", func(c): _line_started(c.args[0]))
 	hook_after(&"Dialogue.continueSpeaking", func(_c): _continue())
-	if get_setting("enablevanillasaving"):
-		charcode_field("gaggeddialog", _code, func(v, _l): _load_code(v), func(_l): _code_missing())
+	charcode_field("gaggeddialog", _code, func(v, _l): _load_code(v), func(_l): _code_missing(), false, "enablevanillasaving")
 	menu_control("behaviour", "Speech", MenuSchema.choice("Speech when gagged",
 		"She can say her spoken lines with a gag on (garbled); \"+ mouth full\" also while gagged with him in her mouth.",
 		GAGGED_MODES, func(): return GAGGED_MODES[gagged_mode], func(v: String): set_gagged_mode(GAGGED_MODES.find(v)),
-		{"wide": true}))
+		{"wide": true, "scope": scope_if("enablevanillasaving")}))
 	menu_control("behaviour", "Speech", MenuSchema.toggle("Speech with him in her mouth",
 		"She can say her spoken lines with him in her mouth (not deep), garbled, opening her mouth a little.",
-		func(): return in_mouth, func(on: bool): set_in_mouth(on)))
+		func(): return in_mouth, func(on: bool): set_in_mouth(on), {"scope": scope_if("enablevanillasaving")}))
 
 
 func _defaults() -> void:

@@ -2,69 +2,69 @@ her/Character/Character [pick] = 0 SD chan  of SD chan, SD chan 2, Asuka, Rei, M
 her/Character/ [actions] = -
 her/Character/#2 [actions] = -
 her/Character/Name in dialogue [text] = 
-her/Face/Iris [pick] = 0 Normal  of Normal, Bright, Solid, Blank, Wide, Sharp, Flat, Cat, Swirl
+her/Face/Iris [pick] = 0 Normal  of Normal, Bright, Solid, Blank, Wide, Sharp, Flat, Cat, Swirl  @character
 her/Face/Iris/Iris colour [color] = {a=1, b=137, g=100, r=56}
-her/Face/Sclera [color] = {a=1, b=255, g=255, r=255}
-her/Face/Eyebrows [pick] = 0 Normal  of Normal, Crescent, Lines
+her/Face/Sclera [color] = {a=1, b=255, g=255, r=255}  @character
+her/Face/Eyebrows [pick] = 0 Normal  of Normal, Crescent, Lines  @character
 her/Face/Eyebrows/Eyebrow fill [color] = {a=1, b=51, g=67, r=89}
 her/Face/Eyebrows/Eyebrow line [color] = {a=1, b=0, g=0, r=0}
-her/Face/Eyebrow over hair [toggle] = off  <movebrow>
-her/Face/Nose [pick] = 0 Normal  of Normal, Pointed, Wedge
-her/Face/Ears [pick] = 0 Normal  of Normal, Elf, Small
-her/Face/Ear under hair [toggle] = off  <moveear>
-her/Face/Freckles [slider] = 0
+her/Face/Eyebrow over hair [toggle] = off  <movebrow>  @character
+her/Face/Nose [pick] = 0 Normal  of Normal, Pointed, Wedge  @character
+her/Face/Ears [pick] = 0 Normal  of Normal, Elf, Small  @character
+her/Face/Ear under hair [toggle] = off  <moveear>  @character
+her/Face/Freckles [slider] = 0  @character
 her/Face/Freckles/Freckles colour [color] = {a=0.8, b=24, g=24, r=60}
-her/Face/Eye roll [choice] = Off  of Off, Roll, Roll + cross-eyed  <moremoods>
-her/Face/Upper eyelids [choice] = Normal  of Normal, Auto, Limit, Both  <moremoods>
-her/Face/Eyelid limit [slider] hidden = 0.5  <moremoods>
-her/Face/Tongue length [slider] = 1  <tonguelength>
+her/Face/Eye roll [choice] = Off  of Off, Roll, Roll + cross-eyed  <moremoods>  @character
+her/Face/Upper eyelids [choice] = Normal  of Normal, Auto, Limit, Both  <moremoods>  @character
+her/Face/Eyelid limit [slider] hidden = 0.5  <moremoods>  @character
+her/Face/Tongue length [slider] = 1  <tonguelength>  @character
 her/Face/ExtraMod face and eye mods [custom] = -  <extramod>
-her/Makeup/Eye shadow [color] = {a=1, b=99, g=26, r=55}
-her/Makeup/Mascara [slider] = 0.2
+her/Makeup/Eye shadow [color] = {a=1, b=99, g=26, r=55}  @character
+her/Makeup/Mascara [slider] = 0.2  @character
 her/Makeup/Mascara/Mascara colour [color] = {a=1, b=0, g=0, r=0}
-her/Makeup/Eye liner [color] = {a=0, b=0, g=0, r=0}  <eyemakeup>
-her/Makeup/Smoky eye shadow [color] = {a=0, b=0, g=0, r=0}  <eyemakeup>
-her/Makeup/Smoky eye shadow lower [color] = {a=0, b=0, g=0, r=0}  <eyemakeup>
-her/Makeup/Eye glitter [toggle] = off  <eyemakeup>
-her/Makeup/Blush [color] = {a=0.35, b=77, g=80, r=196}
+her/Makeup/Eye liner [color] = {a=0, b=0, g=0, r=0}  <eyemakeup>  @character
+her/Makeup/Smoky eye shadow [color] = {a=0, b=0, g=0, r=0}  <eyemakeup>  @character
+her/Makeup/Smoky eye shadow lower [color] = {a=0, b=0, g=0, r=0}  <eyemakeup>  @character
+her/Makeup/Eye glitter [toggle] = off  <eyemakeup>  @character
+her/Makeup/Blush [color] = {a=0.35, b=77, g=80, r=196}  @character
 her/Makeup/Dynamic blushing [toggle] = off  <dynamicblushing>
-her/Makeup/Blush factor [slider] hidden = 1  <dynamicblushing>
-her/Makeup/Lipstick [color] = {a=0, b=0, g=0, r=0}
-her/Makeup/Nail polish [color] = {a=0, b=0, g=0, r=0}
-her/Hair/Hairstyle [pick] = 0 SD chan  of SD chan, SD chan 2, Asuka, Rei, Mari, Misato, Ino, Jill Valentine, Samus, Misty, Peach, Noel, Android 18, Seras Victoria, Tifa, Zelda (TP), Zelda (SS), Rikku, Nami, Miku, Morrigan, Chun Li
-her/Hair/Hair tint [hsl] = {c=1, h=0, l=1, s=1}
+her/Makeup/Blush factor [slider] hidden = 1  <dynamicblushing>  @character
+her/Makeup/Lipstick [color] = {a=0, b=0, g=0, r=0}  @character
+her/Makeup/Nail polish [color] = {a=0, b=0, g=0, r=0}  @character
+her/Hair/Hairstyle [pick] = 0 SD chan  of SD chan, SD chan 2, Asuka, Rei, Mari, Misato, Ino, Jill Valentine, Samus, Misty, Peach, Noel, Android 18, Seras Victoria, Tifa, Zelda (TP), Zelda (SS), Rikku, Nami, Miku, Morrigan, Chun Li  @character
+her/Hair/Hair tint [hsl] = {c=1, h=0, l=1, s=1}  @character
 her/Hair/Hair mod colours/Hair colour 1 [color] hidden = {a=1, b=247, g=252, r=255}
 her/Hair/Hair mod colours/Hair colour 2 [color] hidden = {a=1, b=247, g=252, r=255}
 her/Hair/Hair mod colours/Hair colour 3 [color] hidden = {a=1, b=247, g=252, r=255}
 her/Hair/Hair mod colours/Hair colour 4 [color] hidden = {a=1, b=247, g=252, r=255}
-her/Body/Skin [pick] = 0 Light  of Light, Pale, Tan, Dark
-her/Body/Skin tint [hsl] = {c=1, h=0, l=1, s=1}
+her/Body/Skin [pick] = 0 Light  of Light, Pale, Tan, Dark  @character
+her/Body/Skin tint [hsl] = {c=1, h=0, l=1, s=1}  @character
 her/Body/ [actions] = -
-her/Body/Body size [slider] = 0.4
-her/Body/Breast size [slider] = 0.4698
-her/Body/Breast firmness [slider] = 0.2  <breastfirmness>
-her/Body/Breast bounce [slider] = 0.25  <breastfirmness>
+her/Body/Body size [slider] = 0.4  @character
+her/Body/Breast size [slider] = 0.4698  @character
+her/Body/Breast firmness [slider] = 0.2  <breastfirmness>  @character
+her/Body/Breast bounce [slider] = 0.25  <breastfirmness>  @character
 her/Body/Body mods [custom] = -
 her/Body/ExtraMod body mods [custom] = -  <extramod>
-her/Penis/Penis [pick] = 0 None  of None, Strapon, Penis A, Penis B
+her/Penis/Penis [pick] = 0 None  of None, Strapon, Penis A, Penis B  @character
 her/Penis/Penis colours/Penis colour [color] hidden = {a=1, b=147, g=94, r=204}
 her/Penis/Penis colours/Penis second colour [color] hidden = {a=1, b=0, g=0, r=0}
-her/Penis/Penis tint [hsl] hidden = {c=1, h=0, l=1, s=1}
-her/Penis/Penis opacity [slider] hidden = 1
-her/Penis/Penis length [slider] hidden = 0.3
-her/Penis/Penis width [slider] hidden = 0.3
-her/Penis/Penis through clothes [toggle] hidden = off  <ignoreherclothingpenis>
-her/Penis/Rises with her arousal [toggle] hidden = off  <ignoreherclothingpenis>
+her/Penis/Penis tint [hsl] hidden = {c=1, h=0, l=1, s=1}  @character
+her/Penis/Penis opacity [slider] hidden = 1  @character
+her/Penis/Penis length [slider] hidden = 0.3  @character
+her/Penis/Penis width [slider] hidden = 0.3  @character
+her/Penis/Penis through clothes [toggle] hidden = off  <ignoreherclothingpenis>  @character
+her/Penis/Rises with her arousal [toggle] hidden = off  <ignoreherclothingpenis>  @character
 her/Penis/Penis mods [custom] = -  <extramod>
-her/Arms/Left arm [pick] = 2 On His Legs  of Back, On Legs, On His Legs, Hand Job, Loose, Cupping Breast, Holding Breast, On His Waist, On His Chest, Gripping Breast, Gripping Thigh, On Her Ass, Custom, On Hips, On Neck, In Face, In Air, Holding Stomach, Cupping Balls, On His Ass, On His Hand, Masturbating
-her/Arms/Right arm [pick] = 2 On His Legs  of Back, On Legs, On His Legs, Hand Job, Loose, Cupping Breast, Holding Breast, On His Waist, On His Chest, Gripping Breast, Gripping Thigh, On Her Ass, Custom, On Hips, On Neck, In Face, In Air, Holding Stomach, Cupping Balls, On His Ass, In His Hand, Holding Hand
-her/Arms/Dynamic arms [choice] = Both arms  of Off, Both arms, Left arm, Right arm  <armoverhaul>
-her/Arms/Restrained [choice] = Off  of Off, Loose, Tight, Fixed  <armoverhaul>
+her/Arms/Left arm [pick] = 2 On His Legs  of Back, On Legs, On His Legs, Hand Job, Loose, Cupping Breast, Holding Breast, On His Waist, On His Chest, Gripping Breast, Gripping Thigh, On Her Ass, Custom, On Hips, On Neck, In Face, In Air, Holding Stomach, Cupping Balls, On His Ass, On His Hand, Masturbating  @character
+her/Arms/Right arm [pick] = 2 On His Legs  of Back, On Legs, On His Legs, Hand Job, Loose, Cupping Breast, Holding Breast, On His Waist, On His Chest, Gripping Breast, Gripping Thigh, On Her Ass, Custom, On Hips, On Neck, In Face, In Air, Holding Stomach, Cupping Balls, On His Ass, In His Hand, Holding Hand  @character
+her/Arms/Dynamic arms [choice] = Both arms  of Off, Both arms, Left arm, Right arm  <armoverhaul>  @character
+her/Arms/Restrained [choice] = Off  of Off, Loose, Tight, Fixed  <armoverhaul>  @character
 her/Arms/His leg in front [toggle] = off  <armoverhaul>
 her/Arms/ [actions] hidden = -  <armoverhaul>
 clothes/Outfit/ [actions] = -
 clothes/Outfit/Keep colours on items with their own [toggle] = off  <removedefaultrgb>
-clothes/Head and neck/Headwear [pick] = 0 None  of None, Cat Ears, Bat Wings, Band, Ox Horns, Peach's Crown, Noel's Cap, Zelda's Circlet
+clothes/Head and neck/Headwear [pick] = 0 None  of None, Cat Ears, Bat Wings, Band, Ox Horns, Peach's Crown, Noel's Cap, Zelda's Circlet  @character
 clothes/Head and neck/Headwear colours/Headwear colour [color] hidden = {a=1, b=0, g=0, r=0}
 clothes/Head and neck/Headwear colours/Headwear second colour [color] hidden = {a=1, b=0, g=0, r=0}
 clothes/Head and neck/Headwear colours/ [color] hidden = <null>
@@ -73,15 +73,15 @@ clothes/Head and neck/Headwear colours/ [color] hidden = <null>
 clothes/Head and neck/Headwear colours/ [color] hidden = <null>
 clothes/Head and neck/Headwear colours/ [color] hidden = <null>
 clothes/Head and neck/Headwear colours/ [color] hidden = <null>
-clothes/Head and neck/Headwear height [slider] hidden = 0  <headwearland>
-clothes/Head and neck/Headwear sideways [slider] hidden = 0  <headwearland>
-clothes/Head and neck/Headwear turn [slider] hidden = 0  <headwearland>
-clothes/Head and neck/Headwear width [slider] hidden = 1  <headwearland>
-clothes/Head and neck/Headwear height scale [slider] hidden = 1  <headwearland>
+clothes/Head and neck/Headwear height [slider] hidden = 0  <headwearland>  @character
+clothes/Head and neck/Headwear sideways [slider] hidden = 0  <headwearland>  @character
+clothes/Head and neck/Headwear turn [slider] hidden = 0  <headwearland>  @character
+clothes/Head and neck/Headwear width [slider] hidden = 1  <headwearland>  @character
+clothes/Head and neck/Headwear height scale [slider] hidden = 1  <headwearland>  @character
 clothes/Head and neck/ [actions] hidden = -  <headwearland>
-clothes/Head and neck/Headwear tint [hsl] hidden = {c=1, h=0, l=1, s=1}
-clothes/Head and neck/Headwear opacity [slider] hidden = 1
-clothes/Head and neck/Eyewear [pick] = 0 None  of None, Mari, Pince Nez, Blindfold, Leather
+clothes/Head and neck/Headwear tint [hsl] hidden = {c=1, h=0, l=1, s=1}  @character
+clothes/Head and neck/Headwear opacity [slider] hidden = 1  @character
+clothes/Head and neck/Eyewear [pick] = 0 None  of None, Mari, Pince Nez, Blindfold, Leather  @character
 clothes/Head and neck/Eyewear colours/Eyewear colour [color] hidden = {a=1, b=0, g=0, r=0}
 clothes/Head and neck/Eyewear colours/Eyewear second colour [color] hidden = {a=1, b=0, g=0, r=0}
 clothes/Head and neck/Eyewear colours/ [color] hidden = <null>
@@ -90,10 +90,10 @@ clothes/Head and neck/Eyewear colours/ [color] hidden = <null>
 clothes/Head and neck/Eyewear colours/ [color] hidden = <null>
 clothes/Head and neck/Eyewear colours/ [color] hidden = <null>
 clothes/Head and neck/Eyewear colours/ [color] hidden = <null>
-clothes/Head and neck/Eyewear under hair [toggle] hidden = off  <moveeyewear>
-clothes/Head and neck/Eyewear tint [hsl] hidden = {c=1, h=0, l=1, s=1}
-clothes/Head and neck/Eyewear opacity [slider] hidden = 1
-clothes/Head and neck/Earrings [pick] = 0 None  of None, Stud, Ring, Ball, Teardrop, Feather
+clothes/Head and neck/Eyewear under hair [toggle] hidden = off  <moveeyewear>  @character
+clothes/Head and neck/Eyewear tint [hsl] hidden = {c=1, h=0, l=1, s=1}  @character
+clothes/Head and neck/Eyewear opacity [slider] hidden = 1  @character
+clothes/Head and neck/Earrings [pick] = 0 None  of None, Stud, Ring, Ball, Teardrop, Feather  @character
 clothes/Head and neck/Earrings colours/Earrings colour [color] hidden = {a=1, b=0, g=0, r=0}
 clothes/Head and neck/Earrings colours/Earrings second colour [color] hidden = {a=1, b=0, g=0, r=0}
 clothes/Head and neck/Earrings colours/ [color] hidden = <null>
@@ -102,9 +102,9 @@ clothes/Head and neck/Earrings colours/ [color] hidden = <null>
 clothes/Head and neck/Earrings colours/ [color] hidden = <null>
 clothes/Head and neck/Earrings colours/ [color] hidden = <null>
 clothes/Head and neck/Earrings colours/ [color] hidden = <null>
-clothes/Head and neck/Earrings tint [hsl] hidden = {c=1, h=0, l=1, s=1}
-clothes/Head and neck/Earrings opacity [slider] hidden = 1
-clothes/Head and neck/Collar [pick] = 1 Leather  of None, Leather, Tie, Gem Choker
+clothes/Head and neck/Earrings tint [hsl] hidden = {c=1, h=0, l=1, s=1}  @character
+clothes/Head and neck/Earrings opacity [slider] hidden = 1  @character
+clothes/Head and neck/Collar [pick] = 1 Leather  of None, Leather, Tie, Gem Choker  @character
 clothes/Head and neck/Collar colours/Collar colour [color] = {a=1, b=0, g=0, r=0}
 clothes/Head and neck/Collar colours/Collar second colour [color] = {a=1, b=0, g=0, r=0}
 clothes/Head and neck/Collar colours/ [color] hidden = <null>
@@ -113,11 +113,11 @@ clothes/Head and neck/Collar colours/ [color] hidden = <null>
 clothes/Head and neck/Collar colours/ [color] hidden = <null>
 clothes/Head and neck/Collar colours/ [color] hidden = <null>
 clothes/Head and neck/Collar colours/ [color] hidden = <null>
-clothes/Head and neck/Collar tint [hsl] hidden = {c=1, h=0, l=1, s=1}
-clothes/Head and neck/Collar opacity [slider] hidden = 1
-clothes/Head and neck/Leash [pick] hidden = 0 None  of None
-clothes/Head and neck/Leash colour [color] hidden = {a=1, b=0, g=0, r=0}
-clothes/Head and neck/Gag [pick] = 0 None  of None, Ring, Dental, Tube
+clothes/Head and neck/Collar tint [hsl] hidden = {c=1, h=0, l=1, s=1}  @character
+clothes/Head and neck/Collar opacity [slider] hidden = 1  @character
+clothes/Head and neck/Leash [pick] hidden = 0 None  of None  @character
+clothes/Head and neck/Leash colour [color] hidden = {a=1, b=0, g=0, r=0}  @character
+clothes/Head and neck/Gag [pick] = 0 None  of None, Ring, Dental, Tube  @character
 clothes/Head and neck/Gag colours/Gag colour [color] hidden = {a=1, b=0, g=0, r=0}
 clothes/Head and neck/Gag colours/Gag second colour [color] hidden = {a=1, b=0, g=0, r=0}
 clothes/Head and neck/Gag colours/ [color] hidden = <null>
@@ -126,9 +126,9 @@ clothes/Head and neck/Gag colours/ [color] hidden = <null>
 clothes/Head and neck/Gag colours/ [color] hidden = <null>
 clothes/Head and neck/Gag colours/ [color] hidden = <null>
 clothes/Head and neck/Gag colours/ [color] hidden = <null>
-clothes/Head and neck/Gag tint [hsl] hidden = {c=1, h=0, l=1, s=1}
-clothes/Head and neck/Gag opacity [slider] hidden = 1
-clothes/Upper body/Top [pick] = 0 None  of None, T-Shirt, Tank, Cropped, Cropped Tank, Shirt
+clothes/Head and neck/Gag tint [hsl] hidden = {c=1, h=0, l=1, s=1}  @character
+clothes/Head and neck/Gag opacity [slider] hidden = 1  @character
+clothes/Upper body/Top [pick] = 0 None  of None, T-Shirt, Tank, Cropped, Cropped Tank, Shirt  @character
 clothes/Upper body/Top colours/Top colour [color] hidden = {a=1, b=0, g=0, r=0}
 clothes/Upper body/Top colours/Top second colour [color] hidden = {a=1, b=0, g=0, r=0}
 clothes/Upper body/Top colours/ [color] hidden = <null>
@@ -137,9 +137,9 @@ clothes/Upper body/Top colours/ [color] hidden = <null>
 clothes/Upper body/Top colours/ [color] hidden = <null>
 clothes/Upper body/Top colours/ [color] hidden = <null>
 clothes/Upper body/Top colours/ [color] hidden = <null>
-clothes/Upper body/Top tint [hsl] hidden = {c=1, h=0, l=1, s=1}
-clothes/Upper body/Top opacity [slider] hidden = 1
-clothes/Upper body/Bra [pick] = 0 None  of None, Bra, Bikini
+clothes/Upper body/Top tint [hsl] hidden = {c=1, h=0, l=1, s=1}  @character
+clothes/Upper body/Top opacity [slider] hidden = 1  @character
+clothes/Upper body/Bra [pick] = 0 None  of None, Bra, Bikini  @character
 clothes/Upper body/Bra colours/Bra colour [color] hidden = {a=1, b=255, g=255, r=255}
 clothes/Upper body/Bra colours/Bra second colour [color] hidden = {a=1, b=0, g=0, r=0}
 clothes/Upper body/Bra colours/ [color] hidden = <null>
@@ -148,9 +148,9 @@ clothes/Upper body/Bra colours/ [color] hidden = <null>
 clothes/Upper body/Bra colours/ [color] hidden = <null>
 clothes/Upper body/Bra colours/ [color] hidden = <null>
 clothes/Upper body/Bra colours/ [color] hidden = <null>
-clothes/Upper body/Bra tint [hsl] hidden = {c=1, h=0, l=1, s=1}
-clothes/Upper body/Bra opacity [slider] hidden = 1
-clothes/Upper body/Armwear [pick] = 0 None  of None, Wrist Glove, Elbow Glove
+clothes/Upper body/Bra tint [hsl] hidden = {c=1, h=0, l=1, s=1}  @character
+clothes/Upper body/Bra opacity [slider] hidden = 1  @character
+clothes/Upper body/Armwear [pick] = 0 None  of None, Wrist Glove, Elbow Glove  @character
 clothes/Upper body/Armwear colours/Armwear colour [color] hidden = {a=1, b=0, g=0, r=0}
 clothes/Upper body/Armwear colours/Armwear second colour [color] hidden = {a=1, b=0, g=0, r=0}
 clothes/Upper body/Armwear colours/ [color] hidden = <null>
@@ -159,9 +159,9 @@ clothes/Upper body/Armwear colours/ [color] hidden = <null>
 clothes/Upper body/Armwear colours/ [color] hidden = <null>
 clothes/Upper body/Armwear colours/ [color] hidden = <null>
 clothes/Upper body/Armwear colours/ [color] hidden = <null>
-clothes/Upper body/Armwear tint [hsl] hidden = {c=1, h=0, l=1, s=1}
-clothes/Upper body/Armwear opacity [slider] hidden = 1
-clothes/Upper body/Cuffs [pick] = 1 Leather  of None, Leather, Shirt
+clothes/Upper body/Armwear tint [hsl] hidden = {c=1, h=0, l=1, s=1}  @character
+clothes/Upper body/Armwear opacity [slider] hidden = 1  @character
+clothes/Upper body/Cuffs [pick] = 1 Leather  of None, Leather, Shirt  @character
 clothes/Upper body/Cuffs colours/Cuffs colour [color] = {a=1, b=0, g=0, r=0}
 clothes/Upper body/Cuffs colours/Cuffs second colour [color] = {a=1, b=0, g=0, r=0}
 clothes/Upper body/Cuffs colours/ [color] hidden = <null>
@@ -170,15 +170,15 @@ clothes/Upper body/Cuffs colours/ [color] hidden = <null>
 clothes/Upper body/Cuffs colours/ [color] hidden = <null>
 clothes/Upper body/Cuffs colours/ [color] hidden = <null>
 clothes/Upper body/Cuffs colours/ [color] hidden = <null>
-clothes/Upper body/Cuffs tint [hsl] hidden = {c=1, h=0, l=1, s=1}
-clothes/Upper body/Cuffs opacity [slider] hidden = 1
+clothes/Upper body/Cuffs tint [hsl] hidden = {c=1, h=0, l=1, s=1}  @character
+clothes/Upper body/Cuffs opacity [slider] hidden = 1  @character
 clothes/Upper body/Over top [pick] = 0 None  of None  <templateextension>
 clothes/Upper body/Over top colours/Over top colour [color] hidden = {a=1, b=0, g=0, r=0}
 clothes/Upper body/Over top colours/Over top second colour [color] hidden = {a=1, b=0, g=0, r=0}
-clothes/Upper body/Over top tint [hsl] hidden = {c=1, h=0, l=1, s=1}  <templateextension>
-clothes/Upper body/Over top opacity [slider] hidden = 1  <templateextension>
-clothes/Upper body/Nipples shown [pick] = 0 Auto  of Auto, Shown, Hidden  <allalphasliders>
-clothes/Lower body/Bottoms [pick] = 0 None  of None, Skirt, Bike Shorts, Boyshorts, Jeans, Jean Shorts, Miniskirt
+clothes/Upper body/Over top tint [hsl] hidden = {c=1, h=0, l=1, s=1}  <templateextension>  @character
+clothes/Upper body/Over top opacity [slider] hidden = 1  <templateextension>  @character
+clothes/Upper body/Nipples shown [pick] = 0 Auto  of Auto, Shown, Hidden  <allalphasliders>  @character
+clothes/Lower body/Bottoms [pick] = 0 None  of None, Skirt, Bike Shorts, Boyshorts, Jeans, Jean Shorts, Miniskirt  @character
 clothes/Lower body/Bottoms colours/Bottoms colour [color] hidden = {a=1, b=0, g=0, r=0}
 clothes/Lower body/Bottoms colours/Bottoms second colour [color] hidden = {a=1, b=0, g=0, r=0}
 clothes/Lower body/Bottoms colours/ [color] hidden = <null>
@@ -187,9 +187,9 @@ clothes/Lower body/Bottoms colours/ [color] hidden = <null>
 clothes/Lower body/Bottoms colours/ [color] hidden = <null>
 clothes/Lower body/Bottoms colours/ [color] hidden = <null>
 clothes/Lower body/Bottoms colours/ [color] hidden = <null>
-clothes/Lower body/Bottoms tint [hsl] hidden = {c=1, h=0, l=1, s=1}
-clothes/Lower body/Bottoms opacity [slider] hidden = 1
-clothes/Lower body/Panties [pick] = 0 None  of None, Briefs, Bikini, Thong, Side Tie, High Leg
+clothes/Lower body/Bottoms tint [hsl] hidden = {c=1, h=0, l=1, s=1}  @character
+clothes/Lower body/Bottoms opacity [slider] hidden = 1  @character
+clothes/Lower body/Panties [pick] = 0 None  of None, Briefs, Bikini, Thong, Side Tie, High Leg  @character
 clothes/Lower body/Panties colours/Panties colour [color] hidden = {a=1, b=255, g=255, r=255}
 clothes/Lower body/Panties colours/Panties second colour [color] hidden = {a=1, b=0, g=0, r=0}
 clothes/Lower body/Panties colours/ [color] hidden = <null>
@@ -198,9 +198,9 @@ clothes/Lower body/Panties colours/ [color] hidden = <null>
 clothes/Lower body/Panties colours/ [color] hidden = <null>
 clothes/Lower body/Panties colours/ [color] hidden = <null>
 clothes/Lower body/Panties colours/ [color] hidden = <null>
-clothes/Lower body/Panties tint [hsl] hidden = {c=1, h=0, l=1, s=1}
-clothes/Lower body/Panties opacity [slider] hidden = 1
-clothes/Lower body/Legwear [pick] = 0 None  of None, Short Sock, Sock, Kneehigh, Overknee, Thighhigh, Pantyhose, Striped Short Sock, Striped Sock, Striped Kneehigh, Striped Overknee, Striped Thighhigh, Latex Thighhigh, Garter Belt, Left Garter, Right Garter
+clothes/Lower body/Panties tint [hsl] hidden = {c=1, h=0, l=1, s=1}  @character
+clothes/Lower body/Panties opacity [slider] hidden = 1  @character
+clothes/Lower body/Legwear [pick] = 0 None  of None, Short Sock, Sock, Kneehigh, Overknee, Thighhigh, Pantyhose, Striped Short Sock, Striped Sock, Striped Kneehigh, Striped Overknee, Striped Thighhigh, Latex Thighhigh, Garter Belt, Left Garter, Right Garter  @character
 clothes/Lower body/Legwear colours/Legwear colour [color] hidden = {a=1, b=0, g=0, r=0}
 clothes/Lower body/Legwear colours/Legwear second colour [color] hidden = {a=1, b=0, g=0, r=0}
 clothes/Lower body/Legwear colours/ [color] hidden = <null>
@@ -209,9 +209,9 @@ clothes/Lower body/Legwear colours/ [color] hidden = <null>
 clothes/Lower body/Legwear colours/ [color] hidden = <null>
 clothes/Lower body/Legwear colours/ [color] hidden = <null>
 clothes/Lower body/Legwear colours/ [color] hidden = <null>
-clothes/Lower body/Legwear tint [hsl] hidden = {c=1, h=0, l=1, s=1}
-clothes/Lower body/Legwear opacity [slider] hidden = 1
-clothes/Lower body/Second legwear [pick] = 0 None  of None, Short Sock, Sock, Kneehigh, Overknee, Thighhigh, Pantyhose, Striped Short Sock, Striped Sock, Striped Kneehigh, Striped Overknee, Striped Thighhigh, Latex Thighhigh, Garter Belt, Left Garter, Right Garter
+clothes/Lower body/Legwear tint [hsl] hidden = {c=1, h=0, l=1, s=1}  @character
+clothes/Lower body/Legwear opacity [slider] hidden = 1  @character
+clothes/Lower body/Second legwear [pick] = 0 None  of None, Short Sock, Sock, Kneehigh, Overknee, Thighhigh, Pantyhose, Striped Short Sock, Striped Sock, Striped Kneehigh, Striped Overknee, Striped Thighhigh, Latex Thighhigh, Garter Belt, Left Garter, Right Garter  @character
 clothes/Lower body/Second legwear colours/Second legwear colour [color] hidden = {a=1, b=0, g=0, r=0}
 clothes/Lower body/Second legwear colours/Second legwear second colour [color] hidden = {a=1, b=0, g=0, r=0}
 clothes/Lower body/Second legwear colours/ [color] hidden = <null>
@@ -220,9 +220,9 @@ clothes/Lower body/Second legwear colours/ [color] hidden = <null>
 clothes/Lower body/Second legwear colours/ [color] hidden = <null>
 clothes/Lower body/Second legwear colours/ [color] hidden = <null>
 clothes/Lower body/Second legwear colours/ [color] hidden = <null>
-clothes/Lower body/Second legwear tint [hsl] hidden = {c=1, h=0, l=1, s=1}
-clothes/Lower body/Second legwear opacity [slider] hidden = 1
-clothes/Lower body/Footwear [pick] = 0 None  of None, Highheel, School
+clothes/Lower body/Second legwear tint [hsl] hidden = {c=1, h=0, l=1, s=1}  @character
+clothes/Lower body/Second legwear opacity [slider] hidden = 1  @character
+clothes/Lower body/Footwear [pick] = 0 None  of None, Highheel, School  @character
 clothes/Lower body/Footwear colours/Footwear colour [color] hidden = {a=1, b=0, g=0, r=0}
 clothes/Lower body/Footwear colours/Footwear second colour [color] hidden = {a=1, b=0, g=0, r=0}
 clothes/Lower body/Footwear colours/ [color] hidden = <null>
@@ -231,9 +231,9 @@ clothes/Lower body/Footwear colours/ [color] hidden = <null>
 clothes/Lower body/Footwear colours/ [color] hidden = <null>
 clothes/Lower body/Footwear colours/ [color] hidden = <null>
 clothes/Lower body/Footwear colours/ [color] hidden = <null>
-clothes/Lower body/Footwear tint [hsl] hidden = {c=1, h=0, l=1, s=1}
-clothes/Lower body/Footwear opacity [slider] hidden = 1
-clothes/Lower body/Ankle cuffs [pick] = 0 None  of None, Leather, Panties, Left Ribbon, Right Ribbon, Left Anklet, Right Anklet
+clothes/Lower body/Footwear tint [hsl] hidden = {c=1, h=0, l=1, s=1}  @character
+clothes/Lower body/Footwear opacity [slider] hidden = 1  @character
+clothes/Lower body/Ankle cuffs [pick] = 0 None  of None, Leather, Panties, Left Ribbon, Right Ribbon, Left Anklet, Right Anklet  @character
 clothes/Lower body/Ankle cuffs colours/Ankle cuffs colour [color] hidden = {a=1, b=0, g=0, r=0}
 clothes/Lower body/Ankle cuffs colours/Ankle cuffs second colour [color] hidden = {a=1, b=0, g=0, r=0}
 clothes/Lower body/Ankle cuffs colours/ [color] hidden = <null>
@@ -242,10 +242,10 @@ clothes/Lower body/Ankle cuffs colours/ [color] hidden = <null>
 clothes/Lower body/Ankle cuffs colours/ [color] hidden = <null>
 clothes/Lower body/Ankle cuffs colours/ [color] hidden = <null>
 clothes/Lower body/Ankle cuffs colours/ [color] hidden = <null>
-clothes/Lower body/Ankle cuffs tint [hsl] hidden = {c=1, h=0, l=1, s=1}
-clothes/Lower body/Ankle cuffs opacity [slider] hidden = 1
+clothes/Lower body/Ankle cuffs tint [hsl] hidden = {c=1, h=0, l=1, s=1}  @character
+clothes/Lower body/Ankle cuffs opacity [slider] hidden = 1  @character
 clothes/Body pieces/Body pieces [custom] = -
-clothes/Piercings/Tongue [pick] = 0 None  of None, Barbell, Double, Ring
+clothes/Piercings/Tongue [pick] = 0 None  of None, Barbell, Double, Ring  @character
 clothes/Piercings/Tongue colours/Tongue colour [color] hidden = {a=1, b=195, g=187, r=183}
 clothes/Piercings/Tongue colours/Tongue second colour [color] hidden = {a=1, b=0, g=0, r=0}
 clothes/Piercings/Tongue colours/ [color] hidden = <null>
@@ -254,9 +254,9 @@ clothes/Piercings/Tongue colours/ [color] hidden = <null>
 clothes/Piercings/Tongue colours/ [color] hidden = <null>
 clothes/Piercings/Tongue colours/ [color] hidden = <null>
 clothes/Piercings/Tongue colours/ [color] hidden = <null>
-clothes/Piercings/Tongue tint [hsl] hidden = {c=1, h=0, l=1, s=1}
-clothes/Piercings/Tongue opacity [slider] hidden = 1
-clothes/Piercings/Nipples [pick] = 0 None  of None, Barbell, Ring, Large Ring, Weight
+clothes/Piercings/Tongue tint [hsl] hidden = {c=1, h=0, l=1, s=1}  @character
+clothes/Piercings/Tongue opacity [slider] hidden = 1  @character
+clothes/Piercings/Nipples [pick] = 0 None  of None, Barbell, Ring, Large Ring, Weight  @character
 clothes/Piercings/Nipples colours/Nipples colour [color] hidden = {a=1, b=195, g=187, r=183}
 clothes/Piercings/Nipples colours/Nipples second colour [color] hidden = {a=1, b=0, g=0, r=0}
 clothes/Piercings/Nipples colours/ [color] hidden = <null>
@@ -265,9 +265,9 @@ clothes/Piercings/Nipples colours/ [color] hidden = <null>
 clothes/Piercings/Nipples colours/ [color] hidden = <null>
 clothes/Piercings/Nipples colours/ [color] hidden = <null>
 clothes/Piercings/Nipples colours/ [color] hidden = <null>
-clothes/Piercings/Nipples tint [hsl] hidden = {c=1, h=0, l=1, s=1}
-clothes/Piercings/Nipples opacity [slider] hidden = 1
-clothes/Piercings/Belly [pick] = 0 None  of None, Stud, Ring, Gem
+clothes/Piercings/Nipples tint [hsl] hidden = {c=1, h=0, l=1, s=1}  @character
+clothes/Piercings/Nipples opacity [slider] hidden = 1  @character
+clothes/Piercings/Belly [pick] = 0 None  of None, Stud, Ring, Gem  @character
 clothes/Piercings/Belly colours/Belly colour [color] hidden = {a=1, b=195, g=187, r=183}
 clothes/Piercings/Belly colours/Belly second colour [color] hidden = {a=1, b=0, g=0, r=0}
 clothes/Piercings/Belly colours/ [color] hidden = <null>
@@ -276,44 +276,44 @@ clothes/Piercings/Belly colours/ [color] hidden = <null>
 clothes/Piercings/Belly colours/ [color] hidden = <null>
 clothes/Piercings/Belly colours/ [color] hidden = <null>
 clothes/Piercings/Belly colours/ [color] hidden = <null>
-clothes/Piercings/Belly tint [hsl] hidden = {c=1, h=0, l=1, s=1}
-clothes/Piercings/Belly opacity [slider] hidden = 1
+clothes/Piercings/Belly tint [hsl] hidden = {c=1, h=0, l=1, s=1}  @character
+clothes/Piercings/Belly opacity [slider] hidden = 1  @character
 clothes/Piercings/Brow and nose piercing mods [custom] = -  <extramod>
-clothes/Tan lines/Tan [pick] = 0 None  of None, Full, Bikini, Swimsuit, Swimsuit-T
-clothes/Tan lines/Tan strength [slider] = 0
-him/Body/Body [pick] = 0 Male  of Male, Female
-him/Body/Skin [pick] = 0 Light  of Light, Dark
-him/Body/Breasts [slider] hidden = 0.8725
-him/Body/Skin tint [hsl] = {c=1, h=0, l=1, s=1}
+clothes/Tan lines/Tan [pick] = 0 None  of None, Full, Bikini, Swimsuit, Swimsuit-T  @character
+clothes/Tan lines/Tan strength [slider] = 0  @character
+him/Body/Body [pick] = 0 Male  of Male, Female  @character
+him/Body/Skin [pick] = 0 Light  of Light, Dark  @character
+him/Body/Breasts [slider] hidden = 0.8725  @character
+him/Body/Skin tint [hsl] = {c=1, h=0, l=1, s=1}  @character
 him/Body/Show his body [toggle] = on
 him/Body/ExtraModHim mods [custom] = -  <extramodhim>
-him/Clothes/Top [pick] = 1 Shirt  of None, Shirt
+him/Clothes/Top [pick] = 1 Shirt  of None, Shirt  @character
 him/Clothes/Top colours/Top colour [color] = {a=1, b=245, g=242, r=238}
 him/Clothes/Top colours/Top second colour [color] hidden = {a=1, b=0, g=0, r=0}
-him/Clothes/Top tint [hsl] hidden = {c=1, h=0, l=1, s=1}
-him/Clothes/Top opacity [slider] hidden = 1
-him/Clothes/Bottoms [pick] = 1 Slacks  of None, Slacks
+him/Clothes/Top tint [hsl] hidden = {c=1, h=0, l=1, s=1}  @character
+him/Clothes/Top opacity [slider] hidden = 1  @character
+him/Clothes/Bottoms [pick] = 1 Slacks  of None, Slacks  @character
 him/Clothes/Bottoms colours/Bottoms colour [color] = {a=1, b=29, g=29, r=27}
 him/Clothes/Bottoms colours/Bottoms second colour [color] hidden = {a=1, b=0, g=0, r=0}
-him/Clothes/Bottoms tint [hsl] hidden = {c=1, h=0, l=1, s=1}
-him/Clothes/Bottoms opacity [slider] hidden = 1
-him/Clothes/Footwear [pick] = 1 Loafers  of None, Loafers
+him/Clothes/Bottoms tint [hsl] hidden = {c=1, h=0, l=1, s=1}  @character
+him/Clothes/Bottoms opacity [slider] hidden = 1  @character
+him/Clothes/Footwear [pick] = 1 Loafers  of None, Loafers  @character
 him/Clothes/Footwear colours/Footwear colour [color] = {a=1, b=0, g=0, r=0}
 him/Clothes/Footwear colours/Footwear second colour [color] hidden = {a=1, b=0, g=0, r=0}
-him/Clothes/Footwear tint [hsl] hidden = {c=1, h=0, l=1, s=1}
-him/Clothes/Footwear opacity [slider] hidden = 1
+him/Clothes/Footwear tint [hsl] hidden = {c=1, h=0, l=1, s=1}  @character
+him/Clothes/Footwear opacity [slider] hidden = 1  @character
 him/Arms/Right arm [pick] = 0 Holding  of Holding, Free
 him/Arms/Left arm [pick] = 1 Loose  of Hidden, Loose, Holding Leash
 him/Arms/Extra arm [toggle] = off  <loaderarm>
 him/Arms/Extra arm holds her [toggle] hidden = off  <loaderarm>
-him/Arms/Doesn't let go [toggle] = off  <himnotletgo>
-him/Penis/Penis [pick] = 0 Penis A  of Penis A, Penis B, Strapon
+him/Arms/Doesn't let go [toggle] = off  <himnotletgo>  @character
+him/Penis/Penis [pick] = 0 Penis A  of Penis A, Penis B, Strapon  @character
 him/Penis/Penis colours/Penis colour [color] = {a=1, b=147, g=94, r=204}
 him/Penis/Penis colours/Penis second colour [color] hidden = {a=1, b=0, g=0, r=0}
-him/Penis/Penis tint [hsl] hidden = {c=1, h=0, l=1, s=1}
-him/Penis/Penis opacity [slider] hidden = 1
-him/Penis/Length [slider] = 0.6
-him/Penis/Width [slider] = 0.6
+him/Penis/Penis tint [hsl] hidden = {c=1, h=0, l=1, s=1}  @character
+him/Penis/Penis opacity [slider] hidden = 1  @character
+him/Penis/Length [slider] = 0.6  @character
+him/Penis/Width [slider] = 0.6  @character
 him/Penis/Extended size range [toggle] = off  <penisrange>
 him/Penis/Largest size [slider] hidden = 3  <penisrange>
 him/Penis/Smallest size ÷ [slider] hidden = 2  <penisrange>
@@ -322,10 +322,10 @@ him/Penis/Condom [toggle] = off  <condoms>
 him/Penis/Colour [color] = {a=1, b=255, g=237, r=219}  <condoms>
 him/Penis/Condom opacity [slider] = 0.8  <condoms>
 him/Penis/Condom length [slider] = 0.86  <condoms>
-him/Balls/Balls [pick] = 0 None  of None, Normal
-him/Balls/Size [slider] = 0.625
-him/Cum/Cum colour [color] = {a=0.5, b=247, g=252, r=255}  <cumrgb>
-him/Cum/Cum highlights [slider] = 0.5  <cumrgb>
+him/Balls/Balls [pick] = 0 None  of None, Normal  @character
+him/Balls/Size [slider] = 0.625  @character
+him/Cum/Cum colour [color] = {a=0.5, b=247, g=252, r=255}  <cumrgb>  @character
+him/Cum/Cum highlights [slider] = 0.5  <cumrgb>  @character
 him/Cum/Cum amount [slider] = 1  <morecumspurts>
 him/Cum/Shortest spurt [slider] = 6  <morecumspurts>
 him/Cum/Longest spurt [slider] = 21  <morecumspurts>
@@ -342,7 +342,7 @@ him/ExtraModHim/Head size [slider] = 1  <extramodhim>
 him/ExtraModHim/Always take off his own clothes [toggle] = off  <extramodhim>
 him/ExtraModHim/Futa heels [choice] = As the mods say  of As the mods say, Always take off, Keep  <extramodhim>
 him/ExtraModHim/Hide his left arm [toggle] = off  <extramodhim>
-scene/Background/Background [pick] = 2 Classroom  of Lab, Dungeon, Classroom, White
+scene/Background/Background [pick] = 2 Classroom  of Lab, Dungeon, Classroom, White  @character
 scene/Camera/Zoom [slider] = 0.45
 scene/Camera/Mirror the scene [toggle] = off
 scene/Overlays/Overlay mods [custom] = -  <extramod>
@@ -358,9 +358,9 @@ positions/Position/Random picks from [choice] = All positions  of All positions,
 positions/Position/Who leads [chips] = All  of All, Him, Her, Neutral  <positions>
 positions/Browse/Find [text] =   <positions>
 positions/Browse/ [custom] = -  <positions>
-behaviour/Mood/ [chips] = Normal  of Aggressive, Ahegao, Android, Angry, Asleep, Broken, Depressed, Devoted, Disgusted, Drugged, Elated, Excited, Frightened, Happy, Horny, Nervous, Normal, Numb, Overwhelmed, Professional, Smug, Spent, Submissive, Tease, Upset, Worried
+behaviour/Mood/ [chips] = Normal  of Aggressive, Ahegao, Android, Angry, Asleep, Broken, Depressed, Devoted, Disgusted, Drugged, Elated, Excited, Frightened, Happy, Horny, Nervous, Normal, Numb, Overwhelmed, Professional, Smug, Spent, Submissive, Tease, Upset, Worried  @character
 behaviour/Resistance/Resistance [slider] = 0.5
-behaviour/Resistance/Throat resistance [slider] = 0.5
+behaviour/Resistance/Throat resistance [slider] = 0.5  @character
 behaviour/Resistance/Pull off when held [slider] = 100  <pulloff>
 behaviour/Resistance/Throat loosens [toggle] = off  <throatresiststretch>
 behaviour/Resistance/Throat recovers [slider] hidden = 0.25  <throatresiststretch>
@@ -372,11 +372,11 @@ behaviour/Resistance/Collar can break [toggle] hidden = off  <chokercollarresist
 behaviour/Resistance/ [actions] hidden = -  <chokercollarresistance>
 behaviour/Resistance/Reset resistance for each character [toggle] = off
 behaviour/Mouth/Tongue [toggle] = on
-behaviour/Mouth/Biting [choice] = By mood  of Off, By mood, By slider  <moremoods>
-behaviour/Mouth/Bite chance [slider] hidden = 0.6  <moremoods>
+behaviour/Mouth/Biting [choice] = By mood  of Off, By mood, By slider  <moremoods>  @character
+behaviour/Mouth/Bite chance [slider] hidden = 0.6  <moremoods>  @character
 behaviour/Mouth/Tongue in when she clenches her teeth [toggle] = on  <tongueguard>
-behaviour/Mouth/Close her eyes while sucking [toggle] = off  <autocloseeye>
-behaviour/Mouth/Close her mouth after sucking [toggle] = off  <autoclosemouth>
+behaviour/Mouth/Close her eyes while sucking [toggle] = off  <autocloseeye>  @character
+behaviour/Mouth/Close her mouth after sucking [toggle] = off  <autoclosemouth>  @character
 behaviour/Throat/Gagging [toggle] = on
 behaviour/Throat/Throat bulge [slider] = 0.6667
 behaviour/Throat/Cum bulge [toggle] = off  <throatcumbulge>
@@ -459,7 +459,7 @@ behaviour/Breath and passing out/Air lost while held [slider] = 0.05  <ffbehavio
 behaviour/Exhaustion/Exhaustion [toggle] = on  <progressiveexhaustion>
 behaviour/Exhaustion/Her exhaustion [custom] = -  <progressiveexhaustion>
 behaviour/Exhaustion/ [actions] = -  <progressiveexhaustion>
-behaviour/Exhaustion/How fast she tires [slider] = 1  <progressiveexhaustion>
+behaviour/Exhaustion/How fast she tires [slider] = 1  <progressiveexhaustion>  @character
 behaviour/Exhaustion/Eyes [toggle] = on  <progressiveexhaustion>
 behaviour/Exhaustion/Breathing and passing out [toggle] = on  <progressiveexhaustion>
 behaviour/Exhaustion/Coughs, gags and winces [toggle] = on  <progressiveexhaustion>
@@ -468,8 +468,8 @@ behaviour/Exhaustion/Skin colour [toggle] = on  <progressiveexhaustion>
 behaviour/Exhaustion/Arms on waking [toggle] = on  <progressiveexhaustion>
 behaviour/Exhaustion/Face [toggle] = on  <progressiveexhaustion>
 behaviour/Exhaustion/Spent [toggle] = on  <progressiveexhaustion>
-behaviour/Speech/Speech when gagged [choice] = Off  of Off, Gagged, Gagged + mouth full  <gaggeddialog>
-behaviour/Speech/Speech with him in her mouth [toggle] = off  <gaggeddialog>
+behaviour/Speech/Speech when gagged [choice] = Off  of Off, Gagged, Gagged + mouth full  <gaggeddialog>  @character
+behaviour/Speech/Speech with him in her mouth [toggle] = off  <gaggeddialog>  @character
 behaviour/Spanking/Spank anywhere [toggle] = on  <spankanywhere>
 behaviour/Spanking/Spank mode [choice] = Spank  of Spank, Punch  <spankanywhere>
 behaviour/Spanking/Keep spank marks [toggle] = off  <spankanywhere>
@@ -490,7 +490,7 @@ effects/Fluids/Max spit strands [slider] hidden = 20  <strandlimit>
 effects/Fluids/Faint strands fade quickly [toggle] = off  <strandlimit>
 effects/Makeup wear/Running mascara [toggle] = on
 effects/Makeup wear/Smudging [toggle] = on
-effects/Makeup wear/Lipstick smearing [toggle] = off
+effects/Makeup wear/Lipstick smearing [toggle] = off  @character
 effects/Makeup wear/Lipstick ring on him [toggle] = off  <lipstickringsmear>
 effects/Makeup wear/Ring strength [slider] hidden = 5  <lipstickringsmear>
 effects/Makeup wear/Her lips push lipstick along [toggle] = off  <lipstickringsmear>
@@ -517,7 +517,7 @@ effects/Counters/Her pleasure [toggle] = on  <counters>
 effects/Counters/Exhaustion [toggle] = on  <counters>
 effects/Clean up/ [actions] = -
 dialogue/Dialogue/Show dialogue [toggle] = on
-dialogue/Dialogue/Dialogue [pick] = 0 Default  of Default
+dialogue/Dialogue/Dialogue [pick] = 0 Default  of Default  @character
 dialogue/Dialogue/ [actions] = -
 dialogue/Dialogue/Text speed [slider] = 18  <dialogspeed>
 dialogue/Dialogue/Show the dialogue monitor [toggle] = off  <monitordialog>
@@ -571,7 +571,7 @@ help/Credits/Mods: Colin, DrZombi, Modguy, Pim_gd, Rod, roztoow, sby, SClover13,
 ext:moremoods/Settings/Mood selector in alphabetical order [toggle] = on
 ext:moremoods/Settings/Shuffle picks the added moods too [toggle] = on
 ext:moremoods/Settings/Spent: tongue always out [toggle] = on
-ext:moremoods/Settings/Asleep: mouth shape (0 normal, 1 happy, 2 angry) [slider] = 2
+ext:moremoods/Settings/Asleep: mouth shape [choice] = Angry  of Normal, Happy, Angry
 ext:moremoods/Settings/Asleep: allow speaking dialogue [toggle] = off
 ext:moremoods/Settings/Hide Normal in the mood selector [toggle] = off
 ext:moremoods/Settings/Hide Happy in the mood selector [toggle] = off
@@ -599,8 +599,8 @@ ext:moremoods/Settings/Hide Devoted in the mood selector [toggle] = off
 ext:moremoods/Settings/Hide Professional in the mood selector [toggle] = off
 ext:moremoods/Settings/Hide Numb in the mood selector [toggle] = off
 ext:moremoods/Settings/Hide Asleep in the mood selector [toggle] = off
-ext:moremoods/Settings/Eye roll mode for new characters (0 off, 1 roll, 2 roll + cross-eyed) [slider] = 0
-ext:moremoods/Settings/Upper eyelid mode for new characters (0-3) [slider] = 0
+ext:moremoods/Settings/Eye roll for new characters [choice] = Off  of Off, Roll, Roll + cross-eyed
+ext:moremoods/Settings/Upper eyelids for new characters [choice] = Normal  of Normal, Auto, Limit, Both
 ext:moremoods/Settings/Upper eyelid limit for new characters [slider] = 0.5
 ext:moremoods/Settings/Eye roll angle [slider] = 62
 ext:moremoods/Settings/Keep the irises visible when her eyes roll up [toggle] = on
@@ -613,7 +613,7 @@ ext:moremoods/Settings/Submissive: where she looks when looking at him (y) [slid
 ext:moremoods/Settings/Android: eyelid when passed out [slider] = 0
 ext:moremoods/Settings/Android: where she looks when passed out (y) [slider] = -150
 ext:moremoods/Settings/Asleep: eyelid reaction to deep throat [slider] = 25
-ext:moremoods/Settings/Asleep: eyebrows (0 normal, 1 worried, 2 angry) [slider] = 0
+ext:moremoods/Settings/Asleep: eyebrows [choice] = Normal  of Normal, Worried, Angry
 ext:moremoods/Settings/Asleep: in-throat sound [toggle] = off
 ext:moremoods/Settings/Aggressive: never pulls off [toggle] = off
 ext:moremoods/Settings/Drugged: splat sound when drooling [toggle] = on
@@ -636,7 +636,7 @@ ext:moremoods/Settings/Submissive: blushing [toggle] = on
 ext:moremoods/Settings/Nervous: blushing [toggle] = on
 ext:moremoods/Settings/Elated: blushing [toggle] = on
 ext:moremoods/Settings/Excited: blushing [toggle] = on
-ext:moremoods/Settings/Biting for new characters (0 off, 1 by mood, 2 by slider) [slider] = 1
+ext:moremoods/Settings/Biting for new characters [choice] = By mood  of Off, By mood, By slider
 ext:moremoods/Settings/Biting slider for new characters [slider] = 0.6
 ext:moremoods/Settings/How rarely she bites (higher = rarer) [slider] = 40
 ext:moremoods/Settings/Angry: bites [toggle] = off

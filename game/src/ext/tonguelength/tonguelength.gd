@@ -23,7 +23,7 @@ func _enable() -> void:
 	on_late_tick(_tick)
 	charcode_field("tongueLength", func(): return "%.3f" % length if length != 1.0 else null,
 		func(v, _l): set_length(v.split(",")[0].to_float()), func(_l): set_length(1.0))
-	menu_control("her", "Face", {"type": "slider", "label": "Tongue length",
+	menu_control("her", "Face", {"type": "slider", "label": "Tongue length", "scope": "character",
 		"tip": "1 is the game's. Longer tongues tilt down and pull in as she closes her mouth.",
 		"min": 1.0, "max": 1.0 + MULTIPLIER, "step": 0.05, "get": func(): return length,
 		"set": func(v: float): set_length(v), "release": func(): g.saveData.saveCharData(),

@@ -136,12 +136,12 @@ func _enable() -> void:
 	hook_after(&"Him.setBody", func(_c): _his_body())
 	hook_after(&"g.setPenisOut", func(_c): _penis_out())
 	menu_control("her", "Arms", MenuSchema.choice("Dynamic arms", "Her arms move by themselves, following what "
-		+ "happens and her mood (armOverhaul). Saved with the character.", dyn.MODES, func(): return dyn.MODES[dyn.mode],
-		func(v: String): set_dynamic(dyn.MODES.find(v)), {"after": "Right arm", "keywords": "dynamic arms armoverhaul"}))
+		+ "happens and her mood (armOverhaul).", dyn.MODES, func(): return dyn.MODES[dyn.mode],
+		func(v: String): set_dynamic(dyn.MODES.find(v)), {"after": "Right arm", "keywords": "dynamic arms armoverhaul", "scope": "character"}))
 	menu_control("her", "Arms", MenuSchema.choice("Restrained", "Loose: her hands tied to her thighs. Tight: behind her "
-		+ "back, she struggles to free them. Fixed: behind her back, no struggling (armOverhaul). Saved with the character.",
+		+ "back, she struggles to free them. Fixed: behind her back, no struggling (armOverhaul).",
 		RESTRAINED_MENU, func(): return RESTRAINED_MENU[(restrained_type + 1) % 4],
-		func(v: String): set_restrained((RESTRAINED_MENU.find(v) + 3) % 4), {"after": "Dynamic arms", "keywords": "restrained tied struggle"}))
+		func(v: String): set_restrained((RESTRAINED_MENU.find(v) + 3) % 4), {"after": "Dynamic arms", "keywords": "restrained tied struggle", "scope": "character"}))
 	menu_control("her", "Arms", MenuSchema.toggle("His leg in front", "His left leg over her and her arms "
 		+ "(armOverhaul). Cupping Balls and On His Ass put it there for her right arm.", func(): return leg_on_top,
 		_set_leg, {"after": "Restrained", "keywords": "leg layer armoverhaul"}))

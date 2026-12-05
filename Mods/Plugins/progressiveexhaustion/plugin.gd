@@ -112,8 +112,8 @@ func _enable() -> void:
 	menu_control("behaviour", CARD, MenuSchema.actions("", "", [
 		["Reset", reset, "She is rested again: no pass-outs, no exhaustion (key ')."],
 		["+1 pass-out", increment, "Adds a pass-out's worth of exhaustion (key ;)."]]))
-	menu_control("behaviour", CARD, {"type": "slider", "label": "How fast she tires", "tip": "Her exhaustion factor "
-		+ "(this character, kept in her code): 0.5 tires half as fast, 2 twice as fast.", "min": 0.1, "max": 4.0,
+	menu_control("behaviour", CARD, {"type": "slider", "label": "How fast she tires", "tip": "Her exhaustion factor: "
+		+ "0.5 tires half as fast, 2 twice as fast.", "scope": "character", "min": 0.1, "max": 4.0,
 		"step": 0.05, "wide": true, "get": func(): return factor, "set": func(v: float): factor = v; _update(),
 		"release": func(): g.saveData.saveCharData(), "reset": func(): factor = 1.0; _update(),
 		"format": func(v): return str(snappedf(v, 0.01))})

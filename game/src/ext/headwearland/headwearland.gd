@@ -39,7 +39,7 @@ func _enable() -> void:
 	var row := func(label: String, tip: String, lo: float, hi: float, step: float, get_fn: Callable, set_fn: Callable,
 			default := 0.0):
 		menu_control("clothes", "Head and neck", {"type": "slider", "label": label, "tip": tip, "min": lo, "max": hi,
-			"step": step, "get": get_fn, "visible": worn, "after": "Headwear colours", "release": func(): g.saveData.saveCharData(),
+			"step": step, "get": get_fn, "visible": worn, "after": "Headwear colours", "scope": "character", "release": func(): g.saveData.saveCharData(),
 			"set": func(v: float): _touch(); set_fn.call(v); apply(),
 			"reset": func(): _touch(); set_fn.call(default); apply(); g.saveData.saveCharData(),
 			"format": func(v): return str(int(v)) if step >= 1 else str(snappedf(v, 0.01))})

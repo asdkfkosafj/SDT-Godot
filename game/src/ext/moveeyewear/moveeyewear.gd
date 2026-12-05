@@ -21,7 +21,7 @@ func _enable() -> void:
 		func(_l): set_on(false))
 	menu_control("clothes", "Head and neck", MenuSchema.toggle("Eyewear under hair", "Her eyewear under her hair.",
 		func(): return on, func(v: bool): set_on(v); g.saveData.saveCharData(),
-		{"after": "Eyewear colours", "visible": func(): return g.characterControl.eyewearControl.inUse()}))
+		{"after": "Eyewear colours", "scope": "character", "visible": func(): return g.characterControl.eyewearControl.inUse()}))
 
 
 func _disable() -> void:

@@ -859,7 +859,11 @@ static func setting_control(ext: SDTExtension, key: String, extra := {}) -> Dict
 	var get_fn := func(): return ext.get_setting(key)
 	var spec: Dictionary
 	var d = info.get("default")
-	if info.has("options"):
+	if d is int and info.has("names"):   # an int setting shown by name
+		var names: Array = info["names"]
+		spec = choice(label, tip, names, func(): return str(names[clampi(int(ext.get_setting(key)), 0, names.size() - 1)]),
+			func(v: String): ext.set_setting(key, maxi(0, names.find(v))))
+	elif info.has("options"):
 		spec = choice(label, tip, info["options"].map(func(o): return str(o)), func(): return str(ext.get_setting(key)),
 			func(v: String): ext.set_setting(key, v))
 	elif d is bool:

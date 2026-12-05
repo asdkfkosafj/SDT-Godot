@@ -37,21 +37,20 @@ func _enable() -> void:
 	hook_before(&"Dialogue.checkWordAction", _on_word)
 	menu_control("her", "Body", {"type": "slider", "label": "Breast firmness", "min": 0.01, "max": 1.0,
 		"after": "Breast size", "keywords": "breast firmness bounce jiggle breastfirmness",
-		"tip": "How firmly her breasts spring back (0.01 floppy, 1 stiff). Reset: the game's own, which depends on breast size. Saved with the character.",
+		"tip": "How firmly her breasts spring back (0.01 floppy, 1 stiff). Reset: the game's own, which depends on breast size.",
 		"get": func(): return firmness if manual else g.her.leftBreastController._breastFirmness,
 		"set": func(v: float): _set_firmness(v), "release": func(): g.saveData.saveCharData(),
-		"reset": func(): _set_game(); g.saveData.saveCharData()})
+		"reset": func(): _set_game(); g.saveData.saveCharData(), "scope": scope_if("enablevanillasaving")})
 	menu_control("her", "Body", {"type": "slider", "label": "Breast bounce", "min": 0.0, "max": 1.0,
 		"after": "Breast size", "keywords": "breast force bounce jiggle breastfirmness",
-		"tip": "How much her movement throws her breasts. Reset: the game's own (0.25). Saved with the character.",
+		"tip": "How much her movement throws her breasts. Reset: the game's own (0.25).",
 		"get": func(): return force if force_manual else 0.25,
 		"set": func(v: float): force = v; force_manual = true, "release": func(): g.saveData.saveCharData(),
-		"reset": func(): force_manual = false; g.saveData.saveCharData()})
-	if get_setting("enablevanillasaving"):
-		charcode_field("breastfirmness", func(): return "%s,%.5f" % ["Manual" if manual else "Normal", firmness],
-			func(v: String, _l): _load_code(v, false), func(_l): _set_game())
-		charcode_field("breastforce", func(): return "%s,%.5f" % ["Manual" if force_manual else "Normal", force],
-			func(v: String, _l): _load_code(v, true), func(_l): force_manual = false)
+		"reset": func(): force_manual = false; g.saveData.saveCharData(), "scope": scope_if("enablevanillasaving")})
+	charcode_field("breastfirmness", func(): return "%s,%.5f" % ["Manual" if manual else "Normal", firmness],
+		func(v: String, _l): _load_code(v, false), func(_l): _set_game(), false, "enablevanillasaving")
+	charcode_field("breastforce", func(): return "%s,%.5f" % ["Manual" if force_manual else "Normal", force],
+		func(v: String, _l): _load_code(v, true), func(_l): force_manual = false, false, "enablevanillasaving")
 	g.her.updateBreastFirmness()
 
 

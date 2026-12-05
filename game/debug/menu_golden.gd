@@ -122,6 +122,8 @@ func _rows_table() -> PackedStringArray:
 			line += "  of " + _short(", ".join(opts), 300)
 		if spec.has("owner"):
 			line += "  <%s>" % spec["owner"]
+		if MenuWidgets.per_character(spec):
+			line += "  @character"
 		lines.append(line)
 	return lines
 

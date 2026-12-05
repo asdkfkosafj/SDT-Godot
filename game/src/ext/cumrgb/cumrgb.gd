@@ -28,8 +28,8 @@ func _enable() -> void:
 	charcode_field("cumRGB", _code, func(v, _l): _load_code(v), func(_l): reset())
 	menu_control("him", "Cum", MenuSchema.colour("Cum colour",
 		"The colour of cum. Its alpha is how transparent the highlights are.", func(): return rgb,
-		func(c, _f): set_colour(c), "rgbFill", true))
-	menu_control("him", "Cum", {"level": "detail", "type": "slider", "label": "Cum highlights",
+		func(c, _f): set_colour(c), "rgbFill", true, {"scope": "character"}))
+	menu_control("him", "Cum", {"level": "detail", "type": "slider", "label": "Cum highlights", "scope": "character",
 		"tip": "How strong the shine on cum strands is (the game's is 0.5).", "min": -MAX_HIGHLIGHTS,
 		"max": MAX_HIGHLIGHTS, "step": 0.01, "get": func(): return highlights,
 		"set": func(v: float): set_highlights(v), "release": func(): g.saveData.saveCharData(),

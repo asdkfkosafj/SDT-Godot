@@ -41,7 +41,7 @@ func _enable() -> void:
 	menu_control("clothes", "Upper body", MenuSchema.pick("Nipples shown",
 		"Auto: shown without a bra (as in the game). Shown / Hidden: always.", func(): return NIPPLES,
 		func(): return NIPPLES.find(nipples), func(i: int): set_nipples(NIPPLES[i]); g.saveData.saveCharData(),
-		{"wide": true}))
+		{"wide": true, "scope": "character"}))
 	_apply_nipples()
 
 

@@ -37,7 +37,7 @@ func _enable() -> void:
 		func(_l): hold = false)
 	menu_control("him", "Arms", MenuSchema.toggle("Doesn't let go",
 		"His hand stays on her head when she pulls back.", func(): return hold,
-		func(on: bool): hold = on; g.saveData.saveCharData()))
+		func(on: bool): hold = on; g.saveData.saveCharData(), {"scope": "character"}))
 
 
 func _disable() -> void:

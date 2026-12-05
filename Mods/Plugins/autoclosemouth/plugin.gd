@@ -60,8 +60,8 @@ func _enable() -> void:
 	on = get_setting("defaultmode")
 	on_late_tick(_tick)
 	menu_control("behaviour", "Mouth", MenuSchema.toggle("Close her mouth after sucking",
-		"She closes her mouth a while after the penis left it. Saved with the character.",
-		func(): return on, func(v: bool): on = v; g.saveData.saveCharData(), {"keywords": "mouth close autoclosemouth"}))
+		"She closes her mouth a while after the penis left it.",
+		func(): return on, func(v: bool): on = v; g.saveData.saveCharData(), {"keywords": "mouth close autoclosemouth", "scope": scope_if("enablevanillasaving")}))
 	# closing: her jaw drawn towards closed by closepercent (MOOD modifier of Her.jawAngle, after moods' mouth hang;
 	# dialogue triggers such as MoreTriggers' [OPEN_MOUTH_ms] override it)
 	modify(&"Her.jawAngle", {"phase": Hooks.MOOD, "order": 10, "op": "fn", "fn": func(v, _her):
@@ -70,9 +70,8 @@ func _enable() -> void:
 	if get_setting("registerkeys"):
 		on_key(77, func(): goclose = not goclose, "close mouth")
 		on_key(78, func(): manual = not manual, "close mouth manual / auto")
-	if get_setting("enablevanillasaving"):
-		charcode_field("autoCloseMouth", func(): return "CloseMouth" if on else "Normal", _load_code,
-			func(_l): on = get_setting("defaultmode"))
+	charcode_field("autoCloseMouth", func(): return "CloseMouth" if on else "Normal", _load_code,
+		func(_l): on = get_setting("defaultmode"), false, "enablevanillasaving")
 
 
 func _load_code(v: String, _l) -> void:
