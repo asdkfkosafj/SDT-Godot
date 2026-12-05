@@ -53,7 +53,7 @@ func _passed_out(call: Hooks.Call) -> void:
 | `on_tick(fn)` / `on_late_tick(fn)` | `fn()` every game tick (30 per second), before the game's tick / after the game's logic. Extensions run in load order. |
 | `perf_tag(fn)` | For the log: `fn() -> String` gives a short tag ("x-ray") while something the extension draws shows, else "". PERF lines give the share of frames with each tag, HITCH lines the tags of that frame. Called once a frame: keep it cheap. |
 | `hook_before(name, fn, priority, target)` / `hook_after(...)` | `fn(call)` around a game method, see Hooks below. |
-| `setting(key, default, info)` | Declares a setting. Type from the default (bool, int, float, String, Color); `info`: `label`, `desc`, `min`, `max`, `step`, `options`, `group` (a heading on the extension's settings page), `level` (`"detail"`: under the card's "Fine-tune" fold). |
+| `setting(key, default, info)` | Declares a setting. Type from the default (bool, int, float, String, Color); `info`: `label`, `desc`, `min`, `max`, `step`, `options`, `group` (a heading on the extension's settings page), `level` (`"detail"`: under the card's "Fine-tune" fold), `optout` (on a bool: `"new"` = the feature starts on for new characters, `"code"` = the character code keeps its state; shown in the one table of Mods › New characters and codes, not on the settings page) with `part` (which feature, when there are several). |
 | `get_setting(key)` / `set_setting(key, value)` | Read / change (saved immediately, then `_setting_changed(key, value)` is called). |
 | `data_dir()` | A folder for the extension's own files, next to the save files. |
 | `on_event(name, fn)` | `fn(...)` when something happens; events are listed in `Extensions.EVENTS` (`mods_loaded`, `mood_changed`). |

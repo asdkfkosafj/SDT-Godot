@@ -14,7 +14,7 @@ func _init() -> void:
 
 
 func _setup() -> void:
-	setting("defaultmode", true, {"label": "On for new characters", "desc": "Darkening starts on for a character "
+	setting("defaultmode", true, {"label": "On for new characters", "optout": "new", "desc": "Darkening starts on for a character "
 		+ "without it in her code."})
 	setting("fadetarget", 0.12, {"label": "Darkening while fading", "min": 0.0, "max": 1.0, "step": 0.01, "desc":
 		"How dark the whole screen gets just before she passes out (it grows as she runs out of air)."})
@@ -28,7 +28,7 @@ func _setup() -> void:
 		+ "passes out."})
 	setting("pulseonpassoutcough", false, {"label": "Pulse on coughs while fading", "desc": "The rings pulse when she "
 		+ "coughs while running out of air."})
-	setting("enablevanillasaving", false, {"label": "Save on/off in the character code"})
+	setting("enablevanillasaving", false, {"label": "Save on/off in the character code", "optout": "code"})
 
 
 func _enable() -> void:
@@ -54,7 +54,7 @@ func _enable() -> void:
 		func(): return on, _set_on))
 	for k in ["fadetarget", "fadepassouttarget", "darkringalpha", "darkringpulsealpha"]:
 		menu_control("behaviour", "Breath and passing out", MenuSchema.setting_control(self, k, {"wide": true, "level": "detail"}))
-	for k in ["pulseonpassedout", "pulseonpassoutcough", "defaultmode"]:
+	for k in ["pulseonpassedout", "pulseonpassoutcough"]:
 		menu_control("behaviour", "Breath and passing out", MenuSchema.setting_control(self, k, {"level": "detail"}))
 	on_late_tick(_tick)
 	hook_after(&"Her.passOut", func(_c): _passed_out())

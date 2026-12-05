@@ -31,7 +31,7 @@ func _setup() -> void:
 	setting("glitcount", 130, {"label": "Glitter sparkles", "min": 0, "max": 400})
 	setting("maxglitsize", 0.3, {"label": "Smallest sparkle size", "min": 0.0, "max": 2.0})
 	setting("shine", true, {"label": "Sparkles shine"})
-	setting("enablevanillasaving", true, {"label": "Save in the character code"})
+	setting("enablevanillasaving", true, {"label": "Save in the character code", "optout": "code"})
 
 
 func _enable() -> void:

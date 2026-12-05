@@ -21,12 +21,12 @@ func _init() -> void:
 
 
 func _setup() -> void:
-	setting("defaultmode", false, {"label": "On for new characters"})
+	setting("defaultmode", false, {"label": "On for new characters", "optout": "new"})
 	setting("closeeyedist", 0, {"label": "Depth before closing", "min": 0, "max": 400})
 	setting("bufferdist", 50, {"label": "Buffer around that depth", "min": 0, "max": 200})
 	setting("closeeyedelay", 20, {"label": "Delay before closing / opening (frames)", "min": 0, "max": 1000})
 	setting("delaydistmult", 3.0, {"label": "Faster the further past that depth", "min": 0.0, "max": 20.0})
-	setting("enablevanillasaving", true, {"label": "Save on/off in the character code"})
+	setting("enablevanillasaving", true, {"label": "Save on/off in the character code", "optout": "code"})
 
 
 func _enable() -> void:

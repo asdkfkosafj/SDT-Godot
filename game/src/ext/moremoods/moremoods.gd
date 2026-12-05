@@ -97,9 +97,9 @@ func _setup() -> void:
 	setting("disgustedmoodbite", true, {"label": "Disgusted: bites"})
 	setting("moremoods_bittenlife", 150, {"label": "moremoods_bitten line: life", "min": 1, "max": 10000})
 	setting("moremoods_bittenpriority", 1, {"label": "moremoods_bitten line: priority", "min": 0, "max": 10})
-	setting("enablevanillasavingeyeroll", true, {"label": "Save the eye roll mode in the character code"})
-	setting("enablevanillasavingeyelid", true, {"label": "Save the eyelid limit in the character code"})
-	setting("enablevanillasavingbitemode", true, {"label": "Save the bite mode in the character code"})
+	setting("enablevanillasavingeyeroll", true, {"label": "Save the eye roll mode in the character code", "optout": "code", "part": "eye roll"})
+	setting("enablevanillasavingeyelid", true, {"label": "Save the eyelid limit in the character code", "optout": "code", "part": "eyelids"})
+	setting("enablevanillasavingbitemode", true, {"label": "Save the bite mode in the character code", "optout": "code", "part": "biting"})
 
 
 func _enable() -> void:

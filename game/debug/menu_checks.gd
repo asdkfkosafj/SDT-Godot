@@ -372,6 +372,21 @@ func _fold_checks() -> void:
 		if b.is_visible_in_tree() and b.text in ["▸", "▾"]:
 			found += 1
 	_check("fold: none in search results", found == 0)
+	# the new-character / character-code switches: one table (Mods), not on the extensions' own pages
+	var parts: Array = MenuOptOuts.rows().map(func(r): return "%s:%s:%s:%s" % [r[0].id, r[1], r[2] != "", r[3] != ""])
+	_check("opt-outs: one table row per extension part", "moremoods:eye roll:false:true" in parts
+		and "gaggeddialog::false:true" in parts, str(parts))
+	var gd_page: Dictionary = MenuSchema.extension_page("gaggeddialog")
+	var gd_labels: Array = []
+	for grp in gd_page["groups"]:
+		gd_labels.append_array(grp["controls"].map(func(c): return c.get("label", "")))
+	_check("opt-outs: not on the extension's page", not "Save the modes in the character code" in gd_labels
+		and not gd_labels.is_empty(), str(gd_labels))
+	var gd = Extensions.get_extension("gaggeddialog")
+	var gd_spec: Dictionary = MenuOptOuts.specs().filter(func(s): return s.get("owner") == "gaggeddialog")[0]
+	gd_spec["set"].call(false)
+	_check("opt-outs: the table's switch sets the setting", gd.get_setting("enablevanillasaving") == false)
+	gd_spec["set"].call(true)
 	menu.query = ""
 	menu._show()
 	menu.close_menu()

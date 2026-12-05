@@ -684,6 +684,10 @@ static func _mods() -> Dictionary:
 					+ "They stay on for every character. One that needs a part of the Loader the game does not have does nothing.",
 				"build": func(): return ModSwitchList.build(ModCatalog.CODE_LIST, _toggle_body, "None in the Mods folders.")},
 		]},
+		{"title": "New characters and codes", "controls": [
+			{"type": "custom", "label": "", "tip": MenuOptOuts.HELP, "build": MenuOptOuts.build, "specs": MenuOptOuts.specs,
+				"keywords": "new characters character code save start default opt"},
+		]},
 		{"title": "Extensions", "controls": [
 			{"type": "custom", "label": "", "build": MenuExtensions.build_list},
 		]},
@@ -791,7 +795,7 @@ static func _help() -> Dictionary:
 static func extension_pages() -> Array:
 	var out: Array = []
 	for ext in Extensions.all:
-		if ext.enabled and not ext.settings().is_empty():
+		if ext.enabled and not page_settings(ext).is_empty():
 			out.append(extension_page(ext.id))
 	return out
 
@@ -801,7 +805,7 @@ static func extension_page(ext_id: String) -> Dictionary:
 	if ext == null:
 		return {}
 	var groups: Array = []   # a setting's "group" (default "Settings"), in order of first use
-	for s in ext.settings():
+	for s in page_settings(ext):
 		var title: String = s.get("group", "Settings")
 		var grp = null
 		for gr in groups:
@@ -813,6 +817,11 @@ static func extension_page(ext_id: String) -> Dictionary:
 		grp["controls"].append(setting_control(ext, s["key"]))
 	return {"id": "ext:" + ext_id, "name": ext.title if ext.title != "" else ext.id, "hidden": true, "parent": "mods",
 		"groups": groups}
+
+
+## An extension's settings on its own page: not the new-character / character-code switches (MenuOptOuts).
+static func page_settings(ext: SDTExtension) -> Array:
+	return ext.settings().filter(func(s): return not MenuOptOuts.is_opt_out(s))
 
 
 static func color_dict(c: Color) -> Dictionary:

@@ -23,7 +23,7 @@ func _setup() -> void:
 		"desc": "Added to the firmness set by hand (the game adds 0.1 to its own)."})
 	setting("dialogchangerate", 0.1, {"label": "Change per dialogue word", "min": 0.0, "max": 1.0})
 	setting("speedreturn", 0.7, {"label": "Speed kept each frame (the game: 0.7)", "min": 0.0, "max": 0.9})
-	setting("enablevanillasaving", true, {"label": "Save in the character code"})
+	setting("enablevanillasaving", true, {"label": "Save in the character code", "optout": "code"})
 
 
 func _enable() -> void:

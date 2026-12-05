@@ -47,7 +47,7 @@ func _setup() -> void:
 	setting("enablejumbleddialog", "Garbled", {"label": "Text while gagged", "options": ["As written", "Garbled", "Strongly garbled"]})
 	setting("enablesmallmouthmovement", true, {"label": "Small mouth movements while speaking gagged"})
 	setting("usedefaultonnocharcode", true, {"label": "Characters without these modes in their code use the defaults"})
-	setting("enablevanillasaving", true, {"label": "Save the modes in the character code"})
+	setting("enablevanillasaving", true, {"label": "Save the modes in the character code", "optout": "code"})
 
 
 func _enable() -> void:

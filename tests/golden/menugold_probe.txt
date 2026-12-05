@@ -1488,11 +1488,6 @@ behaviour/Breath and passing out/Pulse on coughs while fading := on (was off)
   ext darkenpassout.pulseonpassoutcough: (none) -> on
   rows ext:darkenpassout/Settings/Pulse on coughs while fading: off -> on
   NOT BACK ext darkenpassout.pulseonpassoutcough: (none) -> off
-behaviour/Breath and passing out/On for new characters := off (was on)
-  now off
-  ext darkenpassout.defaultmode: (none) -> off
-  rows ext:darkenpassout/Settings/On for new characters: on -> off
-  NOT BACK ext darkenpassout.defaultmode: (none) -> on
 behaviour/Breath and passing out/Eyes roll up := off (was on)
   now off
   ext ffbehavior.eyes_up: (none) -> off
@@ -1815,6 +1810,54 @@ dialogue/Look/Subtitle border := 2 (was 0)
   ext subtitles.border: (none) -> 2
   rows ext:subtitles/Settings/Subtitle border: 0 -> 2
   NOT BACK ext subtitles.border: (none) -> 0
+mods/New characters and codes//moremoods/Save the eye roll mode in the character code := off (was on)
+  now off
+  ext moremoods.enablevanillasavingeyeroll: (none) -> off
+  NOT BACK ext moremoods.enablevanillasavingeyeroll: (none) -> on
+mods/New characters and codes//moremoods/Save the eyelid limit in the character code := off (was on)
+  now off
+  ext moremoods.enablevanillasavingeyelid: (none) -> off
+  NOT BACK ext moremoods.enablevanillasavingeyelid: (none) -> on
+mods/New characters and codes//moremoods/Save the bite mode in the character code := off (was on)
+  now off
+  ext moremoods.enablevanillasavingbitemode: (none) -> off
+  NOT BACK ext moremoods.enablevanillasavingbitemode: (none) -> on
+mods/New characters and codes//gaggeddialog/Save the modes in the character code := off (was on)
+  now off
+  ext gaggeddialog.enablevanillasaving: (none) -> off
+  NOT BACK ext gaggeddialog.enablevanillasaving: (none) -> on
+mods/New characters and codes//autocloseeye/On for new characters := on (was off)
+  now on
+  ext autocloseeye.defaultmode: (none) -> on
+  NOT BACK ext autocloseeye.defaultmode: (none) -> off
+mods/New characters and codes//autocloseeye/Save on/off in the character code := off (was on)
+  now off
+  ext autocloseeye.enablevanillasaving: (none) -> off
+  NOT BACK ext autocloseeye.enablevanillasaving: (none) -> on
+mods/New characters and codes//autoclosemouth/On for new characters := on (was off)
+  now on
+  ext autoclosemouth.defaultmode: (none) -> on
+  NOT BACK ext autoclosemouth.defaultmode: (none) -> off
+mods/New characters and codes//autoclosemouth/Save on/off in the character code := off (was on)
+  now off
+  ext autoclosemouth.enablevanillasaving: (none) -> off
+  NOT BACK ext autoclosemouth.enablevanillasaving: (none) -> on
+mods/New characters and codes//breastfirmness/Save in the character code := off (was on)
+  now off
+  ext breastfirmness.enablevanillasaving: (none) -> off
+  NOT BACK ext breastfirmness.enablevanillasaving: (none) -> on
+mods/New characters and codes//darkenpassout/On for new characters := off (was on)
+  now off
+  ext darkenpassout.defaultmode: (none) -> off
+  NOT BACK ext darkenpassout.defaultmode: (none) -> on
+mods/New characters and codes//darkenpassout/Save on/off in the character code := on (was off)
+  now on
+  ext darkenpassout.enablevanillasaving: (none) -> on
+  NOT BACK ext darkenpassout.enablevanillasaving: (none) -> off
+mods/New characters and codes//eyemakeup/Save in the character code := off (was on)
+  now off
+  ext eyemakeup.enablevanillasaving: (none) -> off
+  NOT BACK ext eyemakeup.enablevanillasaving: (none) -> on
 characters/Character list/Replace the list when loading := on (was off)
   now on
 settings/Window/Blurred sides := off (was on)
@@ -2149,18 +2192,6 @@ ext:moremoods/Settings/moremoods_bitten line: priority := 4 (was 1)
   now 4
   ext moremoods.moremoods_bittenpriority: (none) -> 4
   NOT BACK ext moremoods.moremoods_bittenpriority: (none) -> 1
-ext:moremoods/Settings/Save the eye roll mode in the character code := off (was on)
-  now off
-  ext moremoods.enablevanillasavingeyeroll: (none) -> off
-  NOT BACK ext moremoods.enablevanillasavingeyeroll: (none) -> on
-ext:moremoods/Settings/Save the eyelid limit in the character code := off (was on)
-  now off
-  ext moremoods.enablevanillasavingeyelid: (none) -> off
-  NOT BACK ext moremoods.enablevanillasavingeyelid: (none) -> on
-ext:moremoods/Settings/Save the bite mode in the character code := off (was on)
-  now off
-  ext moremoods.enablevanillasavingbitemode: (none) -> off
-  NOT BACK ext moremoods.enablevanillasavingbitemode: (none) -> on
 ext:dasbyaddons/Settings/Line build life := 900 (was 400)
   now 900
   ext dasbyaddons.pleasurelinelife: (none) -> 900
@@ -2369,10 +2400,6 @@ ext:gaggeddialog/Settings/Characters without these modes in their code use the d
   now off
   ext gaggeddialog.usedefaultonnocharcode: (none) -> off
   NOT BACK ext gaggeddialog.usedefaultonnocharcode: (none) -> on
-ext:gaggeddialog/Settings/Save the modes in the character code := off (was on)
-  now off
-  ext gaggeddialog.enablevanillasaving: (none) -> off
-  NOT BACK ext gaggeddialog.enablevanillasaving: (none) -> on
 ext:dialogspeed/Settings/Text speed := 75 (was 56)
   now 75
   ext dialogspeed.dialogspeed: 56 -> 75
@@ -2977,10 +3004,6 @@ ext:armoverhaul/Settings/Shaking as she tires := 1.75 (was 1)
   now 1.75
   ext armoverhaul.exhaustionJitter: (none) -> 1.75
   NOT BACK ext armoverhaul.exhaustionJitter: (none) -> 1
-ext:autocloseeye/Settings/On for new characters := on (was off)
-  now on
-  ext autocloseeye.defaultmode: (none) -> on
-  NOT BACK ext autocloseeye.defaultmode: (none) -> off
 ext:autocloseeye/Settings/Depth before closing := 100 (was 0)
   now 100
   ext autocloseeye.closeeyedist: (none) -> 100
@@ -2997,14 +3020,6 @@ ext:autocloseeye/Settings/Faster the further past that depth := 8 (was 3)
   now 8
   ext autocloseeye.delaydistmult: (none) -> 8
   NOT BACK ext autocloseeye.delaydistmult: (none) -> 3
-ext:autocloseeye/Settings/Save on/off in the character code := off (was on)
-  now off
-  ext autocloseeye.enablevanillasaving: (none) -> off
-  NOT BACK ext autocloseeye.enablevanillasaving: (none) -> on
-ext:autoclosemouth/Settings/On for new characters := on (was off)
-  now on
-  ext autoclosemouth.defaultmode: (none) -> on
-  NOT BACK ext autoclosemouth.defaultmode: (none) -> off
 ext:autoclosemouth/Settings/Distance from the tip before closing := 138 (was 38)
   now 138
   ext autoclosemouth.closedistance: (none) -> 138
@@ -3125,10 +3140,6 @@ ext:autoclosemouth/Settings/Close when Broken := off (was on)
   now off
   ext autoclosemouth.closeonbroken: (none) -> off
   NOT BACK ext autoclosemouth.closeonbroken: (none) -> on
-ext:autoclosemouth/Settings/Save on/off in the character code := off (was on)
-  now off
-  ext autoclosemouth.enablevanillasaving: (none) -> off
-  NOT BACK ext autoclosemouth.enablevanillasaving: (none) -> on
 ext:autoclosemouth/Settings/In oral positions := On (was Character's choice)
   now On
   ext autoclosemouth.position_oral: (none) -> On
@@ -3161,10 +3172,6 @@ ext:breastfirmness/Settings/Speed kept each frame (the game: 0.7) := 0.475 (was 
   now 0.475
   ext breastfirmness.speedreturn: (none) -> 0.475
   NOT BACK ext breastfirmness.speedreturn: (none) -> 0.7
-ext:breastfirmness/Settings/Save in the character code := off (was on)
-  now off
-  ext breastfirmness.enablevanillasaving: (none) -> off
-  NOT BACK ext breastfirmness.enablevanillasaving: (none) -> on
 ext:condoms/Settings/Condom colour := {a=1, b=255, g=237, r=27} (was {a=1, b=255, g=237, r=219})
   now {a=1, b=255, g=237, r=27}
   ext condoms.colour: dbedffff -> 1bedffff
@@ -3177,10 +3184,6 @@ ext:condoms/Settings/Condom length := 0.69 (was 0.86)
   now 0.69
   ext condoms.cover: 0.86 -> 0.69
   rows him/Penis/Condom length: 0.86 -> 0.69
-ext:darkenpassout/Settings/On for new characters := off (was on)
-  now off
-  ext darkenpassout.defaultmode: on -> off
-  rows behaviour/Breath and passing out/On for new characters: on -> off
 ext:darkenpassout/Settings/Darkening while fading := 0.37 (was 0.12)
   now 0.37
   ext darkenpassout.fadetarget: 0.12 -> 0.37
@@ -3205,10 +3208,6 @@ ext:darkenpassout/Settings/Pulse on coughs while fading := on (was off)
   now on
   ext darkenpassout.pulseonpassoutcough: off -> on
   rows behaviour/Breath and passing out/Pulse on coughs while fading: off -> on
-ext:darkenpassout/Settings/Save on/off in the character code := on (was off)
-  now on
-  ext darkenpassout.enablevanillasaving: (none) -> on
-  NOT BACK ext darkenpassout.enablevanillasaving: (none) -> off
 ext:deepthroatactions/Settings/Gag sound := 0.45 (was 0.7)
   now 0.45
   ext deepthroatactions.throat_gag: 0.7 -> 0.45
@@ -3337,10 +3336,6 @@ ext:eyemakeup/Settings/Sparkles shine := off (was on)
   now off
   ext eyemakeup.shine: (none) -> off
   NOT BACK ext eyemakeup.shine: (none) -> on
-ext:eyemakeup/Settings/Save in the character code := off (was on)
-  now off
-  ext eyemakeup.enablevanillasaving: (none) -> off
-  NOT BACK ext eyemakeup.enablevanillasaving: (none) -> on
 ext:ffbehavior/Settings/Eyes roll up := off (was on)
   now off
   ext ffbehavior.eyes_up: on -> off

@@ -41,7 +41,7 @@ static func build_list() -> Control:
 
 static func _refresh_row(s: Array) -> void:
 	s[1].set_pressed_no_signal(Extensions.is_on(s[0].id))
-	s[2].visible = s[0].enabled and not s[0].settings().is_empty()
+	s[2].visible = s[0].enabled and not MenuSchema.page_settings(s[0]).is_empty()
 
 
 ## One extension's row: name, kind, Settings button, switch, description and warnings.

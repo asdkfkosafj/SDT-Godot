@@ -30,7 +30,7 @@ func _init() -> void:
 
 
 func _setup() -> void:
-	setting("defaultmode", false, {"label": "On for new characters"})
+	setting("defaultmode", false, {"label": "On for new characters", "optout": "new"})
 	setting("closedistance", 38, {"label": "Distance from the tip before closing", "min": 0, "max": 400})
 	setting("bufferdist", 9, {"label": "Buffer around that distance", "min": 0, "max": 100})
 	setting("stopsuckingdelay", 80, {"label": "Frames after sucking before closing", "min": 0, "max": 1000})
@@ -47,7 +47,7 @@ func _setup() -> void:
 	setting("usetogglekeyasdisableinauto", false, {"label": "Toggle key pauses auto mode"})
 	for m in MOODS:
 		setting("closeon" + m.to_lower(), true, {"label": "Close when " + m})
-	setting("enablevanillasaving", true, {"label": "Save on/off in the character code"})
+	setting("enablevanillasaving", true, {"label": "Save on/off in the character code", "optout": "code"})
 	for t in POSITION_TYPES:
 		setting("position_" + t.replace(" ", ""), POSITION_CHOICES[0], {"label": "In %s positions" % t,
 			"options": POSITION_CHOICES,
