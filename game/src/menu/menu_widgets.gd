@@ -617,21 +617,34 @@ static func _color(spec: Dictionary, refreshers: Array) -> Control:
 		var cp := ColorPicker.new()
 		var a = spec.get("alpha", true)
 		cp.edit_alpha = a.call() if a is Callable else a
-		cp.presets_visible = false
 		cp.color_modes_visible = false
+		cp.edit_intensity = false   # (an HDR brightness slider: game colours are plain RGB)
+		# the classic picker's presets and eyedropper: swatches the player adds ("+"), the recent colours, and a
+		# colour picked from the screen; the hex field copies and pastes
+		cp.presets_visible = true
+		cp.can_add_swatches = true
+		cp.sampler_visible = true
+		_load_swatches(cp)
+		cp.preset_added.connect(func(_c): _save_swatches(cp))
+		cp.preset_removed.connect(func(_c): _save_swatches(cp))
 		cp.color = to_color.call(spec["get"].call())
+		var start := cp.color
 		cp.color_changed.connect(func(c: Color):
 			spec["set"].call({"r": roundi(c.r * 255), "g": roundi(c.g * 255), "b": roundi(c.b * 255), "a": snappedf(c.a, 0.001)})
 			sw.color = c)
 		pop.add_child(cp)
 		pop.popup_hide.connect(func():
 			SDTMenu.open_popups -= 1
+			if cp.color != start:   # (a bare ColorPicker does not add its colour to the recent ones itself)
+				cp.add_recent_preset(cp.color)
+			_save_swatches(cp)
 			if spec.has("release"):
 				spec["release"].call()
 			pop.queue_free())
 		b.add_child(pop)
 		SDTMenu.open_popups += 1
-		pop.popup(Rect2i(_popup_pos(b, Vector2(230, 300)), Vector2i(0, 0))))
+		pop.popup(Rect2i(_popup_pos(b, Vector2(230, 420)), Vector2i(0, 0)))
+		pop.position = _popup_pos(b, Vector2(pop.size)))   # (again with its real size: beside the dock)
 	refreshers.append(func(): sw.color = to_color.call(spec["get"].call()))
 	if not spec.has("reset"):
 		return b
@@ -648,12 +661,41 @@ static func _color(spec: Dictionary, refreshers: Array) -> Control:
 	return h
 
 
+const SWATCH_CFG := "menu_colours"
+static var _swatches_loaded := false
+
+
+## The saved swatches and recent colours, into the colour pickers' shared lists (once: Godot keeps them for every
+## picker while the game runs).
+static func _load_swatches(cp: ColorPicker) -> void:
+	if _swatches_loaded:
+		return
+	_swatches_loaded = true
+	for h in PortSettings.get_value(SWATCH_CFG, "swatches", []):
+		cp.add_preset(Color.html(str(h)))
+	var recent: Array = PortSettings.get_value(SWATCH_CFG, "recent", [])
+	for i in range(recent.size() - 1, -1, -1):   # (each one goes to the front)
+		cp.add_recent_preset(Color.html(str(recent[i])))
+
+
+static func _save_swatches(cp: ColorPicker) -> void:
+	var to_html := func(c: Color) -> String: return c.to_html(true)
+	PortSettings.set_value(SWATCH_CFG, "swatches", Array(cp.get_presets()).map(to_html))
+	PortSettings.set_value(SWATCH_CFG, "recent", Array(cp.get_recent_presets()).map(to_html))
+
+
+## Where a popup of `size` opens for a button: beside the menu dock that holds it (over the scene, not the rows),
+## level with the button.
 static func _popup_pos(anchor: Control, size: Vector2) -> Vector2i:
 	var r := anchor.get_global_rect()
 	var vp := anchor.get_viewport_rect().size
-	var p := Vector2(r.position.x - size.x - 8, r.position.y - 40)
+	var side := r
+	var m := SDTMenu.instance
+	if m != null and m._dock != null and m._dock.is_ancestor_of(anchor):
+		side = m._dock.get_global_rect()
+	var p := Vector2(side.position.x - size.x - 8, r.position.y - 40)
 	if p.x < 4:
-		p.x = r.end.x + 8
+		p.x = side.end.x + 8
 	p.y = clampf(p.y, 4, vp.y - size.y - 4)
 	return Vector2i(p)
 

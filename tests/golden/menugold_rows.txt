@@ -318,6 +318,7 @@ him/Penis/Extended size range [toggle] = off  <penisrange>
 him/Penis/Largest size [slider] hidden = 3  <penisrange>
 him/Penis/Smallest size ÷ [slider] hidden = 2  <penisrange>
 him/Penis/Aim with the mouse [toggle] = off  <aimpenis>
+him/Penis/Bukkake mode [toggle] = off
 him/Penis/Condom [toggle] = off  <condoms>
 him/Penis/Colour [color] = {a=1, b=255, g=237, r=219}  <condoms>
 him/Penis/Condom opacity [slider] = 0.8  <condoms>
@@ -554,6 +555,7 @@ settings/Window/Fullscreen [toggle] = off
 settings/Window/Blurred sides [toggle] = on
 settings/Menu/Menu side [choice] = Right  of Right, Left
 settings/Menu/Pause while the menu is open [toggle] = on
+settings/Menu/Open at the screen edge [toggle] = on
 settings/Menu/Developer mode [toggle] = off
 settings/Menu/See-through menu [toggle] = off  <menualphatoggle>
 settings/Graphics/FPS limit [choice] = Off  of Off, Monitor, 60, 120, 144, 240

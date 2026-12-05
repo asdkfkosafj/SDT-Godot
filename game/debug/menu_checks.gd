@@ -413,6 +413,58 @@ func _settings_checks() -> void:
 	pause["set"].call(true)
 	_check("pause on pauses", g.gamePaused)
 
+	# "Open at the screen edge" (the original's hover options): the mouse stays at the edge, the menu opens; it
+	# leaves, a menu opened that way closes; one opened otherwise stays
+	menu.close_menu()
+	var hover_was: bool = g.hoverOptions
+	_spec("settings", "Open at the screen edge")["set"].call(true)
+	var edge := Vector2(menu._root.get_global_rect().end.x - 2, menu._root.get_global_rect().get_center().y)
+	var away := menu._root.get_global_rect().get_center() - Vector2(300, 0)
+	var run := func(at: Vector2, secs: float):
+		menu.test_mouse = at
+		for i in roundi(secs / 0.05):
+			menu._process(0.05)
+	run.call(edge + Vector2(200, 0), 1.0)
+	_check("hover: a mouse past the window's edge (a drag) does not open it", not menu.is_open)
+	run.call(edge, 0.3)
+	var early := menu.is_open
+	run.call(edge, 0.4)
+	_check("hover: the menu opens after a moment at the edge", not early and menu.is_open)
+	run.call(edge + Vector2(-60, 0), 1.0)
+	_check("hover: it stays open with the mouse on it", menu.is_open)
+	run.call(away, 1.0)
+	_check("hover: it closes when the mouse leaves", not menu.is_open)
+	menu.open_menu("settings")
+	run.call(away, 1.0)
+	_check("hover: a menu opened otherwise stays open", menu.is_open)
+	menu.close_menu()
+	_spec("settings", "Open at the screen edge")["set"].call(false)
+	run.call(edge, 1.0)
+	_check("hover: off, the edge only shows the tab", not menu.is_open)
+	menu.test_mouse = null
+	GameOptions.setHoverOptions(hover_was)
+	menu.open_menu("settings")
+	# bukkake mode: a Him row, not saved
+	var bm := _spec("him", "Bukkake mode")
+	bm["set"].call(true)
+	_check("bukkake mode: the Him row switches it", g.bukkakeMode and bm["get"].call())
+	bm["set"].call(false)
+
+	# colour popups: swatches and recent colours are kept between runs
+	var cp := ColorPicker.new()
+	menu.add_child(cp)
+	MenuWidgets._load_swatches(cp)
+	cp.add_preset(Color(0.2, 0.4, 0.6))
+	cp.add_recent_preset(Color(0.6, 0.4, 0.2))
+	MenuWidgets._save_swatches(cp)
+	_check("colours: a swatch and a recent colour are saved",
+		Color(0.2, 0.4, 0.6).to_html(true) in PortSettings.get_value(MenuWidgets.SWATCH_CFG, "swatches", [])
+		and Color(0.6, 0.4, 0.2).to_html(true) in PortSettings.get_value(MenuWidgets.SWATCH_CFG, "recent", []))
+	cp.erase_preset(Color(0.2, 0.4, 0.6))
+	cp.erase_recent_preset(Color(0.6, 0.4, 0.2))
+	MenuWidgets._save_swatches(cp)
+	cp.queue_free()
+
 	_check("no Classic menu setting", _spec("settings", "Classic menu").is_empty())
 	menu.close_menu()
 	g.inGameMenu.toggleMenu(true, 4)

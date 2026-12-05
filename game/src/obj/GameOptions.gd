@@ -231,7 +231,7 @@ static func setQuality(q: int, save := true) -> void:
 		g.saveData.saveOptionsData()
 
 
-## The classic menu opened when the mouse came near its edge (unused by the new menu; kept for the save).
+## The menu opens when the mouse stays at its screen edge during play and closes when it leaves (SDTMenu).
 static func setHoverOptions(on: bool) -> void:
 	g.hoverOptions = on
 	g.saveData.saveOptionsData()

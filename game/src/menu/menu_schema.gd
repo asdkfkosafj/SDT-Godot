@@ -506,6 +506,9 @@ static func _him() -> Dictionary:
 		"step": 0.01, "get": func(): return g.him.penisWidthSlider,
 		"set": func(v: float): g.him.setPenisWidth(Maths.round(v * 100) / 100.0), "release": _save_char,
 		"reset": func(): g.him.loadPenisScales(g.him.penisLengthScale, g.him.penisLengthScale); _save_char()}, {}))
+	penis.append(toggle("Bukkake mode", "The game's hidden mode: out of her mouth his penis aims with the mouse, and a click makes him cum. Not saved: off at the next start.",
+		func(): return g.bukkakeMode, func(on: bool): GameOptions.setBukkakeMode(on),
+		{"id": "bukkakeMode", "scope": "global", "keywords": "bukkake aim cum facial hidden"}))
 	# his clothes (the classic menu's body page): top and bottoms on the male body, footwear on both
 	var male := func(): return g.him.currentBodyID == 0
 	var clothes: Array = []
@@ -761,6 +764,9 @@ static func _settings() -> Dictionary:
 				func(on: bool):
 					PortSettings.set_value("menu", "pause", on)
 					SDTMenu.instance.pause_setting_changed()),
+			toggle("Open at the screen edge", "During play the menu opens when the mouse stays at its edge of the screen for a moment, and closes when the mouse leaves it (as the original game's menu did). Not while his penis is out.",
+				func(): return g.hoverOptions, func(on: bool): GameOptions.setHoverOptions(on),
+				{"id": "hoverOptions", "scope": "global", "keywords": "hover open edge mouse"}),
 			toggle("Developer mode", "A second panel with tools for testing and debugging, on the side opposite the menu. Its DEBUG tab shows when the mouse comes close to that edge.",
 				SDTMenu.dev_mode_enabled, SDTMenu.set_dev_mode, {"keywords": "debug developer tools"}),
 		]},

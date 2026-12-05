@@ -993,6 +993,8 @@ him/Penis/Aim with the mouse := on (was off)
   ext aimpenis.on: (none) -> on
   rows ext:aimpenis/Settings/Aim with the mouse: off -> on
   NOT BACK ext aimpenis.on: (none) -> off
+him/Penis/Bukkake mode := on (was off)
+  now on
 him/Penis/Condom := on (was off)
   now on
 him/Penis/Colour := {a=1, b=255, g=237, r=27} (was {a=1, b=255, g=237, r=219})
@@ -1877,6 +1879,9 @@ settings/Menu/Pause while the menu is open := off (was on)
   now off
   port menu.pause: (none) -> off
   NOT BACK port menu.pause: (none) -> on
+settings/Menu/Open at the screen edge := off (was on)
+  now off
+  save hoverOptions
 settings/Menu/See-through menu := on (was off)
   now on
   ext menualphatoggle.see_through: (none) -> on

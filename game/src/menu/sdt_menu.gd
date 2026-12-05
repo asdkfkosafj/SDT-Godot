@@ -18,6 +18,8 @@ static var dev = null                  # the developer panel (DevMenu), made whe
 static var _ext_controls: Array = []   # specs added by extensions: {"section", "group", "owner", ...}
 static var _mouse_blockers: Array = []   # [owner, fn() -> bool]: extensions' windows (add_mouse_blocker)
 static var open_popups := 0            # colour pickers etc. open (they block the scene's mouse input too)
+const HOVER_OPEN_S := 0.5   # g.hoverOptions: the mouse stays at the edge this long, the menu opens (the original: 15 ticks)
+const HOVER_CLOSE_S := 0.5  # and away from it this long, a menu opened that way closes
 
 var is_open := false
 var section := "her"
@@ -42,6 +44,9 @@ var _search_view: Control = null
 static var _controls_version := 0
 var _nav_buttons: Dictionary = {}
 var _tab_t := 0.0             # 0 hidden .. 1 shown
+var _hover_t := 0.0           # seconds the mouse has been at the edge (closed) / away from the dock (open by the edge)
+var _hover_opened := false    # the edge opened the menu (g.hoverOptions): it closes when the mouse leaves
+var test_mouse = null         # tests: a Vector2 (global) the edge and hover code take as the mouse position
 var _frame := 0
 ## Open menu: every row re-reads its value this often (by time: a frame count re-read every option ~150 times a
 ## second at high frame rates)
@@ -446,6 +451,7 @@ func apply_mode() -> void:
 func open_menu(sec := "") -> void:
 	if not _enabled():
 		return
+	_hover_opened = false   # (opened some other way, or again: it stays open)
 	if sec != "":
 		section = sec
 	if not is_open:
@@ -462,6 +468,8 @@ func close_menu() -> void:
 	if not is_open:
 		return
 	is_open = false
+	_hover_opened = false
+	_hover_t = 0.0
 	Hotkeys.cancel_capture()   # a key button still waiting
 	_dock.visible = false
 	_search.release_focus()
@@ -856,15 +864,49 @@ func _process(delta: float) -> void:
 			_refresh_rows()
 		_tab_t = 0.0
 		_tab.visible = false
+		if _hover_opened:
+			_hover_close(delta)
 		return
 	# the MENU tab slides in while the mouse is near its edge
-	var m := _root.get_local_mouse_position()
+	var m := _root.get_global_transform().affine_inverse() * _mouse()
 	var w := _root.size.x
 	var near: bool = (m.x < EDGE_ZONE if _left() else m.x > w - EDGE_ZONE) and m.y >= 0 and m.y <= _root.size.y \
 		and g.gameRunning and not g.controlLocked
 	_tab_t = move_toward(_tab_t, 1.0 if near else 0.0, delta * 8.0)
 	_tab.visible = _tab_t > 0.0
 	_place_tab()
+	# the original's "hover options": staying at the edge opens the menu (not while his penis is out, as there). The
+	# mouse inside the window at its edge (past it: a drag that left the window), no button held (dragging her head
+	# there), the window in focus (not one the mouse only passes over)
+	if near and self == instance and g.hoverOptions and not g.gamePaused and not g.penisOut and m.x >= 0.0 and m.x <= w 			and not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) and (test_mouse != null or get_window().has_focus()):
+		_hover_t += delta
+		if _hover_t >= HOVER_OPEN_S:
+			_hover_t = 0.0
+			open_menu()
+			_hover_opened = true
+	else:
+		_hover_t = 0.0
+
+
+func _mouse() -> Vector2:
+	return test_mouse if test_mouse is Vector2 else _root.get_global_mouse_position()
+
+
+## A menu the edge opened closes once the mouse has been away from it for a moment: not while a colour picker, a
+## list, a text field or another panel is in use.
+func _hover_close(delta: float) -> void:
+	var over := _dock.get_global_rect().grow(8.0).has_point(_mouse())
+	if over or open_popups > 0 or g.inTextField or panels().any(func(p): return p != self and p.is_open):
+		_hover_t = 0.0
+		return
+	_hover_t += delta
+	if _hover_t < HOVER_CLOSE_S:
+		return
+	_hover_t = 0.0
+	# (an open dropdown list is a window of its own: the mouse on it is off the dock; checked only now, not every frame)
+	if _dock.find_children("*", "PopupMenu", true, false).any(func(p): return p.visible):
+		return
+	close_menu()
 
 
 func _input(event: InputEvent) -> void:
