@@ -215,8 +215,9 @@ func file_path(rel_path: String) -> String:
 # ---------------------------------------------------------------- settings
 
 ## Declares a setting. The default's type is the setting's type (bool, int, float, String). `info` keys, all
-## optional: "label", "desc", "min", "max", "step" (numbers), "options" (Array of allowed values). The options
-## screen is generated from these declarations.
+## optional: "label", "desc", "min", "max", "step" (numbers), "options" (Array of allowed values), "level"
+## ("detail": shown under its card's "Fine-tune" fold; "main" or none: always shown). The options screen is generated
+## from these declarations.
 func setting(key: String, default, info: Dictionary = {}) -> void:
 	var s := info.duplicate()
 	s["default"] = default

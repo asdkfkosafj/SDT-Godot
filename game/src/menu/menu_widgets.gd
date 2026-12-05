@@ -22,7 +22,9 @@ extends RefCounted
 ##   hotkey   action: a Hotkeys action id. A key button (click, then press the key; Esc cancels, Delete clears it),
 ##            a reset button while it is not the default; a key another action also uses shows in WARN
 ##   custom   build() -> Control (its own refresh: give the Control a "refresh" meta Callable)
-## Optional for all: visible() -> bool, enabled() -> bool, wide (label above the control).
+## Optional for all: visible() -> bool, enabled() -> bool, wide (label above the control), scope ("character": a
+## small person mark after the label, the value is saved with each character; "global" / "position": no mark),
+## level ("detail": the row goes under its card's "Fine-tune" fold, SDTMenu; "main" or none: always shown).
 
 const ROW_H := 18
 const ROW_GAP := 7   # between a card's option rows (a thin line in its middle: _draw_divider)
@@ -50,6 +52,8 @@ static func build(spec: Dictionary, on_hover: Callable) -> Control:
 	row.tooltip_text = spec.get("tip", "")
 	if spec.get("owner", "") != "":
 		row.tooltip_text += ("\n" if row.tooltip_text != "" else "") + "From the extension " + spec["owner"]
+	if per_character(spec):
+		row.tooltip_text += ("\n" if row.tooltip_text != "" else "") + CHARACTER_TIP
 	row.mouse_entered.connect(func(): on_hover.call(spec))
 	var label_text: String = spec.get("label", "")
 	if label_text != "" and t != "note":
@@ -170,9 +174,36 @@ static func _label_row(spec: Dictionary, expand: bool) -> Control:
 	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL   # clip_text: without expanding it would get no width
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	h.add_child(l)
+	if per_character(spec):
+		h.add_child(person_mark())
 	if spec.get("owner", "") != "" and not spec.get("tagless", false):
 		h.add_child(marker())   # a dot, so the label keeps its width; the tooltip and help line name the extension
 	return h
+
+
+const CHARACTER_TIP := "Saved with this character."
+
+
+## A row whose value each character keeps (spec "scope": "character").
+static func per_character(spec: Dictionary) -> bool:
+	return spec.get("scope", "") == "character"
+
+
+## The per-character mark: a small head and shoulders in the muted colour (drawn: the menu font has no such glyph).
+static func person_mark() -> Control:
+	var m := Control.new()
+	m.custom_minimum_size = Vector2(7, 8)
+	m.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	m.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	m.draw.connect(func():
+		var c := MenuTheme.MUTED
+		m.draw_circle(Vector2(3.5, 2.0), 2.0, c, true, -1.0, true)
+		var pts := PackedVector2Array()
+		for i in 9:   # the shoulders: the top half of an ellipse, flat at the bottom
+			var a := PI + PI * i / 8.0
+			pts.append(Vector2(3.5 + 3.5 * cos(a), 8.0 + 3.5 * sin(a)))
+		m.draw_colored_polygon(pts, c))
+	return m
 
 
 ## An extension's row: a small dot in the tag colour (a group of its own has the full tag on its heading).

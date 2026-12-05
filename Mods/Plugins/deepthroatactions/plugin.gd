@@ -59,26 +59,26 @@ func _setup() -> void:
 			"desc": "Chance of a gag sound when he %s. 0: never (the game's).%s" % [where, pack.call("70%" if z == "throat" else "off")]})
 		setting(z + "_wince", PACK.get(z + "_wince", 0.0), {"label": "Wince", "min": 0.0, "max": 1.0, "step": 0.05,
 			"desc": "Chance she winces when he %s (held for a moment). 0: never.%s" % [where, pack.call("70%")]})
-		setting(z + "_wince_in", PACK.get(z + "_wince_in", false), {"label": "Wince while " + stay,
+		setting(z + "_wince_in", PACK.get(z + "_wince_in", false), {"level": "detail", "label": "Wince while " + stay,
 			"desc": "She keeps wincing while he stays %s (unless her eyes are wide).%s" % [stay, pack.call("off")]})
 		setting(z + "_shock", PACK.get(z + "_shock", 0), {"label": "Wide eyes", "min": 0, "max": SHOCK_MAX,
 			"desc": "How wide her eyes go when he %s, if she does not wince (120: almost no pupils). They go back to normal faster than after the game's own shock. 0: off.%s" % [where, pack.call("off (90)")]})
-		setting(z + "_shock_in", PACK.get(z + "_shock_in", false), {"label": "Wide eyes while " + stay,
+		setting(z + "_shock_in", PACK.get(z + "_shock_in", false), {"level": "detail", "label": "Wide eyes while " + stay,
 			"desc": "Her eyes stay wide (as wide as above) while he stays %s, then go back. Wincing while %s wins over it.%s" % [stay, stay, pack.call("off")]})
 		setting(z + "_splat", PACK.get(z + "_splat", 0), {"label": "Splat", "min": 0, "max": 30,
 			"desc": "Droplets that splash from her lips when he %s. 0: none (the game splashes on its own when he hilts fast).%s" % [where, pack.call("10" if z == "throat" else "off (5)")]})
-		setting(z + "_splat_sound", PACK.get(z + "_splat_sound", false), {"label": "Splat sound", "desc": "A splat sound when he %s.%s" % [where, pack.call("off")]})
+		setting(z + "_splat_sound", PACK.get(z + "_splat_sound", false), {"level": "detail", "label": "Splat sound", "desc": "A splat sound when he %s.%s" % [where, pack.call("off")]})
 		setting(z + "_pleasure_hit", PACK.get(z + "_pleasure_hit", 0.0), {"label": "His pleasure", "min": 0.0, "max": 40.0, "step": 0.5,
 			"desc": "Pleasure for him when he %s: this, plus up to twice it at random. 0: none (the game gives 5 to 10 each tick he is hilted).%s" % [where, pack.call("5" if z == "throat" else "10")]})
-		setting(z + "_pleasure_in", PACK.get(z + "_pleasure_in", 0.0), {"label": "His pleasure while " + stay, "min": 0.0, "max": 5.0, "step": 0.1,
+		setting(z + "_pleasure_in", PACK.get(z + "_pleasure_in", 0.0), {"level": "detail", "label": "His pleasure while " + stay, "min": 0.0, "max": 5.0, "step": 0.1,
 			"desc": "Pleasure for him every tick he stays %s: this, plus up to about twice it at random. 0: none.%s" % [stay, pack.call("1.1" if z == "throat" else "0.5")]})
 		setting(z + "_breath_hit", PACK.get(z + "_breath_hit", 0.0), {"label": "Breath lost", "min": 0.0, "max": 20.0, "step": 0.5,
 			"desc": "Breath she loses when he %s (of 50): this, plus up to twice it at random. 0: none.%s" % [where, pack.call("1")]})
-		setting(z + "_breath_in", PACK.get(z + "_breath_in", 0.0), {"label": "Breath lost while " + stay, "min": 0.0, "max": 0.5, "step": 0.01,
+		setting(z + "_breath_in", PACK.get(z + "_breath_in", 0.0), {"level": "detail", "label": "Breath lost while " + stay, "min": 0.0, "max": 0.5, "step": 0.01,
 			"desc": "Breath she loses every tick he stays %s. 0: none.%s" % [stay, pack.call("0.01")]})
 		setting(z + "_oxygen_hit", PACK.get(z + "_oxygen_hit", 0.0), {"label": "Oxygen lost", "min": 0.0, "max": 20.0, "step": 0.5,
 			"desc": "How much closer she gets to passing out when he %s (of 40): this, plus up to twice it at random. At the top she passes out. 0: none.%s" % [where, pack.call("1")]})
-		setting(z + "_oxygen_in", PACK.get(z + "_oxygen_in", 0.0), {"label": "Oxygen lost while " + stay, "min": 0.0, "max": 0.5, "step": 0.01,
+		setting(z + "_oxygen_in", PACK.get(z + "_oxygen_in", 0.0), {"level": "detail", "label": "Oxygen lost while " + stay, "min": 0.0, "max": 0.5, "step": 0.01,
 			"desc": "How much closer she gets to passing out every tick he stays %s. 0: none.%s" % [stay, pack.call("0.01")]})
 		setting(z + "_mood", PACK.get(z + "_mood", OFF), {"label": "Mood while " + stay,
 			"desc": "Her mood while he stays %s; her own mood comes back when he leaves.%s" % [stay, pack.call("off")]})

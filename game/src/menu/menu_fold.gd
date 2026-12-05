@@ -6,8 +6,11 @@ extends RefCounted
 ## every setting of that card back to its default - through the rows' own back-to-the-default buttons ("reset"),
 ## extension settings to their declared defaults ("restore"), the game's checkboxes to its starting values
 ## ("default") - after a second press within 3 s; the other cards stay as they are. Search results are never folded.
+## Any card: its "detail" rows (spec "level") go under a "Fine-tune" line at the card's end, folded at first (kept in
+## port.cfg, menu_fine_tune/<section>/<group>); search results show them with the others.
 
 const CFG := "menu_fold"
+const FINE_CFG := "menu_fine_tune"
 const CONFIRM_S := 3.0
 
 
@@ -26,6 +29,36 @@ static func set_folded(sec: Dictionary, grp: Dictionary, on: bool) -> void:
 ## Something a card reset can set back.
 static func resettable(spec: Dictionary) -> bool:
 	return spec.has("restore") or spec.has("reset") or (spec.has("default") and spec.has("get") and spec.has("set"))
+
+
+## The "Fine-tune" line added to a card's rows box `body`, for `n` detail rows; returns the (folded at first) box
+## they go in.
+static func fine_tune(body: VBoxContainer, sec: Dictionary, grp: Dictionary, n: int) -> VBoxContainer:
+	var b := Button.new()
+	b.flat = true
+	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	b.focus_mode = Control.FOCUS_NONE
+	b.add_theme_color_override("font_color", MenuTheme.MUTED)
+	b.add_theme_color_override("font_hover_color", MenuTheme.TEXT)
+	b.add_theme_color_override("font_pressed_color", MenuTheme.MUTED)
+	b.add_theme_color_override("font_hover_pressed_color", MenuTheme.TEXT)
+	b.tooltip_text = "Show or hide the less used settings of this card."
+	for st in ["normal", "hover", "pressed", "hover_pressed", "focus"]:
+		b.add_theme_stylebox_override(st, StyleBoxEmpty.new())
+	body.add_child(b)
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", MenuWidgets.ROW_GAP)
+	body.add_child(box)
+	var key := _key(sec, grp)
+	var apply := func(open: bool):
+		box.visible = open
+		b.text = ("▾ Fine-tune" if open else "▸ Fine-tune (%d)" % n)
+	apply.call(bool(PortSettings.get_value(FINE_CFG, key, false)))
+	b.pressed.connect(func():
+		var open := not box.visible
+		PortSettings.set_value(FINE_CFG, key, open)
+		apply.call(open))
+	return box
 
 
 ## Every setting of `specs` back to its default.

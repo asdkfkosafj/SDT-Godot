@@ -809,4 +809,6 @@ static func setting_control(ext: SDTExtension, key: String, extra := {}) -> Dict
 		spec = {"type": "text", "label": label, "tip": tip, "get": func(): return str(ext.get_setting(key)),
 			"set": func(t: String): ext.set_setting(key, t)}
 	spec["restore"] = func(): ext.set_setting(key, d)   # back to the extension's default (a card's reset, MenuFold)
+	if info.has("level"):   # "detail": under the card's Fine-tune fold
+		spec["level"] = info["level"]
 	return _with(spec, extra)

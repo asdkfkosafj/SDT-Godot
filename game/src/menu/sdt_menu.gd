@@ -671,8 +671,15 @@ func _build_view(groups: Array, empty_text: String, sec := {}) -> Control:
 			continue
 		var holder := [null]
 		pending.append([holder, {"_card": grp, "_specs": specs, "_sec": sec}])
+		var detail: Array = specs.filter(_detail) if not sec.is_empty() else []   # (search results: all shown)
 		for spec in specs:
-			pending.append([holder, spec])
+			if detail.is_empty() or not _detail(spec):
+				pending.append([holder, spec])
+		if not detail.is_empty():
+			var inner := [null]
+			pending.append([holder, {"_fine": inner, "_grp": grp, "_n": detail.size(), "_sec": sec}])
+			for spec in detail:
+				pending.append([inner, spec])
 	if pending.is_empty() and empty_text != "":
 		var l := Label.new()
 		l.text = empty_text
@@ -683,6 +690,11 @@ func _build_view(groups: Array, empty_text: String, sec := {}) -> Control:
 	view.set_meta("pending", pending)
 	_content.add_child(view)
 	return view
+
+
+## A row under its card's Fine-tune fold.
+static func _detail(spec: Dictionary) -> bool:
+	return spec.get("level", "") == "detail"
 
 
 ## Controls of extensions that are off are not shown.
@@ -703,6 +715,9 @@ func _pump(view: Control, budget: int) -> bool:
 		var item: Array = pending.pop_front()
 		if item[1].has("_card"):
 			item[0][0] = _make_card(view, item[1]["_card"], item[1]["_specs"], item[1]["_sec"])
+			continue
+		if item[1].has("_fine"):
+			item[1]["_fine"][0] = MenuFold.fine_tune(item[0][0], item[1]["_sec"], item[1]["_grp"], item[1]["_n"])
 			continue
 		var row := MenuWidgets.build(item[1], _show_help)
 		item[0][0].add_child(row)
@@ -807,7 +822,7 @@ func _refresh_rows() -> void:
 			r.get_meta("refresh").call()
 
 
-const DEFAULT_HELP := "Point at an option to see what it does. Search finds options in every section; orange dots and tags mark options added by an extension."
+const DEFAULT_HELP := "Point at an option to see what it does. Search finds options in every section; orange dots and tags mark options added by an extension; a small person marks what each character keeps."
 
 
 func _show_help(spec) -> void:

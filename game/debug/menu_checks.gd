@@ -315,6 +315,42 @@ func _fold_checks() -> void:
 	rr.pressed.emit()
 	_check("card reset: Resistance back, the collar's stiffness too", is_equal_approx(ThroatRings.stiffness,
 		ThroatRings.DEFAULT_STIFFNESS))
+	# a "detail" row goes under its card's Fine-tune line (folded at first, kept); a per-character row has the mark
+	var probe := {"type": "toggle", "label": "Fine-tune probe", "section": "behaviour", "group": "Reactions",
+		"level": "detail", "scope": "character", "get": func(): return false, "set": func(_on: bool): pass}
+	SDTMenu.add_control(probe)
+	menu._show()
+	menu.build_now()
+	var fine: Button = null
+	var probe_row: Control = null
+	for n in menu._cache["behaviour"].find_children("*", "", true, false):
+		if n is Button and n.text.begins_with("▸ Fine-tune"):
+			fine = n
+		if n.has_meta("spec") and n.get_meta("spec").get("label") == "Fine-tune probe":
+			probe_row = n
+	_check("fine-tune: a detail row is under a folded Fine-tune line", fine != null and probe_row != null
+		and fine.text == "▸ Fine-tune (1)" and not probe_row.is_visible_in_tree(), str(fine.text if fine else null))
+	if fine != null and probe_row != null:
+		fine.pressed.emit()
+		_check("fine-tune: the line opens it, and it is kept", probe_row.is_visible_in_tree() and fine.text == "▾ Fine-tune"
+			and PortSettings.get_value("menu_fine_tune", "behaviour/Reactions", false) == true)
+		_check("scope: a per-character row has the mark and says so", probe_row.tooltip_text.contains(MenuWidgets.CHARACTER_TIP)
+			and probe_row.get_child(0).get_child_count() == 2)
+		fine.pressed.emit()
+	menu.query = "fine-tune probe"
+	menu._show()
+	menu.build_now()
+	var shown := false
+	var fine_found := false
+	for n in menu._search_view.find_children("*", "", true, false):
+		if n.has_meta("spec") and n.get_meta("spec").get("label") == "Fine-tune probe":
+			shown = n.is_visible_in_tree()
+		if n is Button and n.text.contains("Fine-tune"):
+			fine_found = true
+	_check("fine-tune: search shows detail rows, no Fine-tune line", shown and not fine_found)
+	SDTMenu._ext_controls.erase(probe)
+	SDTMenu._controls_version += 1
+	PortSettings.set_value("menu_fine_tune", "behaviour/Reactions", false)
 	menu.query = "swallow queue"
 	menu._show()
 	var found := 0
