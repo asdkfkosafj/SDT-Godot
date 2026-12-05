@@ -24,8 +24,8 @@ var screenEffects: ScreenEffects
 var stageRef: FlashSprite
 var clickPrompt: ClickPrompt
 var inGameMenu: InGameMenu   # the classic menu's old names, for plugins of extension API 3 (the menu is SDTMenu)
-var characterMenu: CharacterMenu   # the character list (the game's characters and the stored ones, in the player's order)
-var charStoring: CharacterStoring   # stores her current look as a character (MenuCharacters)
+var characterList: CharacterList   # the game's characters and the stored ones, in the player's order
+var characterStore: CharacterStore   # stores her current look as a character
 var animationControl: AnimationControl
 var strandControl: StrandControl
 var soundControl: SoundControl

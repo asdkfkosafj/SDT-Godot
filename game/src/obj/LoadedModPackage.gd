@@ -15,7 +15,7 @@ var loadedStatusString: String = ""
 var loadingErrorHandler: Callable
 var loadingSuccessHandler: Callable
 var loadingInitHandler: Callable
-## Port: a load is running. The character list's path check (ModFilePathEntry) leaves such a package alone: checking
+## Port: a load is running. The character store's path check (CharacterStore.ModPath) leaves such a package alone: checking
 ## it reloads through the package, which would take over the running load's handlers (a stored character's image
 ## hair never arrived when a mod was put on while it loaded).
 var loading := false
@@ -147,9 +147,9 @@ func fileLoaderComplete(e: FlashEvent) -> void:
 
 
 static func _refreshList() -> void:
-	if listWaiting and g.charStoring != null:
+	if listWaiting and g.characterStore != null:
 		listWaiting = false
-		g.charStoring.populateMods.call_deferred()
+		g.characterStore.populateMods.call_deferred()
 
 
 func fileLoaderInit(e: FlashEvent) -> void:

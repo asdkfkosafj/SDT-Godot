@@ -2,7 +2,7 @@ class_name InGameMenu
 extends RefCounted
 ## The classic in-game menu's old names (obj.InGameMenu), kept for plugins of extension API 3 (g.inGameMenu). The
 ## menu is SDTMenu; the state belongs to the game objects (CharacterControl, CharacterCode, GameOptions, Her, Him,
-## Dialogue, CharacterBackups), the character list and store to g.characterMenu / g.charStoring. Each name forwards
+## Dialogue, CharacterBackups), the character list and store to g.characterList / g.characterStore. Each name forwards
 ## to its owner, or does nothing where it refreshed a classic widget; a plugin that calls one gets a warning once.
 ## The shim goes when API 3 support ends (Extensions.MIN_API_VERSION 4).
 
@@ -17,11 +17,12 @@ static func _old(n: StringName) -> void:
 		push_warning("g.inGameMenu.%s is an old name of the classic menu, kept for plugins of extension API 3: call the game object it names instead" % n)
 
 
-## The character list and store (g.characterMenu / g.charStoring).
-var characterMenu: CharacterMenu:
-	get: return g.characterMenu
-var charStoring: CharacterStoring:
-	get: return g.charStoring
+## The character list and store (g.characterList / g.characterStore; the classic menu's widgets were the
+## CharacterMenu and CharacterStoring panels).
+var characterMenu: CharacterList:
+	get: return g.characterList
+var charStoring: CharacterStore:
+	get: return g.characterStore
 
 
 ## Does nothing (refreshed a classic widget).
@@ -667,8 +668,8 @@ func storeCharClicked(param1 = null):
 func openCharStoring(param1 = true):
 	_old(&"openCharStoring")
 	if param1:
-		g.charStoring.setupChar(getSaveDataString(false))
-	g.charStoring.populateMods()
+		g.characterStore.setupChar(getSaveDataString(false))
+	g.characterStore.populateMods()
 
 
 ## Does nothing (a classic widget).

@@ -101,9 +101,9 @@ static func make(includeFiles = true) -> String:
 	return s
 
 
-## A mod file of the code was not found: the store's mod list shows which (the classic menu opened the store panel).
+## A mod file of the code was not found: the store's mod list shows which (the classic menu opened its store panel).
 static func _modIOError(_e = null) -> void:
-	g.charStoring.populateMods()
+	g.characterStore.populateMods()
 
 
 ## Loads a code: param2 saves the character afterwards; param3 / param4 load a stored character (param4) for
@@ -146,7 +146,7 @@ static func apply(param1, param2 = true, param3 = false, param4 = null):
 	if param3:
 		g.customElementLoader.clearInstancedMods()
 	if param3:
-		g.charStoring.setEditing(true,param4)
+		g.characterStore.setEditing(true,param4)
 	if not CharCode.keep_unlisted:   # HOOK port extension: DialogueActions' [LOAD_CHARCODE] keeps unlisted items
 		_resetUnlistedForLoad()
 		if g.modCatalog:
@@ -369,7 +369,7 @@ static func apply(param1, param2 = true, param3 = false, param4 = null):
 		_loc32_ = min(g.bgNum,_loc32_)
 		g.bg.gotoAndStop(_loc32_)
 		g.bgID = _loc32_
-	g.characterMenu.select(0,true)
+	g.characterList.select(0,true)
 	CharCode.load_fields(_loc6_, str(param1), onlyLoadCostume)   # HOOK port extension: extension fields
 	if Hooks.has(&"CharacterCode.loadData"):   # HOOK (args: the code, costume only; after every field applied)
 		Hooks.after(&"CharacterCode.loadData", g.characterControl, [str(param1), onlyLoadCostume])

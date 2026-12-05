@@ -65,8 +65,7 @@ func _spec(section: String, label: String) -> Dictionary:
 
 func _open_checks() -> void:
 	_check("new menu active", SDTMenu.active())
-	_check("no classic menu on screen", not ((g.inGameMenu as Object) is Node) and g.characterMenu.parent == null
-		and g.charStoring.parent == null)
+	_check("no classic menu", not ((g.inGameMenu as Object) is Node))
 	Hotkeys.pressed(KEY_Y, false, false, false)
 	_check("Y opens the menu on Her", menu.is_open and menu.section == "her")
 	_check("the menu pauses the game", g.gamePaused)
@@ -932,6 +931,11 @@ func _characters_panel_checks() -> void:
 	p.rename(one, "Check Three")
 	_check("characters: rename keeps the look", MenuCharacters.names()[base] == "Check Three" and one.charData == data
 		and g.saveData._d("customCharNames").has("Check Three"))
+	var sel := MenuCharacters.index()
+	p.rename(MenuCharacters.stored(sel), "Check Five")
+	_check("characters: renaming the selected one", sel >= base and MenuCharacters.names()[sel] == "Check Five"
+		and MenuCharacters.index() == sel)
+	p.rename(MenuCharacters.stored(sel), "Check Two")
 	p.query = "three"
 	_check("characters: search", p.shown_characters() == [base])
 	p.query = ""
@@ -961,11 +965,11 @@ func _characters_panel_checks() -> void:
 	_check("characters: Her > Character follows", MenuCharacters.shown_index() == 1)
 	var seen := []
 	for i in 4:
-		g.characterMenu.selectNextCharacter()
-		seen.append(g.characterMenu.lastSelectedID)
+		g.characterList.selectNextCharacter()
+		seen.append(g.characterList.lastSelectedID)
 	_check("characters: next character skips the hidden ones", seen == [0, base, 0, base], str(seen))
-	g.characterMenu.selectPrevCharacter()
-	_check("characters: previous character too", g.characterMenu.lastSelectedID == 0)
+	g.characterList.selectPrevCharacter()
+	_check("characters: previous character too", g.characterList.lastSelectedID == 0)
 	MenuCharacters.select_shown(1)
 	_check("characters: picking from the shown list", MenuCharacters.index() == base)
 	p._hide.button_pressed = false

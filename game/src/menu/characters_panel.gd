@@ -4,7 +4,7 @@ extends CanvasLayer
 ## side like the hotkey editor. Every character with its picture, the game's own and the stored ones, in the player's
 ## order: click one to switch to her, drag one to move it. Her current look is saved as a new character from the top
 ## row; a stored one can be renamed, given her current look, or deleted. Everything goes through MenuCharacters and
-## so through the character list (g.characterMenu), and is saved at once. The game's keys do nothing while it is open.
+## so through the character list (g.characterList), and is saved at once. The game's keys do nothing while it is open.
 ## A switch hides the game's own characters, all but the first, here, in Her › Character and from C / X.
 
 const MAX_WIDTH := 520.0   # stage units
@@ -408,7 +408,7 @@ func _show_missing() -> void:
 		var h := HBoxContainer.new()
 		h.add_theme_constant_override("separation", 5)
 		var l := Label.new()
-		l.text = str(e.elementLabel.text)
+		l.text = e.label
 		l.custom_minimum_size.x = 120
 		l.clip_text = true
 		h.add_child(l)

@@ -211,7 +211,7 @@ alpha=1.000
 _had_offsets=false
 blendMode=normal
 _mask_hidden=false
-_gxf_epoch=24928
+_gxf_epoch=24284
 mouseX=-54.865
 mouseY=-398.608
 _gclean=false
@@ -315,7 +315,7 @@ alpha=1.000
 _had_offsets=false
 blendMode=layer
 _mask_hidden=false
-_gxf_epoch=24928
+_gxf_epoch=24284
 mouseX=-651.006
 mouseY=-292.421
 _gclean=false
@@ -1015,7 +1015,7 @@ root1 [FlashStage#-1] pos=(0.0,0.0) sc=(1.00,1.00) rot=0.0
           buttonPlay [MenuPlay#2460] f=1/1 pos=(350.0,427.1) sc=(1.00,1.00) rot=0.0 filters=1 node=/root/Main/StageLayer/Presentation/GameFrame/Stage/@Node2D@15/@Node2D@18/@Node2D@470/@Node2D@485/group_buttonPlay
              [FlashShape#2459] pos=(-108.3,-32.0) sc=(1.00,1.00) rot=0.0
              [FlashShape#2457] pos=(-62.1,0.0) sc=(0.97,4.25) rot=0.0
-           [FlashMovieClip#2469] f=1/1 a=0.67 pos=(541.5,292.4) sc=(1.00,1.00) rot=0.0 blend=overlay filters=1 node=/root/Main/StageLayer/Presentation/GameFrame/Stage/@Node2D@15/@Node2D@18/@Node2D@470/@Node2D@485/@Node2D@1709
+           [FlashMovieClip#2469] f=1/1 a=0.67 pos=(541.5,292.4) sc=(1.00,1.00) rot=0.0 blend=overlay filters=1 node=/root/Main/StageLayer/Presentation/GameFrame/Stage/@Node2D@15/@Node2D@18/@Node2D@470/@Node2D@485/@Node2D@1346
              [FlashShape#2468] pos=(0.0,0.0) sc=(1.00,1.00) rot=0.0
            [FlashShape#2461] pos=(550.7,583.0) sc=(1.00,1.00) rot=0.0
            [FlashMovieClip#2466] f=10/30 pos=(350.0,212.0) sc=(1.00,1.00) rot=0.0 filters=1 node=/root/Main/StageLayer/Presentation/GameFrame/Stage/@Node2D@15/@Node2D@18/@Node2D@470/@Node2D@485/group_
@@ -1035,7 +1035,7 @@ root1 [FlashStage#-1] pos=(0.0,0.0) sc=(1.00,1.00) rot=0.0
        [DialogueEditor#2928] f=1/1 HIDDEN pos=(0.0,0.0) sc=(1.00,1.00) rot=0.0
         previewFrame [FlashMovieClip#2891] f=1/1 pos=(350.0,300.0) sc=(1.00,1.00) rot=0.0
            [FlashShape#2890] pos=(0.0,0.0) sc=(1.00,1.00) rot=0.0
-         [FlashMovieClip#2893] f=1/1 pos=(0.0,0.0) sc=(1.00,1.00) rot=0.0 filters=1 node=/root/Main/StageLayer/Presentation/GameFrame/Stage/@Node2D@15/@Node2D@18/@Node2D@1533/group_
+         [FlashMovieClip#2893] f=1/1 pos=(0.0,0.0) sc=(1.00,1.00) rot=0.0 filters=1 node=/root/Main/StageLayer/Presentation/GameFrame/Stage/@Node2D@15/@Node2D@18/@Node2D@1171/group_
            [FlashShape#2892] pos=(0.0,0.0) sc=(1.00,1.00) rot=0.0
         lineLayer [FlashMovieClip#226] f=1/1 pos=(25.0,195.0) sc=(1.00,1.00) rot=0.0
         actionDropdown [DropdownButton#2902] f=1/1 pos=(35.0,170.0) sc=(1.00,1.00) rot=0.0
@@ -1046,7 +1046,7 @@ root1 [FlashStage#-1] pos=(0.0,0.0) sc=(1.00,1.00) rot=0.0
           dropdownLabel [FlashTextField#2901] pos=(4.0,3.0) sc=(1.00,1.00) rot=0.0
            [FlashSprite#-1] pos=(-10.0,20.0) sc=(1.00,0.01) rot=0.0
            [FlashSprite#-1] a=0.00 pos=(0.0,20.0) sc=(1.00,1.00) rot=0.0 mask=(FlashProxy)
-            dropdownWindow [FlashMovieClip#2894] f=1/1 pos=(0.0,0.0) sc=(1.00,11.11) rot=0.0 filters=1 node=/root/Main/StageLayer/Presentation/GameFrame/Stage/@Node2D@15/@Node2D@18/@Node2D@1533/actionDropdown/mask_/content/@Node2D@871/group_dropdownWindow
+            dropdownWindow [FlashMovieClip#2894] f=1/1 pos=(0.0,0.0) sc=(1.00,11.11) rot=0.0 filters=1 node=/root/Main/StageLayer/Presentation/GameFrame/Stage/@Node2D@15/@Node2D@18/@Node2D@1171/actionDropdown/mask_/content/@Node2D@509/group_dropdownWindow
                [FlashShape#123] pos=(-0.1,9.0) sc=(0.67,0.90) rot=0.0
              [ScrollingArea#2863] f=1/1 pos=(0.0,0.0) sc=(1.00,1.00) rot=0.0
               bgSpan [FlashMovieClip#2853] f=1/1 pos=(20.0,0.0) sc=(0.89,1.11) rot=0.0
@@ -1187,7 +1187,7 @@ root1 [FlashStage#-1] pos=(0.0,0.0) sc=(1.00,1.00) rot=0.0
           dropdownLabel [FlashTextField#2901] pos=(4.0,3.0) sc=(1.00,1.00) rot=0.0
            [FlashSprite#-1] pos=(-10.0,20.0) sc=(1.00,0.01) rot=0.0
            [FlashSprite#-1] a=0.00 pos=(0.0,20.0) sc=(1.00,1.00) rot=0.0 mask=(FlashProxy)
-            dropdownWindow [FlashMovieClip#2894] f=1/1 pos=(0.0,0.0) sc=(1.00,5.56) rot=0.0 filters=1 node=/root/Main/StageLayer/Presentation/GameFrame/Stage/@Node2D@15/@Node2D@18/@Node2D@1533/wildcardDropdown/mask_/content/@Node2D@882/group_dropdownWindow
+            dropdownWindow [FlashMovieClip#2894] f=1/1 pos=(0.0,0.0) sc=(1.00,5.56) rot=0.0 filters=1 node=/root/Main/StageLayer/Presentation/GameFrame/Stage/@Node2D@15/@Node2D@18/@Node2D@1171/wildcardDropdown/mask_/content/@Node2D@520/group_dropdownWindow
                [FlashShape#123] pos=(-0.1,9.0) sc=(0.67,0.90) rot=0.0
              [ScrollingArea#2863] f=1/1 pos=(0.0,0.0) sc=(1.00,1.00) rot=0.0
               bgSpan [FlashMovieClip#2853] f=1/1 pos=(20.0,0.0) sc=(0.89,0.56) rot=0.0
@@ -1274,7 +1274,7 @@ root1 [FlashStage#-1] pos=(0.0,0.0) sc=(1.00,1.00) rot=0.0
                [FlashShape#2897] pos=(0.0,0.0) sc=(1.00,1.00) rot=0.0
              [FlashSprite#-1] pos=(-10.0,20.0) sc=(1.00,0.01) rot=0.0
              [FlashSprite#-1] a=0.00 pos=(0.0,20.0) sc=(1.00,1.00) rot=0.0 mask=(FlashProxy)
-              dropdownWindow [FlashMovieClip#2894] f=1/1 pos=(0.0,0.0) sc=(1.00,11.11) rot=0.0 filters=1 node=/root/Main/StageLayer/Presentation/GameFrame/Stage/@Node2D@15/@Node2D@18/@Node2D@1533/toolbar/nextLineDropdown/mask_/content/@Node2D@930/group_dropdownWindow
+              dropdownWindow [FlashMovieClip#2894] f=1/1 pos=(0.0,0.0) sc=(1.00,11.11) rot=0.0 filters=1 node=/root/Main/StageLayer/Presentation/GameFrame/Stage/@Node2D@15/@Node2D@18/@Node2D@1171/toolbar/nextLineDropdown/mask_/content/@Node2D@568/group_dropdownWindow
                  [FlashShape#123] pos=(-0.1,9.0) sc=(0.67,0.90) rot=0.0
                [ScrollingArea#2863] f=1/1 pos=(0.0,0.0) sc=(1.00,1.00) rot=0.0
                 bgSpan [FlashMovieClip#2853] f=1/1 pos=(20.0,0.0) sc=(0.89,1.11) rot=0.0
@@ -1383,7 +1383,7 @@ root1 [FlashStage#-1] pos=(0.0,0.0) sc=(1.00,1.00) rot=0.0
                [FlashShape#2897] pos=(0.0,0.0) sc=(1.00,1.00) rot=0.0
              [FlashSprite#-1] pos=(-10.0,20.0) sc=(1.00,0.01) rot=0.0
              [FlashSprite#-1] a=0.00 pos=(0.0,20.0) sc=(1.00,1.00) rot=0.0 mask=(FlashProxy)
-              dropdownWindow [FlashMovieClip#2894] f=1/1 pos=(0.0,0.0) sc=(1.00,5.56) rot=0.0 filters=1 node=/root/Main/StageLayer/Presentation/GameFrame/Stage/@Node2D@15/@Node2D@18/@Node2D@1533/toolbar/moodDropdown/mask_/content/@Node2D@942/group_dropdownWindow
+              dropdownWindow [FlashMovieClip#2894] f=1/1 pos=(0.0,0.0) sc=(1.00,5.56) rot=0.0 filters=1 node=/root/Main/StageLayer/Presentation/GameFrame/Stage/@Node2D@15/@Node2D@18/@Node2D@1171/toolbar/moodDropdown/mask_/content/@Node2D@580/group_dropdownWindow
                  [FlashShape#123] pos=(-0.1,9.0) sc=(0.67,0.90) rot=0.0
                [ScrollingArea#2863] f=1/1 pos=(0.0,0.0) sc=(1.00,1.00) rot=0.0
                 bgSpan [FlashMovieClip#2853] f=1/1 pos=(20.0,0.0) sc=(0.89,0.56) rot=0.0
@@ -1429,7 +1429,7 @@ root1 [FlashStage#-1] pos=(0.0,0.0) sc=(1.00,1.00) rot=0.0
                [FlashShape#2897] pos=(0.0,0.0) sc=(1.00,1.00) rot=0.0
              [FlashSprite#-1] pos=(-10.0,20.0) sc=(1.00,0.01) rot=0.0
              [FlashSprite#-1] a=0.00 pos=(0.0,20.0) sc=(1.00,1.00) rot=0.0 mask=(FlashProxy)
-              dropdownWindow [FlashMovieClip#2894] f=1/1 pos=(0.0,0.0) sc=(1.00,3.33) rot=0.0 filters=1 node=/root/Main/StageLayer/Presentation/GameFrame/Stage/@Node2D@15/@Node2D@18/@Node2D@1533/toolbar/heldDropdown/mask_/content/@Node2D@954/group_dropdownWindow
+              dropdownWindow [FlashMovieClip#2894] f=1/1 pos=(0.0,0.0) sc=(1.00,3.33) rot=0.0 filters=1 node=/root/Main/StageLayer/Presentation/GameFrame/Stage/@Node2D@15/@Node2D@18/@Node2D@1171/toolbar/heldDropdown/mask_/content/@Node2D@592/group_dropdownWindow
                  [FlashShape#123] pos=(-0.1,9.0) sc=(0.67,0.90) rot=0.0
                [ScrollingArea#2863] f=1/1 pos=(0.0,0.0) sc=(1.00,1.00) rot=0.0
                 bgSpan [FlashMovieClip#2853] f=1/1 pos=(20.0,0.0) sc=(0.89,0.33) rot=0.0
@@ -1469,7 +1469,7 @@ root1 [FlashStage#-1] pos=(0.0,0.0) sc=(1.00,1.00) rot=0.0
                [FlashShape#2897] pos=(0.0,0.0) sc=(1.00,1.00) rot=0.0
              [FlashSprite#-1] pos=(-10.0,20.0) sc=(1.00,0.01) rot=0.0
              [FlashSprite#-1] a=0.00 pos=(0.0,20.0) sc=(1.00,1.00) rot=0.0 mask=(FlashProxy)
-              dropdownWindow [FlashMovieClip#2894] f=1/1 pos=(0.0,0.0) sc=(1.00,11.11) rot=0.0 filters=1 node=/root/Main/StageLayer/Presentation/GameFrame/Stage/@Node2D@15/@Node2D@18/@Node2D@1533/toolbar/triggerDropdown/mask_/content/@Node2D@966/group_dropdownWindow
+              dropdownWindow [FlashMovieClip#2894] f=1/1 pos=(0.0,0.0) sc=(1.00,11.11) rot=0.0 filters=1 node=/root/Main/StageLayer/Presentation/GameFrame/Stage/@Node2D@15/@Node2D@18/@Node2D@1171/toolbar/triggerDropdown/mask_/content/@Node2D@604/group_dropdownWindow
                  [FlashShape#123] pos=(-0.1,9.0) sc=(0.67,0.90) rot=0.0
                [ScrollingArea#2863] f=1/1 pos=(0.0,0.0) sc=(1.00,1.00) rot=0.0
                 bgSpan [FlashMovieClip#2853] f=1/1 pos=(20.0,0.0) sc=(0.89,1.11) rot=0.0
@@ -1576,7 +1576,7 @@ root1 [FlashStage#-1] pos=(0.0,0.0) sc=(1.00,1.00) rot=0.0
                [FlashShape#2897] pos=(0.0,0.0) sc=(1.00,1.00) rot=0.0
              [FlashSprite#-1] pos=(-10.0,20.0) sc=(1.00,0.01) rot=0.0
              [FlashSprite#-1] a=0.00 pos=(0.0,20.0) sc=(1.00,1.00) rot=0.0 mask=(FlashProxy)
-              dropdownWindow [FlashMovieClip#2894] f=1/1 pos=(0.0,0.0) sc=(1.00,3.33) rot=0.0 filters=1 node=/root/Main/StageLayer/Presentation/GameFrame/Stage/@Node2D@15/@Node2D@18/@Node2D@1533/toolbar/styleDropdown/mask_/content/@Node2D@979/group_dropdownWindow
+              dropdownWindow [FlashMovieClip#2894] f=1/1 pos=(0.0,0.0) sc=(1.00,3.33) rot=0.0 filters=1 node=/root/Main/StageLayer/Presentation/GameFrame/Stage/@Node2D@15/@Node2D@18/@Node2D@1171/toolbar/styleDropdown/mask_/content/@Node2D@617/group_dropdownWindow
                  [FlashShape#123] pos=(-0.1,9.0) sc=(0.67,0.90) rot=0.0
                [ScrollingArea#2863] f=1/1 pos=(0.0,0.0) sc=(1.00,1.00) rot=0.0
                 bgSpan [FlashMovieClip#2853] f=1/1 pos=(20.0,0.0) sc=(0.89,0.33) rot=0.0

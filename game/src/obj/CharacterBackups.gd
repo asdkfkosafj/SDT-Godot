@@ -20,7 +20,7 @@ static func saveFile() -> void:
 	var out := []
 	for c in g.storedChars:
 		out.append(c.saveFileObject())
-	out.append(g.characterMenu.getCharOrderObject())
+	out.append(g.characterList.getCharOrderObject())
 	_file.save(AMF3.encode(out), "CustomChars.sdt")
 	_saving = true
 	_browsing = false
@@ -123,7 +123,7 @@ static func _solList(v) -> Array:
 ## Adds backup-file entries ({charName, charData, dialogue?, shotBytes?}, and one {baseCharOrder, customCharOrder})
 ## to the stored characters, or puts them in place of the list (g.overwriteCharList).
 static func addCharacters(list: Array) -> void:
-	var cm = g.characterMenu
+	var cm = g.characterList
 	if g.overwriteCharList:
 		cm.clearStoredChars()
 	var chars := []

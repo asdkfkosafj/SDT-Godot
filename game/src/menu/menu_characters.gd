@@ -1,43 +1,42 @@
 class_name MenuCharacters
 extends RefCounted
 ## Port addition (not in the original game): the character list of the new menu (SDTMenu), read from the character
-## list (g.characterMenu, a CharacterMenu: the game's characters, then stored ones, in the player's order) and
-## selected through it, so C / X and stored characters keep working the same way.
+## list (g.characterList: the game's characters, then stored ones, in the player's order) and selected through it,
+## so C / X and stored characters keep working the same way. Storing goes through g.characterStore.
 
 
 const FIRST_CHARACTER := 0   # the game's first character stays when the others are hidden
 
 
-static func _menu() -> CharacterMenu:
-	return g.characterMenu
+static func _list() -> CharacterList:
+	return g.characterList
 
 
 static func names() -> Array:
-	var m := _menu()
+	var m := _list()
 	var out: Array = []
-	for t in m.thumbs:
-		out.append(m.charNames[t.baseCharID] if t.isBaseChar else t.customChar.charName)
+	for e in m.entries:
+		out.append(m.charNames[e.baseCharID] if e.isBaseChar else e.customChar.charName)
 	return out
 
 
 ## The selected character's position in names(), -1 for a custom (edited or loaded from a code) character.
 static func index() -> int:
-	var m := _menu()
-	return m.thumbs.find(m.selected) if m.selected != null else -1
+	var m := _list()
+	return m.entries.find(m.selected) if m.selected != null else -1
 
 
 static func select(i: int) -> void:
-	var m := _menu()
-	if i < 0 or i >= m.thumbs.size():
+	var m := _list()
+	if i < 0 or i >= m.entries.size():
 		return
-	m.resetSearch()
 	m.triggerSelect(i)
 
 
 ## Puts on character i's clothes only (the classic Select... costume button).
 static func load_costume(i: int) -> void:
-	var m := _menu()
-	if i < 0 or i >= m.thumbs.size():
+	var m := _list()
+	if i < 0 or i >= m.entries.size():
 		return
 	CharacterCode.onlyLoadCostume = true
 	m.triggerSelect(i)
@@ -55,8 +54,8 @@ static func set_hiding(on: bool) -> void:
 
 ## Whether character i is left out of the lists and of C / X.
 static func hidden(i: int) -> bool:
-	var t = _menu().thumbs[i]
-	return hiding() and t.isBaseChar and t.baseCharID != FIRST_CHARACTER
+	var e = _list().entries[i]
+	return hiding() and e.isBaseChar and e.baseCharID != FIRST_CHARACTER
 
 
 ## The positions in names() of the characters not hidden.
@@ -81,30 +80,37 @@ static func select_shown(i: int) -> void:
 
 
 static func count() -> int:
-	return _menu().thumbs.size()
+	return _list().entries.size()
 
 
 ## Whether character i has clothes to put on alone (the classic list has no costume button on the others).
 static func has_clothes(i: int) -> bool:
-	var t = _menu().thumbs[i]
-	return not t.isBaseChar or g.characterControl.characters[t.baseCharID].defaultCostume != ""
+	var e = _list().entries[i]
+	return not e.isBaseChar or g.characterControl.characters[e.baseCharID].defaultCostume != ""
 
 
 ## Character i's stored character, null for one of the game's own.
 static func stored(i: int) -> CustomCharacter:
-	var t = _menu().thumbs[i]
-	return null if t.isBaseChar else t.customChar
+	var e = _list().entries[i]
+	return null if e.isBaseChar else e.customChar
 
 
-## Character i's picture: a stored one's shot, the art of the classic list's thumbnail for the game's own.
+static var _art := {}   # the game's characters' pictures, by name
+
+
+## Character i's picture: a stored one's shot, for the game's own the art of the original list's thumbnail.
 static func picture(i: int) -> Texture2D:
-	var t = _menu().thumbs[i]
-	if not t.isBaseChar:
-		return t.customChar.charShot.get_texture() if t.customChar.haveCharShot else null
-	var shape = t.thumb.get_child(0) if t.thumb.get_child_count() > 0 else null
-	if shape is FlashShape and shape._entry.has("img"):
-		return shape._library.get_texture(shape._entry["img"])
-	return null
+	var e = _list().entries[i]
+	if not e.isBaseChar:
+		return e.customChar.charShot.get_texture() if e.customChar.haveCharShot else null
+	var n: String = _list().charNames[e.baseCharID]
+	if not _art.has(n):
+		var item := CharacterMenuItem.new()   # (only for its art, not shown)
+		item.thumb.gotoAndStop(n)
+		var shape = item.thumb.get_child(0) if item.thumb.get_child_count() > 0 else null
+		_art[n] = shape._library.get_texture(shape._entry["img"]) if shape is FlashShape and shape._entry.has("img") else null
+		Flash.dispose_later(item)
+	return _art[n]
 
 
 ## The classic name field's characters only (a-z A-Z 0-9 and spaces).
@@ -114,80 +120,58 @@ static func clean_name(s: String) -> String:
 
 ## Stores her current look as a new character and selects it. False: a mod has no file (missing_paths()).
 static func save_new(n: String) -> bool:
-	var cs = g.charStoring
+	var cs := g.characterStore
 	cs.setEditing(false)
 	_prepare(cs)
 	if not cs.allPathsFound:
 		return false
-	cs.charNameTF.text = n
-	cs.storeCharClicked()
+	cs.charName = n
+	cs.store()
 	return true
 
 
 ## Gives a stored character her current look, mods, dialogue and picture. False: a mod has no file.
 static func update(c: CustomCharacter) -> bool:
-	var cs = g.charStoring
+	var cs := g.characterStore
 	if not c.haveCharShot:
 		c.giveCharShot(g.generateCharacterShot())
 	cs.setEditing(true, c)
 	_prepare(cs)
 	var ok: bool = cs.allPathsFound
 	if ok:
-		cs.storeCharClicked()
+		cs.store()
 	cs.setEditing(false)
 	return ok
 
 
-static func _prepare(cs) -> void:
+static func _prepare(cs: CharacterStore) -> void:
 	cs.setupChar(CharacterCode.make(false))
 	cs.populateMods()
 
 
-## The save panel's rows of the mods she wears whose file is not known (after save_new / update failed).
+## The mods she wears whose file is not known (CharacterStore.ModPath; after save_new / update failed).
 static func missing_paths() -> Array:
-	return g.charStoring.filePaths.filter(func(e): return not e.pathOkay)
+	return g.characterStore.paths.filter(func(p): return not p.pathOkay)
 
 
-static func try_path(entry, path: String) -> void:
-	entry.enteredPath = path
-	entry.checkDefaultFolders = false
-	entry.recheck()
+static func try_path(p: CharacterStore.ModPath, path: String) -> void:
+	p.try_path(path)
 
 
 static func rename(c: CustomCharacter, n: String) -> void:
-	var m := _menu()
 	c.charName = n
-	for t in m.thumbs:
-		if not t.isBaseChar and t.customChar == c:
-			t.setCustomChar(c)
-			t.itemLabel.text = n
-			if t == m.selected:
-				m.menuButton.labelContainer.buttonLabel.text = n
-			break
 	g.saveData.saveCustomChar(c.ID)
 
 
 static func delete(c: CustomCharacter) -> void:
-	var m := _menu()
+	var m := _list()
 	m.deleteChar(c)
 	m.saveOrder()   # the saved order is ignored at the next start when its length is wrong
 
 
-## Moves character `from` to position `to`, as dragging it in the classic list does.
+## Moves character `from` to position `to`, as dragging it in the original list did.
 static func move(from: int, to: int) -> void:
-	var m := _menu()
-	if from == to or from < 0 or to < 0 or from >= m.thumbs.size() or to >= m.thumbs.size():
-		return
-	m.resetSearch()
-	var t = m.thumbs[from]
-	m.thumbs.remove_at(from)
-	m.thumbs.insert(to, t)
-	for i in m.thumbs.size():
-		m.thumbs[i].x = i * m.SPACING
-	m.setThumbTargets()
-	m.saveOrder()
-	if m.selected != null:
-		m.lastSelectedID = m.thumbs.find(m.selected)
+	_list().move(from, to)
 
 
 ## A list of characters to take the clothes from.
