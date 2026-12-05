@@ -147,9 +147,9 @@ func fileLoaderComplete(e: FlashEvent) -> void:
 
 
 static func _refreshList() -> void:
-	if listWaiting and g.inGameMenu != null and g.inGameMenu.charStoring != null:
+	if listWaiting and g.charStoring != null:
 		listWaiting = false
-		g.inGameMenu.charStoring.populateMods.call_deferred()
+		g.charStoring.populateMods.call_deferred()
 
 
 func fileLoaderInit(e: FlashEvent) -> void:

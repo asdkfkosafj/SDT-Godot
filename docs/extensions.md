@@ -132,7 +132,10 @@ of failing during play. It raises `MIN_API_VERSION` when it changes or removes s
 API 4 (the menu reorganisation) renamed the classic menu's hook points after the code that runs them now:
 `CharacterControl.shuffle`, `CharacterCode.loadData`, `CharacterCode.savedArms`, `SDTMenu.closeMenu`. A plugin
 that still registers `InGameMenu.shuffle` / `loadData` / `savedArms` / `closeMenu` gets the new point and a warning
-(`Hooks.RENAMED`); `InGameMenu.updateTabs` is gone with the classic menu's tabs.
+(`Hooks.RENAMED`); `InGameMenu.updateTabs` is gone with the classic menu's tabs. The classic menu itself is gone:
+`g.inGameMenu` keeps its old function names for plugins of API 3 (each forwards to the game object that owns the
+state now, or does nothing where it refreshed a widget, and warns once), and goes when API 3 support ends. The
+character list and store are `g.characterMenu` and `g.charStoring`.
 
 - Scripts are compiled from the folder at startup. They must not use `class_name`, and they load their other
   scripts with `load_script("other.gd")` and files with `file_path("art.png")` instead of `res://` paths.

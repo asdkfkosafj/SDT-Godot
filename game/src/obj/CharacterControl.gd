@@ -378,9 +378,7 @@ func initChar(save: bool = true) -> void:
 			customBGLoaded = false
 		if g.resetIntroOnNewChar:
 			g.resetIntro()
-		g.inGameMenu.updateCharMenu(currentChar)
-	g.inGameMenu.closeRGBPicker()
-	g.inGameMenu.closeHSLPicker()
+		g.characterMenu.select(currentChar)
 	if save:
 		g.saveData.saveCharData(true, currentChar)
 
@@ -390,7 +388,7 @@ func loadStoredChar(i: int) -> void:
 	CharacterCode.apply(g.storedChars[i].charData, true, true, g.storedChars[i])
 	currentName = g.storedChars[i].charName
 	g.dialogueControl.loadCustomDialogue(g.storedChars[i].dialogue)
-	g.inGameMenu.updateCharMenu(i, false, true)
+	g.characterMenu.select(i, false, true)
 
 
 func setBackground(id: int) -> void:
@@ -1512,11 +1510,11 @@ func getSkinList() -> Array:
 
 
 func nextCharacter() -> void:
-	g.inGameMenu.characterMenu.selectNextCharacter()
+	g.characterMenu.selectNextCharacter()
 
 
 func prevCharacter() -> void:
-	g.inGameMenu.characterMenu.selectPrevCharacter()
+	g.characterMenu.selectPrevCharacter()
 
 
 func toggleBackground() -> void:

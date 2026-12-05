@@ -370,7 +370,7 @@ func mark_whole(path: String, cat := {}) -> void:
 			var h: CharacterElementHelper = e["helper"]
 			h.modEntryIndex = h.modEntries.find(e)
 			h.updateMenuList.call(e["title"])
-		elif e.get("picker") == "hair" and g.inGameMenu != null:
+		elif e.get("picker") == "hair" and g.characterControl != null:
 			g.characterControl.hairModIndex = hair_entries.find(e)
 
 
@@ -417,7 +417,7 @@ func remove_picker(key: String) -> void:
 func _rebuild_all() -> void:
 	if _seen.is_empty():
 		return
-	var menu = g.inGameMenu
+	var menu = g.characterControl
 	var helpers := {}
 	for e in entries:
 		if e.has("helper"):
@@ -654,7 +654,7 @@ static func _dedupe(list: Array, e: Dictionary) -> bool:
 
 ## Sorts a list again (titles changed), its current choice kept.
 func _resort(list: Array, key) -> void:
-	var menu = g.inGameMenu
+	var menu = g.characterControl
 	var cur := {}
 	if key is CharacterElementHelper:
 		cur = _at(list, key.modEntryIndex)
@@ -683,7 +683,7 @@ func _insert_sorted(list: Array, e: Dictionary, key) -> void:
 	if key is CharacterElementHelper:
 		if key.modEntryIndex >= lo:
 			key.modEntryIndex += 1
-	elif key is String and (key == "hair" or key == "bg") and g.inGameMenu != null:
+	elif key is String and (key == "hair" or key == "bg") and g.characterControl != null:
 		if key == "hair" and g.characterControl.hairModIndex >= lo:
 			g.characterControl.hairModIndex += 1
 		elif key == "bg" and g.bgModIndex >= lo:
@@ -835,7 +835,7 @@ func move(e: Dictionary, to: String) -> void:
 		h.findName("None")
 		h.modEntryIndex = h.modEntries.find(ne)
 		h.updateMenuList.call(ne["title"])
-	elif ne.get("picker") == "hair" and g.inGameMenu != null:
+	elif ne.get("picker") == "hair" and g.characterControl != null:
 		g.characterControl.hairModIndex = hair_entries.find(ne)
 	if g.saveData != null:
 		g.saveData.saveCharData()
@@ -847,7 +847,7 @@ func _is_choice(e: Dictionary) -> bool:
 		var h: CharacterElementHelper = e["helper"]
 		return h.modEntryIndex >= 0 and h.modEntryIndex < h.modEntries.size() and h.modEntries[h.modEntryIndex] == e
 	if e.get("picker") == "hair":
-		return g.inGameMenu != null and _at(hair_entries, g.characterControl.hairModIndex) == e
+		return g.characterControl != null and _at(hair_entries, g.characterControl.hairModIndex) == e
 	return is_applied(e)
 
 
@@ -1175,7 +1175,7 @@ func clear_slots_for(e: Dictionary) -> void:
 			cc.customHairLoaded = false
 		cc.clearHair()
 		cel.clearModTypes(HAIR_TYPES)
-		if g.inGameMenu != null:
+		if g.characterControl != null:
 			g.characterControl.hairModIndex = -1
 	for t in types:
 		var h = _picker_key({"modType": t, "targetElement": "", "name": ""})

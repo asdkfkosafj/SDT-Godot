@@ -1,233 +1,37 @@
 class_name InGameMenu
-extends FlashMovieClip
-## Port of obj.InGameMenu: the slide-up options drawer (scene / customisation / modding / options / help tabs),
-## colour pickers and stored-character backups (the character code is CharacterCode's).
-## Drafted with tools/porting/as3_to_gd.py and reviewed by hand against the original.
-
-var tabLabels
-var helpMenu
-var characterMenu
-var customMenu
-var sceneMenu
-var optionsMenu
-var menuDrawerLip
-var rgbPicker
-var moddingMenu
-var closeButton
-var tab1
-var tab2
-var tab3
-var hslPicker
-var tab4
-var charStoring
-var tab5
-var slideIn = 600
-var slideOut = 830
-var slidingIn = false
-var slidingOut = false
-var slideSmooth = 2
-var menuOpen = false
-var menuOver = false
-var drawerArrowShowing = false
-var overTimer = 0
-var offTimer = 0
-var openDelay = 15
-var closeDelay = 15
-var currentTab = 1
-var costumeMenuScroller
-var costumeMenu
-var himMenuScroller
-var himMenu
-var charMenuOpen = false
-var charMenuJustOpened = false
-var charStoringOpen = false
-var charStoringJustOpened = false
-var rgbPickerOpen = false
-var rgbPickerJustOpened = false
-var rgbPickerTarget
-var rgbTargetFill
-var eyedropperOn = false
-var eyedropperCursor
-var hslPickerOpen = false
-var hslPickerJustOpened = false
-var hslPickerTarget
-var hslPickerRemoveTarget
-var lipstickSwatch
-var irisSwatch
-var eyebrowSwatch
-var eyeShadowSwatch
-var blushSwatch
-var legwearSwatch
-var underwearSwatch
-var currentSwatch
-var clipboardSwatch
-var clipboardARGB
+extends RefCounted
+## The classic in-game menu's old names (obj.InGameMenu), kept for plugins of extension API 3 (g.inGameMenu). The
+## menu is SDTMenu; the state belongs to the game objects (CharacterControl, CharacterCode, GameOptions, Her, Him,
+## Dialogue, CharacterBackups), the character list and store to g.characterMenu / g.charStoring. Each name forwards
+## to its owner, or does nothing where it refreshed a classic widget; a plugin that calls one gets a warning once.
+## The shim goes when API 3 support ends (Extensions.MIN_API_VERSION 4).
 
 
-func _init():
-	super()
-	var _loc2_ = null
-	var _loc3_ = null
-	y = slideOut
-	clipboardSwatch = Flash.create("PickerSwatch")
-	clipboardSwatch.cross.visible = false
-	clipboardSwatch.visible = false
-	addChild(clipboardSwatch)
-	lipstickSwatch = []
-	lipstickSwatch.append({ "r":0, "g":0, "b":0, "a":0 })
-	lipstickSwatch.append({ "r":84, "g":0, "b":6, "a":1 })
-	lipstickSwatch.append({ "r":197, "g":64, "b":109, "a":1 })
-	lipstickSwatch.append({ "r":255, "g":167, "b":188, "a":1 })
-	lipstickSwatch.append({ "r":232, "g":188, "b":242, "a":1 })
-	lipstickSwatch.append({ "r":105, "g":39, "b":178, "a":1 })
-	lipstickSwatch.append({ "r":63, "g":118, "b":162, "a":1 })
-	lipstickSwatch.append({ "r":0, "g":0, "b":0, "a":1 })
-	lipstickSwatch.append({ "r":255, "g":255, "b":255, "a":1 })
-	irisSwatch = []
-	irisSwatch.append({ "r":0, "g":0, "b":0, "a":0 })
-	irisSwatch.append({ "r":56, "g":100, "b":137, "a":1 })
-	irisSwatch.append({ "r":66, "g":90, "b":120, "a":1 })
-	irisSwatch.append({ "r":46, "g":111, "b":100, "a":1 })
-	irisSwatch.append({ "r":23, "g":57, "b":102, "a":1 })
-	irisSwatch.append({ "r":71, "g":18, "b":28, "a":1 })
-	irisSwatch.append({ "r":62, "g":39, "b":29, "a":1 })
-	irisSwatch.append({ "r":70, "g":100, "b":37, "a":1 })
-	irisSwatch.append({ "r":0, "g":0, "b":0, "a":1 })
-	eyebrowSwatch = []
-	eyebrowSwatch.append({ "r":0, "g":0, "b":0, "a":0 })
-	eyebrowSwatch.append({ "r":89, "g":67, "b":51, "a":1 })
-	eyebrowSwatch.append({ "r":189, "g":142, "b":61, "a":1 })
-	eyebrowSwatch.append({ "r":87, "g":53, "b":32, "a":1 })
-	eyebrowSwatch.append({ "r":105, "g":121, "b":137, "a":1 })
-	eyebrowSwatch.append({ "r":33, "g":33, "b":51, "a":1 })
-	eyebrowSwatch.append({ "r":50, "g":34, "b":33, "a":1 })
-	eyebrowSwatch.append({ "r":0, "g":0, "b":0, "a":1 })
-	eyebrowSwatch.append({ "r":255, "g":255, "b":255, "a":1 })
-	eyeShadowSwatch = []
-	eyeShadowSwatch.append({ "r":0, "g":0, "b":0, "a":0 })
-	eyeShadowSwatch.append({ "r":55, "g":26, "b":99, "a":1 })
-	eyeShadowSwatch.append({ "r":124, "g":20, "b":178, "a":1 })
-	eyeShadowSwatch.append({ "r":24, "g":12, "b":90, "a":1 })
-	eyeShadowSwatch.append({ "r":255, "g":48, "b":109, "a":1 })
-	eyeShadowSwatch.append({ "r":0, "g":66, "b":137, "a":1 })
-	eyeShadowSwatch.append({ "r":16, "g":58, "b":24, "a":1 })
-	eyeShadowSwatch.append({ "r":0, "g":0, "b":0, "a":1 })
-	eyeShadowSwatch.append({ "r":255, "g":255, "b":255, "a":1 })
-	legwearSwatch = []
-	legwearSwatch.append({ "r":0, "g":0, "b":0, "a":0 })
-	legwearSwatch.append({ "r":22, "g":8, "b":0, "a":1 })
-	legwearSwatch.append({ "r":82, "g":0, "b":6, "a":1 })
-	legwearSwatch.append({ "r":255, "g":126, "b":167, "a":0.8 })
-	legwearSwatch.append({ "r":0, "g":26, "b":114, "a":1 })
-	legwearSwatch.append({ "r":74, "g":20, "b":126, "a":0.9 })
-	legwearSwatch.append({ "r":63, "g":118, "b":162, "a":1 })
-	legwearSwatch.append({ "r":0, "g":0, "b":0, "a":1 })
-	legwearSwatch.append({ "r":255, "g":255, "b":255, "a":0.8 })
-	underwearSwatch = lipstickSwatch.slice(1)
-	underwearSwatch.insert(underwearSwatch.size() - 2, { "r":128, "g":128, "b":128, "a":1 })
-	blushSwatch = eyeShadowSwatch.duplicate()
-	blushSwatch[0] = { "r":196, "g":80, "b":77, "a":0.35 }
-	var _loc1_ = 0
-	while _loc1_ <= 8:
-		rgbPicker["swatch" + str(_loc1_)].cross.visible = false
-		_loc2_ = getSwatchHandler(_loc1_)
-		rgbPicker["swatch" + str(_loc1_)].addEventListener(FlashEvent.CLICK,_loc2_)
-		_loc1_ += 1
-	rgbPicker.visible = false
-	rgbPicker.rSlider.giveLabel(rgbPicker.rLabel)
-	rgbPicker.gSlider.giveLabel(rgbPicker.gLabel)
-	rgbPicker.bSlider.giveLabel(rgbPicker.bLabel)
-	rgbPicker.alphaControls.aSlider.giveLabel(rgbPicker.alphaControls.aLabel)
-	hslPicker.visible = false
-	hslPicker.swatch0.cross.visible = true
-	hslPicker.swatch0.swatchFill.alpha = 0
-	hslPicker.hSlider.giveLabel(hslPicker.hLabel)
-	hslPicker.sSlider.giveLabel(hslPicker.sLabel)
-	hslPicker.lSlider.giveLabel(hslPicker.lLabel)
-	hslPicker.cSlider.giveLabel(hslPicker.cLabel)
-	hslPicker.hSlider.setLabelRange(-180,360)
-	hslPicker.sSlider.setLabelRange(0,400)
-	hslPicker.lSlider.setLabelRange(0,400)
-	hslPicker.cSlider.setLabelRange(0,400)
-	hslPicker.swatch0.addEventListener(FlashEvent.CLICK,hslRemoveClicked)
-	tabLabels.mouseEnabled = false
-	tabLabels.mouseChildren = false
-	addEventListener(FlashEvent.ENTER_FRAME,tick)
-	addEventListener(FlashEvent.ROLL_OVER,rolledOver)
-	addEventListener(FlashEvent.ROLL_OUT,rolledOut)
-	addEventListener(FlashEvent.CLICK,menuClicked)
-	menuDrawerLip.arrow.addEventListener(FlashEvent.CLICK,drawerArrowClicked)
-	tab1.addEventListener(FlashEvent.CLICK,tab1Clicked)
-	tab2.addEventListener(FlashEvent.CLICK,tab2Clicked)
-	tab3.addEventListener(FlashEvent.CLICK,tab3Clicked)
-	tab4.addEventListener(FlashEvent.CLICK,tab4Clicked)
-	tab5.addEventListener(FlashEvent.CLICK,tab5Clicked)
-	closeButton.addEventListener(FlashEvent.CLICK,closeClicked)
-	characterMenu.closeButton.addEventListener(FlashEvent.CLICK,characterMenuCloseClicked)
-	characterMenu.giveButton(sceneMenu.mbCharacterMenu)
-	characterMenu.instanceBaseChars(g.characterControl.charNames)
-	characterMenu.visible = false
-	sceneMenu.mbCharacterMenu.addEventListener(FlashEvent.CLICK,mbCharacterMenuClicked)
-	himMenu = sceneMenu.himMenu
-	himMenuScroller = ScrollingArea.new(200,180,himMenu,60)
-	himMenuScroller.x = 135
-	himMenuScroller.y = -91
-	sceneMenu.addChild(himMenuScroller)
-	g.him.setupPenisSlot()
-	costumeMenu = sceneMenu.costumeMenu
-	costumeMenuScroller = ScrollingArea.new(220,180,costumeMenu,60)
-	costumeMenuScroller.x = -98
-	costumeMenuScroller.y = -91
-	sceneMenu.addChild(costumeMenuScroller)
-	g.her.setupPenis()
-	g.characterControl.setupSlots()
-	rgbPicker.closeButton.addEventListener(FlashEvent.CLICK,rgbPickerCloseClicked)
-	rgbPicker.rSlider.addEventListener("handleReleased",rgbPickerReleased)
-	rgbPicker.gSlider.addEventListener("handleReleased",rgbPickerReleased)
-	rgbPicker.bSlider.addEventListener("handleReleased",rgbPickerReleased)
-	rgbPicker.alphaControls.aSlider.addEventListener("handleReleased",rgbPickerReleased)
-	rgbPicker.rSlider.addEventListener("sliderChanged",rgbPickerChanged)
-	rgbPicker.gSlider.addEventListener("sliderChanged",rgbPickerChanged)
-	rgbPicker.bSlider.addEventListener("sliderChanged",rgbPickerChanged)
-	rgbPicker.alphaControls.aSlider.addEventListener("sliderChanged",rgbPickerChanged)
-	rgbPicker.rLabel.addEventListener(FlashEvent.CHANGE,rgbPickerLabelChanged)
-	rgbPicker.gLabel.addEventListener(FlashEvent.CHANGE,rgbPickerLabelChanged)
-	rgbPicker.bLabel.addEventListener(FlashEvent.CHANGE,rgbPickerLabelChanged)
-	rgbPicker.alphaControls.aLabel.addEventListener(FlashEvent.CHANGE,rgbPickerLabelChanged)
-	rgbPicker.mbCopySwatch.addEventListener(FlashEvent.CLICK,copyRGBSwatchClicked)
-	rgbPicker.mbPasteSwatch.addEventListener(FlashEvent.CLICK,pasteRGBSwatchClicked)
-	rgbPicker.mbEyedropper.addEventListener(FlashEvent.CLICK,eyedropperClicked)
-	hslPicker.closeButton.addEventListener(FlashEvent.CLICK,hslPickerCloseClicked)
-	hslPicker.hSlider.addEventListener("handleReleased",hslPickerReleased)
-	hslPicker.sSlider.addEventListener("handleReleased",hslPickerReleased)
-	hslPicker.lSlider.addEventListener("handleReleased",hslPickerReleased)
-	hslPicker.cSlider.addEventListener("handleReleased",hslPickerReleased)
-	hslPicker.hSlider.addEventListener("sliderChanged",hslPickerChanged)
-	hslPicker.sSlider.addEventListener("sliderChanged",hslPickerChanged)
-	hslPicker.lSlider.addEventListener("sliderChanged",hslPickerChanged)
-	hslPicker.cSlider.addEventListener("sliderChanged",hslPickerChanged)
-	hslPicker.hLabel.addEventListener(FlashEvent.CHANGE,hslPickerLabelChanged)
-	hslPicker.sLabel.addEventListener(FlashEvent.CHANGE,hslPickerLabelChanged)
-	hslPicker.lLabel.addEventListener(FlashEvent.CHANGE,hslPickerLabelChanged)
-	hslPicker.cLabel.addEventListener(FlashEvent.CHANGE,hslPickerLabelChanged)
-	charStoring.addEventListener("CHAR_STORED",characterStoredSuccessfully)
-	charStoring.addEventListener("CHAR_DELETED",characterDeleted)
-	charStoring.closeButton.addEventListener(FlashEvent.CLICK,charStoringCloseClicked)
-	charStoring.visible = false
-	eyedropperCursor = Flash.create("EyedropperIcon")
-	addChild(eyedropperCursor)
-	eyedropperCursor.visible = false
-	updateTabs()
+static var _warned := {}
 
 
-## Kept for plugins (does nothing): the classic widget is gone, the new menu reads the game state itself.
+## Warns once per old name.
+static func _old(n: StringName) -> void:
+	if not _warned.has(n):
+		_warned[n] = true
+		push_warning("g.inGameMenu.%s is an old name of the classic menu, kept for plugins of extension API 3: call the game object it names instead" % n)
+
+
+## The character list and store (g.characterMenu / g.charStoring).
+var characterMenu: CharacterMenu:
+	get: return g.characterMenu
+var charStoring: CharacterStoring:
+	get: return g.charStoring
+
+
+## Does nothing (refreshed a classic widget).
 func updateHimMenuContent():
-	pass
+	_old(&"updateHimMenuContent")
 
 
-## Kept for plugins (does nothing): the classic widget is gone, the new menu reads the game state itself.
+## Does nothing (refreshed a classic widget).
 func updateCostumeMenuContent():
-	pass
+	_old(&"updateCostumeMenuContent")
 
 
 ## Old names kept for plugins (the code is CharacterCode's, the lists and the mod indexes CharacterControl's and
@@ -235,54 +39,63 @@ func updateCostumeMenuContent():
 var onlyLoadCostume: bool:
 	get: return CharacterCode.onlyLoadCostume
 	set(value): CharacterCode.onlyLoadCostume = value
+
+
 var onlyLoadingCostume: bool:
 	get: return CharacterCode.onlyLoadCostume
 	set(value): CharacterCode.onlyLoadCostume = value
+
+
 var charNames: Array:
 	get: return g.characterControl.charNames
+
+
 var irisTypes: Array:
 	get: return CharacterControl.irisTypeList
+
+
 var skinTypes: Array:
 	get: return CharacterControl.skinNameList
+
+
 var hairModIndex: int:
 	get: return g.characterControl.hairModIndex
 	set(value): g.characterControl.hairModIndex = value
+
+
 var bgModIndex: int:
 	get: return g.bgModIndex
 	set(value): g.bgModIndex = value
 
 
 func getSaveDataString(includeFiles = true) -> String:
+	_old(&"getSaveDataString")
 	return CharacterCode.make(includeFiles)
 
 
 func loadData(param1, param2 = true, param3 = false, param4 = null):
+	_old(&"loadData")
 	CharacterCode.apply(param1, param2, param3, param4)
 
 
-## Kept for plugins (does nothing): the classic widget is gone, the new menu reads the game state itself.
+## Does nothing (refreshed a classic widget).
 func showError(param1):
-	pass
+	_old(&"showError")
+
 
 func textFieldFocusIn(param1 = null):
+	_old(&"textFieldFocusIn")
 	g.inTextField = true
 
 
 func textFieldFocusOut(param1 = null):
+	_old(&"textFieldFocusOut")
 	g.inTextField = false
 
 
-func getSwatchHandler(param1):
-	var swatchID = param1
-	var swatchFunc = func(_e = null):
-		setRGBPicker(currentSwatch[swatchID])
-		g.saveData.saveCharData()
-	return swatchFunc
-
-
-## Kept for plugins (does nothing): the classic widget is gone, the new menu reads the game state itself.
+## Does nothing (refreshed a classic widget).
 func setBGCheckboxes():
-	pass
+	_old(&"setBGCheckboxes")
 
 
 ## The backgrounds' names: CharacterControl.BG_NAMES (kept for plugins).
@@ -297,1245 +110,915 @@ var dialogueFileIndex: int:
 
 ## Kept for plugins: Dialogue.dialogueFiles.
 static func _dialogueFiles(dir: String = "") -> Array:
+	_old(&"_dialogueFiles")
 	return Dialogue.dialogueFiles(dir)
 
 
 ## Kept for plugins: steps the dialogue picker (Dialogue.chooseFile) by d.
 func _stepDialogue(d: int):
+	_old(&"_stepDialogue")
 	g.dialogueControl.chooseFile(g.dialogueControl.fileChoice() + d)
 
 
-## Kept for plugins (does nothing): the classic widget is gone, the new menu reads the game state itself.
+## Does nothing (refreshed a classic widget).
 func updateBGPicker():
-	pass
+	_old(&"updateBGPicker")
 
 
 func _stepBG(d: int):
+	_old(&"_stepBG")
 	g.characterControl.pickBackground(g.characterControl.backgroundIndex() + d)
 
 
-## Kept for plugins (does nothing): the classic widget is gone, the new menu reads the game state itself.
+## Does nothing (refreshed a classic widget).
 func setStyleCheckboxes():
-	pass
-
-
-func mouseReleased(param1 = null):
-	if eyedropperOn:
-		eyedropperDone()
-
-
-func mouseMoved(param1, param2):
-	var _loc3_ = null
-	if eyedropperOn:
-		eyedropperCursor.x = mouseX
-		eyedropperCursor.y = mouseY
-		_loc3_ = ARGBObject.new()
-		_loc3_.setARGB(g.getEyedropperPoint(param1,param2))
-		_loc3_.a = rgbPicker.alphaControls.aSlider.currentValue() / 255
-		setRGBPicker(_loc3_)
-
-
-func tick(param1 = null):
-	if slidingIn:
-		y += (slideIn - y) / slideSmooth
-		if abs(y - slideIn) < 0.1:
-			y = slideIn
-			slidingIn = false
-			if not g.hoverOptions:
-				mouseEnabled = false
-		menuDrawerLip.y = -230 + slideOut - y
-	elif slidingOut:
-		y += (slideOut - y) / slideSmooth
-		if abs(y - slideOut) < 0.1:
-			finishSlideout()
-		menuDrawerLip.y = -230 + slideOut - y
-	if g.hoverOptions and g.gameRunning and not g.gamePaused and not menuOpen and menuOver and not g.penisOut:
-		overTimer += 1
-		if overTimer >= openDelay:
-			openMenu()
-	if g.hoverOptions and menuOpen and not menuOver and not charStoringOpen and not g.customElementLoader.browsing and not CharacterBackups.busy() and not g.dialogueControl._browsing:
-		offTimer += 1
-		if offTimer >= closeDelay:
-			closeMenu()
-	if clipboardSwatch.visible == true:
-		clipboardSwatch.x = mouseX + 10
-		clipboardSwatch.y = mouseY - 10
-		clipboardSwatch.alpha = max(0,clipboardSwatch.alpha - 0.02)
-		if clipboardSwatch.alpha == 0:
-			clipboardSwatch.visible = false
-
-
-func finishSlideout():
-	y = slideOut
-	slidingOut = false
-	menuOpen = false
-	offTimer = 0
-	if rgbPickerOpen:
-		closeRGBPicker()
-	if hslPickerOpen:
-		closeHSLPicker()
-	if charMenuOpen:
-		closeCharacterMenu()
-	if charStoringOpen:
-		closeCharStoring()
-	menuDrawerLip.y = -230 + slideOut - y
-
-
-func rolledOver(param1 = null):
-	if not g.controlLocked:
-		menuOver = true
-		offTimer = 0
-		overTimer = 0
-		if menuOpen:
-			openMenu()
-		elif g.hoverOptions and g.gameRunning and not g.penisOut:
-			menuDrawerLip.arrow.gotoAndPlay("FadeIn")
-			drawerArrowShowing = true
-
-
-func rolledOut(param1 = null):
-	menuOver = false
-	overTimer = 0
-	offTimer = 0
-	if drawerArrowShowing:
-		menuDrawerLip.arrow.gotoAndPlay("FadeOut")
-		drawerArrowShowing = false
-
-
-func drawerArrowClicked(param1 = null):
-	if g.hoverOptions and g.gameRunning:
-		openMenu()
-
-
-func menuClicked(param1 = null):
-	if rgbPickerOpen and not rgbPickerJustOpened and not rgbPicker.contains(param1.target):
-		closeRGBPicker()
-	if hslPickerOpen and not hslPickerJustOpened and not hslPicker.contains(param1.target):
-		closeHSLPicker()
-	if charMenuOpen and not charMenuJustOpened and not characterMenu.contains(param1.target):
-		closeCharacterMenu()
-	if charStoringOpen and not charStoringJustOpened and not charStoring.contains(param1.target) and not charStoring.deletingFolderLine:
-		closeCharStoring()
-	charMenuJustOpened = false
-	charStoringJustOpened = false
-	rgbPickerJustOpened = false
-	hslPickerJustOpened = false
+	_old(&"setStyleCheckboxes")
 
 
 func toggleMenu(param1 = false, param2 = 1):
-	if SDTMenu.active():   # port addition: the new menu (SDTMenu) replaces this one (never shown)
+	_old(&"toggleMenu")
+	if SDTMenu.active():
 		SDTMenu.instance.toggle_tab(param2)
-		return
-	if param2 == currentTab:
-		if (menuOpen or slidingIn) and not slidingOut:
-			closeMenu()
-		else:
-			openMenu(param1)
-	elif (menuOpen or slidingIn) and not slidingOut:
-		currentTab = param2
-		updateTabs()
-	else:
-		currentTab = param2
-		updateTabs()
-		openMenu(param1)
 
 
 func openMenu(param1 = false):
-	if SDTMenu.active():   # port addition: see toggleMenu
+	_old(&"openMenu")
+	if SDTMenu.active():
 		SDTMenu.instance.open_menu()
-		return
-	g.gamePaused = true
-	slidingIn = true
-	slidingOut = false
-	menuOpen = true
-	mouseEnabled = true
-	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	if param1:
-		offTimer = -15
-	if drawerArrowShowing:
-		menuDrawerLip.arrow.gotoAndPlay("FadeOut")
-		drawerArrowShowing = false
 
 
 func closeMenu():
-	if menuOpen:
-		g.gamePaused = false
-		g.inTextField = false
-		slidingOut = true
-		slidingIn = false
-		clipboardSwatch.visible = false
-		if g.showMouse:
-			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-		elif g.gameRunning:
-			Input.mouse_mode = Input.MOUSE_MODE_HIDDEN
+	_old(&"closeMenu")
+	if SDTMenu.active():
+		SDTMenu.instance.close_menu()
 
 
-func closeClicked(param1 = null):
-	closeMenu()
-
-
-func tab1Clicked(param1 = null):
-	currentTab = 1
-	updateTabs()
-
-
-func tab2Clicked(param1 = null):
-	currentTab = 2
-	updateTabs()
-
-
-func tab3Clicked(param1 = null):
-	currentTab = 3
-	updateTabs()
-
-
-func tab4Clicked(param1 = null):
-	currentTab = 4
-	updateTabs()
-
-
-func tab5Clicked(param1 = null):
-	currentTab = 5
-	updateTabs()
-
-
+## Does nothing (a classic widget).
 func updateTabs():
-	tab1.setOff()
-	tab2.setOff()
-	tab3.setOff()
-	tab4.setOff()
-	tab5.setOff()
-	sceneMenu.visible = false
-	customMenu.visible = false
-	moddingMenu.visible = false
-	optionsMenu.visible = false
-	helpMenu.visible = false
-	if currentTab == 1:
-		tab1.setOn()
-		sceneMenu.visible = true
-	elif currentTab == 2:
-		tab2.setOn()
-		customMenu.visible = true
-	elif currentTab == 3:
-		tab3.setOn()
-		moddingMenu.visible = true
-	elif currentTab == 4:
-		tab4.setOn()
-		optionsMenu.visible = true
-	elif currentTab == 5:
-		tab5.setOn()
-		helpMenu.visible = true
-	if rgbPickerOpen:
-		closeRGBPicker()
-	if hslPickerOpen:
-		closeHSLPicker()
-	if charMenuOpen:
-		closeCharacterMenu()
-	if charStoringOpen:
-		closeCharStoring()
+	_old(&"updateTabs")
 
 
-func characterMenuCloseClicked(param1 = null):
-	closeCharacterMenu()
-
-
-func mbCharacterMenuClicked(param1 = null):
-	openCharacterMenu()
-
-
+## Does nothing (a classic widget).
 func selectCostumeClicked(param1 = null):
-	onlyLoadCostume = true
-	openCharacterMenu()
+	_old(&"selectCostumeClicked")
 
 
 func closeCharacterMenu():
-	characterMenu.visible = false
-	charMenuOpen = false
+	_old(&"closeCharacterMenu")
 	onlyLoadCostume = false
 
 
+## Does nothing (a classic widget).
 func openCharacterMenu():
-	characterMenu.visible = true
-	charMenuJustOpened = true
-	charMenuOpen = true
+	_old(&"openCharacterMenu")
 
 
 func updateCharMenu(param1, param2 = false, param3 = false):
+	_old(&"updateCharMenu")
 	characterMenu.select(param1,param2,param3)
 
 
 func moodNormalClicked(param1 = null):
+	_old(&"moodNormalClicked")
 	g.her.setMood(Her.NORMAL_MOOD)
 	g.saveData.saveCharData()
 
 
 func moodHappyClicked(param1 = null):
+	_old(&"moodHappyClicked")
 	g.her.setMood(Her.HAPPY_MOOD)
 	g.saveData.saveCharData()
 
 
 func moodAngryClicked(param1 = null):
+	_old(&"moodAngryClicked")
 	g.her.setMood(Her.ANGRY_MOOD)
 	g.saveData.saveCharData()
 
 
 func moodAhegaoClicked(param1 = null):
+	_old(&"moodAhegaoClicked")
 	g.her.setMood(Her.AHEGAO_MOOD)
 	g.saveData.saveCharData()
 
 
-## Kept for plugins (does nothing): the classic widget is gone, the new menu reads the game state itself.
+## Does nothing (refreshed a classic widget).
 func updateMoods():
-	pass
+	_old(&"updateMoods")
 
 
 func style1Clicked(param1 = null):
+	_old(&"style1Clicked")
 	GameOptions.setControlStyle(1)
 
 
 func style2Clicked(param1 = null):
+	_old(&"style2Clicked")
 	GameOptions.setControlStyle(2)
 
 
 func leftArmLeftClicked(param1 = null):
+	_old(&"leftArmLeftClicked")
 	g.her.chooseLeftArmPosition(Her.stepArmPosition(g.her.currentLeftArmPosition, -1, true))
 
 
 func leftArmRightClicked(param1 = null):
+	_old(&"leftArmRightClicked")
 	g.her.chooseLeftArmPosition(Her.stepArmPosition(g.her.currentLeftArmPosition, +1, true))
 
 
 func rightArmLeftClicked(param1 = null):
+	_old(&"rightArmLeftClicked")
 	g.her.chooseRightArmPosition(Her.stepArmPosition(g.her.currentRightArmPosition, -1, false))
 
 
 func rightArmRightClicked(param1 = null):
+	_old(&"rightArmRightClicked")
 	g.her.chooseRightArmPosition(Her.stepArmPosition(g.her.currentRightArmPosition, +1, false))
 
 
-## Kept for plugins (does nothing): the classic widget is gone, the new menu reads the game state itself.
+## Does nothing (refreshed a classic widget).
 func updateArmsList():
-	pass
+	_old(&"updateArmsList")
 
 
 func hisBodyLeftClicked(param1 = null):
+	_old(&"hisBodyLeftClicked")
 	g.him.chooseBody(g.him.currentBodyID - 1)
 
 
 func hisBodyRightClicked(param1 = null):
+	_old(&"hisBodyRightClicked")
 	g.him.chooseBody(g.him.currentBodyID + 1)
 
 
-## Kept for plugins (does nothing): the classic widget is gone, the new menu reads the game state itself.
+## Does nothing (refreshed a classic widget).
 func updateHisBodyList():
-	pass
+	_old(&"updateHisBodyList")
 
 
 func hisArmLeftClicked(param1 = null):
+	_old(&"hisArmLeftClicked")
 	g.him.chooseArm(g.him.currentArmPosition - 1)
 
 
 func hisArmRightClicked(param1 = null):
+	_old(&"hisArmRightClicked")
 	g.him.chooseArm(g.him.currentArmPosition + 1)
 
 
-## Kept for plugins (does nothing): the classic widget is gone, the new menu reads the game state itself.
+## Does nothing (refreshed a classic widget).
 func updateHisArmList():
-	pass
+	_old(&"updateHisArmList")
 
 
 func hisLeftArmLeftClicked(param1 = null):
+	_old(&"hisLeftArmLeftClicked")
 	g.him.chooseLeftArm(g.him.currentLeftArmPosition - 1)
 
 
 func hisLeftArmRightClicked(param1 = null):
+	_old(&"hisLeftArmRightClicked")
 	g.him.chooseLeftArm(g.him.currentLeftArmPosition + 1)
 
 
-## Kept for plugins (does nothing): the classic widget is gone, the new menu reads the game state itself.
+## Does nothing (refreshed a classic widget).
 func updateHisLeftArmList():
-	pass
+	_old(&"updateHisLeftArmList")
 
 
 func ballsLeftClicked(param1 = null):
+	_old(&"ballsLeftClicked")
 	g.him.chooseBalls(g.him.currentBalls - 1)
 
 
 func ballsRightClicked(param1 = null):
+	_old(&"ballsRightClicked")
 	g.him.chooseBalls(g.him.currentBalls + 1)
 
 
-## Kept for plugins (does nothing): the classic widget is gone, the new menu reads the game state itself.
+## Does nothing (refreshed a classic widget).
 func updateBallsList():
-	pass
+	_old(&"updateBallsList")
 
 
 func ballSizeSliderReleased(param1 = null):
+	_old(&"ballSizeSliderReleased")
 	g.saveData.saveCharData()
 
 
-## Kept for plugins (does nothing): the classic widget is gone, the new menu reads the game state itself.
+## Does nothing (refreshed a classic widget).
 func updateBallSizeSlider():
-	pass
+	_old(&"updateBallSizeSlider")
 
 
 func mbDefaultBallSizeClicked(param1 = null):
+	_old(&"mbDefaultBallSizeClicked")
 	g.him.setBallScale(Him.DEFAULT_BALL_SIZE)
 	g.saveData.saveCharData()
 
 
 func resistanceSliderReleased(param1 = null):
+	_old(&"resistanceSliderReleased")
 	GameOptions.saveIntroResistance()
 
 
 ## Kept for plugins: the classic slider is gone. With param1 her resistance is rounded to a whole number, as the
 ## slider's steps did.
 func updateResistanceSlider(param1 = false):
+	_old(&"updateResistanceSlider")
 	if param1:
 		g.her.setIntroResistance(Maths.round(g.introResistance))
 
 
 func cbResetResistanceClicked(param1 = null):
+	_old(&"cbResetResistanceClicked")
 	GameOptions.setResetIntroOnNewChar(not g.resetIntroOnNewChar)
 
 
-## Kept for plugins (does nothing): the classic widget is gone, the new menu reads the game state itself.
+## Does nothing (refreshed a classic widget).
 func setCBResetResistance():
-	pass
+	_old(&"setCBResetResistance")
 
 
 func mbDefaultResistanceClicked(param1 = null):
+	_old(&"mbDefaultResistanceClicked")
 	GameOptions.resetIntroResistance()
 
 
 func throatResistanceSliderReleased(param1 = null):
+	_old(&"throatResistanceSliderReleased")
 	g.saveData.saveCharData()
 
 
-## Kept for plugins (does nothing): the classic widget is gone, the new menu reads the game state itself.
+## Does nothing (refreshed a classic widget).
 func updateThroatResistanceSlider():
-	pass
+	_old(&"updateThroatResistanceSlider")
 
 
 func mbDefaultThroatResistanceClicked(param1 = null):
+	_old(&"mbDefaultThroatResistanceClicked")
 	g.her.setThroatResistance(g.defaultThroatResistance)
 	g.saveData.saveCharData()
 
 
 func zoomSliderReleased(param1 = null):
+	_old(&"zoomSliderReleased")
 	g.saveData.saveOptionsData()
 
 
-## Kept for plugins (does nothing): the classic widget is gone, the new menu reads the game state itself.
+## Does nothing (refreshed a classic widget).
 func updateZoomSlider():
-	pass
+	_old(&"updateZoomSlider")
 
 
 func mbDefaultZoomClicked(param1 = null):
+	_old(&"mbDefaultZoomClicked")
 	GameOptions.resetZoom()
 
 
 func penisLengthSliderReleased(param1 = null):
+	_old(&"penisLengthSliderReleased")
 	g.saveData.saveCharData()
 
 
-## Kept for plugins (does nothing): the classic widget is gone, the new menu reads the game state itself.
+## Does nothing (refreshed a classic widget).
 func updatePenisLengthSlider():
-	pass
+	_old(&"updatePenisLengthSlider")
 
 
 func mbDefaultPenisLengthClicked(param1 = null):
+	_old(&"mbDefaultPenisLengthClicked")
 	g.him.loadPenisScales(Him.DEFAULT_PENIS_SIZE,g.him.penisWidthScale)
 	g.saveData.saveCharData()
 
 
 func penisWidthSliderReleased(param1 = null):
+	_old(&"penisWidthSliderReleased")
 	g.saveData.saveCharData()
 
 
-## Kept for plugins (does nothing): the classic widget is gone, the new menu reads the game state itself.
+## Does nothing (refreshed a classic widget).
 func updatePenisWidthSlider():
-	pass
+	_old(&"updatePenisWidthSlider")
 
 
 func mbDefaultPenisWidthClicked(param1 = null):
+	_old(&"mbDefaultPenisWidthClicked")
 	g.him.loadPenisScales(g.him.penisLengthScale,g.him.penisLengthScale)
 	g.saveData.saveCharData()
 
 
 func autoLeftClicked(param1 = null):
+	_old(&"autoLeftClicked")
 	GameOptions.setAutoStyle(g.autoMode - 1)
 
 
 func autoRightClicked(param1 = null):
+	_old(&"autoRightClicked")
 	GameOptions.setAutoStyle(g.autoMode + 1)
 
 
-## Kept for plugins (does nothing): the classic widget is gone, the new menu reads the game state itself.
+## Does nothing (refreshed a classic widget).
 func updateAutoList():
-	pass
+	_old(&"updateAutoList")
 
 
 func cbAutoClicked(param1 = null):
+	_old(&"cbAutoClicked")
 	g.toggleAutoMode()
 
 
-## Kept for plugins (does nothing): the classic widget is gone, the new menu reads the game state itself.
+## Does nothing (refreshed a classic widget).
 func setCBAuto():
-	pass
+	_old(&"setCBAuto")
 
 
 func hairLeftClicked(param1 = null):
+	_old(&"hairLeftClicked")
 	_stepHair(-1)
 
 
 func hairRightClicked(param1 = null):
+	_old(&"hairRightClicked")
 	_stepHair(1)
 
 
 ## Kept for plugins: steps the hair picker (CharacterControl.chooseHair) by d.
 func _stepHair(d: int) -> void:
+	_old(&"_stepHair")
 	g.characterControl.chooseHair(g.characterControl.hairIndex() + d)
 
 
 ## Kept for plugins: CharacterControl.wearHairMod.
 func _wearHairMod(e: Dictionary) -> void:
+	_old(&"_wearHairMod")
 	g.characterControl.wearHairMod(e)
 
 
 func irisLeftClicked(param1 = null):
+	_old(&"irisLeftClicked")
 	g.characterControl.chooseIris(g.characterControl.currentIris - 1)
 
 
 func irisRightClicked(param1 = null):
+	_old(&"irisRightClicked")
 	g.characterControl.chooseIris(g.characterControl.currentIris + 1)
 
 
 func skinLeftClicked(param1 = null):
+	_old(&"skinLeftClicked")
 	g.characterControl.chooseSkin(g.characterControl.currentSkin - 1)
 
 
 func skinRightClicked(param1 = null):
+	_old(&"skinRightClicked")
 	g.characterControl.chooseSkin(g.characterControl.currentSkin + 1)
 
 
 func noseLeftClicked(param1 = null):
+	_old(&"noseLeftClicked")
 	g.characterControl.chooseNose(g.characterControl.currentNose - 1)
 
 
 func noseRightClicked(param1 = null):
+	_old(&"noseRightClicked")
 	g.characterControl.chooseNose(g.characterControl.currentNose + 1)
 
 
 func eyebrowsLeftClicked(param1 = null):
+	_old(&"eyebrowsLeftClicked")
 	g.characterControl.chooseEyebrows(g.characterControl.currentEyebrows - 1)
 
 
 func eyebrowsRightClicked(param1 = null):
+	_old(&"eyebrowsRightClicked")
 	g.characterControl.chooseEyebrows(g.characterControl.currentEyebrows + 1)
 
 
 func earLeftClicked(param1 = null):
+	_old(&"earLeftClicked")
 	g.characterControl.chooseEar(g.characterControl.currentEar - 1)
 
 
 func earRightClicked(param1 = null):
+	_old(&"earRightClicked")
 	g.characterControl.chooseEar(g.characterControl.currentEar + 1)
 
 
-## Kept for plugins (does nothing): the classic widget is gone, the new menu reads the game state itself.
+## Does nothing (refreshed a classic widget).
 func updateHairList():
-	pass
+	_old(&"updateHairList")
 
 
-## Kept for plugins (does nothing): the classic widget is gone, the new menu reads the game state itself.
+## Does nothing (refreshed a classic widget).
 func updateIrisList():
-	pass
+	_old(&"updateIrisList")
 
 
-## Kept for plugins (does nothing): the classic widget is gone, the new menu reads the game state itself.
+## Does nothing (refreshed a classic widget).
 func updateSkinList():
-	pass
+	_old(&"updateSkinList")
 
 
-## Kept for plugins (does nothing): the classic widget is gone, the new menu reads the game state itself.
+## Does nothing (refreshed a classic widget).
 func updateNoseList():
-	pass
+	_old(&"updateNoseList")
 
 
-## Kept for plugins (does nothing): the classic widget is gone, the new menu reads the game state itself.
+## Does nothing (refreshed a classic widget).
 func updateEyebrowsList():
-	pass
+	_old(&"updateEyebrowsList")
 
 
-## Kept for plugins (does nothing): the classic widget is gone, the new menu reads the game state itself.
+## Does nothing (refreshed a classic widget).
 func updateEarList():
-	pass
+	_old(&"updateEarList")
 
 
 func bodySliderReleased(param1 = null):
+	_old(&"bodySliderReleased")
 	g.saveData.saveCharData()
 
 
-## Kept for plugins (does nothing): the classic widget is gone, the new menu reads the game state itself.
+## Does nothing (refreshed a classic widget).
 func updateBodySlider():
-	pass
+	_old(&"updateBodySlider")
 
 
 func mbDefaultBodyScaleClicked(param1 = null):
+	_old(&"mbDefaultBodyScaleClicked")
 	g.her.setDefaultBodyScale()
 	g.saveData.saveCharData()
 
 
 func breastSliderReleased(param1 = null):
+	_old(&"breastSliderReleased")
 	g.characterControl.saveBreasts()
 
 
 func defaultBreastSizeClicked(param1 = null):
+	_old(&"defaultBreastSizeClicked")
 	g.characterControl.chooseBreasts(g.characterControl.defaultBreastSize())
 
 
-## Kept for plugins (does nothing): the classic widget is gone, the new menu reads the game state itself.
+## Does nothing (refreshed a classic widget).
 func updateBreastSlider():
-	pass
+	_old(&"updateBreastSlider")
 
 
 func mascaraSliderReleased(param1 = null):
+	_old(&"mascaraSliderReleased")
 	g.saveData.saveCharData()
 
 
 func defaultMascaraClicked(param1 = null):
+	_old(&"defaultMascaraClicked")
 	g.characterControl.setMascaraAmount(CharacterControl.DEFAULT_MASCARA)
 
 
-## Kept for plugins (does nothing): the classic widget is gone, the new menu reads the game state itself.
+## Does nothing (refreshed a classic widget).
 func updateMascaraSlider():
-	pass
+	_old(&"updateMascaraSlider")
 
 
 func frecklesSliderReleased(param1 = null):
+	_old(&"frecklesSliderReleased")
 	g.saveData.saveCharData()
 
 
 func defaultFrecklesClicked(param1 = null):
+	_old(&"defaultFrecklesClicked")
 	g.characterControl.resetFreckles()
 
 
-## Kept for plugins (does nothing): the classic widget is gone, the new menu reads the game state itself.
+## Does nothing (refreshed a classic widget).
 func updateFrecklesSlider():
-	pass
+	_old(&"updateFrecklesSlider")
 
 
 func lipstickSmearingClicked(param1 = null):
+	_old(&"lipstickSmearingClicked")
 	g.characterControl.setLipstickSmearing(not g.smearLipstick)
 
 
-## Kept for plugins (does nothing): the classic widget is gone, the new menu reads the game state itself.
+## Does nothing (refreshed a classic widget).
 func updateLipstickSmearing():
-	pass
+	_old(&"updateLipstickSmearing")
 
 
 func mbClearDialogueNameClicked(param1 = null):
+	_old(&"mbClearDialogueNameClicked")
 	GameOptions.setCustomName("")
 
 
 func shuffleClicked(param1 = null):
+	_old(&"shuffleClicked")
 	shuffle()
 
 
 ## Kept for plugins: CharacterControl.SHUFFLE_PARTS / SHUFFLE_ALPHA.
 const SHUFFLE_PARTS := CharacterControl.SHUFFLE_PARTS
+
+
 const SHUFFLE_ALPHA := CharacterControl.SHUFFLE_ALPHA
 
 
 ## Kept for plugins: CharacterControl.shuffle (its hooks keep the name InGameMenu.shuffle).
 func shuffle():
+	_old(&"shuffle")
 	g.characterControl.shuffle()
 
 
-## Kept for plugins (does nothing): the classic widget is gone, the new menu reads the game state itself.
+## Does nothing (refreshed a classic widget).
 func setDialogueLibraryName(param1):
-	pass
+	_old(&"setDialogueLibraryName")
 
 
 func resetDefaultDialogueClicked(param1 = null):
+	_old(&"resetDefaultDialogueClicked")
 	g.dialogueControl.useDefault()
 
 
 func saveDialogueClicked(param1 = null):
+	_old(&"saveDialogueClicked")
 	g.dialogueControl.saveFile()
 
 
 func loadDialogueClicked(param1 = null):
+	_old(&"loadDialogueClicked")
 	g.dialogueControl.browseFile()
 
 
 func editDialogueClicked(param1 = null):
+	_old(&"editDialogueClicked")
 	closeMenu()
-	finishSlideout()
 	g.dialogueEditor.open()
 	g.dialogueEditor.showDialogue(g.dialogueControl.getCurrentDialogue(),g.dialogueControl.getCurrentFinishes())
 
 
 func storeCharClicked(param1 = null):
+	_old(&"storeCharClicked")
 	if g.gameRunning:
 		charStoring.setEditing(false)
 		openCharStoring()
 
 
-func characterStoredSuccessfully(param1 = null):
-	closeCharStoring()
-	if SDTMenu.active():   # port: saved from the new menu's Characters panel
-		return
-	currentTab = 1
-	updateTabs()
-	openCharacterMenu()
-
-
-func characterDeleted(param1 = null):
-	closeCharStoring()
-	currentTab = 1
-	updateTabs()
-	openCharacterMenu()
-
-
 func openCharStoring(param1 = true):
+	_old(&"openCharStoring")
 	if param1:
-		charStoring.setupChar(getSaveDataString(false))
-	charStoring.populateMods()
-	charStoring.visible = true
-	charStoringOpen = true
-	charStoringJustOpened = true
+		g.charStoring.setupChar(getSaveDataString(false))
+	g.charStoring.populateMods()
 
 
+## Does nothing (a classic widget).
 func closeCharStoring():
-	charStoring.visible = false
-	charStoringOpen = false
-
-
-func charStoringCloseClicked(param1 = null):
-	closeCharStoring()
+	_old(&"closeCharStoring")
 
 
 func editCharListClicked(param1 = null):
-	pass
+	_old(&"editCharListClicked")
+
 
 ## Kept for plugins: CharacterBackups.saveFile.
 func saveBackupClicked(param1 = null):
+	_old(&"saveBackupClicked")
 	CharacterBackups.saveFile()
 
 
 ## Kept for plugins: CharacterBackups.browseFile.
 func loadBackupClicked(param1 = null):
+	_old(&"loadBackupClicked")
 	CharacterBackups.browseFile()
 
 
 ## Kept for plugins: CharacterBackups.importFile.
 func importStoredCharsFile(path: String) -> bool:
+	_old(&"importStoredCharsFile")
 	return CharacterBackups.importFile(path)
 
 
 ## Kept for plugins: CharacterBackups.fromSol.
 func _storedCharsFromSol(bytes: PackedByteArray, path: String):
+	_old(&"_storedCharsFromSol")
 	return CharacterBackups.fromSol(bytes, path)
 
 
 ## Kept for plugins: CharacterBackups.addCharacters.
 func instanceStoredCharFile(param1):
+	_old(&"instanceStoredCharFile")
 	CharacterBackups.addCharacters(param1)
 
 
 func cbOverwriteCharListClicked(param1 = null):
+	_old(&"cbOverwriteCharListClicked")
 	GameOptions.setOverwriteCharList(not g.overwriteCharList)
 
 
-## Kept for plugins (does nothing): the classic widget is gone, the new menu reads the game state itself.
+## Does nothing (refreshed a classic widget).
 func updateOverwriteCharList():
-	pass
+	_old(&"updateOverwriteCharList")
 
 
 func editChar(param1):
+	_old(&"editChar")
 	charStoring.setEditing(true,param1)
 	openCharStoring()
 
 
 ## Kept for plugins: CharacterCode.generateText (the code goes to the Mods page's Code box).
 func generateClicked(param1 = null):
+	_old(&"generateClicked")
 	CharacterCode.generateText()
 
 
 func generateSaveData():
+	_old(&"generateSaveData")
 	CharacterCode.generateText()
 
 
 ## Kept for plugins: CharacterCode.applyText.
 func loadClicked(param1 = null):
+	_old(&"loadClicked")
 	CharacterCode.applyText()
 
 
 func modIOError(param1 = null):
+	_old(&"modIOError")
 	openCharStoring()
 
 
-func populateRGBSwatch(param1):
-	var _loc3_ = null
-	var _loc2_ = 0
-	while _loc2_ <= 8:
-		_loc3_ = FlashColorTransform.new(1,1,1,1,param1[_loc2_].r,param1[_loc2_].g,param1[_loc2_].b)
-		rgbPicker["swatch" + str(_loc2_)].swatchFill.colorTransform = _loc3_
-		_loc2_ += 1
-	if param1[0].a == 0:
-		rgbPicker.swatch0.swatchFill.alpha = 0
-		rgbPicker.swatch0.cross.visible = true
-	else:
-		rgbPicker.swatch0.swatchFill.alpha = 1
-		rgbPicker.swatch0.cross.visible = false
-
-
-func copyRGBSwatchClicked(param1 = null):
-	clipboardARGB = AlphaRGBObject.new(rgbPicker.alphaControls.aSlider.currentValue() / 255,rgbPicker.rSlider.currentValue(),rgbPicker.gSlider.currentValue(),rgbPicker.bSlider.currentValue())
-	var _loc2_ = FlashColorTransform.new(1,1,1,1,clipboardARGB.r,clipboardARGB.g,clipboardARGB.b)
-	clipboardSwatch.swatchFill.colorTransform = _loc2_
-	clipboardSwatch.alpha = 1
-	clipboardSwatch.visible = true
-
-
-func pasteRGBSwatchClicked(param1 = null):
-	setRGBPicker(clipboardARGB)
-
-
-func eyedropperClicked(param1 = null):
-	eyedropperOn = true
-	eyedropperCursor.visible = true
-	eyedropperCursor.x = mouseX
-	eyedropperCursor.y = mouseY
-	Input.mouse_mode = Input.MOUSE_MODE_HIDDEN
-	g.startEyedropper()
-
-
-func eyedropperDone():
-	eyedropperOn = false
-	eyedropperCursor.visible = false
-	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	g.stopEyedropper()
-	g.saveData.saveCharData()
-
-
-func rgbEyeShadowClicked(param1 = null):
-	openRGBPicker(205,-157,eyeShadowSwatch,g.characterControl.eyeShadowRGB,g.characterControl.setEyeShadow)
-
-
-func rgbLipstickClicked(param1 = null):
-	openRGBPicker(205,-157,lipstickSwatch,g.characterControl.lipstickRGB,g.characterControl.setLipstick)
-
-
-func rgbIrisClicked(param1 = null):
-	openRGBPicker(205,-157,irisSwatch,g.characterControl.irisRGB,g.characterControl.setIrisFill)
-
-
-func rgbEyebrowFillClicked(param1 = null):
-	openRGBPicker(205,-157,eyebrowSwatch,g.characterControl.eyebrowFillRGB,g.characterControl.setEyebrowFill)
-
-
-func rgbEyebrowLineClicked(param1 = null):
-	openRGBPicker(205,-157,eyebrowSwatch,g.characterControl.eyebrowLineRGB,g.characterControl.setEyebrowLine)
-	rgbPickerTarget = g.characterControl.setEyebrowLine
-
-
-func rgbScleraClicked(param1 = null):
-	openRGBPicker(205,-157,eyeShadowSwatch,g.characterControl.scleraRGB,g.characterControl.setSclera)
-
-
-func rgbBlushClicked(param1 = null):
-	openRGBPicker(205,-157,eyeShadowSwatch,g.characterControl.blushRGB,g.characterControl.setBlush)
-	rgbPickerTarget = g.characterControl.setBlush
-
-
-func rgbMascaraClicked(param1 = null):
-	openRGBPicker(205,-157,eyeShadowSwatch,g.characterControl.mascaraRGB,g.characterControl.setMascara)
-
-
-func rgbFrecklesClicked(param1 = null):
-	openRGBPicker(205,-157,eyeShadowSwatch,g.characterControl.frecklesRGB,g.characterControl.setFreckles)
-
-
-func rgbNailPolishClicked(param1 = null):
-	openRGBPicker(205,-157,lipstickSwatch,g.characterControl.nailPolishRGB,g.characterControl.setNailPolish)
-
-
-func hslHerHairClicked(param1 = null):
-	openHSLPicker(373,-157,g.characterControl.hairHSL)
-	hslPickerTarget = g.characterControl.applyHairHSL
-	hslPickerRemoveTarget = g.characterControl.removeHairHSL
-
-
-func hslHerSkinClicked(param1 = null):
-	openHSLPicker(373,-157,g.characterControl.skinHSL)
-	hslPickerTarget = g.characterControl.applySkinHSL
-	hslPickerRemoveTarget = g.characterControl.removeSkinHSL
-
-
-func hslHisSkinClicked(param1 = null):
-	openHSLPicker(373,-157,g.characterControl.hisSkinHSL)
-	hslPickerTarget = g.characterControl.applyHisSkinHSL
-	hslPickerRemoveTarget = g.characterControl.removeHisSkinHSL
-
-
 func clearTintsClicked(param1 = null):
+	_old(&"clearTintsClicked")
 	g.characterControl.removeHairHSL()
 	g.characterControl.removeSkinHSL()
 	g.characterControl.removeHisSkinHSL()
 	g.saveData.saveCharData()
 
 
-func rgbPickerCloseClicked(param1 = null):
-	closeRGBPicker()
-
-
-func openRGBPicker(param1, param2, param3, param4, param5, param6 = true, param7 = "rgbFill"):
-	rgbPicker.visible = true
-	rgbPicker.x = param1
-	rgbPicker.y = param2
-	populateRGBSwatch(param3)
-	updateRGBPicker(param4)
-	currentSwatch = param3
-	rgbPickerTarget = param5
-	rgbTargetFill = param7
-	if param6:
-		rgbPicker.alphaControls.visible = true
-	else:
-		rgbPicker.alphaControls.visible = false
-	rgbPickerOpen = true
-	rgbPickerJustOpened = true
-
-
+## Does nothing (a classic widget).
 func closeRGBPicker():
-	rgbPicker.visible = false
-	rgbPickerOpen = false
+	_old(&"closeRGBPicker")
 
 
-func rgbPickerReleased(param1 = null):
-	g.saveData.saveCharData()
-
-
-func rgbPickerChanged(param1 = null):
-	rgbPickerTarget.call({ "r":rgbPicker.rSlider.currentValue(), "g":rgbPicker.gSlider.currentValue(), "b":rgbPicker.bSlider.currentValue(), "a":rgbPicker.alphaControls.aSlider.currentValue() / 255 },rgbTargetFill)
-	updateRGBReference()
-
-
-func rgbPickerLabelChanged(param1 = null):
-	setRGBPickerFromLabels()
-	rgbPickerTarget.call({ "r":rgbPicker.rSlider.currentValue(), "g":rgbPicker.gSlider.currentValue(), "b":rgbPicker.bSlider.currentValue(), "a":rgbPicker.alphaControls.aSlider.currentValue() / 255 },rgbTargetFill)
-	g.saveData.saveCharData()
-
-
-func setRGBPicker(param1):
-	rgbPicker.rSlider.setPos(param1.r / 255)
-	rgbPicker.gSlider.setPos(param1.g / 255)
-	rgbPicker.bSlider.setPos(param1.b / 255)
-	rgbPicker.alphaControls.aSlider.setPos(param1.a)
-	rgbPickerTarget.call({ "r":rgbPicker.rSlider.currentValue(), "g":rgbPicker.gSlider.currentValue(), "b":rgbPicker.bSlider.currentValue(), "a":rgbPicker.alphaControls.aSlider.currentValue() / 255 },rgbTargetFill)
-	updateRGBReference()
-
-
-func setRGBPickerFromLabels():
-	rgbPicker.rSlider.setFromLabel()
-	rgbPicker.gSlider.setFromLabel()
-	rgbPicker.bSlider.setFromLabel()
-	rgbPicker.alphaControls.aSlider.setFromLabel()
-	updateRGBReference()
-
-
-func updateRGBPicker(param1):
-	rgbPicker.rSlider.setPos(param1.r / 255)
-	rgbPicker.gSlider.setPos(param1.g / 255)
-	rgbPicker.bSlider.setPos(param1.b / 255)
-	rgbPicker.alphaControls.aSlider.setPos(param1.a)
-	updateRGBReference()
-
-
-func updateRGBReference():
-	var _loc1_ = FlashColorTransform.new(1,1,1,1,rgbPicker.rSlider.currentValue(),rgbPicker.gSlider.currentValue(),rgbPicker.bSlider.currentValue())
-	rgbPicker.reference.swatchFill.colorTransform = _loc1_
-
-
-func hslPickerCloseClicked(param1 = null):
-	closeHSLPicker()
-
-
-func openHSLPicker(param1, param2, param3):
-	hslPicker.visible = true
-	hslPicker.x = param1
-	hslPicker.y = param2
-	updateHSLPicker(param3)
-	hslPickerOpen = true
-	hslPickerJustOpened = true
-
-
+## Does nothing (a classic widget).
 func closeHSLPicker():
-	hslPicker.visible = false
-	hslPickerOpen = false
-
-
-func hslRemoveClicked(param1 = null):
-	hslPickerRemoveTarget.call()
-	updateHSLPicker(g.characterControl.blankHSL)
-	g.saveData.saveCharData()
-
-
-func hslPickerReleased(param1 = null):
-	g.saveData.saveCharData()
-
-
-func hslPickerChanged(param1 = null):
-	hslPickerTarget.call({ "h":hslPicker.hSlider.currentValue(360) - 180, "s":hslPicker.sSlider.currentValue(400) / 100, "l":hslPicker.lSlider.currentValue(400) / 100, "c":hslPicker.cSlider.currentValue(400) / 100 })
-
-
-func hslPickerLabelChanged(param1 = null):
-	setHSLPickerFromLabels()
-	hslPickerTarget.call({ "h":hslPicker.hSlider.currentValue(360) - 180, "s":hslPicker.sSlider.currentValue(400) / 100, "l":hslPicker.lSlider.currentValue(400) / 100, "c":hslPicker.cSlider.currentValue(400) / 100 })
-	g.saveData.saveCharData()
-
-
-func setHSLPickerFromLabels():
-	hslPicker.hSlider.setFromLabel()
-	hslPicker.sSlider.setFromLabel()
-	hslPicker.lSlider.setFromLabel()
-	hslPicker.cSlider.setFromLabel()
-
-
-func updateHSLPicker(param1):
-	hslPicker.hSlider.setPos(param1.h / 360 + 0.5)
-	hslPicker.sSlider.setPos(param1.s / 4)
-	hslPicker.lSlider.setPos(param1.l / 4)
-	hslPicker.cSlider.setPos(param1.c / 4)
+	_old(&"closeHSLPicker")
 
 
 func cbStrandShadersClicked(param1 = null):
+	_old(&"cbStrandShadersClicked")
 	GameOptions.setStrandShaders(not g.strandShaders)
 
 
 func updateStrandShaders():
+	_old(&"updateStrandShaders")
 	GameOptions.applyStrandShaders()
 
 
-## Kept for plugins (does nothing): the classic widget is gone, the new menu reads the game state itself.
+## Does nothing (refreshed a classic widget).
 func setcbStrandShaders():
-	pass
+	_old(&"setcbStrandShaders")
 
 
 func cbShowMouseClicked(param1 = null):
+	_old(&"cbShowMouseClicked")
 	GameOptions.setShowMouse(not g.showMouse)
 
 
-## Kept for plugins (does nothing): the classic widget is gone, the new menu reads the game state itself.
+## Does nothing (refreshed a classic widget).
 func setcbShowMouse():
-	pass
+	_old(&"setcbShowMouse")
 
 
 func cbLowQualityClicked(param1 = null):
+	_old(&"cbLowQualityClicked")
 	GameOptions.setQuality(0)
 
 
 func cbMedQualityClicked(param1 = null):
+	_old(&"cbMedQualityClicked")
 	GameOptions.setQuality(1)
 
 
 func cbHighQualityClicked(param1 = null):
+	_old(&"cbHighQualityClicked")
 	GameOptions.setQuality(2)
 
 
 func setQualityTo(param1):
+	_old(&"setQualityTo")
 	GameOptions.setQuality(param1, false)
 
 
-## Kept for plugins (does nothing): the classic widget is gone, the new menu reads the game state itself.
+## Does nothing (refreshed a classic widget).
 func setQualityCBs():
-	pass
+	_old(&"setQualityCBs")
 
 
 func cbHoverOptionsClicked(param1 = null):
+	_old(&"cbHoverOptionsClicked")
 	GameOptions.setHoverOptions(not g.hoverOptions)
 
 
-## Kept for plugins (does nothing): the classic widget is gone, the new menu reads the game state itself.
+## Does nothing (refreshed a classic widget).
 func setcbHoverOptions():
-	pass
+	_old(&"setcbHoverOptions")
 
 
 func cbMirroredClicked(param1 = null):
+	_old(&"cbMirroredClicked")
 	GameOptions.setMirrored(not g.mirrored)
 
 
-## Kept for plugins (does nothing): the classic widget is gone, the new menu reads the game state itself.
+## Does nothing (refreshed a classic widget).
 func setcbMirrored():
-	pass
+	_old(&"setcbMirrored")
 
 
 func updateVolumeSlider(param1):
-	pass
+	_old(&"updateVolumeSlider")
 
 
 func clearSpitClicked(param1 = null):
+	_old(&"clearSpitClicked")
 	g.strandControl.clearSpitStrands()
 
 
 func clearCumClicked(param1 = null):
+	_old(&"clearCumClicked")
 	GameOptions.clearCum()
 
 
 func clearMascaraClicked(param1 = null):
+	_old(&"clearMascaraClicked")
 	g.her.clearMascara()
 
 
 func clearLipstickClicked(param1 = null):
+	_old(&"clearLipstickClicked")
 	g.him.clearLipstick()
 
 
 func clearAllClicked(param1 = null):
+	_old(&"clearAllClicked")
 	GameOptions.clearAll()
 
 
 func cbSpitClicked(param1 = null):
+	_old(&"cbSpitClicked")
 	GameOptions.setSpit(not g.spit)
 
 
-## Kept for plugins (does nothing): the classic widget is gone, the new menu reads the game state itself.
+## Does nothing (refreshed a classic widget).
 func updateCBSpit():
-	pass
+	_old(&"updateCBSpit")
 
 
 func cbTearsClicked(param1 = null):
+	_old(&"cbTearsClicked")
 	GameOptions.setTears(not g.tears)
 
 
-## Kept for plugins (does nothing): the classic widget is gone, the new menu reads the game state itself.
+## Does nothing (refreshed a classic widget).
 func updateCBTears():
-	pass
+	_old(&"updateCBTears")
 
 
 func cbMascaraClicked(param1 = null):
+	_old(&"cbMascaraClicked")
 	GameOptions.setMascara(not g.mascara)
 
 
-## Kept for plugins (does nothing): the classic widget is gone, the new menu reads the game state itself.
+## Does nothing (refreshed a classic widget).
 func updateCBMascara():
-	pass
+	_old(&"updateCBMascara")
 
 
 func cbSmudgingClicked(param1 = null):
+	_old(&"cbSmudgingClicked")
 	GameOptions.setSmudging(not g.smudging)
 
 
-## Kept for plugins (does nothing): the classic widget is gone, the new menu reads the game state itself.
+## Does nothing (refreshed a classic widget).
 func updateCBSmudging():
-	pass
+	_old(&"updateCBSmudging")
 
 
 func cbNostrilSprayClicked(param1 = null):
+	_old(&"cbNostrilSprayClicked")
 	GameOptions.setNostrilSpray(not g.nostrilSpray)
 
 
-## Kept for plugins (does nothing): the classic widget is gone, the new menu reads the game state itself.
+## Does nothing (refreshed a classic widget).
 func updateCBNostrilSpray():
-	pass
+	_old(&"updateCBNostrilSpray")
 
 
 func cbSweatClicked(param1 = null):
+	_old(&"cbSweatClicked")
 	GameOptions.setSweat(not g.sweat)
 
 
-## Kept for plugins (does nothing): the classic widget is gone, the new menu reads the game state itself.
+## Does nothing (refreshed a classic widget).
 func updateCBSweat():
-	pass
+	_old(&"updateCBSweat")
 
 
 func cbIntroSoundClicked(param1 = null):
+	_old(&"cbIntroSoundClicked")
 	GameOptions.setIntroSound(not g.introSound)
 
 
-## Kept for plugins (does nothing): the classic widget is gone, the new menu reads the game state itself.
+## Does nothing (refreshed a classic widget).
 func updateCBIntroSound():
-	pass
+	_old(&"updateCBIntroSound")
 
 
 func cbBreathingClicked(param1 = null):
+	_old(&"cbBreathingClicked")
 	GameOptions.setBreathing(not g.breathing)
 
 
-## Kept for plugins (does nothing): the classic widget is gone, the new menu reads the game state itself.
+## Does nothing (refreshed a classic widget).
 func updateCBBreathing():
-	pass
+	_old(&"updateCBBreathing")
 
 
 func cbGaggingClicked(param1 = null):
+	_old(&"cbGaggingClicked")
 	GameOptions.setGagging(not g.gagging)
 
 
-## Kept for plugins (does nothing): the classic widget is gone, the new menu reads the game state itself.
+## Does nothing (refreshed a classic widget).
 func updateCBGagging():
-	pass
+	_old(&"updateCBGagging")
 
 
 func cbCoughingClicked(param1 = null):
+	_old(&"cbCoughingClicked")
 	GameOptions.setCoughing(not g.coughing)
 
 
-## Kept for plugins (does nothing): the classic widget is gone, the new menu reads the game state itself.
+## Does nothing (refreshed a classic widget).
 func updateCBCoughing():
-	pass
+	_old(&"updateCBCoughing")
 
 
 func cbTongueClicked(param1 = null):
+	_old(&"cbTongueClicked")
 	GameOptions.setTongue(not g.tongue)
 
 
-## Kept for plugins (does nothing): the classic widget is gone, the new menu reads the game state itself.
+## Does nothing (refreshed a classic widget).
 func updateCBTongue():
-	pass
+	_old(&"updateCBTongue")
 
 
 func updateThroatBulgeSlider():
-	pass
+	_old(&"updateThroatBulgeSlider")
 
 
 func mbDefaultThroatBulgeClicked(param1 = null):
+	_old(&"mbDefaultThroatBulgeClicked")
 	GameOptions.setThroatBulge(1)
 
 
 func cbDialogueClicked(param1 = null):
+	_old(&"cbDialogueClicked")
 	GameOptions.setDialogue(not g.dialogue)
 
 
-## Kept for plugins (does nothing): the classic widget is gone, the new menu reads the game state itself.
+## Does nothing (refreshed a classic widget).
 func updateCBDialogue():
-	pass
+	_old(&"updateCBDialogue")
 
 
 func cbInvertControlsClicked(param1 = null):
+	_old(&"cbInvertControlsClicked")
 	GameOptions.setInvertControls(not g.invertControls)
 
 
-## Kept for plugins (does nothing): the classic widget is gone, the new menu reads the game state itself.
+## Does nothing (refreshed a classic widget).
 func updateCBInvertControls():
-	pass
+	_old(&"updateCBInvertControls")
 
 
 func cbDoubleSizeScreenshotClicked(param1 = null):
+	_old(&"cbDoubleSizeScreenshotClicked")
 	GameOptions.setDoubleSizeScreenshot(not g.doubleSizeScreenshot)
 
 
-## Kept for plugins (does nothing): the classic widget is gone, the new menu reads the game state itself.
+## Does nothing (refreshed a classic widget).
 func updateCBDoubleSizeScreenshot():
-	pass
+	_old(&"updateCBDoubleSizeScreenshot")
 
 
 func cbBukkakeModeClicked(param1 = null):
+	_old(&"cbBukkakeModeClicked")
 	GameOptions.setBukkakeMode(not g.bukkakeMode)
 
 
-## Kept for plugins (does nothing): the classic widget is gone, the new menu reads the game state itself.
+## Does nothing (refreshed a classic widget).
 func setcbBukkakeMode():
-	pass
-
-
+	_old(&"setcbBukkakeMode")

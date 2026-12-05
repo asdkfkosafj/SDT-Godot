@@ -186,7 +186,7 @@ func deleteClicked(_e = null) -> void:
 
 func deleteConfirmClicked(_e = null) -> void:
 	if editingChar:
-		g.inGameMenu.characterMenu.deleteChar(charBeingEdited)
+		g.characterMenu.deleteChar(charBeingEdited)
 		dispatchEvent(FlashEvent.new("CHAR_DELETED"))
 
 
@@ -282,7 +282,7 @@ func storeCharClicked(_e = null) -> void:
 		charBeingEdited.charData = charData
 		charBeingEdited.giveCharShot(charShotData)
 		charBeingEdited.dialogue = g.dialogueControl.exportDialogue()
-		g.inGameMenu.characterMenu.updateChar(charBeingEdited)
+		g.characterMenu.updateChar(charBeingEdited)
 		dispatchEvent(FlashEvent.new("CHAR_STORED"))
 	else:
 		for e in filePaths:
@@ -290,5 +290,5 @@ func storeCharClicked(_e = null) -> void:
 		var c := CustomCharacter.new(charNameTF.text, charData)
 		c.giveCharShot(charShotData)
 		c.dialogue = g.dialogueControl.exportDialogue()
-		g.inGameMenu.characterMenu.storeChar(c)
+		g.characterMenu.storeChar(c)
 		dispatchEvent(FlashEvent.new("CHAR_STORED"))

@@ -1,15 +1,15 @@
 class_name MenuCharacters
 extends RefCounted
-## Port addition (not in the original game): the character list of the new menu (SDTMenu), read from the classic
-## character menu (CharacterMenu: the game's characters, then stored ones, in the player's order) and selected
-## through it, so C / X and stored characters keep working the same way.
+## Port addition (not in the original game): the character list of the new menu (SDTMenu), read from the character
+## list (g.characterMenu, a CharacterMenu: the game's characters, then stored ones, in the player's order) and
+## selected through it, so C / X and stored characters keep working the same way.
 
 
 const FIRST_CHARACTER := 0   # the game's first character stays when the others are hidden
 
 
 static func _menu() -> CharacterMenu:
-	return g.inGameMenu.characterMenu
+	return g.characterMenu
 
 
 static func names() -> Array:
@@ -114,7 +114,7 @@ static func clean_name(s: String) -> String:
 
 ## Stores her current look as a new character and selects it. False: a mod has no file (missing_paths()).
 static func save_new(n: String) -> bool:
-	var cs = g.inGameMenu.charStoring
+	var cs = g.charStoring
 	cs.setEditing(false)
 	_prepare(cs)
 	if not cs.allPathsFound:
@@ -126,7 +126,7 @@ static func save_new(n: String) -> bool:
 
 ## Gives a stored character her current look, mods, dialogue and picture. False: a mod has no file.
 static func update(c: CustomCharacter) -> bool:
-	var cs = g.inGameMenu.charStoring
+	var cs = g.charStoring
 	if not c.haveCharShot:
 		c.giveCharShot(g.generateCharacterShot())
 	cs.setEditing(true, c)
@@ -145,7 +145,7 @@ static func _prepare(cs) -> void:
 
 ## The save panel's rows of the mods she wears whose file is not known (after save_new / update failed).
 static func missing_paths() -> Array:
-	return g.inGameMenu.charStoring.filePaths.filter(func(e): return not e.pathOkay)
+	return g.charStoring.filePaths.filter(func(e): return not e.pathOkay)
 
 
 static func try_path(entry, path: String) -> void:

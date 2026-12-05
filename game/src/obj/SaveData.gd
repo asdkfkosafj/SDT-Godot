@@ -72,14 +72,14 @@ func saveCharData(standard: bool = false, id: int = 0, mark_custom: bool = true)
 				Flash.add_enter_frame(self, _saveHeldCharData)
 			_heldCharSave = [standard, id]
 			if not standard and mark_custom:   # now, not when the save happens: a stored character selects herself next
-				g.inGameMenu.updateCharMenu(0, true)
+				g.characterMenu.select(0, true)
 			return
 		sdtSave.data["lastCharData"] = CharacterCode.make()
 		sdtSave.data["standardChar"] = standard
 		if standard:
 			sdtSave.data["standardCharID"] = id
 		elif mark_custom:
-			g.inGameMenu.updateCharMenu(0, true)
+			g.characterMenu.select(0, true)
 
 
 func _modsPending() -> bool:
@@ -202,11 +202,11 @@ func loadCustomChars() -> void:
 			if i < shots.size() and shots[i] != null:
 				o["shotBytes"] = shots[i]
 			list.append(o)
-	g.inGameMenu.characterMenu.loadCustomChars(list, false)
+	g.characterMenu.loadCustomChars(list, false)
 	if _has("baseCharOrder") and _has("customCharOrder"):
-		g.inGameMenu.characterMenu.updateCharOrder(_d("baseCharOrder"), _d("customCharOrder"))
+		g.characterMenu.updateCharOrder(_d("baseCharOrder"), _d("customCharOrder"))
 	else:
-		g.inGameMenu.characterMenu.updateCharOrder(g.characterControl.defaultCharOrder)
+		g.characterMenu.updateCharOrder(g.characterControl.defaultCharOrder)
 
 
 func clearStoredChars() -> void:
@@ -240,25 +240,24 @@ func loadCharData() -> void:
 		if _has("customBGPath"):
 			s += ";customBG:" + str(_d("customBGPath"))
 		CharacterCode.apply(s, false)
-		g.inGameMenu.updateCharMenu(0, true)
+		g.characterMenu.select(0, true)
 	loadingCharData = false
 
 
 func loadCurrentData() -> void:
 	if not _has("playCount"):
 		return
-	var menu = g.inGameMenu
 	loadCharData()
 	if _has("hairFolder"):
-		menu.charStoring.addDefaultFolder(_d("hairFolder"))
+		g.charStoring.addDefaultFolder(_d("hairFolder"))
 	if _has("bgFolder"):
-		menu.charStoring.addDefaultFolder(_d("bgFolder"))
+		g.charStoring.addDefaultFolder(_d("bgFolder"))
 	if _has("defaultFolders"):
 		for f in _d("defaultFolders"):
-			menu.charStoring.addDefaultFolder(f)
+			g.charStoring.addDefaultFolder(f)
 	if g.defaultModFolders.size() == 0:
 		g.defaultModFolders.append("mods/")
-		menu.charStoring.populateDefaultFolders()
+		g.charStoring.populateDefaultFolders()
 	if _has("strandShaders"):
 		g.strandShaders = _d("strandShaders")
 		GameOptions.applyStrandShaders()

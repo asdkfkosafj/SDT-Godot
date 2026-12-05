@@ -2,7 +2,7 @@ class_name CharacterCode
 extends RefCounted
 ## The character code ("key:value;..."): made from the game state and loaded back into it. The save data
 ## (lastCharData), stored characters, the Generate / Load box, code files and DialogueActions use it. Moved out of
-## InGameMenu (getSaveDataString / loadData) unchanged: it still refreshes the classic menu's widgets. Hook points
+## the classic menu (InGameMenu.getSaveDataString / loadData), the order of its steps unchanged. Hook points
 ## CharacterCode.savedArms (object: her) and CharacterCode.loadData (object: g.characterControl); the classic menu's
 ## names InGameMenu.savedArms / loadData still work for plugins of API 3. Extension fields: CharCode.
 
@@ -101,10 +101,14 @@ static func make(includeFiles = true) -> String:
 	return s
 
 
+## A mod file of the code was not found: the store's mod list shows which (the classic menu opened the store panel).
+static func _modIOError(_e = null) -> void:
+	g.charStoring.populateMods()
+
+
 ## Loads a code: param2 saves the character afterwards; param3 / param4 load a stored character (param4) for
 ## editing.
 static func apply(param1, param2 = true, param3 = false, param4 = null):
-	var m: InGameMenu = g.inGameMenu   # the classic widgets it still refreshes
 	var _loc9_ = null
 	var _loc10_ = null
 	var _loc11_ = null
@@ -142,7 +146,7 @@ static func apply(param1, param2 = true, param3 = false, param4 = null):
 	if param3:
 		g.customElementLoader.clearInstancedMods()
 	if param3:
-		m.charStoring.setEditing(true,param4)
+		g.charStoring.setEditing(true,param4)
 	if not CharCode.keep_unlisted:   # HOOK port extension: DialogueActions' [LOAD_CHARCODE] keeps unlisted items
 		_resetUnlistedForLoad()
 		if g.modCatalog:
@@ -325,7 +329,7 @@ static func apply(param1, param2 = true, param3 = false, param4 = null):
 			g.characterControl.hairModIndex = -1
 		_loc27_ = g.customElementLoader.tryToLoadHairFile(_loc9_)
 		if param3:
-			_loc27_.contentLoaderInfo.addEventListener(FlashEvent.IO_ERROR,m.modIOError)
+			_loc27_.contentLoaderInfo.addEventListener(FlashEvent.IO_ERROR,_modIOError)
 	elif _loc10_ != "":
 		g.customElementLoader.clearCustomHair()
 		_loc28_ = Array(_loc10_.split(","))
@@ -358,14 +362,14 @@ static func apply(param1, param2 = true, param3 = false, param4 = null):
 	if _loc11_ != "":
 		_loc31_ = g.customElementLoader.tryToLoadBGFile(_loc11_)
 		if param3:
-			_loc31_.contentLoaderInfo.addEventListener(FlashEvent.IO_ERROR,m.modIOError)
+			_loc31_.contentLoaderInfo.addEventListener(FlashEvent.IO_ERROR,_modIOError)
 	elif _loc12_ != "":
 		g.customElementLoader.clearCustomBackground()
 		_loc32_ = AS3.toUint(_loc12_)
 		_loc32_ = min(g.bgNum,_loc32_)
 		g.bg.gotoAndStop(_loc32_)
 		g.bgID = _loc32_
-	m.updateCharMenu(0,true)
+	g.characterMenu.select(0,true)
 	CharCode.load_fields(_loc6_, str(param1), onlyLoadCostume)   # HOOK port extension: extension fields
 	if Hooks.has(&"CharacterCode.loadData"):   # HOOK (args: the code, costume only; after every field applied)
 		Hooks.after(&"CharacterCode.loadData", g.characterControl, [str(param1), onlyLoadCostume])

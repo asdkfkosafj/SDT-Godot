@@ -14,7 +14,6 @@ var orphans := {}   # tick -> orphan nodes, every 1000 ticks
 const ORPHAN_GROWTH := 300
 
 func _actions() -> Array:
-	var m := g.inGameMenu
 	return [
 		["ejaculate", func(): g.him.ejaculate()],
 		["clear cum", func(): GameOptions.clearCum()],
@@ -24,11 +23,11 @@ func _actions() -> Array:
 		["spit toggle", func(): GameOptions.setSpit(not g.spit)],
 		["tears toggle", func(): GameOptions.setTears(not g.tears)],
 		["next character", func(): g.characterControl.nextCharacter()],
-		["shuffle", func(): m.shuffle()],
+		["shuffle", func(): g.characterControl.shuffle()],
 		["mirror", func(): GameOptions.setMirrored(not g.mirrored)],
 		["mood", func(): g.her.setMood(Moods.selectable()[rng.randi() % Moods.selectable().size()])],
 		["menu open/close", func(): SDTMenu.instance.toggle_tab(1) if SDTMenu.active() else null],
-		["auto style", func(): m.autoRightClicked() if g.autoMode < 3 else m.autoLeftClicked()],
+		["auto style", func(): GameOptions.setAutoStyle(g.autoMode + 1 if g.autoMode < 3 else g.autoMode - 1)],
 		["costume top", func(): g.characterControl.topControl._step(1 if rng.randf() < 0.5 else -1)],
 	]
 

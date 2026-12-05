@@ -65,13 +65,15 @@ func _spec(section: String, label: String) -> Dictionary:
 
 func _open_checks() -> void:
 	_check("new menu active", SDTMenu.active())
-	_check("classic menu hidden", not g.inGameMenu.visible)
-	g.inGameMenu.toggleMenu(true, 1)   # the Y key
-	_check("Y opens the new menu on Her", menu.is_open and menu.section == "her" and not g.inGameMenu.menuOpen)
+	_check("no classic menu on screen", not ((g.inGameMenu as Object) is Node) and g.characterMenu.parent == null
+		and g.charStoring.parent == null)
+	Hotkeys.pressed(KEY_Y, false, false, false)
+	_check("Y opens the menu on Her", menu.is_open and menu.section == "her")
 	_check("the menu pauses the game", g.gamePaused)
-	g.inGameMenu.toggleMenu(true, 1)
+	Hotkeys.pressed(KEY_Y, false, false, false)
 	_check("Y again closes it", not menu.is_open and not g.gamePaused)
 	g.inGameMenu.toggleMenu(true, 1)
+	_check("API 3 name: g.inGameMenu.toggleMenu opens the menu", menu.is_open and menu.section == "her")
 	var press := func(p: Vector2, b := MOUSE_BUTTON_LEFT) -> InputEventMouseButton:
 		var e := InputEventMouseButton.new()
 		e.button_index = b
@@ -84,7 +86,7 @@ func _open_checks() -> void:
 	_check("the wheel outside keeps it open", not menu.outside_click(press.call(outside, MOUSE_BUTTON_WHEEL_UP)))
 	_check("a click outside the dock closes it", menu.outside_click(press.call(outside)))
 	menu.close_menu()
-	g.inGameMenu.toggleMenu(true, 4)
+	Hotkeys.pressed(KEY_O, false, false, false)
 	_check("O opens Settings", menu.is_open and menu.section == "settings")
 
 
@@ -467,15 +469,14 @@ func _settings_checks() -> void:
 
 	_check("no Classic menu setting", _spec("settings", "Classic menu").is_empty())
 	menu.close_menu()
-	g.inGameMenu.toggleMenu(true, 4)
-	_check("the game's O key opens the menu, not the classic one", menu.is_open and menu.section == "settings"
-		and not g.inGameMenu.menuOpen and not g.inGameMenu.visible)
+	Hotkeys.pressed(KEY_O, false, false, false)
+	_check("the game's O key opens the menu", menu.is_open and menu.section == "settings")
 	Extensions.set_vanilla_mode(true)
 	menu.apply_mode()
-	_check("Vanilla mode keeps the menu", SDTMenu.active() and menu.is_open and not g.inGameMenu.visible)
+	_check("Vanilla mode keeps the menu", SDTMenu.active() and menu.is_open)
 	Extensions.set_vanilla_mode(false)
 	menu.apply_mode()
-	_check("leaving Vanilla mode", SDTMenu.active() and not g.inGameMenu.visible)
+	_check("leaving Vanilla mode", SDTMenu.active())
 
 
 ## Developer mode: off by default and never built then; a collapsed panel with the menu's layout on the other side;
@@ -920,7 +921,6 @@ func _characters_panel_checks() -> void:
 	_check("characters: the new one is selected", MenuCharacters.index() == base)
 	g.saveData.saveCharData(false, 0, false)
 	_check("characters: a save held for her mods keeps her selected", MenuCharacters.index() == base)
-	_check("characters: classic list stays shut", not g.inGameMenu.charMenuOpen and not g.inGameMenu.charStoringOpen)
 	_check("characters: saved in the save file", g.saveData._d("customCharNames").has("Check One"))
 	p._name.text = "Check Two"
 	p.save_new()
@@ -961,11 +961,11 @@ func _characters_panel_checks() -> void:
 	_check("characters: Her > Character follows", MenuCharacters.shown_index() == 1)
 	var seen := []
 	for i in 4:
-		g.inGameMenu.characterMenu.selectNextCharacter()
-		seen.append(g.inGameMenu.characterMenu.lastSelectedID)
+		g.characterMenu.selectNextCharacter()
+		seen.append(g.characterMenu.lastSelectedID)
 	_check("characters: next character skips the hidden ones", seen == [0, base, 0, base], str(seen))
-	g.inGameMenu.characterMenu.selectPrevCharacter()
-	_check("characters: previous character too", g.inGameMenu.characterMenu.lastSelectedID == 0)
+	g.characterMenu.selectPrevCharacter()
+	_check("characters: previous character too", g.characterMenu.lastSelectedID == 0)
 	MenuCharacters.select_shown(1)
 	_check("characters: picking from the shown list", MenuCharacters.index() == base)
 	p._hide.button_pressed = false

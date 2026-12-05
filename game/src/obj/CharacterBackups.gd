@@ -2,7 +2,7 @@ class_name CharacterBackups
 extends RefCounted
 ## The stored characters' backup file (CustomChars.sdt: an AMF3 Array, as Flash's ByteArray.writeObject wrote it)
 ## and, as a port extension, a Flash save (ChoIrrumatio.sol) read as one. Loading adds the characters to the list,
-## or replaces it (g.overwriteCharList). Was the classic Modding tab's Save / Load backup (InGameMenu).
+## or replaces it (g.overwriteCharList). Was the classic Modding tab's Save / Load backup.
 
 static var _file: FlashFileReference = null
 static var _browsing := false
@@ -20,7 +20,7 @@ static func saveFile() -> void:
 	var out := []
 	for c in g.storedChars:
 		out.append(c.saveFileObject())
-	out.append(g.inGameMenu.characterMenu.getCharOrderObject())
+	out.append(g.characterMenu.getCharOrderObject())
 	_file.save(AMF3.encode(out), "CustomChars.sdt")
 	_saving = true
 	_browsing = false
@@ -123,7 +123,7 @@ static func _solList(v) -> Array:
 ## Adds backup-file entries ({charName, charData, dialogue?, shotBytes?}, and one {baseCharOrder, customCharOrder})
 ## to the stored characters, or puts them in place of the list (g.overwriteCharList).
 static func addCharacters(list: Array) -> void:
-	var cm = g.inGameMenu.characterMenu
+	var cm = g.characterMenu
 	if g.overwriteCharList:
 		cm.clearStoredChars()
 	var chars := []

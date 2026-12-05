@@ -68,7 +68,7 @@ func _init() -> void:
 	_at(323, _import_checks)
 	_at(324, _editor_start)
 	_at(327, _editor_checks)
-	_at(328, func(): x.clear(); g.inGameMenu.style2Clicked())
+	_at(328, func(): x.clear(); GameOptions.setControlStyle(2))
 	_at(330, _style_checks)
 	_at(331, func(): x.load_position("animtools/Titfuck/ATV_titfuck"))
 	_at(333, func():
@@ -1030,7 +1030,7 @@ func _style_checks() -> void:
 	Extensions.set_enabled("positions", false)
 	_check("positions off: the player's face fuck style back", ac.currentAnimation == AnimationControl.FACE_FUCK
 		and ac.heldStyle == "")
-	g.inGameMenu.style1Clicked()
+	GameOptions.setControlStyle(1)
 	Extensions.set_enabled("positions", true)
 	x = Extensions.get_extension("positions")
 

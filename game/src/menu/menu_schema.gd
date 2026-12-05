@@ -1,15 +1,9 @@
 class_name MenuSchema
 extends RefCounted
 ## Port addition (not in the original game): the sections, groups and controls of the new menu (SDTMenu), and the
-## generated settings pages of extensions. Controls being moved off the classic menu (InGameMenu, hidden) read and
-## set the game state through its owners (GameOptions, ...) and carry an id and a scope (global / character /
-## position); the others still drive the classic menu: toggles call the checkbox handlers, sliders move the classic
-## slider and call its handlers, lists call the arrow handlers.
+## generated settings pages of extensions. The controls read and set the game state through its owners
+## (GameOptions, CharacterControl, Her, Him, ...) and carry an id and a scope (global / character / position).
 ## The control spec format is described in MenuWidgets.
-
-
-static func _m() -> InGameMenu:
-	return g.inGameMenu
 
 
 static func _save_char() -> void:
@@ -806,7 +800,7 @@ static func hotkey_groups() -> Array:
 static func _help() -> Dictionary:
 	return {"id": "help", "name": "Help", "groups": [
 		{"title": "Extensions", "controls": [
-			note("Options with an orange dot or tag come from an extension. Switch extensions on or off in Mods › Extensions; Vanilla mode switches all of them off and brings back the original menu."),
+			note("Options with an orange dot or tag come from an extension. Switch extensions on or off in Mods › Extensions; Vanilla mode switches all of them off."),
 		]},
 		{"title": "Credits", "controls": [
 			note("Original game: Konashion"),

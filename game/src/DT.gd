@@ -208,8 +208,15 @@ func initGame() -> void:
 	g.clickPrompt = clickPrompt
 	uiLayer.addChild(clickPrompt)
 	g.container.addChild(g.dialogueControl)
+	# (the classic menu built these: the character list and store, his penis slot, her penis control and the clothes
+	# helpers; they are not shown, the menu is SDTMenu)
+	g.characterMenu = Flash.create("CharacterMenu")
+	g.characterMenu.instanceBaseChars(g.characterControl.charNames)
+	g.charStoring = Flash.create("CharacterStoring")
+	g.him.setupPenisSlot()
+	g.her.setupPenis()
+	g.characterControl.setupSlots()
 	inGameMenu = g.newInGameMenu()
-	g.container.addChild(inGameMenu)
 	customElementLoader.prepareModTargetElementsDictionary()
 	characterControl.registerComponents()
 	g.modCatalog = ModCatalog.new()
@@ -242,7 +249,7 @@ func initGame() -> void:
 		characterControl.initHim()
 		saveData.saveOptionsData()
 		saveData.saveCharOptionsData()
-		g.inGameMenu.characterMenu.updateCharOrder(g.characterControl.defaultCharOrder)
+		g.characterMenu.updateCharOrder(g.characterControl.defaultCharOrder)
 	saveData.updatePlayCounter()
 	openMainMenu()
 	g.her.initialise()
@@ -321,8 +328,15 @@ func playClicked(_e = null) -> void:
 	startGame()
 
 
+## A menu hotkey: the menu opens on tab n, or closes when it shows it already.
+func _menuTab(n: int) -> void:
+	if SDTMenu.active():
+		SDTMenu.instance.toggle_tab(n)
+
+
 func optionsClicked(_e = null) -> void:
-	inGameMenu.openMenu(true)
+	if SDTMenu.active():
+		SDTMenu.instance.open_menu()
 
 
 ## Port: the last press was stopped by an extension (DT.mousePressed): its release does nothing in the scene either,
@@ -349,13 +363,11 @@ func mouseReleased(e: FlashEvent) -> void:
 		her.mouseReleased(e)
 		him.stopBMSpurt()
 	_press_stopped = false
-	inGameMenu.mouseReleased(e)
 
 
 func mouseMoved(_e = null) -> void:
 	if not g.shiftDown and not g.controlLocked:
 		currentMousePos = Vector2(mouseX, mouseY)
-	inGameMenu.mouseMoved(mouseX, mouseY)
 
 
 ## Port (widescreen): mouse events aimed at the stage itself (the side areas) go to the handlers above. Events on
@@ -424,11 +436,11 @@ func registerHotkeys() -> void:
 	k.call("shuffle", "Shuffle her look", 191 | Hotkeys.SHIFT, func(): g.characterControl.shuffle())
 	k.call("hold", "Hold her", 32, func(): her.activeHold())
 	k.call("auto", "Auto mode", 65, func(): g.toggleAutoMode())
-	k.call("menu_her", "Menu: Her", 89, func(): inGameMenu.toggleMenu(true, 1))
-	k.call("menu_clothes", "Menu: Clothes", 85, func(): inGameMenu.toggleMenu(true, 2))
-	k.call("menu_mods", "Menu: Mods", 73, func(): inGameMenu.toggleMenu(true, 3))
-	k.call("menu_settings", "Menu: Settings", 79, func(): inGameMenu.toggleMenu(true, 4))
-	k.call("menu_help", "Menu: Help", 80, func(): inGameMenu.toggleMenu(true, 5))
+	k.call("menu_her", "Menu: Her", 89, func(): _menuTab(1))
+	k.call("menu_clothes", "Menu: Clothes", 85, func(): _menuTab(2))
+	k.call("menu_mods", "Menu: Mods", 73, func(): _menuTab(3))
+	k.call("menu_settings", "Menu: Settings", 79, func(): _menuTab(4))
+	k.call("menu_help", "Menu: Help", 80, func(): _menuTab(5))
 	k.call("next_character", "Next character", 67, func(): characterControl.nextCharacter())
 	k.call("prev_character", "Previous character", 88, func(): characterControl.prevCharacter())
 	k.call("background", "Next background", 66, func():

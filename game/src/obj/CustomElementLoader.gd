@@ -122,7 +122,7 @@ func tryToLoadNextMod() -> void:
 
 
 func tryModLoadingErrorHandler(_e = null) -> void:
-	g.inGameMenu.openCharStoring(false)
+	g.charStoring.populateMods()
 	tryToLoadNextMod()
 
 

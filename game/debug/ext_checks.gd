@@ -1748,7 +1748,6 @@ func _settings_checks() -> void:
 
 
 func _charcode_checks() -> void:
-	var menu = g.inGameMenu
 	var e := _ext
 	var code: String = CharacterCode.make(false)
 	var n := code.split(";").size()

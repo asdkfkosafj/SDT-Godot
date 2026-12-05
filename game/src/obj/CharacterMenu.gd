@@ -1,7 +1,8 @@
 class_name CharacterMenu
 extends FlashMovieClip
 ## Port of obj.CharacterMenu: the horizontally scrolling strip of character thumbnails (built-in and stored),
-## with search, drag-to-reorder and inertial scrolling.
+## with search, drag-to-reorder and inertial scrolling. Not shown: the model behind the new menu's character list
+## (MenuCharacters), g.characterMenu.
 
 const SCROLL_AREA_SIZE := 548.0
 const SPACING := 105.0
@@ -12,9 +13,6 @@ var searchTF: FlashTextField
 var closeButton
 var mbResetSearch
 var scrollArea: FlashMovieClip
-var menuButton
-var buttonCharShot: FlashBitmap
-var showingStoredCharShot := false
 var baseLength: int = 0
 var baseCharOrder: Array = []
 var storedCharsStart: int = 0
@@ -211,10 +209,6 @@ func startThumbDrag() -> void:
 		resetSearch()
 
 
-func giveButton(b) -> void:
-	menuButton = b
-
-
 func storeChar(c: CustomCharacter, doSelect: bool = true, save: bool = true) -> void:
 	resetSearch()
 	g.storedChars.append(c)
@@ -270,7 +264,9 @@ func deleteChar(c: CustomCharacter) -> void:
 
 func getEditCharFunc(c: CustomCharacter) -> Callable:
 	return func(_e = null):
-		g.inGameMenu.editChar(c)
+		g.charStoring.setEditing(true, c)
+		g.charStoring.setupChar(CharacterCode.make(false))
+		g.charStoring.populateMods()
 		cancelCharSelect = true
 
 
@@ -350,33 +346,20 @@ func scrollToStoredChars() -> void:
 		scrollTo(storedCharsStart)
 
 
+## Marks the selected character (custom: her look is not one of the list's, edited or loaded from a code). The
+## classic menu also showed it on its Character button.
 func select(id: int, custom: bool = false, stored: bool = false) -> void:
-	if showingStoredCharShot:
-		menuButton.thumb.removeChild(buttonCharShot)
-		showingStoredCharShot = false
 	if custom:
 		selected = null
-		menuButton.labelContainer.buttonLabel.text = "Custom"
-		menuButton.thumb.gotoAndStop("Custom")
 	else:
 		var idx := 0
 		if stored:
 			var c: CustomCharacter = g.storedChars[id]
-			menuButton.labelContainer.buttonLabel.text = c.charName
-			if c.haveCharShot:
-				menuButton.thumb.gotoAndStop("Blank")
-				buttonCharShot = FlashBitmap.new(c.charShot, "auto", true)
-				menuButton.thumb.addChild(buttonCharShot)
-				showingStoredCharShot = true
-			else:
-				menuButton.thumb.gotoAndStop("Custom")
 			for t in thumbs:
 				if not t.isBaseChar and t.customChar == c:
 					idx = thumbs.find(t)
 					break
 		else:
-			menuButton.labelContainer.buttonLabel.text = charNames[id]
-			menuButton.thumb.gotoAndStop(charNames[id])
 			for t in thumbs:
 				if t.isBaseChar and t.baseCharID == id:
 					idx = thumbs.find(t)

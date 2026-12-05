@@ -4,9 +4,9 @@ extends CanvasLayer
 ## a list of sections, search, labelled controls and a help line for whatever the mouse is over; a MENU tab on the
 ## screen edge (shown when the mouse comes close) opens it.
 ##
-## It does not duplicate game logic (yet): the controls (MenuSchema) call the classic menu's handlers (InGameMenu),
-## which stays the controller and is never shown. Extensions add controls with SDTExtension.menu_control() /
-## menu_setting(); each extension's settings also get a generated page (Mods > Extensions > Settings).
+## It holds no game logic: the controls (MenuSchema) read and set the game state through its owners. Extensions add
+## controls with SDTExtension.menu_control() / menu_setting(); each extension's settings also get a generated page
+## (Mods > Extensions > Settings).
 
 const WIDTH := 290.0
 const NAV_W := 64.0
@@ -436,12 +436,9 @@ func _place_tab() -> void:
 		_tab.offset_right = w - shown
 
 
-## Builds the menu and hides the classic one for good (at the start); again after Vanilla mode changed (the
-## developer panel goes or comes back).
+## Builds the menu (at the start); again after Vanilla mode changed (the developer panel goes or comes back).
 func apply_mode() -> void:
 	_ensure_built()
-	if g.inGameMenu != null:
-		g.inGameMenu.visible = false
 	_layout()
 	_sync_dev()
 
@@ -487,7 +484,7 @@ func close_menu() -> void:
 		Hooks.after(&"SDTMenu.closeMenu", self)
 
 
-## The game's menu hotkeys (InGameMenu.toggleMenu / openMenu) land here.
+## The game's menu hotkeys (DT, tabs 1-5: Her, Clothes, Mods, Settings, Help) land here.
 func toggle_tab(tab: int) -> void:
 	var sec: String = TAB_SECTIONS.get(tab, section)
 	if is_open and sec == section and query == "":
