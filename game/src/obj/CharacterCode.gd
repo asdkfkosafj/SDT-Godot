@@ -2,8 +2,9 @@ class_name CharacterCode
 extends RefCounted
 ## The character code ("key:value;..."): made from the game state and loaded back into it. The save data
 ## (lastCharData), stored characters, the Generate / Load box, code files and DialogueActions use it. Moved out of
-## InGameMenu (getSaveDataString / loadData) unchanged: it still refreshes the classic menu's widgets, and the hook
-## names stay InGameMenu.savedArms / InGameMenu.loadData (their object is g.inGameMenu). Extension fields: CharCode.
+## InGameMenu (getSaveDataString / loadData) unchanged: it still refreshes the classic menu's widgets. Hook points
+## CharacterCode.savedArms (object: her) and CharacterCode.loadData (object: g.characterControl); the classic menu's
+## names InGameMenu.savedArms / loadData still work for plugins of API 3. Extension fields: CharCode.
 
 ## Set while only a stored character's costume loads (the character menu's costume button, Manage characters'
 ## "clothes only"): apply() then keeps her body, face and the scene.
@@ -39,8 +40,8 @@ static func make(includeFiles = true) -> String:
 	var mood: String = "mood:" + g.her.mood
 	var bodyScale: String = "bodyScale:" + _s(g.sigRound(6, g.her.bodyScale))
 	var armNames: Array = [Her.armPositions[g.her.currentLeftArmPosition], Her.armPositions[g.her.currentRightArmPosition]]
-	if Hooks.has_value(&"InGameMenu.savedArms"):   # HOOK value point: her arms the character code saves ([left, right] names; a temporary pose keeps the player's)
-		armNames = Hooks.value(&"InGameMenu.savedArms", g.inGameMenu, armNames)
+	if Hooks.has_value(&"CharacterCode.savedArms"):   # HOOK value point: her arms the character code saves ([left, right] names; a temporary pose keeps the player's)
+		armNames = Hooks.value(&"CharacterCode.savedArms", g.her, armNames)
 	var arms: String = "arms:" + g.dataName(armNames[0]) + "," + g.dataName(armNames[1])
 	var throat: String = "throatResist:" + _s(g.throatResistance)
 	var hair: String = "hair:" + g.dataName(cc.charNames[cc.currentHair]) + "," + ",".join(PackedStringArray(cc.currentElementsStatus.map(func(v): return _s(v))))
@@ -366,8 +367,8 @@ static func apply(param1, param2 = true, param3 = false, param4 = null):
 		g.bgID = _loc32_
 	m.updateCharMenu(0,true)
 	CharCode.load_fields(_loc6_, str(param1), onlyLoadCostume)   # HOOK port extension: extension fields
-	if Hooks.has(&"InGameMenu.loadData"):   # HOOK (args: the code, costume only; after every field applied)
-		Hooks.after(&"InGameMenu.loadData", g.inGameMenu, [str(param1), onlyLoadCostume])
+	if Hooks.has(&"CharacterCode.loadData"):   # HOOK (args: the code, costume only; after every field applied)
+		Hooks.after(&"CharacterCode.loadData", g.characterControl, [str(param1), onlyLoadCostume])
 	if param2:
 		g.saveData.saveCharData()
 

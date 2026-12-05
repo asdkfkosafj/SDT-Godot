@@ -46,7 +46,7 @@ func start() -> void:
 	_ext.hook_after(&"Her.setRightArmPosition", func(_c): _arm_set(false))
 	_ext.hook_before(&"IKController.tap", _tap)
 	_ext.hook_before(&"Her.startArmsPassOut", _drop, -10)   # before armoverhaul's, which drops by these args
-	_ext.modify(&"InGameMenu.savedArms", {"op": "fn", "fn": _saved_arms})
+	_ext.modify(&"CharacterCode.savedArms", {"op": "fn", "fn": _saved_arms})
 	_ext.on_tick(_tick)
 
 
@@ -139,7 +139,7 @@ func _legs_custom(left: bool) -> bool:
 
 
 ## The arm names the character code saves: the player's, not a position's.
-func _saved_arms(names: Array, _menu) -> Array:
+func _saved_arms(names: Array, _her) -> Array:
 	return [player_arms[0] if player_arms[0] != "" else names[0], player_arms[1] if player_arms[1] != "" else names[1]]
 
 

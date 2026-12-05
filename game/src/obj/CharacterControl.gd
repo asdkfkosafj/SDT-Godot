@@ -584,7 +584,7 @@ func wearHairMod(e: Dictionary) -> void:
 
 
 ## What shuffle() changes (all of it in the game) and which clothes also get random transparency; the
-## InGameMenu.shuffle before-hook can change both (args [parts, alpha]), e.g. regulaterandom. "herPenis" is not in
+## CharacterControl.shuffle before-hook can change both (args [parts, alpha]), e.g. regulaterandom. "herPenis" is not in
 ## the game's shuffle.
 const SHUFFLE_PARTS := {"hair": true, "breasts": true, "bg": true, "him": true, "iris": true, "skin": true,
 	"bodyScale": true, "lipstick": true, "eyeshadow": true, "nailpolish": true, "arms": true, "mood": true,
@@ -595,13 +595,14 @@ const SHUFFLE_PARTS := {"hair": true, "breasts": true, "bg": true, "him": true, 
 const SHUFFLE_ALPHA := {"legwear": true, "legwearB": true, "tops": true}
 
 
-## The classic menu's Shuffle (InGameMenu.shuffle): random hair, colours, clothes, background, him, arms and mood;
-## saves the character. Its hooks keep the name InGameMenu.shuffle (hook object: g.inGameMenu).
+## Shuffle: random hair, colours, clothes, background, him, arms and mood; saves the character. Hook point
+## CharacterControl.shuffle (before: args [parts, alpha], a handler may change them; the classic menu's name
+## InGameMenu.shuffle still works for plugins of API 3).
 func shuffle() -> void:
 	var parts: Dictionary = SHUFFLE_PARTS
 	var alpha: Dictionary = SHUFFLE_ALPHA
-	if Hooks.has(&"InGameMenu.shuffle"):   # HOOK
-		var h := Hooks.before(&"InGameMenu.shuffle", g.inGameMenu, [SHUFFLE_PARTS.duplicate(), SHUFFLE_ALPHA.duplicate()])
+	if Hooks.has(&"CharacterControl.shuffle"):   # HOOK
+		var h := Hooks.before(&"CharacterControl.shuffle", self, [SHUFFLE_PARTS.duplicate(), SHUFFLE_ALPHA.duplicate()])
 		if h.cancelled:
 			return
 		parts = h.args[0]
@@ -662,8 +663,8 @@ func shuffle() -> void:
 	if g.resetIntroOnNewChar:
 		g.resetIntro()
 	g.saveData.saveCharData()
-	if Hooks.has(&"InGameMenu.shuffle"):   # HOOK
-		Hooks.after(&"InGameMenu.shuffle", g.inGameMenu, [parts, alpha])
+	if Hooks.has(&"CharacterControl.shuffle"):   # HOOK
+		Hooks.after(&"CharacterControl.shuffle", self, [parts, alpha])
 
 
 func initHim() -> void:

@@ -612,20 +612,27 @@ func _regulaterandom_checks() -> void:
 	var rr: SDTExtension = Extensions.get_extension("regulaterandom")
 	var seen := []
 	var spy := func(c): seen.append([c.args[0].duplicate(), c.args[1].duplicate()])
-	Hooks.add_after(&"InGameMenu.shuffle", spy, "test")
-	g.inGameMenu.shuffle()
-	var defaults_ok: bool = seen.size() == 1 and seen[0][0] == InGameMenu.SHUFFLE_PARTS and seen[0][1].keys().all(
-		func(k): return seen[0][1][k] == InGameMenu.SHUFFLE_ALPHA.get(k, false))
+	Hooks.add_after(&"CharacterControl.shuffle", spy, "test")
+	var old_seen := []   # a plugin of API 3 with the classic menu's name still gets the hook
+	var old_spy := func(_c): old_seen.append(true)
+	rr.hook_after(&"InGameMenu.shuffle", old_spy)
+	g.characterControl.shuffle()
+	var defaults_ok: bool = seen.size() == 1 and seen[0][0] == CharacterControl.SHUFFLE_PARTS and seen[0][1].keys().all(
+		func(k): return seen[0][1][k] == CharacterControl.SHUFFLE_ALPHA.get(k, false))
+	Hooks.remove(&"CharacterControl.shuffle", old_spy)
+	_check("API 3 names: InGameMenu.shuffle still runs, as CharacterControl.shuffle", old_seen.size() == 1
+		and rr.unknown_points.any(func(w): return w.begins_with("InGameMenu.shuffle -> ")), str(rr.unknown_points))
+	rr.unknown_points = rr.unknown_points.filter(func(w): return not w.begins_with("InGameMenu.shuffle"))
 	for p in rr.PARTS:
 		rr.set_setting(p[0], false)
 	var mood: String = g.her.currentMood
 	var before: String = CharacterCode.make()
-	g.inGameMenu.shuffle()
+	g.characterControl.shuffle()
 	var after: String = CharacterCode.make()
 	var mood_after: String = g.her.currentMood
 	for p in rr.PARTS:
-		rr.set_setting(p[0], InGameMenu.SHUFFLE_PARTS.get(p[0], false))
-	Hooks.remove(&"InGameMenu.shuffle", spy)
+		rr.set_setting(p[0], CharacterControl.SHUFFLE_PARTS.get(p[0], false))
+	Hooks.remove(&"CharacterControl.shuffle", spy)
 	_check("regulaterandom defaults: the game's shuffle", defaults_ok, str(seen[0]) if not seen.is_empty() else "")
 	_check("regulaterandom all off: shuffle changes nothing", before == after and mood == mood_after,
 		"" if before == after else "%s\n%s" % [before, after])

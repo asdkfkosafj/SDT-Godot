@@ -71,7 +71,7 @@ func hook() -> void:
 	mm.hook_after(&"SoundControl.newRandomBreath", func(_c): _lowered_breath_step())
 	mm.hook_before(&"Her.ejaculating", func(_c): mm.face.angry_look_flag = false)
 	mm.hook_after(&"Her.ejaculating", func(_c): _after_ejaculating())
-	mm.hook_after(&"InGameMenu.shuffle", func(c): _shuffle(c))
+	mm.hook_after(&"CharacterControl.shuffle", func(c): _shuffle(c))
 	mm.hook_after(&"Tears.drawLowerEyelidMascara", func(_c): mm.face.clear_lower_eyelid())
 	mm.hook_after(&"Tears.clearLowerEyelid", func(_c): mm.face.clear_lower_eyelid())
 	mm.hook_before(&"Tongue.update", _tongue_update)

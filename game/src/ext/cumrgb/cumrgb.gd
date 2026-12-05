@@ -64,7 +64,7 @@ func _apply() -> void:
 	if g.cumHighlight != null:
 		g.cumHighlight.shaderParams["trans"] = float(rgb["a"]) * MAX_TRANS   # direct: the cum colour setting
 		g.cumHighlight.shaderParams["totMult"] = highlights   # direct: the cum highlights setting
-		if g.inGameMenu != null and g.cumLayer != null:
+		if g.cumLayer != null and g.strandBackLayer != null:
 			GameOptions.applyStrandShaders()   # re-applies the filter with the new values
 
 

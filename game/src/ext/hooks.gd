@@ -83,6 +83,13 @@ static func has(name: StringName) -> bool:
 
 ## Registers `fn(call: Hooks.Call)` to run before the method `name` ("Class.method"). `owner` (usually the
 ## extension id) lets remove_owner() take all of an extension's handlers off again.
+## Hook and value points renamed in API 4 (the classic menu's names; that code moved to the state owners): a plugin
+## that still uses an old name gets the new point (SDTExtension, with a warning once). InGameMenu.updateTabs is gone
+## (the classic menu's tabs).
+const RENAMED := {&"InGameMenu.shuffle": &"CharacterControl.shuffle", &"InGameMenu.loadData": &"CharacterCode.loadData",
+	&"InGameMenu.savedArms": &"CharacterCode.savedArms", &"InGameMenu.closeMenu": &"SDTMenu.closeMenu"}
+
+
 static func add_before(name: StringName, fn: Callable, owner := "", priority := 0, target: Object = null) -> void:
 	_add(name, "before", fn, owner, priority, target)
 

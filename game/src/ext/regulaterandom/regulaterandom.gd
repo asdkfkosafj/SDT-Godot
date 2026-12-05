@@ -4,7 +4,7 @@ extends SDTExtension
 ## transparency for legwear, the second legwear and tops), not the mod's settings file (tops off). Also from the mod:
 ## her penis (costume and size), off like the game. Written from its source.
 ## Port change: the mod replaced the game's shuffle with its own copy; here the game's shuffle takes the parts from a
-## before-hook (InGameMenu.SHUFFLE_PARTS / SHUFFLE_ALPHA), so other extensions' shuffle hooks keep working. The mod's
+## before-hook (CharacterControl.SHUFFLE_PARTS / SHUFFLE_ALPHA), so other extensions' shuffle hooks keep working. The mod's
 ## moreclothing parts (body1-3, overtops) have no counterpart here.
 
 ## [part, label] in the mod's order.
@@ -30,15 +30,15 @@ func _init() -> void:
 
 func _setup() -> void:
 	for p in PARTS:
-		setting(p[0], InGameMenu.SHUFFLE_PARTS.get(p[0], false), {"label": p[1], "group": "Shuffle changes",
+		setting(p[0], CharacterControl.SHUFFLE_PARTS.get(p[0], false), {"label": p[1], "group": "Shuffle changes",
 			"desc": "Shuffling her look changes this."})
 	for k in ALPHA:
-		setting("alpha_" + k, InGameMenu.SHUFFLE_ALPHA.get(k, false), {"label": _label(k), "group": "Random transparency",
+		setting("alpha_" + k, CharacterControl.SHUFFLE_ALPHA.get(k, false), {"label": _label(k), "group": "Random transparency",
 			"desc": "Shuffled colours of this can be partly see-through."})
 
 
 func _enable() -> void:
-	hook_before(&"InGameMenu.shuffle", _parts)
+	hook_before(&"CharacterControl.shuffle", _parts)
 
 
 func _parts(c) -> void:

@@ -20,7 +20,7 @@ func _init(ext) -> void:
 func start() -> void:
 	_ext.on_dialogueactions(_setup)
 	_ext.charcode_field("animtoolsPosition", _code_get, _code_set)
-	_ext.hook_after(&"InGameMenu.loadData", func(_c): _after_code())
+	_ext.hook_after(&"CharacterCode.loadData", func(_c): _after_code())
 
 
 func _setup(da) -> void:

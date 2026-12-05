@@ -483,6 +483,8 @@ func close_menu() -> void:
 	for p in _popups.get_children():
 		p.queue_free()
 	open_popups = 0
+	if Hooks.has(&"SDTMenu.closeMenu"):   # HOOK (the menu or the developer panel closed: hook object)
+		Hooks.after(&"SDTMenu.closeMenu", self)
 
 
 ## The game's menu hotkeys (InGameMenu.toggleMenu / openMenu) land here.

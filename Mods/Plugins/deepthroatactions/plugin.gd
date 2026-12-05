@@ -276,7 +276,6 @@ func _leave(z: String) -> void:
 		return
 	if _mood_prev[z] != "":
 		her.setMood(_mood_prev[z])
-		g.inGameMenu.updateMoods()
 		_mood_prev[z] = ""
 	if _holds(z) and not her.passedOut and _hold_ids.size() > 0:
 		her.shock(int(get_setting(z + "_shock")))
@@ -293,7 +292,6 @@ func _mood(her, z: String) -> void:
 		_mood_prev[z] = Moods.current()
 	if Moods.current() != m:
 		her.setMood(m)
-		g.inGameMenu.updateMoods()
 
 
 ## Her shock from zone `z` goes back to normal faster (the mod's rates): Her.shockFade, until it is gone.

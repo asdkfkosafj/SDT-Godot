@@ -118,7 +118,7 @@ id="myplugin"                 ; unique; also the name of its settings section
 name="My plugin"
 author="me"
 version="1"                   ; the plugin's own version
-api_version=3                 ; the extension API it was written for (see below); missing = 1
+api_version=4                 ; the extension API it was written for (see below); missing = 1
 main="plugin.gd"              ; extends SDTExtension
 depends=["otherplugin"]       ; optional: loaded after these
 enabled_by_default=true       ; optional
@@ -129,6 +129,10 @@ that needs a newer API than the game has, or that was written for an API the gam
 loaded, and the Extensions list says why. The game raises `API_VERSION` when it adds to the API (hooks, value
 points, `SDTExtension` calls): a plugin that uses an addition sets that number, so an older game refuses it instead
 of failing during play. It raises `MIN_API_VERSION` when it changes or removes something plugins may rely on.
+API 4 (the menu reorganisation) renamed the classic menu's hook points after the code that runs them now:
+`CharacterControl.shuffle`, `CharacterCode.loadData`, `CharacterCode.savedArms`, `SDTMenu.closeMenu`. A plugin
+that still registers `InGameMenu.shuffle` / `loadData` / `savedArms` / `closeMenu` gets the new point and a warning
+(`Hooks.RENAMED`); `InGameMenu.updateTabs` is gone with the classic menu's tabs.
 
 - Scripts are compiled from the folder at startup. They must not use `class_name`, and they load their other
   scripts with `load_script("other.gd")` and files with `file_path("art.png")` instead of `res://` paths.
@@ -167,8 +171,8 @@ charcode_field("tongueLength",
 - Fields nobody knows, from a disabled extension or a Loader mod the port does not have, are kept with the
   character and written back out, so saving never loses them.
 - `CharacterCode.make()` gives the current character's code, `CharacterCode.apply(code)` loads one (and saves the
-  character; `apply(code, false)` does not). The old names `g.inGameMenu.getSaveDataString()` / `loadData()` still
-  work but go with the classic menu.
+  character; `apply(code, false)` does not). After a code is applied the hook point `CharacterCode.loadData` runs (args: the
+  code, costume only).
 
 ## Dialogue triggers
 
@@ -239,7 +243,7 @@ the file's DAhermasterbate). animtools' voices are not ported (its voice trigger
 While it is on, the extension adds animtools' 7 arm positions (Cupping Breast ... On Her Ass) and Custom to her
 arm lists; `positions.arms.holds(left)` tells whether a position holds that arm in its pose now (code that moves her
 arms by itself, like armoverhaul's dynamic arms, leaves it alone). A position is a temporary state: the options
-save and the character code keep the player's zoom and arms (`SaveData.sceneZoom`, `InGameMenu.savedArms`), and
+save and the character code keep the player's zoom and arms (`SaveData.sceneZoom`, `CharacterCode.savedArms`), and
 everything comes back when it ends. The menu's Positions page (its button only while the extension is on) shows the
 positions by folder with their thumbnails (HimD / HerD folders = who leads, a filter; a Find field; a right-click makes
 one a favourite, shown in a Favourites folder first, `positions.set_favourite(name, on)`, kept in port.cfg), the game's
@@ -271,7 +275,7 @@ is animtools' space push. In non-oral positions auto mode goes by the contact (h
 Dialogues and codes (positions): `[ANIMTOOLS_<position>]` loads a position (folders as `_slash5C_`),
 `[ANIMTOOLSRANDOM]` a random one; the variables `atv_active`, `atv_position(2)`, `atv_position_name`,
 `atv_dominant(2)`, `atv_dominant_held(2)`, `atv_inbody`, `atv_inbodycontactloose`, `atv_curresist(2)`; the character
-code fields `animtoolsPosition` and `animtoolsSexExperience`. After any code loads (hook point `InGameMenu.loadData`)
+code fields `animtoolsPosition` and `animtoolsSexExperience`. After any code loads (hook point `CharacterCode.loadData`)
 her arms go back to the position's.
 
 ## Hooks
@@ -454,7 +458,7 @@ The value points in the game, with the field that keeps the result for code that
 | `HimMaleBody.armPoint` | where his right hand goes this tick (his male body, in his arm container's coordinates; the game's: by her head), before his arm's IK | `arm.x` / `arm.y` |
 | `HimMaleBody.shoulderPoint` | the point his right arm's IK aims his shoulder at this tick (his coordinates) | `body.shoulderPoint` |
 | `HimMaleBody.handRotation` | his right hand's angle on his arm (degrees; the game's: along her head), while his hands are on | `arm.hand.rotation_degrees` |
-| `InGameMenu.savedArms` | her arms the character code saves (`[left, right]` names; the game's: her current ones); a temporary pose (a body position's) keeps the player's | |
+| `CharacterCode.savedArms` | her arms the character code saves (`[left, right]` names; the game's: her current ones); a temporary pose (a body position's) keeps the player's | |
 | `SoundControl.breathOpenness` | how much her open mouth makes each new breath sound loud (the game: her mouth's openness, at least 0.4); body positions raise it with a half open mouth | `soundControl.currentBreathVolume` |
 | `Neck.band` | a band that holds the front of her neck in, asked once per render: `null`, or `{top, bottom, inside, soft}` (edges as depth along the front, px her neck may push out between them, depth over which that blends into the free bulge past each edge); a second holder returns `Neck.narrower(value, its own)` | `neck.renderedPoints` |
 
