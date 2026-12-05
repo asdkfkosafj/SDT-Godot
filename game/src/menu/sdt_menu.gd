@@ -677,7 +677,7 @@ func _build_view(groups: Array, empty_text: String, sec := {}) -> Control:
 				pending.append([holder, spec])
 		if not detail.is_empty():
 			var inner := [null]
-			pending.append([holder, {"_fine": inner, "_grp": grp, "_n": detail.size(), "_sec": sec}])
+			pending.append([holder, {"_fine": inner, "_grp": grp, "_sec": sec}])
 			for spec in detail:
 				pending.append([inner, spec])
 	if pending.is_empty() and empty_text != "":
@@ -717,7 +717,9 @@ func _pump(view: Control, budget: int) -> bool:
 			item[0][0] = _make_card(view, item[1]["_card"], item[1]["_specs"], item[1]["_sec"])
 			continue
 		if item[1].has("_fine"):
-			item[1]["_fine"][0] = MenuFold.fine_tune(item[0][0], item[1]["_sec"], item[1]["_grp"], item[1]["_n"])
+			var box := MenuFold.fine_tune(item[0][0], item[1]["_sec"], item[1]["_grp"])
+			item[1]["_fine"][0] = box
+			rows.append(box.get_meta("line"))   # (refreshed with the rows: it counts the shown ones)
 			continue
 		var row := MenuWidgets.build(item[1], _show_help)
 		item[0][0].add_child(row)

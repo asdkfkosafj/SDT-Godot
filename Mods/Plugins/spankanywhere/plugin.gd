@@ -90,9 +90,10 @@ func _enable() -> void:
 		["Spank", "Punch"], func(): return "Punch" if punch else "Spank", func(v: String): punch = v == "Punch",
 		{"keywords": "spank punch slap hit"}))
 	menu_control("behaviour", "Spanking", MenuSchema.toggle("Keep spank marks", "Spank marks stay faintly instead of "
-		+ "fading away.", func(): return get_setting("keepSpankMarks"), func(v: bool): set_setting("keepSpankMarks", v)))
+		+ "fading away.", func(): return get_setting("keepSpankMarks"), func(v: bool): set_setting("keepSpankMarks", v),
+		{"level": "detail"}))
 	menu_control("behaviour", "Spanking", MenuSchema.toggle("Keep punch marks", "Punch marks stay as bruises.",
-		func(): return get_setting("keepPunchMarks"), func(v: bool): set_setting("keepPunchMarks", v)))
+		func(): return get_setting("keepPunchMarks"), func(v: bool): set_setting("keepPunchMarks", v), {"level": "detail"}))
 	menu_control("behaviour", "Spanking", MenuSchema.actions("", "", [["Clear marks", clear_marks,
 		"Her spank and punch marks fade away."]]))
 

@@ -53,9 +53,9 @@ func _enable() -> void:
 		+ "screen darkens as she runs out of air (this character).",
 		func(): return on, _set_on))
 	for k in ["fadetarget", "fadepassouttarget", "darkringalpha", "darkringpulsealpha"]:
-		menu_control("behaviour", "Breath and passing out", MenuSchema.setting_control(self, k, {"wide": true}))
+		menu_control("behaviour", "Breath and passing out", MenuSchema.setting_control(self, k, {"wide": true, "level": "detail"}))
 	for k in ["pulseonpassedout", "pulseonpassoutcough", "defaultmode"]:
-		menu_control("behaviour", "Breath and passing out", MenuSchema.setting_control(self, k))
+		menu_control("behaviour", "Breath and passing out", MenuSchema.setting_control(self, k, {"level": "detail"}))
 	on_late_tick(_tick)
 	hook_after(&"Her.passOut", func(_c): _passed_out())
 	if get_setting("enablevanillasaving"):

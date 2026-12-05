@@ -53,7 +53,7 @@ func _setup() -> void:
 func _enable() -> void:
 	_load_values()
 	for k in ["eyes_up", "eyes_open", "darken", "pupils", "pupil_min", "breath_held", "air_held"]:
-		menu_control("behaviour", CARD, MenuSchema.setting_control(self, k, {} if k.begins_with("eyes") else {"wide": true}))
+		menu_control("behaviour", CARD, MenuSchema.setting_control(self, k, {} if k.begins_with("eyes") else {"wide": true, "level": "detail"}))
 	modify(&"Her.gazeAngle", {"phase": Hooks.MOOD, "op": "fn", "when": _eyes_up, "fn": _gaze})
 	modify(&"Her.eyelidTarget", {"phase": Hooks.MOOD, "op": "fn", "when": _eyes_open, "fn": _eyelids})
 	modify(&"Her.irisScale", {"phase": Hooks.MOOD, "op": "fn", "when": _shrinking, "fn": _iris})

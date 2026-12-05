@@ -118,7 +118,7 @@ func _enable() -> void:
 		"release": func(): g.saveData.saveCharData(), "reset": func(): factor = 1.0; _update(),
 		"format": func(v): return str(snappedf(v, 0.01))})
 	for gr in GROUPS:
-		menu_control("behaviour", CARD, MenuSchema.setting_control(self, gr[0]))
+		menu_control("behaviour", CARD, MenuSchema.setting_control(self, gr[0], {"level": "detail"}))
 	on_key(RESET_KEY, reset, "exhaustion: rested again")
 	on_key(INCREMENT_KEY, increment, "exhaustion: +1 pass-out")
 	charcode_field("exhaustionFactor", func(): return null if factor == 1.0 else str(factor),

@@ -77,11 +77,11 @@ func _enable() -> void:
 	var group := "Makeup wear"
 	menu_control("effects", group, MenuSchema.setting_control(self, "ring", {"after": "Lipstick smearing"}))
 	menu_control("effects", group, MenuSchema.setting_control(self, "ring_amount",
-		{"after": "Lipstick ring on him", "visible": func(): return get_setting("ring")}))
-	menu_control("effects", group, MenuSchema.setting_control(self, "mouth_push", {"after": "Lipstick ring on him"}))
-	menu_control("effects", group, MenuSchema.setting_control(self, "hand_push", {"after": "Her lips push lipstick along"}))
-	menu_control("effects", group, MenuSchema.setting_control(self, "fade", {"after": "Her hand pushes lipstick along"}))
-	menu_control("effects", group, MenuSchema.setting_control(self, "wear_off", {"after": "Lipstick on him fades"}))
+		{"after": "Lipstick ring on him", "level": "detail", "visible": func(): return get_setting("ring")}))
+	menu_control("effects", group, MenuSchema.setting_control(self, "mouth_push", {"after": "Lipstick ring on him", "level": "detail"}))
+	menu_control("effects", group, MenuSchema.setting_control(self, "hand_push", {"after": "Her lips push lipstick along", "level": "detail"}))
+	menu_control("effects", group, MenuSchema.setting_control(self, "fade", {"after": "Her hand pushes lipstick along", "level": "detail"}))
+	menu_control("effects", group, MenuSchema.setting_control(self, "wear_off", {"after": "Lipstick on him fades", "level": "detail"}))
 
 
 func _disable() -> void:

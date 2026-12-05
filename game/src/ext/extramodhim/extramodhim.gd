@@ -94,7 +94,7 @@ func _init() -> void:
 func _setup() -> void:
 	setting("head", HEAD_SHOW[0], {"label": "His head", "options": HEAD_SHOW,
 		"desc": "ExtraModHim's head for him: with head, hair or eye mods, always, or never."})
-	setting("head_type", "Standard", {"label": "Style", "options": HEAD_LABELS.keys(),
+	setting("head_type", "Standard", {"label": "Head style", "options": HEAD_LABELS.keys(),
 		"desc": "His head's style: standard, anime or faceless."})
 	setting("head_moves", true, {"label": "Head moves",
 		"desc": "His head turns towards her, blinks and shuts its brows near the end; off: it stays still."})

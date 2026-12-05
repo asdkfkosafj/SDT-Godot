@@ -90,13 +90,13 @@ func _enable() -> void:
 	menu_control("effects", "X-ray", MenuSchema.toggle("X-ray", "While he is in her mouth, a cutaway of her mouth "
 		+ "and throat shows him inside her.", func(): return on, func(v): set_setting("on", v)))
 	menu_control("effects", "X-ray", MenuSchema.setting_control(self, "opacity", {"wide": true}))
-	menu_control("effects", "X-ray", MenuSchema.setting_control(self, "start", {"wide": true}))
-	menu_control("effects", "X-ray", MenuSchema.setting_control(self, "fade", {"wide": true}))
-	menu_control("effects", "X-ray", MenuSchema.setting_control(self, "mouth_keep"))
+	menu_control("effects", "X-ray", MenuSchema.setting_control(self, "start", {"wide": true, "level": "detail"}))
+	menu_control("effects", "X-ray", MenuSchema.setting_control(self, "fade", {"wide": true, "level": "detail"}))
+	menu_control("effects", "X-ray", MenuSchema.setting_control(self, "mouth_keep", {"level": "detail"}))
 	for k in ["stomach", "stomach_show"]:
-		menu_control("effects", "X-ray", MenuSchema.setting_control(self, k))
+		menu_control("effects", "X-ray", MenuSchema.setting_control(self, k, {} if k == "stomach" else {"level": "detail"}))
 	for k in ["stomach_size", "stomach_capacity", "stomach_digest"]:
-		menu_control("effects", "X-ray", MenuSchema.setting_control(self, k, {"wide": true}))
+		menu_control("effects", "X-ray", MenuSchema.setting_control(self, k, {"wide": true, "level": "detail"}))
 	on_key(0, func(): set_setting("on", not on), "X-ray on / off")
 	on_key(0, func(): set_setting("stomach", not stomach_on), "X-ray stomach on / off", "stomach")
 	modify(&"Him.penisMask", {"phase": Hooks.FINAL, "op": "fn", "fn": _mask})

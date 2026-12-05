@@ -31,9 +31,10 @@ static func resettable(spec: Dictionary) -> bool:
 	return spec.has("restore") or spec.has("reset") or (spec.has("default") and spec.has("get") and spec.has("set"))
 
 
-## The "Fine-tune" line added to a card's rows box `body`, for `n` detail rows; returns the (folded at first) box
-## they go in.
-static func fine_tune(body: VBoxContainer, sec: Dictionary, grp: Dictionary, n: int) -> VBoxContainer:
+## The "Fine-tune" line added to a card's rows box `body`; returns the (folded at first) box its detail rows go in.
+## The line counts the rows that show (a row can hide while a switch is off) and hides when none does: its "refresh"
+## meta, called with the rows' (SDTMenu keeps the line with them).
+static func fine_tune(body: VBoxContainer, sec: Dictionary, grp: Dictionary) -> VBoxContainer:
 	var b := Button.new()
 	b.flat = true
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
@@ -50,14 +51,22 @@ static func fine_tune(body: VBoxContainer, sec: Dictionary, grp: Dictionary, n: 
 	box.add_theme_constant_override("separation", MenuWidgets.ROW_GAP)
 	body.add_child(box)
 	var key := _key(sec, grp)
+	var shown := func() -> int:
+		return box.get_children().filter(func(c): return (c as Control).visible).size()
 	var apply := func(open: bool):
 		box.visible = open
-		b.text = ("▾ Fine-tune" if open else "▸ Fine-tune (%d)" % n)
+		b.text = ("▾ Fine-tune" if open else "▸ Fine-tune (%d)" % shown.call())
 	apply.call(bool(PortSettings.get_value(FINE_CFG, key, false)))
 	b.pressed.connect(func():
 		var open := not box.visible
 		PortSettings.set_value(FINE_CFG, key, open)
 		apply.call(open))
+	b.set_meta("refresh", func():
+		var n: int = shown.call()
+		b.visible = n > 0
+		if not box.visible:
+			b.text = "▸ Fine-tune (%d)" % n)
+	box.set_meta("line", b)
 	return box
 
 

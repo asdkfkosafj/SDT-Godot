@@ -177,7 +177,7 @@ clothes/Upper body/Over top colours/Over top colour [color] hidden = {a=1, b=0, 
 clothes/Upper body/Over top colours/Over top second colour [color] hidden = {a=1, b=0, g=0, r=0}
 clothes/Upper body/Over top tint [hsl] hidden = {c=1, h=0, l=1, s=1}  <templateextension>
 clothes/Upper body/Over top opacity [slider] hidden = 1  <templateextension>
-clothes/Upper body/Nipples [pick] = 0 Auto  of Auto, Shown, Hidden  <allalphasliders>
+clothes/Upper body/Nipples shown [pick] = 0 Auto  of Auto, Shown, Hidden  <allalphasliders>
 clothes/Lower body/Bottoms [pick] = 0 None  of None, Skirt, Bike Shorts, Boyshorts, Jeans, Jean Shorts, Miniskirt
 clothes/Lower body/Bottoms colours/Bottoms colour [color] hidden = {a=1, b=0, g=0, r=0}
 clothes/Lower body/Bottoms colours/Bottoms second colour [color] hidden = {a=1, b=0, g=0, r=0}
@@ -336,7 +336,7 @@ him/Cum/Most edging boost [slider] hidden = 3  <morecumspurts>
 him/Cum/Balls grow with edging [toggle] hidden = on  <morecumspurts>
 him/Cum/Most ball growth [slider] hidden = 1.5  <morecumspurts>
 him/ExtraModHim/His head [choice] = With head mods  of With head mods, Always, Never  <extramodhim>
-him/ExtraModHim/Style [choice] = Standard  of Standard, Anime, Faceless  <extramodhim>
+him/ExtraModHim/Head style [choice] = Standard  of Standard, Anime, Faceless  <extramodhim>
 him/ExtraModHim/Head moves [toggle] = on  <extramodhim>
 him/ExtraModHim/Head size [slider] = 1  <extramodhim>
 him/ExtraModHim/Always take off his own clothes [toggle] = off  <extramodhim>
@@ -462,9 +462,9 @@ behaviour/Spanking/Keep punch marks [toggle] = on  <spankanywhere>
 behaviour/Spanking/ [actions] = -  <spankanywhere>
 effects/Fluids/Spit [toggle] = on
 effects/Fluids/Spit strands when she pulls off [toggle] = off  <morespitstrands>
-effects/Fluids/Max strands [slider] hidden = 1  <morespitstrands>
+effects/Fluids/Most strands when she pulls off [slider] hidden = 1  <morespitstrands>
 effects/Fluids/Spit strands as she pulls back [toggle] = off  <morespitstrands>
-effects/Fluids/Max strands#2 [slider] hidden = 3  <morespitstrands>
+effects/Fluids/Most strands as she pulls back [slider] hidden = 3  <morespitstrands>
 effects/Fluids/Tears [toggle] = on
 effects/Fluids/Sweat [toggle] = on
 effects/Fluids/Nostril spray [toggle] = on
@@ -787,9 +787,9 @@ ext:regulaterandom/Random transparency/Belly piercing [toggle] = off
 ext:regulaterandom/Random transparency/Earrings [toggle] = off
 ext:regulaterandom/Random transparency/Headwear [toggle] = off
 ext:morespitstrands/Settings/Spit strands when she pulls off [toggle] = off
-ext:morespitstrands/Settings/Max strands [slider] = 1
+ext:morespitstrands/Settings/Most strands when she pulls off [slider] = 1
 ext:morespitstrands/Settings/Spit strands as she pulls back [toggle] = off
-ext:morespitstrands/Settings/Max strands#2 [slider] = 3
+ext:morespitstrands/Settings/Most strands as she pulls back [slider] = 3
 ext:morecumspurts/Cum/Cum amount [slider] = 1
 ext:morecumspurts/Cum/Shortest spurt [slider] = 6
 ext:morecumspurts/Cum/Longest spurt [slider] = 21
@@ -811,7 +811,7 @@ ext:strandlimit/Settings/Limit spit strands [toggle] = off
 ext:strandlimit/Settings/Max spit strands [slider] = 20
 ext:strandlimit/Settings/Faint strands fade quickly [toggle] = off
 ext:extramodhim/Settings/His head [choice] = With head mods  of With head mods, Always, Never
-ext:extramodhim/Settings/Style [choice] = Standard  of Standard, Anime, Faceless
+ext:extramodhim/Settings/Head style [choice] = Standard  of Standard, Anime, Faceless
 ext:extramodhim/Settings/Head moves [toggle] = on
 ext:extramodhim/Settings/Head size [slider] = 1
 ext:extramodhim/Settings/Always take off his own clothes [toggle] = off

@@ -68,10 +68,10 @@ func _enable() -> void:
 	var edging := func(): return get_setting("edging")
 	var balls := func(): return get_setting("edging") and get_setting("ball_growth")
 	for k in ["amount", "min_spurt", "max_spurt", "pause", "thickness", "edging"]:
-		menu_control("him", "Cum", MenuSchema.setting_control(self, k))
-	menu_control("him", "Cum", MenuSchema.setting_control(self, "max_edge", {"visible": edging}))
-	menu_control("him", "Cum", MenuSchema.setting_control(self, "ball_growth", {"visible": edging}))
-	menu_control("him", "Cum", MenuSchema.setting_control(self, "max_ball_growth", {"visible": balls}))
+		menu_control("him", "Cum", MenuSchema.setting_control(self, k, {} if k in ["amount", "edging"] else {"level": "detail"}))
+	menu_control("him", "Cum", MenuSchema.setting_control(self, "max_edge", {"visible": edging, "level": "detail"}))
+	menu_control("him", "Cum", MenuSchema.setting_control(self, "ball_growth", {"visible": edging, "level": "detail"}))
+	menu_control("him", "Cum", MenuSchema.setting_control(self, "max_ball_growth", {"visible": balls, "level": "detail"}))
 
 
 func _disable() -> void:

@@ -38,7 +38,7 @@ func _enable() -> void:
 	cc.breastSizeChangeListeners.append(_apply_nipples)
 	charcode_field("nippleButton", func(): return NIPPLE_CODES[nipples], func(v, _l): _load_code(v),
 		func(_l): set_nipples("Auto"))
-	menu_control("clothes", "Upper body", MenuSchema.pick("Nipples",
+	menu_control("clothes", "Upper body", MenuSchema.pick("Nipples shown",
 		"Auto: shown without a bra (as in the game). Shown / Hidden: always.", func(): return NIPPLES,
 		func(): return NIPPLES.find(nipples), func(i: int): set_nipples(NIPPLES[i]); g.saveData.saveCharData(),
 		{"wide": true}))

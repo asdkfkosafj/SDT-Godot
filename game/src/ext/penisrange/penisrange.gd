@@ -54,8 +54,8 @@ func _enable() -> void:
 		"fn": func(v, him): return v + Vector2(20.0, 22.0) * maxf(0.0, him.currentBallSize - GAME_BALL_MAX)})
 	var on := func(): return get_setting("on")
 	menu_control("him", "Penis", MenuSchema.setting_control(self, "on", {"after": "Width"}))
-	menu_control("him", "Penis", MenuSchema.setting_control(self, "max_size", {"after": "Width", "visible": on, "wide": true}))
-	menu_control("him", "Penis", MenuSchema.setting_control(self, "min_factor", {"after": "Width", "visible": on, "wide": true}))
+	menu_control("him", "Penis", MenuSchema.setting_control(self, "max_size", {"after": "Width", "visible": on, "wide": true, "level": "detail"}))
+	menu_control("him", "Penis", MenuSchema.setting_control(self, "min_factor", {"after": "Width", "visible": on, "wide": true, "level": "detail"}))
 	_apply()
 
 

@@ -26,11 +26,11 @@ func _init() -> void:
 func _setup() -> void:
 	setting("pulled_off", false, {"label": "Spit strands when she pulls off",
 		"desc": "Extra spit strands when her lips leave him."})
-	setting("pulled_off_max", 1, {"label": "Max strands", "min": 0, "max": 5, "step": 1,
+	setting("pulled_off_max", 1, {"label": "Most strands when she pulls off", "min": 0, "max": 5, "step": 1,
 		"desc": "At most this many extra strands each time she pulls off (each made by chance)."})
 	setting("pulling_up", false, {"label": "Spit strands as she pulls back",
 		"desc": "Extra spit strands while she slides back along him quickly, her lips still on him."})
-	setting("pulling_up_max", 3, {"label": "Max strands", "min": 0, "max": 8, "step": 1,
+	setting("pulling_up_max", 3, {"label": "Most strands as she pulls back", "min": 0, "max": 8, "step": 1,
 		"desc": "At most this many extra strands each time she pulls back; going deeper again allows more."})
 
 
@@ -42,11 +42,11 @@ func _enable() -> void:
 	var up_on := func(): return get_setting("pulling_up")
 	menu_control("effects", "Fluids", MenuSchema.setting_control(self, "pulled_off", {"after": "Spit"}))
 	menu_control("effects", "Fluids", MenuSchema.setting_control(self, "pulled_off_max",
-		{"after": "Spit strands when she pulls off", "visible": off_on}))
+		{"after": "Spit strands when she pulls off", "visible": off_on, "level": "detail"}))
 	menu_control("effects", "Fluids", MenuSchema.setting_control(self, "pulling_up",
 		{"after": "Spit strands when she pulls off"}))
 	menu_control("effects", "Fluids", MenuSchema.setting_control(self, "pulling_up_max",
-		{"after": "Spit strands as she pulls back", "visible": up_on}))
+		{"after": "Spit strands as she pulls back", "visible": up_on, "level": "detail"}))
 
 
 func _tick() -> void:

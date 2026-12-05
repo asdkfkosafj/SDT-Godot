@@ -561,7 +561,7 @@ clothes/Upper body/Over top tint := {c=1, h=0.2, l=1, s=1} (was {c=1, h=0, l=1, 
   now (hidden) {c=1, h=0.2, l=1, s=1}
 clothes/Upper body/Over top opacity := 0.75 (was 1)
   now (hidden) 0.75
-clothes/Upper body/Nipples := 1 (was 0)
+clothes/Upper body/Nipples shown := 1 (was 0)
   now 1 Shown
   save lastCharData
   code nippleButton: Auto -> OvOn
@@ -1077,10 +1077,10 @@ him/ExtraModHim/His head := Always (was With head mods)
   ext extramodhim.head: (none) -> Always
   rows ext:extramodhim/Settings/His head: With head mods -> Always
   NOT BACK ext extramodhim.head: (none) -> With head mods
-him/ExtraModHim/Style := Anime (was Standard)
+him/ExtraModHim/Head style := Anime (was Standard)
   now Anime
   ext extramodhim.head_type: (none) -> Anime
-  rows ext:extramodhim/Settings/Style: Standard -> Anime
+  rows ext:extramodhim/Settings/Head style: Standard -> Anime
   NOT BACK ext extramodhim.head_type: (none) -> Standard
 him/ExtraModHim/Head moves := off (was on)
   now off
@@ -1606,22 +1606,22 @@ effects/Fluids/Spit := off (was on)
 effects/Fluids/Spit strands when she pulls off := on (was off)
   now on
   ext morespitstrands.pulled_off: (none) -> on
-  rows effects/Fluids/Max strands: (hidden) 1 -> 1; ext:morespitstrands/Settings/Spit strands when she pulls off: off -> on
+  rows effects/Fluids/Most strands when she pulls off: (hidden) 1 -> 1; ext:morespitstrands/Settings/Spit strands when she pulls off: off -> on
   NOT BACK ext morespitstrands.pulled_off: (none) -> off
-effects/Fluids/Max strands := 2 (was 1)
+effects/Fluids/Most strands when she pulls off := 2 (was 1)
   now (hidden) 2
   ext morespitstrands.pulled_off_max: (none) -> 2
-  rows ext:morespitstrands/Settings/Max strands: 1 -> 2
+  rows ext:morespitstrands/Settings/Most strands when she pulls off: 1 -> 2
   NOT BACK ext morespitstrands.pulled_off_max: (none) -> 1
 effects/Fluids/Spit strands as she pulls back := on (was off)
   now on
   ext morespitstrands.pulling_up: (none) -> on
-  rows effects/Fluids/Max strands#2: (hidden) 3 -> 3; ext:morespitstrands/Settings/Spit strands as she pulls back: off -> on
+  rows effects/Fluids/Most strands as she pulls back: (hidden) 3 -> 3; ext:morespitstrands/Settings/Spit strands as she pulls back: off -> on
   NOT BACK ext morespitstrands.pulling_up: (none) -> off
-effects/Fluids/Max strands#2 := 5 (was 3)
+effects/Fluids/Most strands as she pulls back := 5 (was 3)
   now (hidden) 5
   ext morespitstrands.pulling_up_max: (none) -> 5
-  rows ext:morespitstrands/Settings/Max strands#2: 3 -> 5
+  rows ext:morespitstrands/Settings/Most strands as she pulls back: 3 -> 5
   NOT BACK ext morespitstrands.pulling_up_max: (none) -> 3
 effects/Fluids/Tears := off (was on)
   now off
@@ -2828,19 +2828,19 @@ ext:regulaterandom/Random transparency/Headwear := on (was off)
 ext:morespitstrands/Settings/Spit strands when she pulls off := on (was off)
   now on
   ext morespitstrands.pulled_off: off -> on
-  rows effects/Fluids/Spit strands when she pulls off: off -> on; effects/Fluids/Max strands: (hidden) 1 -> 1
-ext:morespitstrands/Settings/Max strands := 2 (was 1)
+  rows effects/Fluids/Spit strands when she pulls off: off -> on; effects/Fluids/Most strands when she pulls off: (hidden) 1 -> 1
+ext:morespitstrands/Settings/Most strands when she pulls off := 2 (was 1)
   now 2
   ext morespitstrands.pulled_off_max: 1 -> 2
-  rows effects/Fluids/Max strands: (hidden) 1 -> (hidden) 2
+  rows effects/Fluids/Most strands when she pulls off: (hidden) 1 -> (hidden) 2
 ext:morespitstrands/Settings/Spit strands as she pulls back := on (was off)
   now on
   ext morespitstrands.pulling_up: off -> on
-  rows effects/Fluids/Spit strands as she pulls back: off -> on; effects/Fluids/Max strands#2: (hidden) 3 -> 3
-ext:morespitstrands/Settings/Max strands#2 := 5 (was 3)
+  rows effects/Fluids/Spit strands as she pulls back: off -> on; effects/Fluids/Most strands as she pulls back: (hidden) 3 -> 3
+ext:morespitstrands/Settings/Most strands as she pulls back := 5 (was 3)
   now 5
   ext morespitstrands.pulling_up_max: 3 -> 5
-  rows effects/Fluids/Max strands#2: (hidden) 3 -> (hidden) 5
+  rows effects/Fluids/Most strands as she pulls back: (hidden) 3 -> (hidden) 5
 ext:morecumspurts/Cum/Cum amount := 2.2 (was 1)
   now 2.2
   ext morecumspurts.amount: 1 -> 2.2
@@ -2925,10 +2925,10 @@ ext:extramodhim/Settings/His head := Always (was With head mods)
   now Always
   ext extramodhim.head: With head mods -> Always
   rows him/ExtraModHim/His head: With head mods -> Always
-ext:extramodhim/Settings/Style := Anime (was Standard)
+ext:extramodhim/Settings/Head style := Anime (was Standard)
   now Anime
   ext extramodhim.head_type: Standard -> Anime
-  rows him/ExtraModHim/Style: Standard -> Anime
+  rows him/ExtraModHim/Head style: Standard -> Anime
 ext:extramodhim/Settings/Head moves := off (was on)
   now off
   ext extramodhim.head_moves: on -> off

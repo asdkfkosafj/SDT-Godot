@@ -318,21 +318,33 @@ func _fold_checks() -> void:
 	_check("card reset: Resistance back, the collar's stiffness too", is_equal_approx(ThroatRings.stiffness,
 		ThroatRings.DEFAULT_STIFFNESS))
 	# a "detail" row goes under its card's Fine-tune line (folded at first, kept); a per-character row has the mark
+	var probe_shown := [true]
 	var probe := {"type": "toggle", "label": "Fine-tune probe", "section": "behaviour", "group": "Throat",
-		"level": "detail", "scope": "character", "get": func(): return false, "set": func(_on: bool): pass}
+		"level": "detail", "scope": "character", "get": func(): return false, "set": func(_on: bool): pass,
+		"visible": func(): return probe_shown[0]}
 	SDTMenu.add_control(probe)
 	menu._show()
 	menu.build_now()
+	menu._refresh_rows()
 	var fine: Button = null
 	var probe_row: Control = null
 	for n in menu._cache["behaviour"].find_children("*", "", true, false):
-		if n is Button and n.text.begins_with("▸ Fine-tune"):
-			fine = n
 		if n.has_meta("spec") and n.get_meta("spec").get("label") == "Fine-tune probe":
 			probe_row = n
+	if probe_row != null and probe_row.get_parent().has_meta("line"):
+		fine = probe_row.get_parent().get_meta("line")
+	var fine_count := func() -> int: return fine.text.get_slice("(", 1).to_int()
 	_check("fine-tune: a detail row is under a folded Fine-tune line", fine != null and probe_row != null
-		and fine.text == "▸ Fine-tune (1)" and not probe_row.is_visible_in_tree(), str(fine.text if fine else null))
+		and fine.text.begins_with("▸ Fine-tune (") and not probe_row.is_visible_in_tree(), str(fine.text if fine else null))
 	if fine != null and probe_row != null:
+		var n0: int = fine_count.call()
+		probe_shown[0] = false
+		menu._refresh_rows()
+		menu._refresh_rows()   # (the line counts before its rows refresh)
+		_check("fine-tune: a hidden detail row is not counted", fine_count.call() == n0 - 1, "%d -> %d" % [n0, fine_count.call()])
+		probe_shown[0] = true
+		menu._refresh_rows()
+		menu._refresh_rows()
 		fine.pressed.emit()
 		_check("fine-tune: the line opens it, and it is kept", probe_row.is_visible_in_tree() and fine.text == "▾ Fine-tune"
 			and PortSettings.get_value("menu_fine_tune", "behaviour/Throat", false) == true)

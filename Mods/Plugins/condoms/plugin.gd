@@ -114,7 +114,7 @@ func _enable() -> void:
 	menu_control("him", "Penis", MenuSchema.colour("Colour", "The condom's colour.", _colour_dict,
 		func(c, _f): _set_colour(c), "rgbFill", false))
 	for k in ["density", "cover"]:
-		menu_control("him", "Penis", MenuSchema.setting_control(self, k, {"wide": true}))
+		menu_control("him", "Penis", MenuSchema.setting_control(self, k, {"wide": true, "level": "detail"}))
 	on_dialogueactions(func(da):
 		da.register_trigger("CONDOM_ON", 0, func(_a): set_worn(true))
 		da.register_trigger("CONDOM_OFF", 0, func(_a): take_off())

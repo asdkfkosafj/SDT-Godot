@@ -48,11 +48,11 @@ func _enable() -> void:
 	var group := "Fluids"
 	menu_control("effects", group, MenuSchema.setting_control(self, "limit_cum"))
 	menu_control("effects", group, MenuSchema.setting_control(self, "max_cum",
-		{"after": "Limit cum strands", "visible": func(): return get_setting("limit_cum")}))
+		{"after": "Limit cum strands", "level": "detail", "visible": func(): return get_setting("limit_cum")}))
 	menu_control("effects", group, MenuSchema.setting_control(self, "limit_spit", {"after": "Max cum strands"}))
 	menu_control("effects", group, MenuSchema.setting_control(self, "max_spit",
-		{"after": "Limit spit strands", "visible": func(): return get_setting("limit_spit")}))
-	menu_control("effects", group, MenuSchema.setting_control(self, "faint", {"after": "Max spit strands"}))
+		{"after": "Limit spit strands", "level": "detail", "visible": func(): return get_setting("limit_spit")}))
+	menu_control("effects", group, MenuSchema.setting_control(self, "faint", {"after": "Max spit strands", "level": "detail"}))
 
 
 func _tick() -> void:
