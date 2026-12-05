@@ -224,15 +224,15 @@ static func element(label: String, tip: String, helper: Callable, alpha := false
 				var gc = guest.call()
 				if gc != null:
 					gc[1].setFill(c, gc[2])})
-	out.append({"type": "colors", "label": label + " colours", "tip": "", "keywords": "clothes costume colour",
+	out.append({"type": "colors", "label": label + " colours", "tip": "", "keywords": "clothes costume colour", "scope": "character",
 		"visible": func(): return vis1.call() or vis2.call() or not guests.call().is_empty(), "colors": colors})
 	out.append(_with(hsl(label + " tint", "This mod has no colourable parts: shifts the whole piece's hue, saturation, lightness and contrast.",
 		func(): return helper.call().wholeHSL,
 		func(c): var h: CharacterElementHelper = helper.call(); h.setWholeTint(c, h.wholeAlpha),
 		func(): var h: CharacterElementHelper = helper.call(); h.setWholeTint(CharacterElementHelper.BLANK_HSL, h.wholeAlpha)),
-		{"visible": whole, "keywords": "clothes costume colour tint hue"}))
+		{"visible": whole, "keywords": "clothes costume colour tint hue", "scope": "character"}))
 	out.append({"type": "slider", "label": label + " opacity", "tip": "How visible the whole piece is.",
-		"min": 0.0, "max": 1.0, "visible": whole, "keywords": "clothes costume alpha opacity transparent",
+		"min": 0.0, "max": 1.0, "visible": whole, "keywords": "clothes costume alpha opacity transparent", "scope": "character",
 		"get": func(): return helper.call().wholeAlpha,
 		"set": func(v: float): var h: CharacterElementHelper = helper.call(); h.setWholeTint(h.wholeHSL, v),
 		"release": _save_char,
@@ -244,7 +244,7 @@ static func element(label: String, tip: String, helper: Callable, alpha := false
 
 static func sections() -> Array:
 	return [_her(), _clothes(), _him(), _scene(), _positions(), _positions_edit(), _behaviour(), _effects(), _dialogue(),
-		_mods(), _settings(), _help(), _mod_list_page()]
+		_mods(), _characters(), _settings(), _help(), _mod_list_page()]
 
 
 ## The page a picker's list button opens (ModPickList): its built-in items and mods by folder, with a search. Hidden;
@@ -276,6 +276,9 @@ static func _her() -> Dictionary:
 				"Save her current look as a character; rename, update, delete or reorder stored ones."],
 				["Shuffle her look", func(): cc.call().shuffle(), "Random hair, colours and clothes (Shift+/)."]],
 				{"keywords": "store save character delete rename edit order"}),
+			actions("", "", [["Codes and backups…", func(): SDTMenu.instance.show_section("characters"),
+				"Character codes (her look as text) and backups of the stored characters."]],
+				{"keywords": "character code backup import export loader"}),
 			_with({"type": "text", "label": "Name in dialogue", "placeholder": "the character's own",
 				"tip": "The name dialogue lines use for her. Empty: the character's own name.",
 				"id": "customName", "scope": "global", "get": func(): return g.customName,
@@ -283,37 +286,59 @@ static func _her() -> Dictionary:
 					if t != g.customName:
 						GameOptions.setCustomName(t)}, {}),
 		]},
-		{"title": "Mood", "controls": [
-			_with({"type": "chips", "label": "", "tip": "How she reacts: her face, eyes, breathing and dialogue. Normal, Happy, Angry and Ahegao are the game's own moods; the outlined ones come from extensions.",
-				"options": func(): return Moods.selectable(), "get": func(): return Moods.current(),
-				"marked": func(m): return not m in Moods.VANILLA,
-				"id": "mood", "scope": "character",
-				"set": func(m: String):
-					g.her.setMood(m)
-					_save_char(), "keywords": "mood emotion"}, {}),
-		]},
 		{"title": "Face", "controls": [
-			pick("Iris", "Iris shape.", func(): return CharacterControl.irisTypeList, func(): return cc.call().currentIris,
-				func(i: int): cc.call().chooseIris(i), {"id": "iris", "scope": "character"}),
-			pick("Eyebrows", "Eyebrow shape.", func(): return CharacterControl.eyebrowsTypeList,
+			pick("Iris", "Iris shape; its colour beside it.", func(): return CharacterControl.irisTypeList,
+				func(): return cc.call().currentIris, func(i: int): cc.call().chooseIris(i),
+				{"id": "iris", "scope": "character",
+				"swatch": colour("Iris colour", "", func(): return cc.call().irisRGB, func(c, f): cc.call().setIrisFill(c, f))}),
+			colour("Sclera", "The whites of her eyes.", func(): return cc.call().scleraRGB, func(c, f): cc.call().setSclera(c, f),
+				"rgbFill", true, {"scope": "character"}),
+			pick("Eyebrows", "Eyebrow shape; its fill and line colours beside it.", func(): return CharacterControl.eyebrowsTypeList,
 				func(): return cc.call().currentEyebrows, func(i: int): cc.call().chooseEyebrows(i),
-				{"id": "eyebrow", "scope": "character"}),
+				{"id": "eyebrow", "scope": "character", "swatch": [
+					colour("Eyebrow fill", "", func(): return cc.call().eyebrowFillRGB, func(c, f): cc.call().setEyebrowFill(c, f)),
+					colour("Eyebrow line", "", func(): return cc.call().eyebrowLineRGB, func(c, f): cc.call().setEyebrowLine(c, f))]}),
 			pick("Nose", "", func(): return CharacterControl.noseTypeList, func(): return cc.call().currentNose,
 				func(i: int): cc.call().chooseNose(i), {"id": "nose", "scope": "character"}),
 			pick("Ears", "", func(): return CharacterControl.earTypeList, func(): return cc.call().currentEar,
 				func(i: int): cc.call().chooseEar(i), {"id": "ear", "scope": "character"}),
-			_with({"type": "slider", "label": "Mascara", "tip": "How much mascara she wears (it runs when she cries).",
+			_with({"type": "slider", "label": "Freckles", "tip": "How many freckles she has; their colour beside it.",
+				"id": "freckleAmount", "scope": "character", "step": 0.01, "get": func(): return g.frecklesAmount / 100.0,
+				"set": func(v: float): cc.call().setFreckleAmount(Maths.round(v * 100)), "release": _save_char,
+				"reset": func(): cc.call().resetFreckles(),
+				"swatch": colour("Freckles colour", "", func(): return cc.call().frecklesRGB, func(c, f): cc.call().setFreckles(c, f))}, {}),
+		]},
+		{"title": "Makeup", "controls": [
+			colour("Eye shadow", "", func(): return cc.call().eyeShadowRGB, func(c, f): cc.call().setEyeShadow(c, f),
+				"rgbFill", true, {"scope": "character"}),
+			_with({"type": "slider", "label": "Mascara", "tip": "How much mascara she wears (it runs when she cries); its colour beside it.",
 				"id": "mascaraAmount", "scope": "character", "step": 0.01, "get": func(): return g.mascaraAmount / 100.0,
 				"set": func(v: float): cc.call().setMascaraAmount(Maths.round(v * 100), false), "release": _save_char,
-				"reset": func(): cc.call().setMascaraAmount(CharacterControl.DEFAULT_MASCARA)}, {}),
-			_with({"type": "slider", "label": "Freckles", "tip": "How many freckles she has.", "id": "freckleAmount",
-				"scope": "character", "step": 0.01, "get": func(): return g.frecklesAmount / 100.0,
-				"set": func(v: float): cc.call().setFreckleAmount(Maths.round(v * 100)), "release": _save_char,
-				"reset": func(): cc.call().resetFreckles()}, {}),
+				"reset": func(): cc.call().setMascaraAmount(CharacterControl.DEFAULT_MASCARA),
+				"swatch": colour("Mascara colour", "", func(): return cc.call().mascaraRGB, func(c, f): cc.call().setMascara(c, f))}, {}),
+			colour("Blush", "", func(): return cc.call().blushRGB, func(c, f): cc.call().setBlush(c, f), "rgbFill", true,
+				{"scope": "character"}),
+			colour("Lipstick", "", func(): return cc.call().lipstickRGB, func(c, f): cc.call().setLipstick(c, f), "rgbFill", true,
+				{"scope": "character"}),
+			colour("Nail polish", "", func(): return cc.call().nailPolishRGB, func(c, f): cc.call().setNailPolish(c, f),
+				"rgbFill", true, {"scope": "character"}),
+		]},
+		{"title": "Hair", "controls": [
+			pick("Hairstyle", "The game's hairstyles, then hair mods from the Mods folders.",
+				func(): return cc.call().hairNames(), func(): return cc.call().hairIndex(), func(i: int): cc.call().chooseHair(i),
+				{"id": "hair", "scope": "character", "list": func(): return {"title": "Hairstyle", "parent": "her",
+					"builtins": func(): return cc.call().charNames,
+					"entries": func(): return g.modCatalog.hair_entries if g.modCatalog else [],
+					"index": func(): return cc.call().hairIndex(), "pick": func(i: int): cc.call().chooseHair(i)}}),
+			_with(hsl("Hair tint", "Shifts the hair's hue, saturation, lightness and contrast.", func(): return cc.call().hairHSL,
+				func(c): cc.call().applyHairHSL(c), func(): cc.call().removeHairHSL()), {"scope": "character"}),
 		]},
 		{"title": "Body", "controls": [
 			pick("Skin", "Skin tone; fine-tune it with the skin tint below.", func(): return CharacterControl.skinNameList,
 				func(): return cc.call().currentSkin, func(i: int): cc.call().chooseSkin(i), {"id": "skin", "scope": "character"}),
+			_with(hsl("Skin tint", "Shifts her skin's hue, saturation, lightness and contrast.", func(): return cc.call().skinHSL,
+				func(c): cc.call().applySkinHSL(c), func(): cc.call().removeSkinHSL()), {"scope": "character"}),
+			actions("", "", [["Clear all tints", func(): cc.call().clearTints(), "Removes the hair, skin and his skin tints."]]),
 			_with({"type": "slider", "label": "Body size", "tip": "", "id": "bodyScale", "scope": "character", "step": 0.01,
 				"get": func(): return g.her.bodySize,
 				"set": func(v: float): g.her.setBodyScaleFromSlider(Maths.round(v * 100) / 100.0), "release": _save_char,
@@ -323,8 +348,13 @@ static func _her() -> Dictionary:
 				"set": func(v: float): cc.call().chooseBreasts(Maths.round(v * 149), false),
 				"release": func(): cc.call().saveBreasts(),
 				"reset": func(): cc.call().chooseBreasts(cc.call().defaultBreastSize())}, {}),
-		] + element("Penis", "Gives her a penis (futa) or a strapon.", func(): return g.her._penisControl.penisControl,
-				false, [], "herPenis") + [
+			{"type": "custom", "label": "Body mods", "wide": true, "keywords": "body mod thighs breasts shape",
+				"tip": "Mods that change her body (thicker thighs, other breasts...) from Mods/Clothing. Several can be on.",
+				"build": func(): return ModSwitchList.build(ModCatalog.BODY_MODS_LIST, _toggle_body, "None found in Mods/Clothing.",
+					_switch_list.bind("Body mods", ModCatalog.BODY_MODS_LIST))},
+		]},
+		{"title": "Penis", "controls": element("Penis", "Gives her a penis (futa) or a strapon.",
+				func(): return g.her._penisControl.penisControl, false, [], "herPenis") + [
 			# 0..1 of her size range in steps of 0.01 (the classic sliders' steps); the length keeps the width's ratio
 			_with({"type": "slider", "label": "Penis length", "tip": "", "id": "herPenisLength", "scope": "character",
 				"step": 0.01, "get": func(): return g.her._penisControl.penisLengthSlider,
@@ -336,10 +366,6 @@ static func _her() -> Dictionary:
 				"set": func(v: float): g.her._penisControl.setPenisWidth(Maths.round(v * 100) / 100.0), "release": _save_char,
 				"reset": func(): g.her._penisControl.mbDefaultPenisWidthClicked(),
 				"visible": func(): return g.her._penisControl.currentPenisID != 0}, {}),
-			{"type": "custom", "label": "Body mods", "wide": true, "keywords": "body mod thighs breasts shape",
-				"tip": "Mods that change her body (thicker thighs, other breasts...) from Mods/Clothing. Several can be on.",
-				"build": func(): return ModSwitchList.build(ModCatalog.BODY_MODS_LIST, _toggle_body, "None found in Mods/Clothing.",
-					_switch_list.bind("Body mods", ModCatalog.BODY_MODS_LIST))},
 		]},
 		{"title": "Arms", "controls": [
 			pick("Left arm", "Where she keeps her left arm.", func(): return Her.armPositionsFor(true),
@@ -350,31 +376,6 @@ static func _her() -> Dictionary:
 				func(): return Her.armPositionsFor(false).find(Her.armPositions[g.her.currentRightArmPosition]),
 				func(i: int): g.her.chooseRightArmPosition(Her.armPositions.find(Her.armPositionsFor(false)[i])),
 				{"id": "herRightArm", "scope": "character"}),
-		]},
-		{"title": "Hair", "controls": [
-			pick("Hairstyle", "The game's hairstyles, then hair mods from the Mods folders.",
-				func(): return cc.call().hairNames(), func(): return cc.call().hairIndex(), func(i: int): cc.call().chooseHair(i),
-				{"id": "hair", "scope": "character", "list": func(): return {"title": "Hairstyle", "parent": "her",
-					"builtins": func(): return cc.call().charNames,
-					"entries": func(): return g.modCatalog.hair_entries if g.modCatalog else [],
-					"index": func(): return cc.call().hairIndex(), "pick": func(i: int): cc.call().chooseHair(i)}}),
-		]},
-		{"title": "Colours", "controls": [
-			hsl("Hair tint", "Shifts the hair's hue, saturation, lightness and contrast.", func(): return cc.call().hairHSL,
-				func(c): cc.call().applyHairHSL(c), func(): cc.call().removeHairHSL()),
-			hsl("Skin tint", "Shifts her skin's hue, saturation, lightness and contrast.", func(): return cc.call().skinHSL,
-				func(c): cc.call().applySkinHSL(c), func(): cc.call().removeSkinHSL()),
-			colour("Iris", "", func(): return cc.call().irisRGB, func(c, f): cc.call().setIrisFill(c, f)),
-			colour("Sclera", "The whites of her eyes.", func(): return cc.call().scleraRGB, func(c, f): cc.call().setSclera(c, f)),
-			colour("Eyebrow fill", "", func(): return cc.call().eyebrowFillRGB, func(c, f): cc.call().setEyebrowFill(c, f)),
-			colour("Eyebrow line", "", func(): return cc.call().eyebrowLineRGB, func(c, f): cc.call().setEyebrowLine(c, f)),
-			colour("Eye shadow", "", func(): return cc.call().eyeShadowRGB, func(c, f): cc.call().setEyeShadow(c, f)),
-			colour("Mascara", "", func(): return cc.call().mascaraRGB, func(c, f): cc.call().setMascara(c, f)),
-			colour("Blush", "", func(): return cc.call().blushRGB, func(c, f): cc.call().setBlush(c, f)),
-			colour("Lipstick", "", func(): return cc.call().lipstickRGB, func(c, f): cc.call().setLipstick(c, f)),
-			colour("Freckles", "", func(): return cc.call().frecklesRGB, func(c, f): cc.call().setFreckles(c, f)),
-			colour("Nail polish", "", func(): return cc.call().nailPolishRGB, func(c, f): cc.call().setNailPolish(c, f)),
-			actions("", "", [["Clear all tints", func(): cc.call().clearTints(), "Removes the hair, skin and his skin tints."]]),
 		]},
 	]}
 
@@ -394,14 +395,14 @@ static func _leash() -> Dictionary:
 		func(): return ["None"] + list.call().map(func(e): return _leash_title(e["title"])),
 		func(): return 1 + list.call().find(dh.call().worn_leash()),
 		func(i: int): dh.call().pick_leash(i),
-		{"visible": func(): return not list.call().is_empty()})
+		{"visible": func(): return not list.call().is_empty(), "scope": "character"})
 
 
 ## A leash's colour is her collar's second colour (rgbElement). The row is for when the collar has no such row itself.
 static func _leash_colour() -> Dictionary:
 	var h := func() -> CharacterElementHelper: return g.characterControl.collarControl
 	return colour("Leash colour", "", func(): return h.call().rgb2, func(c, f): h.call().setFill(c, f), "rgbFill2", true,
-		{"visible": func():
+		{"scope": "character", "visible": func():
 			var on: bool = g.modCatalog != null and g.modCatalog.picker_entries.get(ModCatalog.LEASH_LIST, []).any(
 				func(e): return g.modCatalog.is_applied(e))
 			return on and not (h.call().haveRGBFill2 and h.call().modEntryIndex >= 0)})
@@ -506,9 +507,9 @@ static func _him() -> Dictionary:
 				"set": func(v: float): him.call().bodies[1].chooseBreasts(Maths.round(v * 149)), "release": _save_char,
 				"reset": func(): him.call().bodies[1].chooseBreasts(HimFemaleBody.DEFAULT_BREAST_SIZE); _save_char(),
 				"visible": func(): return him.call().currentBody is HimFemaleBody}, {}),
-			hsl("Skin tint", "Shifts his skin's hue, saturation, lightness and contrast.",
+			_with(hsl("Skin tint", "Shifts his skin's hue, saturation, lightness and contrast.",
 				func(): return g.characterControl.hisSkinHSL, func(c): g.characterControl.applyHisSkinHSL(c),
-				func(): g.characterControl.removeHisSkinHSL()),
+				func(): g.characterControl.removeHisSkinHSL()), {"scope": "character"}),
 			toggle("Show his body", "Off: only his penis shows.", func(): return not g.him.bodyHidden,
 				func(on: bool): g.him.setBodyHidden(not on)),
 		]},
@@ -532,6 +533,7 @@ static func _him() -> Dictionary:
 				"set": func(v: float): g.him.setBallSize(Maths.round(v * 100) / 100.0), "release": _save_char,
 				"reset": func(): g.him.setBallScale(Him.DEFAULT_BALL_SIZE); _save_char()}, {}),
 		]},
+		{"title": "Cum", "controls": []},   # (extensions' rows: spurts, colour)
 	]}
 
 
@@ -548,27 +550,40 @@ static func _scene() -> Dictionary:
 				"release": func(): GameOptions.setZoom(g.sceneZoom), "reset": GameOptions.resetZoom}, {}),
 			option("Mirror the scene", "Flips the scene left to right.", "mirrored"),
 		]},
-		{"title": "Auto mode", "controls": [
+		{"title": "Overlays", "controls": []},   # (extensions' rows: overlay mods)
+		{"title": "Play", "controls": [
 			toggle("Auto mode", "He moves by himself (A).", func(): return g.autoModeOn,
 				func(on: bool): GameOptions.setAutoMode(on), {"id": "autoModeOn", "scope": "global"}),
-			pick("Style", "How auto mode moves: Normal, Soft, Hard, or Self (she moves).",
+			pick("Auto mode style", "How auto mode moves: Normal, Soft, Hard, or Self (she moves).",
 				func(): return AutomaticControl.autoModeNameList, func(): return g.autoMode,
 				func(i: int): GameOptions.setAutoStyle(i), {"id": "autoMode", "scope": "global"}),
-		]},
-		{"title": "Controls", "controls": [
 			choice("Mouse control", "The game's two control styles.", ["Style 1", "Style 2"],
 				func(): return "Style 1" if g.animationControl.currentAnimationID == 1 else "Style 2",
 				func(v: String): GameOptions.setControlStyle(1 if v == "Style 1" else 2),
 				{"id": "controlStyle", "scope": "global", "visible": func(): return not Extensions.is_on("positions")}),
 			option("Invert controls", "", "invertControls"),
+			actions("", "Every key the game and the extensions use (also in Settings › Hotkeys).",
+				[["Edit hotkeys…", func(): close_then(HotkeyPanel.open_editor), "The hotkey editor: every action and its key."]],
+				{"keywords": "hotkey hotkeys key keys shortcut keyboard bind rebind"}),
 		]},
 	]}
 
 
+## Behaviour: how she reacts, by situation. Groups without rows of their own are there for the extensions' rows, in
+## this order (a group no extension fills is not shown).
 static func _behaviour() -> Dictionary:
 	# its cards fold (all open at first: MenuFold) and reset as a whole; "default": the game's starting values of its
 	# checkboxes (g.gd), for that reset
 	return {"id": "behaviour", "name": "Behaviour", "fold": {}, "groups": [
+		{"title": "Mood", "controls": [
+			_with({"type": "chips", "label": "", "tip": "How she reacts: her face, eyes, breathing and dialogue. Normal, Happy, Angry and Ahegao are the game's own moods; the outlined ones come from extensions.",
+				"options": func(): return Moods.selectable(), "get": func(): return Moods.current(),
+				"marked": func(m): return not m in Moods.VANILLA,
+				"id": "mood", "scope": "character",
+				"set": func(m: String):
+					g.her.setMood(m)
+					_save_char(), "keywords": "mood emotion"}, {}),
+		]},
 		{"title": "Resistance", "controls": [
 			# 0..100 in whole steps (the classic sliders' steps)
 			_with({"type": "slider", "label": "Resistance", "tip": "How much she resists at first; it wears off while you play.",
@@ -582,32 +597,46 @@ static func _behaviour() -> Dictionary:
 			toggle("Reset resistance for each character", "", func(): return g.resetIntroOnNewChar,
 				func(on: bool): GameOptions.setResetIntroOnNewChar(on), {"id": "resetIntroOnNewChar", "scope": "global"}),
 		]},
-		{"title": "Reactions", "controls": [
-			option("Breathing", "", "breathing", {"default": true}),
-			option("Coughing", "", "coughing", {"default": true}),
-			option("Gagging", "", "gagging", {"default": true}),
+		{"title": "Mouth", "controls": [
 			option("Tongue", "She sticks her tongue out at times.", "tongue", {"default": true}),
+		]},
+		{"title": "Throat", "controls": [
+			option("Gagging", "", "gagging", {"default": true}),
 			# 0..1 = the classic slider's handle: 0..1.5 in steps of 0.01
 			_with({"type": "slider", "label": "Throat bulge", "tip": "How much her throat bulges.", "id": "throatBulgeAmount",
 				"scope": "global", "step": 1.0 / 150, "get": func(): return g.throatBulgeAmount / 1.5,
 				"set": func(v: float): GameOptions.setThroatBulge(Maths.round(v * 150) / 100.0, false),
 				"release": GameOptions.saveThroatBulge, "reset": func(): GameOptions.setThroatBulge(1.0)}, {}),
 		]},
+		{"title": "Deep throat", "controls": []},
+		{"title": "Hilt", "controls": []},
+		{"title": "Swallowing", "controls": []},
+		{"title": "Breath and passing out", "controls": [
+			option("Breathing", "", "breathing", {"default": true}),
+			option("Coughing", "", "coughing", {"default": true}),
+		]},
+		{"title": "Exhaustion", "controls": []},
+		{"title": "Speech", "controls": []},
+		{"title": "Spanking", "controls": []},
 	]}
 
 
 static func _effects() -> Dictionary:
 	return {"id": "effects", "name": "Effects", "groups": [
-		{"title": "Fluids and marks", "controls": [
+		{"title": "Fluids", "controls": [
 			option("Spit", "", "spit"),
 			option("Tears", "", "tears"),
-			option("Running mascara", "", "mascara", {"enabled": func(): return g.tears}),
-			option("Smudging", "Lipstick and mascara smudge on contact.", "smudging"),
-			toggle("Lipstick smearing", "Her lipstick smears onto him.", func(): return g.smearLipstick,
-				func(on: bool): g.characterControl.setLipstickSmearing(on), {"id": "smearLipstick", "scope": "character"}),
 			option("Sweat", "", "sweat"),
 			option("Nostril spray", "", "nostrilSpray"),
 		]},
+		{"title": "Makeup wear", "controls": [
+			option("Running mascara", "Her mascara runs with her tears (needs Tears).", "mascara", {"enabled": func(): return g.tears}),
+			option("Smudging", "Lipstick and mascara smudge on contact.", "smudging"),
+			toggle("Lipstick smearing", "Her lipstick smears onto him.", func(): return g.smearLipstick,
+				func(on: bool): g.characterControl.setLipstickSmearing(on), {"id": "smearLipstick", "scope": "character"}),
+		]},
+		{"title": "X-ray", "controls": []},
+		{"title": "Counters", "controls": []},
 		{"title": "Clean up", "controls": [
 			actions("", "", [["Clear all", func(): GameOptions.clearAll()], ["Cum", func(): GameOptions.clearCum()],
 				["Spit", func(): g.strandControl.clearSpitStrands()], ["Lipstick", func(): g.him.clearLipstick()],
@@ -627,6 +656,7 @@ static func _dialogue() -> Dictionary:
 				["Save…", func(): g.dialogueControl.saveFile()], ["Edit…", func(): close_then(DialogueEditorPanel.open_editor), "The dialogue editor: line types, lines, actions."],
 				["Default", func(): g.dialogueControl.useDefault(), "Back to the game's own dialogue."]]),
 		]},
+		{"title": "Look", "controls": []},   # (extensions' rows: subtitles, dialogue box mods)
 	]}
 
 
@@ -639,18 +669,30 @@ static func close_then(fn: Callable) -> void:
 
 static func _mods() -> Dictionary:
 	return {"id": "mods", "name": "Mods", "groups": [
-		{"title": "Load mods", "controls": [
+		{"title": "Load", "controls": [
 			actions("", "Loads a file once. To load it every time, put it in the matching Mods folder.", [
 				["Mod…", func(): g.customElementLoader.browseModClicked()],
 				["Hair…", func(): g.customElementLoader.browseCustomHairClicked()],
 				["Background…", func(): g.customElementLoader.browseCustomBackgroundClicked()]], {"keywords": "import swf"}),
+			actions("", "", [["Character codes and backups…", func(): SDTMenu.instance.show_section("characters"),
+				"Character codes (her look as text), backups of the stored characters, the Loader's characters."]],
+				{"keywords": "character code backup import loader"}),
 		]},
-		{"title": "Loader code mods", "controls": [
+		{"title": "Code mods", "controls": [
 			{"type": "custom", "label": "", "wide": true, "keywords": "loader code mod script penis",
 				"tip": "Mods made for the Loader that work by code (other art for his penis...), from the Mods folders. "
 					+ "They stay on for every character. One that needs a part of the Loader the game does not have does nothing.",
 				"build": func(): return ModSwitchList.build(ModCatalog.CODE_LIST, _toggle_body, "None in the Mods folders.")},
 		]},
+		{"title": "Extensions", "controls": [
+			{"type": "custom", "label": "", "build": MenuExtensions.build_list},
+		]},
+	]}
+
+
+## Character codes and backups (opened from Her › Character and Mods › Load).
+static func _characters() -> Dictionary:
+	return {"id": "characters", "name": "Codes and backups", "hidden": true, "parent": "her", "groups": [
 		{"title": "Character code", "controls": [
 			_with({"type": "text", "label": "Code", "placeholder": "paste a character code",
 				"tip": "Her whole look and settings as text: paste one and press Load, or Generate one from her current look.",
@@ -669,9 +711,6 @@ static func _mods() -> Dictionary:
 			toggle("Replace the list when loading", "Off: loaded characters are added to the list.",
 				func(): return g.overwriteCharList, func(on: bool): GameOptions.setOverwriteCharList(on),
 				{"id": "overwriteCharList", "scope": "global"}),
-		]},
-		{"title": "Extensions", "controls": [
-			{"type": "custom", "label": "", "build": MenuExtensions.build_list},
 		]},
 	]}
 

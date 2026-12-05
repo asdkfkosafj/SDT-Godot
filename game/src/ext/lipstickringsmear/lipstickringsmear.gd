@@ -74,7 +74,7 @@ func _enable() -> void:
 	on_late_tick(_tick)
 	hook_before(&"Him.smearLipstick", _before_smear)
 	hook_after(&"CharacterControl.setLipstick", func(_c): _restore())
-	var group := "Fluids and marks"
+	var group := "Makeup wear"
 	menu_control("effects", group, MenuSchema.setting_control(self, "ring", {"after": "Lipstick smearing"}))
 	menu_control("effects", group, MenuSchema.setting_control(self, "ring_amount",
 		{"after": "Lipstick ring on him", "visible": func(): return get_setting("ring")}))

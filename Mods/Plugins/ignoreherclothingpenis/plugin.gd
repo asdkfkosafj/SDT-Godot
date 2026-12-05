@@ -90,11 +90,11 @@ func _enable() -> void:
 	modify(&"HerPenisControl.minAngle", {"phase": Hooks.MOOD, "op": "fn", "when": func(pc): return _angled(pc),
 		"fn": func(v, _pc): return minf(v, _angle + _cum_angle)})
 	var has_penis := func(): return g.her != null and g.her._penisControl.currentPenisID != 0
-	menu_control("her", "Body", MenuSchema.toggle("Penis through clothes",
+	menu_control("her", "Penis", MenuSchema.toggle("Penis through clothes",
 		"Her penis sticks out through her clothes instead of lying against her body under them. Saved with the character.",
 		func(): return mode > 0, func(on: bool): _set_by_hand(1 if on else 0),
 		{"after": "Penis width", "visible": has_penis, "keywords": "futa ignoreherclothingpenis"}))
-	menu_control("her", "Body", MenuSchema.toggle("Rises with her arousal",
+	menu_control("her", "Penis", MenuSchema.toggle("Rises with her arousal",
 		"Her penis rises as she gets aroused (her pace, him in her throat, hilting) and droops as she calms down. Settings: Mods > Extensions.",
 		func(): return mode == 2, func(on: bool): _set_by_hand(2 if on else 1),
 		{"after": "Penis through clothes", "visible": func(): return has_penis.call() and mode > 0, "keywords": "futa arousal"}))

@@ -810,6 +810,8 @@ func _matches(spec: Dictionary, q: String, group: String, sec: String) -> bool:
 		+ str(spec.get("owner", "")) + " " + str(spec.get("keywords", ""))).to_lower()
 	for b in spec.get("buttons", []):
 		hay += " " + str(b[0]).to_lower() + " " + (str(b[2]).to_lower() if b.size() > 2 else "")
+	for sw in MenuWidgets.swatches(spec):
+		hay += " " + str(sw.get("label", "")).to_lower() + " colour color"
 	for word in q.split(" ", false):
 		if hay.find(word) < 0:
 			return false
@@ -923,7 +925,24 @@ func blocks_mouse() -> bool:
 
 # ---------------------------------------------------------------- extension controls
 
+## Where extension rows asked for a group that the menu's reorganisation (2026-12) moved or merged: "section/group" ->
+## [section, group]. Kept so plugins written before it still land in the right place.
+const GROUP_ALIASES := {
+	"her/Colours": ["her", "Makeup"], "her/Mood": ["behaviour", "Mood"],
+	"behaviour/Reactions": ["behaviour", "Mouth"], "behaviour/Darkening": ["behaviour", "Breath and passing out"],
+	"behaviour/Out of air": ["behaviour", "Breath and passing out"], "behaviour/Biting": ["behaviour", "Mouth"],
+	"effects/Fluids and marks": ["effects", "Fluids"], "scene/Auto mode": ["scene", "Play"], "scene/Controls": ["scene", "Play"],
+	"mods/Load mods": ["mods", "Load"], "mods/Loader code mods": ["mods", "Code mods"],
+	"mods/Character code": ["characters", "Character code"], "mods/Character list": ["characters", "Character list"],
+	"settings/Counters": ["effects", "Counters"], "him/Condom": ["him", "Penis"],
+}
+
+
 static func add_control(spec: Dictionary) -> void:
+	var moved = GROUP_ALIASES.get("%s/%s" % [spec.get("section", ""), spec.get("group", "")])
+	if moved != null:
+		spec["section"] = moved[0]
+		spec["group"] = moved[1]
 	_ext_controls.append(spec)
 	_controls_version += 1
 	if instance != null and instance.is_open:

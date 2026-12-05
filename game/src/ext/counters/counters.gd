@@ -63,7 +63,7 @@ func _enable() -> void:
 			extra = {"visible": func(): return Extensions.is_on("dialogueactions")}
 		elif c[0] == "exhaustion":
 			extra = {"visible": func(): return Extensions.is_on("progressiveexhaustion")}
-		menu_control("settings", "Counters", MenuSchema.setting_control(self, c[0], extra))
+		menu_control("effects", "Counters", MenuSchema.setting_control(self, c[0], extra))
 
 
 func _disable() -> void:

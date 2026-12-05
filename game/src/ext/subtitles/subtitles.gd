@@ -62,11 +62,11 @@ func _enable() -> void:
 	hook_after(&"Dialogue.gotoStyle", func(c): _style(c.obj, c.args[0]))
 	hook_after(&"Dialogue.updateTextField", func(c): _place_text(c.obj))
 	on_tick(_tick)
-	menu_control("dialogue", "Dialogue", MenuSchema.choice("Dialogue look",
+	menu_control("dialogue", "Look", MenuSchema.choice("Dialogue look",
 		"Subtitles: her and his lines as text over a soft shade along the bottom of the screen. Classic box: the game's speech box. A dialogue box mod shows the Classic box while it is on.",
 		LOOKS, func(): return LOOKS[1] if _box_mods else str(get_setting("look")), func(v: String): set_setting("look", v)))
-	menu_control("dialogue", "Dialogue", MenuSchema.setting_control(self, "size"))
-	menu_control("dialogue", "Dialogue", MenuSchema.setting_control(self, "border"))
+	menu_control("dialogue", "Look", MenuSchema.setting_control(self, "size"))
+	menu_control("dialogue", "Look", MenuSchema.setting_control(self, "border"))
 	var em = Extensions.get_extension("extramod")
 	_box_mods = em != null and em.enabled and em._dia_mods
 	_refresh()

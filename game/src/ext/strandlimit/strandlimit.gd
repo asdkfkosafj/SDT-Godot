@@ -45,7 +45,7 @@ func _setup() -> void:
 func _enable() -> void:
 	_counter = 0
 	on_late_tick(_tick)
-	var group := "Fluids and marks"
+	var group := "Fluids"
 	menu_control("effects", group, MenuSchema.setting_control(self, "limit_cum"))
 	menu_control("effects", group, MenuSchema.setting_control(self, "max_cum",
 		{"after": "Limit cum strands", "visible": func(): return get_setting("limit_cum")}))

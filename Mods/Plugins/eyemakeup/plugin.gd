@@ -65,10 +65,10 @@ func _enable() -> void:
 	_apply_colours()
 	hook_after(&"Her.updateEyes", func(_c): _follow())
 	for c in [["Eye liner", "line"], ["Smoky eye shadow", "smoke"], ["Smoky eye shadow lower", "tear"]]:
-		menu_control("her", "Colours", MenuSchema.colour(c[0], "Fully transparent: none (the default, also the reset).",
+		menu_control("her", "Makeup", MenuSchema.colour(c[0], "Fully transparent: none (the default, also the reset).",
 			func(): return get(c[1] + "_rgb"), func(rgb, _fill): _set_colour(c[1], rgb), "rgbFill", true,
 			{"after": "Mascara", "keywords": "eye makeup eyemakeup smoky " + c[1], "reset": func(): _set_colour(c[1], BLANK); g.saveData.saveCharData()}))
-	menu_control("her", "Colours", MenuSchema.toggle("Eye glitter", "Glitter on her eye shadow. Saved with the character.",
+	menu_control("her", "Makeup", MenuSchema.toggle("Eye glitter", "Glitter on her eye shadow. Saved with the character.",
 		func(): return glitter, func(v: bool): glitter = v; _follow(); g.saveData.saveCharData(), {"after": "Mascara", "keywords": "eye makeup glitter sparkle"}))
 	if get_setting("enablevanillasaving"):
 		for c in [["eyelinemakeup", "line"], ["eyesmokemakeup", "smoke"], ["eyestainmakeup", "tear"]]:

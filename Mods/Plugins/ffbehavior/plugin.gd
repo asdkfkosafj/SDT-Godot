@@ -15,7 +15,7 @@ extends SDTExtension
 ## "persist", and its clearing of the tears on her lower eyelid every tick (the game's own clearing follows the
 ## eyelids it eases).
 
-const CARD := "Out of air"
+const CARD := "Breath and passing out"
 const PUPILS := ["Off", "With his depth", "As she runs out of air"]
 
 var V := {}                   # values.cfg: the mod's key -> number

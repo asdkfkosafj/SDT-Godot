@@ -5,18 +5,18 @@ hisskinhsl: 0.2,1,1,1 -> 0,1,1,1
 headwearland: 1,-150,-150,-90,1.73,1.73 -> (none)
 darkenpassout: (none) -> 0
 rows that differ after a restart (before -> after):
+her/Makeup/Eye liner: {a=0, b=0, g=0, r=64} -> {a=0, b=0, g=0, r=0}
+her/Makeup/Smoky eye shadow: {a=0, b=0, g=0, r=64} -> {a=0, b=0, g=0, r=0}
+her/Makeup/Smoky eye shadow lower: {a=0, b=0, g=0, r=64} -> {a=0, b=0, g=0, r=0}
+her/Makeup/Eye glitter: on -> off
+her/Hair/Hair tint: {c=1, h=0.2, l=1, s=1} -> {c=1, h=0, l=1, s=1}
+her/Body/Skin tint: {c=1, h=0.2, l=1, s=1} -> {c=1, h=0, l=1, s=1}
 her/Body/Breast firmness: 0.4475 -> 0.3
 her/Body/Breast bounce: 0.5 -> 0.25
-her/Body/Penis colours/Penis colour: {a=1, b=147, g=94, r=12} -> {a=1, b=147, g=94, r=204}
-her/Body/Penis colours/Penis second colour: (hidden) {a=1, b=0, g=0, r=64} -> (hidden) {a=1, b=0, g=0, r=0}
-her/Body/Penis tint: (hidden) {c=1, h=0.2, l=1, s=1} -> (hidden) {c=1, h=0, l=1, s=1}
-her/Body/Penis opacity: (hidden) 0.75 -> (hidden) 1
-her/Colours/Hair tint: {c=1, h=0.2, l=1, s=1} -> {c=1, h=0, l=1, s=1}
-her/Colours/Skin tint: {c=1, h=0.2, l=1, s=1} -> {c=1, h=0, l=1, s=1}
-her/Colours/Eye liner: {a=0, b=0, g=0, r=64} -> {a=0, b=0, g=0, r=0}
-her/Colours/Smoky eye shadow: {a=0, b=0, g=0, r=64} -> {a=0, b=0, g=0, r=0}
-her/Colours/Smoky eye shadow lower: {a=0, b=0, g=0, r=64} -> {a=0, b=0, g=0, r=0}
-her/Colours/Eye glitter: on -> off
+her/Penis/Penis colours/Penis colour: {a=1, b=147, g=94, r=12} -> {a=1, b=147, g=94, r=204}
+her/Penis/Penis colours/Penis second colour: (hidden) {a=1, b=0, g=0, r=64} -> (hidden) {a=1, b=0, g=0, r=0}
+her/Penis/Penis tint: (hidden) {c=1, h=0.2, l=1, s=1} -> (hidden) {c=1, h=0, l=1, s=1}
+her/Penis/Penis opacity: (hidden) 0.75 -> (hidden) 1
 clothes/Head and neck/Headwear height: -150 -> 0
 clothes/Head and neck/Headwear sideways: -150 -> 0
 clothes/Head and neck/Headwear turn: -90 -> 0
@@ -46,12 +46,12 @@ him/Penis/Penis colours/Penis colour: {a=1, b=147, g=94, r=12} -> {a=1, b=147, g
 him/Penis/Penis colours/Penis second colour: (hidden) {a=1, b=0, g=0, r=64} -> (hidden) {a=1, b=0, g=0, r=0}
 him/Penis/Penis tint: (hidden) {c=1, h=0.2, l=1, s=1} -> (hidden) {c=1, h=0, l=1, s=1}
 him/Penis/Penis opacity: (hidden) 0.75 -> (hidden) 1
-him/Condom/Condom: on -> off
-scene/Auto mode/Auto mode: on -> off
+him/Penis/Condom: on -> off
+scene/Play/Auto mode: on -> off
 positions/Position/Who leads: Him -> All
 positions/Browse/Find: Probe -> 
-behaviour/Biting/Biting: By slider -> By mood
-behaviour/Biting/Bite chance: 0.35 -> (hidden) 0.35
+behaviour/Mouth/Biting: By slider -> By mood
+behaviour/Mouth/Bite chance: 0.35 -> (hidden) 0.35
 behaviour/Spanking/Spank mode: Punch -> Spank
-mods/Character code/Code: charName:SD chan;mood:Normal;bodyScale:1;arms:onhislegs,onhi…(1735) -> 
-mods/Character list/Replace the list when loading: on -> off
+characters/Character code/Code: charName:SD chan;mood:Normal;bodyScale:1;arms:onhislegs,onhi…(1735) -> 
+characters/Character list/Replace the list when loading: on -> off

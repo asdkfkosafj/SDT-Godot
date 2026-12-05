@@ -29,10 +29,10 @@ func _init() -> void:
 
 
 func _enable() -> void:
-	menu_control("mods", "Character code", MenuSchema.actions("", "", [
+	menu_control("characters", "Character code", MenuSchema.actions("", "", [
 		["Save to file…", save_code, "Saves her current code to a text file."],
 		["Load from file…", load_code, "Loads a code from a text file."]]))
-	menu_control("mods", "Character list", MenuSchema.actions("", "", [
+	menu_control("characters", "Character list", MenuSchema.actions("", "", [
 		["Save as text…", save_text, "All stored characters (codes, thumbnails, dialogues) in one text file."],
 		["Load text…", load_text, "Adds the characters of such a text file (or replaces the list, see above)."]]))
 

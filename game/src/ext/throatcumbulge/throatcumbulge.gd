@@ -96,18 +96,20 @@ func _enable() -> void:
 	modify(&"Her.swallowAmount", {"phase": Hooks.MOOD, "op": "fn", "when": func(_her): return get_setting("per_swallow") > 0,
 		"fn": func(_v, _her): return int(get_setting("per_swallow"))})
 	var after := {"after": "Throat bulge"}
-	menu_control("behaviour", "Reactions", MenuSchema.setting_control(self, "cum_bulge", after))
-	menu_control("behaviour", "Reactions", MenuSchema.setting_control(self, "cum_amount",
+	menu_control("behaviour", "Throat", MenuSchema.setting_control(self, "cum_bulge", after))
+	menu_control("behaviour", "Throat", MenuSchema.setting_control(self, "cum_amount",
 		{"after": "Throat bulge", "visible": func(): return get_setting("cum_bulge")}))
-	menu_control("behaviour", "Reactions", MenuSchema.setting_control(self, "swallow_mode",
+	menu_control("behaviour", "Throat", MenuSchema.setting_control(self, "swallow_mode",
 		{"after": "Throat bulge", "wide": true}))
-	menu_control("behaviour", "Reactions", MenuSchema.setting_control(self, "swallow_amount",
+	menu_control("behaviour", "Throat", MenuSchema.setting_control(self, "swallow_amount",
 		{"after": "Throat bulge", "visible": func(): return get_setting("swallow_mode") in SWALLOW_MODES.slice(2, 4)}))
-	for key in ["follow_size", "guzzle", "pump", "per_swallow", "queue", "queue_gap", "dry", "speed", "wince"]:
-		var info := {"after": "Throat bulge", "wide": key in ["pump", "per_swallow", "queue", "queue_gap", "speed"]}   # sliders: the label above
+	menu_control("behaviour", "Throat", MenuSchema.setting_control(self, "follow_size", after))
+	# how she swallows: a card of its own
+	for key in ["guzzle", "pump", "per_swallow", "queue", "queue_gap", "dry", "speed", "wince"]:
+		var info := {"wide": key in ["pump", "per_swallow", "queue", "queue_gap", "speed"]}   # sliders: the label above
 		if key in ["queue_gap", "dry"]:
 			info["visible"] = func(): return get_setting("queue") > 0
-		menu_control("behaviour", "Reactions", MenuSchema.setting_control(self, key, info))
+		menu_control("behaviour", "Swallowing", MenuSchema.setting_control(self, key, info))
 	hook_after(&"Him.nextSpurt", func(_c): _on_spurt())
 	_cap_fn = func(v, _neck) -> float: return v * maxf(1.0, g.him.getPenisWidthWithTwitch())
 	_speed_fn = func(v, _her) -> float: return v * float(get_setting("speed"))

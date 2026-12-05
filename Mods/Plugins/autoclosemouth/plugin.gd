@@ -59,7 +59,7 @@ func _enable() -> void:
 	manual = not get_setting("startauto")
 	on = get_setting("defaultmode")
 	on_late_tick(_tick)
-	menu_control("behaviour", "Reactions", MenuSchema.toggle("Close her mouth after sucking",
+	menu_control("behaviour", "Mouth", MenuSchema.toggle("Close her mouth after sucking",
 		"She closes her mouth a while after the penis left it. Saved with the character.",
 		func(): return on, func(v: bool): on = v; g.saveData.saveCharData(), {"keywords": "mouth close autoclosemouth"}))
 	# closing: her jaw drawn towards closed by closepercent (MOOD modifier of Her.jawAngle, after moods' mouth hang;

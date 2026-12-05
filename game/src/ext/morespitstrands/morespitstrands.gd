@@ -40,12 +40,12 @@ func _enable() -> void:
 	on_late_tick(_tick)
 	var off_on := func(): return get_setting("pulled_off")
 	var up_on := func(): return get_setting("pulling_up")
-	menu_control("effects", "Fluids and marks", MenuSchema.setting_control(self, "pulled_off", {"after": "Spit"}))
-	menu_control("effects", "Fluids and marks", MenuSchema.setting_control(self, "pulled_off_max",
+	menu_control("effects", "Fluids", MenuSchema.setting_control(self, "pulled_off", {"after": "Spit"}))
+	menu_control("effects", "Fluids", MenuSchema.setting_control(self, "pulled_off_max",
 		{"after": "Spit strands when she pulls off", "visible": off_on}))
-	menu_control("effects", "Fluids and marks", MenuSchema.setting_control(self, "pulling_up",
+	menu_control("effects", "Fluids", MenuSchema.setting_control(self, "pulling_up",
 		{"after": "Spit strands when she pulls off"}))
-	menu_control("effects", "Fluids and marks", MenuSchema.setting_control(self, "pulling_up_max",
+	menu_control("effects", "Fluids", MenuSchema.setting_control(self, "pulling_up_max",
 		{"after": "Spit strands as she pulls back", "visible": up_on}))
 
 

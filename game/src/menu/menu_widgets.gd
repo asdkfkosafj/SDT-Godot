@@ -24,7 +24,9 @@ extends RefCounted
 ##   custom   build() -> Control (its own refresh: give the Control a "refresh" meta Callable)
 ## Optional for all: visible() -> bool, enabled() -> bool, wide (label above the control), scope ("character": a
 ## small person mark after the label, the value is saved with each character; "global" / "position": no mark),
-## level ("detail": the row goes under its card's "Fine-tune" fold, SDTMenu; "main" or none: always shown).
+## level ("detail": the row goes under its card's "Fine-tune" fold, SDTMenu; "main" or none: always shown),
+## swatch (a color spec, or an Array of them: colour buttons at the end of the label line, so a thing's amount or
+## shape and its colour share one row; each sub-spec's label is its tooltip).
 
 const ROW_H := 18
 const ROW_GAP := 7   # between a card's option rows (a thin line in its middle: _draw_divider)
@@ -56,9 +58,9 @@ static func build(spec: Dictionary, on_hover: Callable) -> Control:
 		row.tooltip_text += ("\n" if row.tooltip_text != "" else "") + CHARACTER_TIP
 	row.mouse_entered.connect(func(): on_hover.call(spec))
 	var label_text: String = spec.get("label", "")
-	if label_text != "" and t != "note":
-		row.add_child(_label_row(spec, not wide))
 	var refreshers: Array = []
+	if label_text != "" and t != "note":
+		row.add_child(_label_row(spec, not wide, refreshers))
 	var ctl: Control = null
 	match t:
 		"toggle":
@@ -161,7 +163,7 @@ static func _fit(row: BoxContainer, ctl: Control, t: String) -> void:
 		ctl.size_flags_horizontal = Control.SIZE_EXPAND_FILL if two else Control.SIZE_SHRINK_END
 
 
-static func _label_row(spec: Dictionary, expand: bool) -> Control:
+static func _label_row(spec: Dictionary, expand: bool, refreshers: Array) -> Control:
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override("separation", 4)
 	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -178,10 +180,22 @@ static func _label_row(spec: Dictionary, expand: bool) -> Control:
 		h.add_child(person_mark())
 	if spec.get("owner", "") != "" and not spec.get("tagless", false):
 		h.add_child(marker())   # a dot, so the label keeps its width; the tooltip and help line name the extension
+	for sw in swatches(spec):   # (after the marks, as a colour row's button)
+		var b := _color(sw, refreshers)
+		b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		h.add_child(b)
 	return h
 
 
 const CHARACTER_TIP := "Saved with this character."
+
+
+## A row's colour buttons on its label line (spec "swatch": one color spec or an Array of them).
+static func swatches(spec: Dictionary) -> Array:
+	var s = spec.get("swatch")
+	if s == null:
+		return []
+	return s if s is Array else [s]
 
 
 ## A row whose value each character keeps (spec "scope": "character").

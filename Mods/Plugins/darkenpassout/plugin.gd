@@ -49,13 +49,13 @@ func _enable() -> void:
 	c.addChildAt(_flash, c.getChildIndex(g.screenEffects))
 	_flash.whiteout.alpha = get_setting("darkringalpha")
 	_match_screen()
-	menu_control("behaviour", "Darkening", MenuSchema.toggle("Darken pass out", "Dark rings close in and the whole "
+	menu_control("behaviour", "Breath and passing out", MenuSchema.toggle("Darken pass out", "Dark rings close in and the whole "
 		+ "screen darkens as she runs out of air (this character).",
 		func(): return on, _set_on))
 	for k in ["fadetarget", "fadepassouttarget", "darkringalpha", "darkringpulsealpha"]:
-		menu_control("behaviour", "Darkening", MenuSchema.setting_control(self, k, {"wide": true}))
+		menu_control("behaviour", "Breath and passing out", MenuSchema.setting_control(self, k, {"wide": true}))
 	for k in ["pulseonpassedout", "pulseonpassoutcough", "defaultmode"]:
-		menu_control("behaviour", "Darkening", MenuSchema.setting_control(self, k))
+		menu_control("behaviour", "Breath and passing out", MenuSchema.setting_control(self, k))
 	on_late_tick(_tick)
 	hook_after(&"Her.passOut", func(_c): _passed_out())
 	if get_setting("enablevanillasaving"):

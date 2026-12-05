@@ -52,11 +52,11 @@ func add_menu_controls() -> void:
 		"set": func(v: float): face.eyelid_slider = v; g.her.updateEyes(),
 		"reset": func(): face.eyelid_slider = mm.get_setting("startingeyelidslider"); g.her.updateEyes(),
 		"visible": func(): return face.eyelid_mode >= 2, "keywords": "eyelid lids moremoods"})
-	mm.menu_control("behaviour", "Biting", MenuSchema.choice("Biting",
+	mm.menu_control("behaviour", "Mouth", MenuSchema.choice("Biting",
 		"By mood: she bites when angry, upset, disgusted, aggressive or teasing, more as she runs out of breath. By slider: in any mood, as much as the slider below.",
 		BITE, func(): return BITE[clampi(beh.bite_mode, 0, 2)], func(v: String): set_bite(BITE.find(v)),
 		{"keywords": "bite moremoods", "wide": true}))
-	mm.menu_control("behaviour", "Biting", {"type": "slider", "label": "Bite chance",
+	mm.menu_control("behaviour", "Mouth", {"type": "slider", "label": "Bite chance",
 		"tip": "Low: she bites when close to passing out; higher: also when out of breath; highest: also when he is deep.",
 		"get": func(): return beh.bite_slider,
 		"set": func(v: float): beh.bite_slider = v,

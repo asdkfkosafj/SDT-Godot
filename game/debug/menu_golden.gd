@@ -23,7 +23,7 @@ const SKIP_SECTIONS := ["positions_edit", "modlist", "dev_tools"]
 ## Rows not probed: they change the window, open tools or switch the whole character (the chars table covers that).
 const NO_PROBE := ["her/Character/Character", "settings/Window/Window size", "settings/Window/Fullscreen",
 	"settings/Menu/Developer mode", "settings/Menu/Menu side", "settings/Graphics/Render scale", "settings/Graphics/MSAA",
-	"settings/Graphics/FPS limit", "mods/Character code/Code"]
+	"settings/Graphics/FPS limit", "characters/Character code/Code"]
 const CODES_FILE := "res://../tests/menu/codes.txt"
 
 var _mode := "main"
@@ -98,6 +98,8 @@ func _all_rows() -> Array:
 						out.append([key + "/" + str(sub.get("label", "")), sub])
 				else:
 					out.append([key, c])
+					for sub in MenuWidgets.swatches(c):   # a colour on the row's label line
+						out.append([key + "/" + str(sub.get("label", "")), sub])
 	return out
 
 

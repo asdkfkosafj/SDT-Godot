@@ -179,7 +179,7 @@ func _control_checks() -> void:
 	_check("auto mode off", not g.autoModeOn)
 
 	var mood: Dictionary = {}
-	for grp in menu._groups_of(menu._find_section("her")):
+	for grp in menu._groups_of(menu._find_section("behaviour")):
 		if grp["title"] == "Mood":
 			mood = grp["controls"][0]
 	_check("mood list has the extension moods", "Smug" in mood["options"].call() and "Ahegao" in mood["options"].call())
@@ -219,7 +219,7 @@ func _control_checks() -> void:
 
 	# the character code field: Load (a button that takes no focus) reads what was pasted while the field still has
 	# focus; Generate shows its code in the focused field, so losing focus does not write the old text back
-	var code_row := MenuWidgets.build(_spec("mods", "Code"), func(_s): pass)
+	var code_row := MenuWidgets.build(_spec("characters", "Code"), func(_s): pass)
 	menu.add_child(code_row)
 	var le: LineEdit = code_row.find_children("*", "LineEdit", true, false)[0]
 	le.grab_focus()
@@ -269,46 +269,48 @@ func _fold_checks() -> void:
 		var cv: VBoxContainer = card.get_child(0)
 		var h: HBoxContainer = cv.get_child(0)
 		cards[(h.get_child(1).get_child(0) as Label).text] = [h, cv.get_child(1)]   # fold, title box (title, count, tag), reset
-	_check("fold: Behaviour cards have a fold button", cards.has("RESISTANCE") and cards.has("REACTIONS")
-		and (cards["REACTIONS"][0].get_child(0) as Button).text in ["▸", "▾"], str(cards.keys()))
+	_check("fold: Behaviour cards have a fold button", cards.has("RESISTANCE") and cards.has("THROAT")
+		and (cards["THROAT"][0].get_child(0) as Button).text in ["▸", "▾"], str(cards.keys()))
 	var all_open := true
 	for k in cards:
 		if not cards[k][1].visible:
 			all_open = false
 	_check("fold: every card open at first", all_open)
-	var fold_btn: Button = cards["REACTIONS"][0].get_child(0)
+	var fold_btn: Button = cards["THROAT"][0].get_child(0)
 	fold_btn.pressed.emit()
-	_check("fold: the button folds it, and it is kept", not cards["REACTIONS"][1].visible and fold_btn.text == "▸"
-		and PortSettings.get_value("menu_fold", "behaviour/Reactions", false) == true)
-	var count: Label = cards["REACTIONS"][0].get_child(1).get_child(1)
+	_check("fold: the button folds it, and it is kept", not cards["THROAT"][1].visible and fold_btn.text == "▸"
+		and PortSettings.get_value("menu_fold", "behaviour/Throat", false) == true)
+	var count: Label = cards["THROAT"][0].get_child(1).get_child(1)
 	_check("fold: a folded card shows how many settings it holds", count.visible and count.text.begins_with("("))
 	var click := InputEventMouseButton.new()
 	click.button_index = MOUSE_BUTTON_LEFT
 	click.pressed = true
-	cards["REACTIONS"][0].gui_input.emit(click)
-	_check("fold: a click on the heading opens it again", cards["REACTIONS"][1].visible and fold_btn.text == "▾"
-		and PortSettings.get_value("menu_fold", "behaviour/Reactions", true) == false)
-	# a card's reset: change a game checkbox, a game slider and extension settings in Reactions and the collar's
-	# stiffness in Resistance; ↺ once only asks, twice sets Reactions back and leaves Resistance as it is
+	cards["THROAT"][0].gui_input.emit(click)
+	_check("fold: a click on the heading opens it again", cards["THROAT"][1].visible and fold_btn.text == "▾"
+		and PortSettings.get_value("menu_fold", "behaviour/Throat", true) == false)
+	# a card's reset: change a game checkbox, a game slider and extension settings in Throat, the collar's stiffness in
+	# Resistance and the swallow queue in Swallowing; ↺ once only asks, twice sets Throat back and leaves the others
 	var x = Extensions.get_extension("throatcumbulge")
-	if g.breathing:
-		GameOptions.setBreathing(false)
+	if g.gagging:
+		GameOptions.setGagging(false)
+	x.set_setting("cum_bulge", true)
+	x.set_setting("follow_size", true)
 	x.set_setting("queue", 3)
-	x.set_setting("speed", 1.5)
 	GameOptions.setThroatBulge(1.0)
 	var bulge0: float = g.throatBulgeAmount
 	GameOptions.setThroatBulge(1.35, false)
 	ThroatRings.set_stiffness(0.9)
-	var hx: HBoxContainer = cards["REACTIONS"][0]
+	var hx: HBoxContainer = cards["THROAT"][0]
 	var r: Button = hx.get_child(hx.get_child_count() - 1)
 	r.pressed.emit()
-	_check("card reset: the first press only asks", r.text == "Reset?" and not g.breathing and x.get_setting("queue") == 3)
+	_check("card reset: the first press only asks", r.text == "Reset?" and not g.gagging and x.get_setting("cum_bulge"))
 	r.pressed.emit()
-	_check("card reset: the second sets Reactions back (game checkbox, game slider, extension settings)", g.breathing
-		and x.get_setting("queue") == 0 and x.get_setting("speed") == 1.0 and is_equal_approx(g.throatBulgeAmount, bulge0)
-		and r.text == "↺", "breathing %s queue %s speed %s bulge %s/%s" % [g.breathing, x.get_setting("queue"),
-		x.get_setting("speed"), g.throatBulgeAmount, bulge0])
-	_check("card reset: the other cards stay", is_equal_approx(ThroatRings.stiffness, 0.9))
+	_check("card reset: the second sets Throat back (game checkbox, game slider, extension settings)", g.gagging
+		and not x.get_setting("cum_bulge") and not x.get_setting("follow_size") and is_equal_approx(g.throatBulgeAmount, bulge0)
+		and r.text == "↺", "gagging %s cum bulge %s follow %s bulge %s/%s" % [g.gagging, x.get_setting("cum_bulge"),
+		x.get_setting("follow_size"), g.throatBulgeAmount, bulge0])
+	_check("card reset: the other cards stay", is_equal_approx(ThroatRings.stiffness, 0.9) and x.get_setting("queue") == 3)
+	x.set_setting("queue", 0)
 	var hr: HBoxContainer = cards["RESISTANCE"][0]
 	var rr: Button = hr.get_child(hr.get_child_count() - 1)
 	rr.pressed.emit()
@@ -316,7 +318,7 @@ func _fold_checks() -> void:
 	_check("card reset: Resistance back, the collar's stiffness too", is_equal_approx(ThroatRings.stiffness,
 		ThroatRings.DEFAULT_STIFFNESS))
 	# a "detail" row goes under its card's Fine-tune line (folded at first, kept); a per-character row has the mark
-	var probe := {"type": "toggle", "label": "Fine-tune probe", "section": "behaviour", "group": "Reactions",
+	var probe := {"type": "toggle", "label": "Fine-tune probe", "section": "behaviour", "group": "Throat",
 		"level": "detail", "scope": "character", "get": func(): return false, "set": func(_on: bool): pass}
 	SDTMenu.add_control(probe)
 	menu._show()
@@ -333,7 +335,7 @@ func _fold_checks() -> void:
 	if fine != null and probe_row != null:
 		fine.pressed.emit()
 		_check("fine-tune: the line opens it, and it is kept", probe_row.is_visible_in_tree() and fine.text == "▾ Fine-tune"
-			and PortSettings.get_value("menu_fine_tune", "behaviour/Reactions", false) == true)
+			and PortSettings.get_value("menu_fine_tune", "behaviour/Throat", false) == true)
 		_check("scope: a per-character row has the mark and says so", probe_row.tooltip_text.contains(MenuWidgets.CHARACTER_TIP)
 			and probe_row.get_child(0).get_child_count() == 2)
 		fine.pressed.emit()
@@ -350,7 +352,7 @@ func _fold_checks() -> void:
 	_check("fine-tune: search shows detail rows, no Fine-tune line", shown and not fine_found)
 	SDTMenu._ext_controls.erase(probe)
 	SDTMenu._controls_version += 1
-	PortSettings.set_value("menu_fine_tune", "behaviour/Reactions", false)
+	PortSettings.set_value("menu_fine_tune", "behaviour/Throat", false)
 	menu.query = "swallow queue"
 	menu._show()
 	var found := 0

@@ -54,18 +54,20 @@ Move the mouse to the right edge of the screen: a **MENU** tab shows. Click it t
 
 | Section | What is in it |
 |---|---|
-| Her | Character, mood, face, body, arms, hair, colours. |
+| Her | Character (with character codes and backups), face, makeup, hair, body, penis, arms. |
 | Clothes | Outfit, clothing by body area, piercings, tan lines. |
-| Him | His body, clothes, arms, penis and balls. |
-| Scene | Background, camera, auto mode, controls. |
-| Behaviour | Her resistance and reactions. |
-| Effects | Fluids and marks, and cleaning them up. |
-| Dialogue | Dialogue files and how they show. |
-| Mods | Loading mods, character codes, the character list, and every extension and plugin with its settings. |
+| Him | His body, clothes, arms, penis, balls and cum. |
+| Scene | Background, camera, overlays, play (auto mode, controls). |
+| Behaviour | Her mood, resistance, mouth, throat, swallowing, breath and passing out, and more. |
+| Effects | Fluids, makeup wear, x-ray, counters, and cleaning up. |
+| Dialogue | Dialogue files and how they look. |
+| Mods | Loading mods, code mods, and every extension and plugin with its settings. |
 | Settings | Window size, fullscreen, menu, graphics (FPS limit, MSAA), sound, hotkeys. |
 | Help | Extensions info and the credits. |
 
-Use the search box when you do not know where an option is. Hover over a control to read what it does.
+Use the search box when you do not know where an option is. Hover over a control to read what it does. A small
+person next to an option means each character keeps its own value; "Fine-tune" under a card shows its less used
+settings.
 
 ## Mods
 

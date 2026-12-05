@@ -88,8 +88,8 @@ func _enable() -> void:
 	charcode_field("blushFactor", func(): return _num(blush_factor), func(v, _l): blush_factor = v.to_float(),
 		func(_l): blush_factor = 1.0)
 	var on := func(): return get_setting("on")
-	menu_control("her", "Colours", MenuSchema.setting_control(self, "on", {"after": "Blush"}))
-	menu_control("her", "Colours", {"type": "slider", "label": "Blush factor", "after": "Blush",
+	menu_control("her", "Makeup", MenuSchema.setting_control(self, "on", {"after": "Blush"}))
+	menu_control("her", "Makeup", {"type": "slider", "label": "Blush factor", "after": "Blush",
 		"tip": "How fast and how much she blushes (this character; 1 = the mod's own).", "min": 0.0, "max": 3.0,
 		"step": 0.05, "get": func(): return blush_factor, "set": func(v: float): blush_factor = v,
 		"release": func(): g.saveData.saveCharData(), "format": func(v): return str(snappedf(v, 0.01)),

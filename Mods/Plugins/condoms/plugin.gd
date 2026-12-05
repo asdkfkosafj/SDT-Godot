@@ -109,12 +109,12 @@ func _enable() -> void:
 		if condom == null or cum <= 0.0 or not condom.has_inside():
 			return v
 		return v + condom.tip_extra()})
-	menu_control("him", "Condom", MenuSchema.toggle("Condom", "He wears a condom. It rolls on while he is out of her "
+	menu_control("him", "Penis", MenuSchema.toggle("Condom", "He wears a condom. It rolls on while he is out of her "
 		+ "mouth (Q).", func(): return worn, func(on: bool): set_worn(on)))
-	menu_control("him", "Condom", MenuSchema.colour("Colour", "The condom's colour.", _colour_dict,
+	menu_control("him", "Penis", MenuSchema.colour("Colour", "The condom's colour.", _colour_dict,
 		func(c, _f): _set_colour(c), "rgbFill", false))
 	for k in ["density", "cover"]:
-		menu_control("him", "Condom", MenuSchema.setting_control(self, k, {"wide": true}))
+		menu_control("him", "Penis", MenuSchema.setting_control(self, k, {"wide": true}))
 	on_dialogueactions(func(da):
 		da.register_trigger("CONDOM_ON", 0, func(_a): set_worn(true))
 		da.register_trigger("CONDOM_OFF", 0, func(_a): take_off())

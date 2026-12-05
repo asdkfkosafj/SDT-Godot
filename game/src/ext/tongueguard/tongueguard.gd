@@ -30,7 +30,7 @@ func _setup() -> void:
 
 func _enable() -> void:
 	hook_before(&"Tongue.update", _on_update, -50)
-	menu_control("behaviour", "Reactions", MenuSchema.setting_control(self, "on"))
+	menu_control("behaviour", "Mouth", MenuSchema.setting_control(self, "on"))
 	_was_clenched = false
 	_apply()
 

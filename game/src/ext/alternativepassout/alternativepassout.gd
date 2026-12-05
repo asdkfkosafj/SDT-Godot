@@ -68,7 +68,7 @@ func _enable() -> void:
 		if _active and option != 0 and g.her.passedOut:
 			c.cancel())
 	hook_before(&"Her.wakeUp", func(_c): _wake())
-	menu_control("behaviour", "Reactions", MenuSchema.setting_control(self, "on"))
+	menu_control("behaviour", "Breath and passing out", MenuSchema.setting_control(self, "on"))
 
 
 func _disable() -> void:
