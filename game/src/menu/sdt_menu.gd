@@ -968,25 +968,7 @@ func blocks_mouse() -> bool:
 
 # ---------------------------------------------------------------- extension controls
 
-## Where extension rows asked for a group that the menu's reorganisation (2026-12) moved or merged: "section/group" ->
-## [section, group]. Kept so plugins written before it still land in the right place.
-const GROUP_ALIASES := {
-	"her/Colours": ["her", "Makeup"], "her/Mood": ["behaviour", "Mood"],
-	"behaviour/Reactions": ["behaviour", "Mouth"], "behaviour/Darkening": ["behaviour", "Breath and passing out"],
-	"behaviour/Out of air": ["behaviour", "Breath and passing out"], "behaviour/Biting": ["behaviour", "Mouth"],
-	"effects/Fluids and marks": ["effects", "Fluids"], "scene/Auto mode": ["scene", "Play"], "scene/Controls": ["scene", "Play"],
-	"mods/Load mods": ["mods", "Load"], "mods/Loader code mods": ["mods", "Code mods"],
-	"mods/Character code": ["characters", "Character code"], "mods/Character list": ["characters", "Character list"],
-	"settings/Counters": ["effects", "Counters"], "him/Condom": ["him", "Penis"],
-	"behaviour/Deep throat": ["behaviour", "Deep throat and hilt"], "behaviour/Hilt": ["behaviour", "Deep throat and hilt"],
-}
-
-
 static func add_control(spec: Dictionary) -> void:
-	var moved = GROUP_ALIASES.get("%s/%s" % [spec.get("section", ""), spec.get("group", "")])
-	if moved != null:
-		spec["section"] = moved[0]
-		spec["group"] = moved[1]
 	_ext_controls.append(spec)
 	_controls_version += 1
 	if instance != null and instance.is_open:

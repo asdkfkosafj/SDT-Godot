@@ -613,16 +613,16 @@ func _regulaterandom_checks() -> void:
 	var seen := []
 	var spy := func(c): seen.append([c.args[0].duplicate(), c.args[1].duplicate()])
 	Hooks.add_after(&"CharacterControl.shuffle", spy, "test")
-	var old_seen := []   # a plugin of API 3 with the classic menu's name still gets the hook
+	var old_seen := []   # the classic menu's name (API 3) is gone: an unknown point, never run
 	var old_spy := func(_c): old_seen.append(true)
 	rr.hook_after(&"InGameMenu.shuffle", old_spy)
 	g.characterControl.shuffle()
 	var defaults_ok: bool = seen.size() == 1 and seen[0][0] == CharacterControl.SHUFFLE_PARTS and seen[0][1].keys().all(
 		func(k): return seen[0][1][k] == CharacterControl.SHUFFLE_ALPHA.get(k, false))
-	Hooks.remove(&"CharacterControl.shuffle", old_spy)
-	_check("API 3 names: InGameMenu.shuffle still runs, as CharacterControl.shuffle", old_seen.size() == 1
-		and rr.unknown_points.any(func(w): return w.begins_with("InGameMenu.shuffle -> ")), str(rr.unknown_points))
-	rr.unknown_points = rr.unknown_points.filter(func(w): return not w.begins_with("InGameMenu.shuffle"))
+	Hooks.remove(&"InGameMenu.shuffle", old_spy)
+	_check("API 3 names gone: InGameMenu.shuffle is an unknown point and never runs", old_seen.is_empty()
+		and rr.unknown_points.any(func(w): return "InGameMenu.shuffle" in w), str(rr.unknown_points))
+	rr.unknown_points = rr.unknown_points.filter(func(w): return not "InGameMenu.shuffle" in w)
 	for p in rr.PARTS:
 		rr.set_setting(p[0], false)
 	var mood: String = g.her.currentMood
@@ -1959,7 +1959,9 @@ func _plugin_checks() -> void:
 	_check("class_name plugin refused", P["classname"]["error"] != "" and Extensions.get_extension("classname") == null
 		and g.her.get_script() == Her)
 	_check("missing dependency reported", "missing dependency" in P["missing_dep"]["error"] and Extensions.get_extension("missing_dep") == null)
-	_check("plugin api_version read", P["example"]["api_version"] == 3 and P["needs_example"]["api_version"] == 3)
+	_check("plugin api_version read", P["example"]["api_version"] == 4 and P["needs_example"]["api_version"] == 4)
+	_check("plugin for a no longer supported extension API refused", "older game" in P["older_api"]["error"]
+		and Extensions.get_extension("older_api") == null, P["older_api"]["error"])
 	_check("plugin for a newer extension API refused", "newer game" in P["newer_api"]["error"]
 		and Extensions.get_extension("newer_api") == null, P["newer_api"]["error"])
 	var up = Extensions.get_extension("unknown_point")

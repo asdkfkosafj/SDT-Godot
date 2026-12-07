@@ -104,19 +104,19 @@ func perf_tag(fn: Callable) -> void:
 
 ## Runs `fn(call: Hooks.Call)` before the game method `name` ("Class.method"); see Hooks.
 func hook_before(name: StringName, fn: Callable, priority := 0, target: Object = null) -> void:
-	name = _point(name, false)
+	_check_point(name, false)
 	Hooks.add_before(name, fn, id, priority, target)
 
 
 func hook_after(name: StringName, fn: Callable, priority := 0, target: Object = null) -> void:
-	name = _point(name, false)
+	_check_point(name, false)
 	Hooks.add_after(name, fn, id, priority, target)
 
 
 ## Adds a modifier to the value point `name` ("Class.target"); see Hooks (value points). Returns its id for
 ## Hooks.remove_modifier(); all of an extension's modifiers go when it is switched off.
 func modify(name: StringName, spec: Dictionary) -> int:
-	name = _point(name, true)
+	_check_point(name, true)
 	return Hooks.add_modifier(name, spec, id)
 
 
@@ -140,20 +140,6 @@ func declare_value_point(name: StringName) -> void:
 	Hooks.declare_value_point(name)
 
 
-## `name`, or the name it has had since API 4 (Hooks.RENAMED; logged once), checked.
-func _point(name: StringName, value: bool) -> StringName:
-	var new = Hooks.RENAMED.get(name)
-	if new != null:
-		var what := "%s -> %s" % [name, new]
-		if not what in unknown_points:
-			unknown_points.append(what)
-			push_warning("extension %s: %s is called %s since extension API 4 (the old name still works for now)"
-				% [id, name, new])
-		name = new
-	_check_point(name, value)
-	return name
-
-
 func _check_point(name: StringName, value: bool) -> void:
 	if Hooks.is_value_point(name) if value else Hooks.is_hook_point(name):
 		return
@@ -167,7 +153,7 @@ func _check_point(name: StringName, value: bool) -> void:
 ## Removes this extension's modifiers from the value point `name`, or from every point when no name is given (e.g.
 ## when a setting that added them is switched off).
 func unmodify(name: StringName = &"") -> void:
-	Hooks.remove_modifiers(id, Hooks.RENAMED.get(name, name))
+	Hooks.remove_modifiers(id, name)
 
 
 ## Her mood, including extended moods (see Moods).

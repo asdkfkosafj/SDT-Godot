@@ -1,6 +1,6 @@
 extends RefCounted
-## Checks of the new in-game menu (src/menu): every section builds, the controls change the game through the classic
-## menu's handlers (and the hidden classic menu shows the same), settings (side, pause), extension settings
+## Checks of the in-game menu (src/menu): every section builds, the controls change the game state through its
+## owners, settings (side, pause), extension settings
 ## pages and controls added by extensions, the dialogue editor, the hotkey editor. Run by tools/regress.sh (main.gd
 ## --driver); prints "MENU CHECKS: n passed, m failed" and quits.
 
@@ -65,14 +65,12 @@ func _spec(section: String, label: String) -> Dictionary:
 
 func _open_checks() -> void:
 	_check("new menu active", SDTMenu.active())
-	_check("no classic menu", not ((g.inGameMenu as Object) is Node))
 	Hotkeys.pressed(KEY_Y, false, false, false)
 	_check("Y opens the menu on Her", menu.is_open and menu.section == "her")
 	_check("the menu pauses the game", g.gamePaused)
 	Hotkeys.pressed(KEY_Y, false, false, false)
 	_check("Y again closes it", not menu.is_open and not g.gamePaused)
-	g.inGameMenu.toggleMenu(true, 1)
-	_check("API 3 name: g.inGameMenu.toggleMenu opens the menu", menu.is_open and menu.section == "her")
+	Hotkeys.pressed(KEY_Y, false, false, false)
 	var press := func(p: Vector2, b := MOUSE_BUTTON_LEFT) -> InputEventMouseButton:
 		var e := InputEventMouseButton.new()
 		e.button_index = b

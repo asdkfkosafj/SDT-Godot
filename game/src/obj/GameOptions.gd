@@ -2,7 +2,7 @@ class_name GameOptions
 extends RefCounted
 ## The game's switches and amounts kept in g (the classic Options tab: reactions, fluids, dialogue, graphics, sound):
 ## each setter sets the value with its side effects and saves it, as the classic menu's handlers did
-## (InGameMenu.cb*Clicked, now kept only for plugins). The new menu, DialogueActions (da.sdtoptions.*) and hotkeys
+## (InGameMenu.cb*Clicked). The new menu, DialogueActions (da.sdtoptions.*) and hotkeys
 ## use these. Options in the main save (saveOptionsData) and in the second options save (saveCharOptionsData: also
 ## global, despite its name) are noted per setter.
 

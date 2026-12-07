@@ -32,7 +32,6 @@ var him: Him
 var himMask: FlashDisplayObject
 var menuBG: FlashDisplayObject
 var mainMenu: FlashMovieClip
-var inGameMenu: InGameMenu
 var fadingBG := false
 var clickPrompt: ClickPrompt
 var currentMousePos := Vector2()
@@ -216,7 +215,6 @@ func initGame() -> void:
 	g.him.setupPenisSlot()
 	g.her.setupPenis()
 	g.characterControl.setupSlots()
-	inGameMenu = g.newInGameMenu()
 	customElementLoader.prepareModTargetElementsDictionary()
 	characterControl.registerComponents()
 	g.modCatalog = ModCatalog.new()

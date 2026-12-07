@@ -3,8 +3,8 @@ extends RefCounted
 ## The character code ("key:value;..."): made from the game state and loaded back into it. The save data
 ## (lastCharData), stored characters, the Generate / Load box, code files and DialogueActions use it. Moved out of
 ## the classic menu (InGameMenu.getSaveDataString / loadData), the order of its steps unchanged. Hook points
-## CharacterCode.savedArms (object: her) and CharacterCode.loadData (object: g.characterControl); the classic menu's
-## names InGameMenu.savedArms / loadData still work for plugins of API 3. Extension fields: CharCode.
+## CharacterCode.savedArms (object: her) and CharacterCode.loadData (object: g.characterControl). Extension fields:
+## CharCode.
 
 ## Set while only a stored character's costume loads (the character menu's costume button, Manage characters'
 ## "clothes only"): apply() then keeps her body, face and the scene.

@@ -23,7 +23,6 @@ var frontLayer: FlashSprite
 var screenEffects: ScreenEffects
 var stageRef: FlashSprite
 var clickPrompt: ClickPrompt
-var inGameMenu: InGameMenu   # the classic menu's old names, for plugins of extension API 3 (the menu is SDTMenu)
 var characterList: CharacterList   # the game's characters and the stored ones, in the player's order
 var characterStore: CharacterStore   # stores her current look as a character
 var animationControl: AnimationControl
@@ -177,11 +176,6 @@ func newHer() -> Her:
 func newHim() -> Him:
 	him = Him.new()
 	return him
-
-
-func newInGameMenu() -> InGameMenu:
-	inGameMenu = InGameMenu.new()
-	return inGameMenu
 
 
 func newSaveData() -> SaveData:

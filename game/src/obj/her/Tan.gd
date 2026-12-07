@@ -18,11 +18,6 @@ func _init() -> void:
 	prepScalingDictionary()
 
 
-## Kept for plugins (does nothing): the classic widgets are gone.
-func registerMenuItems(_menuList = null, _slider = null) -> void:
-	pass
-
-
 func updateSkin(skin: String = "") -> void:
 	if skin:
 		_currentAlphaScaling = float(_skinAlphaScaling.get(skin, 0.0))
@@ -67,7 +62,6 @@ func setTan(id: int = -1, store: bool = true) -> void:
 		item.visible = _currentTanID != 0
 	g.characterControl.setBreasts()
 	setTanAlpha()
-	updateMenuList()
 
 
 func setTanAlpha(v: float = -1.0) -> void:
@@ -140,11 +134,6 @@ func chooseTan(i: int) -> void:
 	g.saveData.saveCharData()
 
 
-## Kept for plugins (does nothing): the classic widget is gone, the new menu reads the game state itself.
-func updateMenuList() -> void:
-	pass
-
-
 func alphaSliderReleased(_e = null) -> void:
 	g.saveData.saveCharData()
 
@@ -153,11 +142,6 @@ func alphaSliderReleased(_e = null) -> void:
 func resetAlpha() -> void:
 	setTanAlpha(1.0)
 	g.saveData.saveCharData()
-
-
-## Kept for plugins (does nothing): the classic widget is gone, the new menu reads the game state itself.
-func updateAlphaSlider() -> void:
-	pass
 
 
 func prepItems() -> void:

@@ -250,11 +250,6 @@ func useColours(second := false) -> void:
 		haveRGBFill2 = true
 
 
-## Kept for plugins: usePicker (the classic widget is gone).
-func registerMenuList(_ml = null) -> void:
-	usePicker()
-
-
 ## Shows 'n' in a picker's label, shrunk to fit.
 static func setPickerLabel(ml, n: String) -> void:
 	var label = ml.itemLabel
@@ -322,16 +317,6 @@ func _wearModEntry(e: Dictionary, vals: PackedStringArray) -> void:
 	modEntryIndex = modEntries.find(e)
 	updateMenuList.call(e["title"])
 	_readFills(vals)
-
-
-## Kept for plugins: useColours (the classic button is gone).
-func registerRGBButton(_button = null, _swatch: Array = [], _xPos: float = 0, _showAlpha: bool = true) -> void:
-	haveRGBFill = true
-
-
-## Kept for plugins: useColours(true) (the classic button is gone).
-func registerSecondaryRGBButton(_button = null, _swatch: Array = [], _xPos: float = 0, _showAlpha: bool = true) -> void:
-	haveRGBFill2 = true
 
 
 func select(i: int) -> void:

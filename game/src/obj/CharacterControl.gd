@@ -451,7 +451,7 @@ func setupSlots() -> void:
 
 
 # ---------------------------------------------------------------- her look as the menu chooses it
-# Port: the classic customMenu's handlers (InGameMenu, now kept only for plugins) as setters that clamp, apply and
+# Port: the classic customMenu's handlers (InGameMenu) as setters that clamp, apply and
 # save the character, for the new menu, DialogueActions and hotkeys.
 
 func chooseIris(i: int) -> void:
@@ -594,8 +594,7 @@ const SHUFFLE_ALPHA := {"legwear": true, "legwearB": true, "tops": true}
 
 
 ## Shuffle: random hair, colours, clothes, background, him, arms and mood; saves the character. Hook point
-## CharacterControl.shuffle (before: args [parts, alpha], a handler may change them; the classic menu's name
-## InGameMenu.shuffle still works for plugins of API 3).
+## CharacterControl.shuffle (before: args [parts, alpha], a handler may change them).
 func shuffle() -> void:
 	var parts: Dictionary = SHUFFLE_PARTS
 	var alpha: Dictionary = SHUFFLE_ALPHA

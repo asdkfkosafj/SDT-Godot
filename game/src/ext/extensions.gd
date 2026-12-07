@@ -74,11 +74,15 @@ const CONFIG_FILE := "extensions.cfg"
 const API_VERSION := 4   # 2: FlashGroupProxy.of / render_texture / render_rect / set_cut, Presentation.field_fit
 	# 3: drive_auto, Him.pleasureMax, DT.mousePressed, add_mouse_blocker, runAction, triggers(), the line gate, muffle
 	# 4: the menu's spec keys level / scope (Callable too) / swatch, row types pair / heads (MenuSchema.pair / heads),
-	# setting info names / optout / part, charcode_field saved_if, scope_if, GROUP_ALIASES; hook points
-	# CharacterControl.shuffle, CharacterCode.loadData / savedArms, SDTMenu.closeMenu (Hooks.RENAMED: the old
-	# InGameMenu.* names still work)
-const MIN_API_VERSION := 3   # 3: SDTExtension.menu_button / menu_add / menu_slider / menu_label and ExtButton,
+	# setting info names / optout / part, charcode_field saved_if, scope_if; hook points CharacterControl.shuffle,
+	# CharacterCode.loadData / savedArms, SDTMenu.closeMenu
+const MIN_API_VERSION := 4   # 3: SDTExtension.menu_button / menu_add / menu_slider / menu_label and ExtButton,
 	# ExtSlider, ExtList removed (the classic menu is gone)
+	# 4: the classic menu's last names removed: g.inGameMenu, the hook points InGameMenu.shuffle / loadData /
+	# savedArms / closeMenu (renamed above), the menu's old group names (the 2026-12 reorganisation), and no-op
+	# stubs (CharacterElementHelper.registerMenuList / registerRGBButton / registerSecondaryRGBButton,
+	# HerPenisControl.updatePenisLengthSlider / updatePenisWidthSlider, Tan.registerMenuItems / updateMenuList /
+	# updateAlphaSlider, CustomElementLoader.addListeners)
 
 static var all: Array[SDTExtension] = []
 static var by_id: Dictionary = {}

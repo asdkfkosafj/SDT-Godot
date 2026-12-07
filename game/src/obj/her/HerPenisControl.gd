@@ -180,8 +180,6 @@ func capitalise(s: String) -> String:
 func loadPenisScales(length: float, width: float) -> void:
 	currentPenisLengthScale = maxf(MIN_PENIS_SIZE, minf(MAX_PENIS_SIZE, length))
 	currentPenisWidthScale = maxf(MIN_PENIS_SIZE, minf(MAX_PENIS_SIZE, width))
-	updatePenisWidthSlider()
-	updatePenisLengthSlider()
 	updateScaling()
 
 
@@ -217,11 +215,6 @@ func penisLengthSliderReleased(_e = null) -> void:
 	g.saveData.saveCharData()
 
 
-## Kept for plugins (does nothing): the classic widget is gone, the new menu reads the game state itself.
-func updatePenisLengthSlider() -> void:
-	pass
-
-
 func mbDefaultPenisLengthClicked(_e = null) -> void:
 	loadPenisScales(DEFAULT_PENIS_SIZE, penisWidthScale)
 	g.saveData.saveCharData()
@@ -229,11 +222,6 @@ func mbDefaultPenisLengthClicked(_e = null) -> void:
 
 func penisWidthSliderReleased(_e = null) -> void:
 	g.saveData.saveCharData()
-
-
-## Kept for plugins (does nothing): the classic widget is gone, the new menu reads the game state itself.
-func updatePenisWidthSlider() -> void:
-	pass
 
 
 func mbDefaultPenisWidthClicked(_e = null) -> void:

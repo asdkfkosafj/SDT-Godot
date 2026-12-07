@@ -69,12 +69,6 @@ static func _b(v) -> bool:
 	return v != null and FlashAbc._truthy(v)
 
 
-## Kept for plugins (does nothing): the classic Modding tab's buttons are gone; the new menu's Mods page calls
-## browseModClicked / browseCustomHairClicked / browseCustomBackgroundClicked.
-func addListeners() -> void:
-	pass
-
-
 var swfModsLoaded: bool:
 	get: return instancedModElements.size() > 0
 
