@@ -311,6 +311,18 @@ func _fold_checks() -> void:
 		and r.text == "↺", "gagging %s cum bulge %s follow %s bulge %s/%s" % [g.gagging, x.get_setting("cum_bulge"),
 		x.get_setting("follow_size"), g.throatBulgeAmount, bulge0])
 	_check("card reset: the other cards stay", is_equal_approx(ThroatRings.stiffness, 0.9) and x.get_setting("queue") == 3)
+	# the game's throat bulge: per character while throatcumbulge is on (its code field), saved with her
+	var tb := _spec("behaviour", "Throat bulge")
+	_check("throat bulge: per character with throatcumbulge on", MenuWidgets.per_character(tb))
+	tb["set"].call(1.2 / 1.5)
+	tb["release"].call()
+	_check("throat bulge: saved in her code", "throatvanillabulge:1.20000" in str(g.saveData._d("lastCharData")),
+		str(g.saveData._d("lastCharData")).right(60))
+	Extensions.set_enabled("throatcumbulge", false)
+	_check("throat bulge: everyone's with throatcumbulge off", not MenuWidgets.per_character(tb))
+	Extensions.set_enabled("throatcumbulge", true)
+	x = Extensions.get_extension("throatcumbulge")
+	tb["reset"].call()
 	x.set_setting("queue", 0)
 	var hr: HBoxContainer = cards["RESISTANCE"][0]
 	var rr: Button = hr.get_child(hr.get_child_count() - 1)

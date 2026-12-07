@@ -1225,7 +1225,7 @@ behaviour/Throat/Gagging := off (was on)
   save gagging
 behaviour/Throat/Throat bulge := 0.4133 (was 0.6667)
   now 0.4133
-  save throatBulgeAmount
+  save throatBulgeAmount, lastCharData
   code throatvanillabulge: 1.00000 -> 0.62000
 behaviour/Throat/Cum bulge := on (was off)
   now on

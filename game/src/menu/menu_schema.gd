@@ -10,6 +10,17 @@ static func _save_char() -> void:
 	g.saveData.saveCharData()
 
 
+## Her throat bulge is saved with her character while throatcumbulge is on (code field throatvanillabulge).
+static func _bulge_per_char() -> bool:
+	return Extensions.is_on("throatcumbulge")
+
+
+static func _save_bulge() -> void:
+	GameOptions.saveThroatBulge()
+	if _bulge_per_char():
+		_save_char()
+
+
 # ---------------------------------------------------------------- control helpers
 
 static func toggle(label: String, tip: String, get_fn: Callable, set_fn: Callable, extra := {}) -> Dictionary:
@@ -620,11 +631,13 @@ static func _behaviour() -> Dictionary:
 		]},
 		{"title": "Throat", "controls": [
 			option("Gagging", "", "gagging", {"default": true}),
-			# 0..1 = the classic slider's handle: 0..1.5 in steps of 0.01
+			# 0..1 = the classic slider's handle: 0..1.5 in steps of 0.01. Per character while throatcumbulge is on (its
+			# code field throatvanillabulge keeps it)
 			_with({"type": "slider", "label": "Throat bulge", "tip": "How much her throat bulges.", "id": "throatBulgeAmount",
-				"scope": "global", "step": 1.0 / 150, "get": func(): return g.throatBulgeAmount / 1.5,
+				"scope": func(): return "character" if _bulge_per_char() else "global",
+				"step": 1.0 / 150, "get": func(): return g.throatBulgeAmount / 1.5,
 				"set": func(v: float): GameOptions.setThroatBulge(Maths.round(v * 150) / 100.0, false),
-				"release": GameOptions.saveThroatBulge, "reset": func(): GameOptions.setThroatBulge(1.0)}, {}),
+				"release": _save_bulge, "reset": func(): GameOptions.setThroatBulge(1.0, false); _save_bulge()}, {}),
 		]},
 		{"title": "Deep throat and hilt", "controls": []},
 		{"title": "Swallowing", "controls": []},
