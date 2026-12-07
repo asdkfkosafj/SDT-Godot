@@ -35,6 +35,7 @@ func step(_frame: int) -> void:
 				_control_checks()
 				_settings_checks()
 				_fold_checks()
+				_modlist_checks()
 				_dev_mode_checks()
 				_behaviour_checks()
 				_extension_checks()
@@ -1025,3 +1026,90 @@ func _hotkey_panel_checks() -> void:
 	p.group = HotkeyPanel.ALL
 	p.close()
 	_check("hotkey editor: closed, the game's keys back", not p.is_open and not g.controlLocked)
+
+
+## The mod list page (ModPickList) with made-up entries: None at the top, folders inside folders (subfolders first,
+## a folder with one subfolder and no mods of its own shares its row), counts with the subfolders, a folder's mods
+## for its "Move all", the search, the current choice, a closed folder kept closed, the rows' places for the lines.
+func _modlist_checks() -> void:
+	var mk := func(path: String, title: String) -> Dictionary:
+		return {"path": path, "title": title, "items": [0], "modTypes": ["Legwear"]}
+	var entries := [mk.call("Mods/Clothing/e.swf", "E top level"), mk.call("Mods/Clothing/Legs/a.swf", "A leg"),
+		mk.call("Mods/Clothing/Legs/Socks/b.swf", "B sock"), mk.call("Mods/Clothing/Legs/Socks/Thick/c.swf", "C thick"),
+		mk.call("Mods/Clothing/Tops/Only/Deep/d.swf", "D deep")]
+	var chosen := [0]
+	menu.open_menu("clothes")
+	ModPickList.open({"title": "Check list", "parent": "clothes", "builtins": func(): return ["None", "Skirt"],
+		"entries": func(): return entries, "index": func(): return chosen[0], "pick": func(i: int): chosen[0] = i})
+	menu.build_now()
+	var tree := _find_tree(menu._cache.get(ModPickList.SECTION))
+	if tree == null:
+		_check("modlist: the page has its list", false)
+		return
+	var v: Control = tree.get_parent()
+	v.get_meta("refresh").call()
+	var top := tree.get_root().get_children()
+	var names := top.map(func(it): return it.get_text(0))
+	_check("modlist: None first, then Built-in and the Mods folders", names == ["None", "BUILT-IN", "CLOTHING"],
+		str(names))
+	_check("modlist: None is not in Built-in", top[1].get_text(1) == "1" and top[1].get_child(0).get_text(0) == "Skirt",
+		top[1].get_text(1))
+	var clothing: TreeItem = top[2]
+	var kids := clothing.get_children().map(func(it): return it.get_text(0))
+	_check("modlist: subfolders first, then the folder's mods; a folder chain shares a row",
+		kids == ["LEGS", "TOPS › ONLY › DEEP", "E top level"], str(kids))
+	_check("modlist: a folder counts its subfolders' mods", clothing.get_text(1) == "5"
+		and clothing.get_child(0).get_text(1) == "3", clothing.get_text(1) + " " + clothing.get_child(0).get_text(1))
+	var legs: TreeItem = clothing.get_child(0)
+	var socks: TreeItem = legs.get_child(0)
+	_check("modlist: folders inside folders", socks.get_text(0) == "SOCKS" and socks.get_child(0).get_text(0) == "THICK"
+		and socks.get_child(1).get_text(0) == "B sock" and legs.get_child(1).get_text(0) == "A leg")
+	_check("modlist: a folder's Move all has its subfolders' mods", legs.get_metadata(0)["mods"].size() == 3
+		and clothing.get_metadata(0)["mods"].size() == 5)
+	var tops: Dictionary = ModPickList._row_tops(tree)
+	var margin: float = tree.get_theme_stylebox("panel").get_margin(SIDE_TOP)
+	var bad := 0
+	for it in tops:
+		var r := tree.get_item_area_rect(it)
+		if absf(r.position.y + margin - tops[it].x) > 0.01 or absf(r.size.y - tops[it].y) > 0.01:
+			bad += 1
+	_check("modlist: the rows' places (for the folder lines) are the Tree's", tops.size() == 13 and bad == 0,
+		"%d rows, %d off" % [tops.size(), bad])
+	ModPickList._filter(tree, "sock")
+	var shown := func(it: TreeItem) -> bool:
+		while it != null and it != tree.get_root():
+			if not it.visible:
+				return false
+			it = it.get_parent()
+		return true
+	var a_leg: TreeItem = legs.get_child(1)
+	_check("modlist: a search shows a matching folder's mods, subfolders too",
+		shown.call(socks.get_child(1)) and shown.call(socks.get_child(0).get_child(0)) and not shown.call(a_leg)
+		and not shown.call(top[0]) and not shown.call(clothing.get_child(1)))
+	ModPickList._filter(tree, "")
+	_check("modlist: an empty search shows everything again", shown.call(a_leg) and shown.call(top[0]))
+	ModPickList._choose(a_leg)
+	v.get_meta("refresh").call()
+	_check("modlist: a click puts the mod on (built-ins first, then the list)", chosen[0] == 3, str(chosen[0]))
+	_check("modlist: the current choice is the highlighted row", tree.get_meta("current", null) == a_leg)
+	ModPickList._click(legs, tree)
+	_check("modlist: a click on a folder closes it", legs.collapsed)
+	entries.append(mk.call("Mods/Clothing/Legs/z.swf", "Z new"))
+	v.get_meta("refresh").call()
+	var legs2: TreeItem = tree.get_root().get_child(2).get_child(0)
+	_check("modlist: a closed folder stays closed when the rows are made again", legs2.get_text(0) == "LEGS"
+		and legs2.collapsed and legs2.get_text(1) == "4", legs2.get_text(0) + " " + legs2.get_text(1))
+	ModPickList._click(legs2, tree)
+	menu.show_section("clothes")
+
+
+func _find_tree(n: Node) -> Tree:
+	if n == null:
+		return null
+	if n is Tree:
+		return n
+	for c in n.get_children():
+		var t := _find_tree(c)
+		if t != null:
+			return t
+	return null

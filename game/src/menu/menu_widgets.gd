@@ -420,7 +420,7 @@ static func _pick_list(spec: Dictionary, refreshers: Array, wide: bool, h: HBoxC
 		if ob.text != t:
 			ob.text = t
 			ob.tooltip_text = t + "
-Click for the list: search, folders, and right-click a mod to move it."
+Click for the list: search, folders, and right-click a mod or a folder to move it."
 			_fit_text(ob)
 	ob.pressed.connect(func(): ModPickList.open(spec["list"].call()))
 	ob.size_flags_horizontal = Control.SIZE_EXPAND_FILL

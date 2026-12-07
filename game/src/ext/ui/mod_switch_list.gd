@@ -18,7 +18,7 @@ static func build(list_key: String, on_toggle: Callable, empty_text := "None fou
 	if page.is_valid():
 		var b := Button.new()
 		b.text = "Open list ›"
-		b.tooltip_text = "All of them with a search and their folders. Right-click a mod to move it to another list."
+		b.tooltip_text = "All of them with a search and their folders. Right-click a mod or a folder to move it to another list."
 		b.focus_mode = Control.FOCUS_NONE
 		b.size_flags_horizontal = Control.SIZE_SHRINK_END
 		b.pressed.connect(func(): ModPickList.open(page.call()))

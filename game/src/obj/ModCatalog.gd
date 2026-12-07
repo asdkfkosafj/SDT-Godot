@@ -701,15 +701,16 @@ static func _sorts_before(a: Dictionary, b: Dictionary) -> bool:
 	return c < 0 if c != 0 else a["path"].naturalnocasecmp_to(b["path"]) < 0
 
 
-## The folder an entry's file is in, as the mod lists show it: "Clothing › Skirts" (the Mods folder left out).
-static func folder_label(e: Dictionary) -> String:
+## The folders an entry's file is in, as the mod lists show them: ["Clothing", "Skirts"] (the Mods folder left out).
+static func folder_parts(e: Dictionary) -> PackedStringArray:
 	if e.get("hand", false):
-		return "Loaded by hand"
+		return PackedStringArray(["Loaded by hand"])
 	var dir: String = e["path"].get_base_dir().replace("\\", "/")
 	var at := dir.to_lower().find("mods/")
 	if at == 0 or (at > 0 and dir[at - 1] == "/"):
 		dir = dir.substr(at + 5)
-	return " › ".join(dir.split("/", false)) if dir != "" else "Mods"
+	var parts := dir.split("/", false)
+	return parts if not parts.is_empty() else PackedStringArray(["Mods"])
 
 
 # ---------------------------------------------------------------- moving a mod to another list
@@ -806,26 +807,49 @@ func _apply_moves(rel: String, groups: Array) -> Array:
 ## Moves an entry to the list `to` (its own list's id: back where its type puts it). Kept in port.cfg. A mod she
 ## wears stays on and becomes the new list's choice (what that list had on comes off, as when picking it there).
 func move(e: Dictionary, to: String) -> void:
-	var from := auto_id(e)
-	if from == "" or target(to) == null:
-		return
-	var key: String = e["path"].to_lower()
+	move_many([[e, to]])
+
+
+## Moves several entries at once (a folder's "Move all", its Undo): [[entry, to list id], ...]. One rebuild of the
+## lists for all of them. Returns the moves that took place as [path, items, list id it was in] (for an Undo).
+func move_many(moves: Array) -> Array:
 	var all := _moves_now()
-	var mv: Dictionary = all.get(key, {}).duplicate()
-	if to == from:
-		mv.erase(from)
-	else:
-		mv[from] = to
-	if mv.is_empty():
-		all.erase(key)
-	else:
-		all[key] = mv
+	var done: Array = []
+	var worn: Array = []
+	for m in moves:
+		var e: Dictionary = m[0]
+		var to: String = m[1]
+		var from := auto_id(e)
+		if from == "" or target(to) == null or list_id(e) == to:
+			continue
+		var key: String = e["path"].to_lower()
+		var mv: Dictionary = all.get(key, {}).duplicate()
+		if to == from:
+			mv.erase(from)
+		else:
+			mv[from] = to
+		if mv.is_empty():
+			all.erase(key)
+		else:
+			all[key] = mv
+		done.append([e["path"], e["items"].duplicate(), list_id(e)])
+		if _is_choice(e):
+			worn.append(e)
+	if done.is_empty():
+		return done
 	PortSettings.set_value(MOVES_CFG, "moves", all.duplicate(true))
-	var worn := _is_choice(e)
 	_rebuild_all()
 	moves_serial += 1
-	var ne := find(e["path"], e["items"])
-	if ne.is_empty() or not worn:
+	for e in worn:
+		_wear_moved(find(e["path"], e["items"]))
+	if not worn.is_empty() and g.saveData != null:
+		g.saveData.saveCharData()
+	return done
+
+
+## A moved mod she wore: it becomes its new list's choice.
+func _wear_moved(ne: Dictionary) -> void:
+	if ne.is_empty():
 		return
 	if ne.has("helper"):
 		var h: CharacterElementHelper = ne["helper"]
@@ -837,8 +861,6 @@ func move(e: Dictionary, to: String) -> void:
 		h.updateMenuList.call(ne["title"])
 	elif ne.get("picker") == "hair" and g.characterControl != null:
 		g.characterControl.hairModIndex = hair_entries.find(ne)
-	if g.saveData != null:
-		g.saveData.saveCharData()
 
 
 ## Whether the entry is its list's current choice (or on, in an on / off list).
