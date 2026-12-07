@@ -916,7 +916,8 @@ func _characters_panel_checks() -> void:
 	var base := MenuCharacters.count()
 	var rows := func(): return p._rows.get_children().filter(func(r): return not r.is_queued_for_deletion())
 	_check("characters: every character listed", rows.call().size() == base)
-	_check("characters: the game's own have pictures", MenuCharacters.picture(0) != null)
+	var unpictured := range(base).filter(func(i): return g.characterList.entries[i].isBaseChar and MenuCharacters.picture(i) == null)
+	_check("characters: the game's own have pictures", unpictured.is_empty(), str(unpictured))
 	var worn := CharacterCode.make(false)
 	for i in base:
 		if MenuCharacters.has_clothes(i):

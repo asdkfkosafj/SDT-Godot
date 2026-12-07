@@ -95,7 +95,7 @@ static func stored(i: int) -> CustomCharacter:
 	return null if e.isBaseChar else e.customChar
 
 
-static var _art := {}   # the game's characters' pictures, by name
+static var _art := {}   # the game's characters' pictures, by name (_thumbnail)
 
 
 ## Character i's picture: a stored one's shot, for the game's own the art of the original list's thumbnail.
@@ -105,12 +105,29 @@ static func picture(i: int) -> Texture2D:
 		return e.customChar.charShot.get_texture() if e.customChar.haveCharShot else null
 	var n: String = _list().charNames[e.baseCharID]
 	if not _art.has(n):
-		var item := CharacterMenuItem.new()   # (only for its art, not shown)
-		item.thumb.gotoAndStop(n)
-		var shape = item.thumb.get_child(0) if item.thumb.get_child_count() > 0 else null
-		_art[n] = shape._library.get_texture(shape._entry["img"]) if shape is FlashShape and shape._entry.has("img") else null
-		Flash.dispose_later(item)
+		_art[n] = _thumbnail(n)
 	return _art[n]
+
+
+## The original list's thumbnail of the game's character `n`, read from the game's library without building it: the
+## "thumb" clip of obj.CharacterMenuItem has a frame per character name, with her picture's shape on it.
+static func _thumbnail(n: String) -> Texture2D:
+	var found := Flash.find_class_symbol("obj.CharacterMenuItem")
+	if found.is_empty():
+		return null
+	var lib: FlashLibrary = found[0]
+	var thumb := {}
+	for p in lib.get_char(found[1]).get("places", []):
+		if p.get("n") == "thumb":
+			thumb = lib.get_char(int(p["c"]))
+	var f = thumb.get("labels", {}).get(n)
+	if f == null:
+		return null
+	for e in thumb["frames"][int(f)]:   # [depth, place index, ...]
+		var shape := lib.get_char(int(thumb["places"][int(e[1])]["c"]))
+		if shape.has("img"):
+			return lib.get_texture(shape["img"])
+	return null
 
 
 ## The classic name field's characters only (a-z A-Z 0-9 and spaces).
