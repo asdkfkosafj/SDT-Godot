@@ -1075,6 +1075,13 @@ func abc_construct(n: String, args: Array):
 			for i in mini(args.size(), 8):
 				v[i] = FlashAbc._num(args[i])
 			return FlashColorTransform.from_array(v)
+		"ColorMatrixFilter", "flash.filters.ColorMatrixFilter":
+			# pantyhose mods fade the right thigh with the matrix's alpha, as the game's own pantyhose does, every frame
+			var m := []
+			if not args.is_empty() and args[0] is Array:
+				for x in args[0]:
+					m.append(FlashAbc._num(x))
+			return FlashFilter.colorMatrix(m)
 	var id := _class_id(n)
 	if id < 0 and FlashLoaderStandIn.GAME_CLASSES.has(n):   # the game's class, from the Loader's eDOM
 		return FlashLoaderStandIn.construct(n, args)

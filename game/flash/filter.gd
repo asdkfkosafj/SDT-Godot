@@ -22,6 +22,30 @@ var shader: Shader = null
 var shaderParams: Dictionary = {}
 
 
+## True if both lists hold equal filters, field by field (code that builds new filters with the same values every
+## frame).
+static func same_lists(a: Array, b: Array) -> bool:
+	if a.size() != b.size():
+		return false
+	for i in a.size():
+		if not same(a[i], b[i]):
+			return false
+	return true
+
+
+## The same object counts as changed: `filters` copies only the list, so code may have changed it in place.
+static func same(a, b) -> bool:
+	if a is FlashFilter and b is FlashFilter:
+		if is_same(a, b):
+			return false
+		var x: FlashFilter = a
+		var y: FlashFilter = b
+		return x.type == y.type and x.matrix == y.matrix and x.blurX == y.blurX and x.blurY == y.blurY 			and x.color == y.color and x.alpha == y.alpha and x.angle == y.angle and x.distance == y.distance 			and x.strength == y.strength and x.quality == y.quality and x.inner == y.inner 			and x.knockout == y.knockout and x.hideObject == y.hideObject and x.shader == y.shader 			and x.shaderParams == y.shaderParams
+	if a is Dictionary and b is Dictionary:
+		return not is_same(a, b) and a == b
+	return a == null and b == null
+
+
 static func dropShadow(p_distance := 4.0, p_angle := 45.0, p_color := 0, p_alpha := 1.0, p_blur_x := 4.0,
 		p_blur_y := 4.0, p_strength := 1.0, p_quality := 1, p_inner := false, p_knockout := false,
 		p_hide := false) -> FlashFilter:

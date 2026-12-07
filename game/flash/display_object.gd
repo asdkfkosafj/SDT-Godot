@@ -253,7 +253,11 @@ var filters: Array:
 	get:
 		return _filters.duplicate()
 	set(value):
-		_filters = value.duplicate() if value != null else []
+		var nf: Array = value.duplicate() if value != null else []
+		# mod code that sets the same filters every frame must not rebuild the proxy (and its group) every frame
+		if FlashFilter.same_lists(nf, _filters):
+			return
+		_filters = nf
 		FlashProxy.update_for(self)
 
 
