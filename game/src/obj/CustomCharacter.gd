@@ -22,9 +22,12 @@ func giveCharShot(b: FlashBitmapData) -> void:
 	haveCharShot = true
 
 
-## Thumbnail pixels as ARGB bytes, zlib-compressed like ByteArray.compress().
+## Thumbnail pixels as ARGB bytes, zlib-compressed like ByteArray.compress(); empty without a picture (port: a
+## character from a code or a Flash save without thumbnails; the backup file then has no picture for her).
 var shotBytes: PackedByteArray:
 	get:
+		if charShot == null:
+			return PackedByteArray()
 		return charShot.getPixels(Rect2i(0, 0, 70, 60)).compress(FileAccess.COMPRESSION_DEFLATE)
 
 

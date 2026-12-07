@@ -83,6 +83,8 @@ func clearStoredChars() -> void:
 	if selected != null and not selected.isBaseChar:
 		selected = null
 	g.storedChars = []
+	# C / X go on from the same place, which may now be past the end of the list
+	lastSelectedID = entries.find(selected) if selected != null else mini(lastSelectedID, entries.size() - 1)
 
 
 ## Adds stored characters from the save or a backup file ({name, data, dialogue?, shotBytes?}); save: the stored
@@ -203,7 +205,7 @@ func selectNextCharacter() -> void:
 func selectPrevCharacter() -> void:
 	for _i in entries.size():
 		if lastSelectedID > 0:
-			lastSelectedID -= 1
+			lastSelectedID = mini(lastSelectedID, entries.size()) - 1   # (past the end after a stored one went)
 		else:
 			lastSelectedID = entries.size() - 1
 		if not MenuCharacters.hidden(lastSelectedID):

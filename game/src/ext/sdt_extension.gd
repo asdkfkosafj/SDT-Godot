@@ -169,8 +169,9 @@ func on_event(name: String, fn: Callable) -> void:
 ## Adds a field to the character code (see CharCode): `getter()` returns the value String (or null to leave it
 ## out), `setter(value: String, load: CharCode.Load)` applies it, `reset(load)` applies the default when a full
 ## code lacks the field. after_mods: apply once the code's mods have loaded. saved_if: a bool setting ("optout":
-## "code") that switches the field on and off at once: while it is off, codes leave the field out and loading one
-## does not change the value.
+## "code") that switches the field on and off at once: while it is off, loading a code does not change the value,
+## and the field's value as a code loaded meanwhile had it is written back unchanged (as an unknown field is), so a
+## character saved meanwhile keeps it. Switching it off leaves the field out of her code at once.
 func charcode_field(key: String, getter: Callable, setter: Callable, reset := Callable(), after_mods := false,
 		saved_if := "") -> void:
 	if saved_if != "":
@@ -178,15 +179,17 @@ func charcode_field(key: String, getter: Callable, setter: Callable, reset := Ca
 		var get0 := getter
 		var set0 := setter
 		var reset0 := reset
+		var kept := [null]   # the value the last code had while saving was off (null: none)
 		getter = func():
-			return get0.call() if saved.call() else null
+			return get0.call() if saved.call() else kept[0]
 		setter = func(v, l):
+			kept[0] = null if saved.call() else v
 			if saved.call():
 				set0.call(v, l)
-		if reset0.is_valid():
-			reset = func(l):
-				if saved.call():
-					reset0.call(l)
+		reset = func(l):
+			kept[0] = null
+			if saved.call() and reset0.is_valid():
+				reset0.call(l)
 	CharCode.add_field(key, id, getter, setter, reset, after_mods)
 
 

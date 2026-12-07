@@ -40,6 +40,9 @@ var parsingModFile: FlashFileReference
 var loadingModPackage: LoadedModPackage
 var instancedModElements: Array = []
 var loadedModPackages: Array = []
+## Port: packages a costume-only clear took out of loadedModPackages while pieces of them were still on (not in the
+## character code, as in the original); checkLoadedModPackages disposes each once its last piece goes.
+var detachedPackages: Array = []
 
 
 func _init() -> void:
@@ -80,7 +83,8 @@ func getLoadedModPackages() -> Array:
 func getSwfModsDataString() -> String:
 	var s := ""
 	for p in loadedModPackages:
-		s += p.dataString()
+		if not p.loaderCode:   # port: Loader code mods are not hers (Mods > Code mods), not in her code
+			s += p.dataString()
 	return s
 
 
@@ -363,9 +367,15 @@ func clearInstancedMods() -> void:
 	updateInstancedModElements()
 	for fn in resets:
 		fn.call()
-	for pkg in loadedModPackages:   # port: mods taken off stop their scripts (costume-only clears keep the others')
+	for pkg in loadedModPackages + detachedPackages:   # port: mods taken off stop their scripts (costume-only clears keep the others')
 		if not pkg.hasInstancedMods():
 			pkg.dispose_root()
+	# port: packages with pieces still on (a costume-only clear) leave the list as in the original, but are kept apart
+	# so that they are disposed once their last piece goes (their scripts and kept game state end then)
+	for pkg in loadedModPackages:
+		if not pkg.loaderCode and pkg.hasInstancedMods() and not detachedPackages.has(pkg):
+			detachedPackages.append(pkg)
+	detachedPackages = detachedPackages.filter(func(p): return p.hasInstancedMods())
 	loadedModPackages = loadedModPackages.filter(func(p): return p.loaderCode)
 	if Hooks.has(&"CustomElementLoader.clearInstancedMods"):   # HOOK
 		Hooks.after(&"CustomElementLoader.clearInstancedMods", self, [])
@@ -412,9 +422,11 @@ func _noop() -> void:
 
 func checkLoadedModPackages() -> void:
 	_dropCodePieces()
-	var gone := loadedModPackages.filter(func(p): return not p.hasInstancedMods() and p != loadingModPackage)
+	var gone := (loadedModPackages + detachedPackages).filter(func(p): return not p.hasInstancedMods() \
+			and p != loadingModPackage)
 	for p in gone:
 		loadedModPackages.erase(p)
+		detachedPackages.erase(p)
 	# port: its scripts stop with it. Out of the list first: a mod's unload code can put on or take off pieces, which
 	# checks the list again (it removed past the end of it).
 	for p in gone:
@@ -427,7 +439,7 @@ func _dropCodePieces() -> void:
 	# (on: not killed. `active` is also false for a costume she took off by a click, which keeps its package.)
 	var on := func(m): return m.modElement != null and is_instance_valid(m.modElement)
 	var gone: Array = []
-	for pkg in loadedModPackages:
+	for pkg in loadedModPackages + detachedPackages:
 		if pkg.loaderCode or pkg == loadingModPackage:
 			continue
 		var code: Array = pkg.modElements.filter(func(m): return m.modType == ModCatalog.CODE_TYPE and on.call(m))

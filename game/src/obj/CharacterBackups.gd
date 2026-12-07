@@ -130,19 +130,23 @@ static func addCharacters(list: Array) -> void:
 	var baseOrder = []
 	var customOrder = []
 	for e in list:
-		if e["charName"]:
+		if not e is Dictionary:
+			continue
+		# (get: the list order entry has no charName, AS3 read it as undefined)
+		if e.get("charName"):
 			# port: adding to the list skips characters it has already (same name and code), so loading a file twice
 			# (or importing from the Loader again) does not double them
+			var data := str(e.get("charData", ""))
 			if not g.overwriteCharList and g.storedChars.any(func(c): return c.charName == str(e.charName) \
-					and c.charData == str(e.charData)):
+					and c.charData == data):
 				continue
-			var c := {"name": e.charName, "data": e.charData, "shotBytes": e.get("shotBytes")}
+			var c := {"name": e.charName, "data": data, "shotBytes": e.get("shotBytes")}
 			if e.get("dialogue") != null:
 				c["dialogue"] = e["dialogue"]
 			chars.append(c)
-		elif e["baseCharOrder"]:
+		elif e.get("baseCharOrder"):
 			baseOrder = e["baseCharOrder"]
-			customOrder = e["customCharOrder"]
+			customOrder = e.get("customCharOrder", [])
 	cm.loadCustomChars(chars)
 	if baseOrder and customOrder:
 		cm.updateCharOrder(baseOrder, customOrder)

@@ -40,6 +40,7 @@ class TestExt:
 	var slow := false
 	var value = "abc"
 	var late_value := ""
+	var saved_value := "s0"   # a field saved only while the setting "savefield" is on
 	var loads: Array = []   # [value, kind] per setter / reset call
 	var mods_events := 0
 	var moods_seen: Array = []
@@ -53,6 +54,7 @@ class TestExt:
 		setting("amount", 0.5, {"min": 0.0, "max": 1.0})
 		setting("count", 3, {"min": 1, "max": 10})
 		setting("mode", "a", {"options": ["a", "b"]})
+		setting("savefield", true, {"label": "Save the check field in the character code", "optout": "code"})
 
 	func _enable() -> void:
 		enabled_calls += 1
@@ -66,6 +68,8 @@ class TestExt:
 			func(l): value = "default"; loads.append(["reset", l.kind]))
 		charcode_field("testLate", func(): return late_value if late_value != "" else null,
 			func(v, _l): late_value = v, Callable(), true)
+		charcode_field("testSaved", func(): return saved_value, func(v, _l): saved_value = v,
+			func(_l): saved_value = "dflt", false, "savefield")
 		on_event("mods_loaded", func(): mods_events += 1)
 		on_event("mood_changed", func(m): moods_seen.append(m))
 
@@ -1806,6 +1810,34 @@ func _charcode_checks() -> void:
 	Extensions.set_enabled("test", true)
 	CharacterCode.apply(base + ";testField:back", false)
 	_check("re-enabled extension reads its field", e.value == "back")
+	_saved_if_checks(base)
+
+
+## charcode_field's saved_if: while the setting is off, loading a code does not change the value, and the code's
+## value is written back unchanged (a stored character saved meanwhile keeps it).
+func _saved_if_checks(base: String) -> void:
+	var e := _ext
+	var plain := base.replace(";testSaved:s0", "")
+	CharacterCode.apply(plain + ";testSaved:A", false)
+	_check("saved_if on: field loaded and written", e.saved_value == "A" and ";testSaved:A" in CharacterCode.make(false))
+	e.set_setting("savefield", false)
+	_check("saved_if off: the field leaves her code at once", not "testSaved" in CharacterCode.make(false))
+	CharacterCode.apply(plain + ";testSaved:B", false)
+	var code: String = CharacterCode.make(false)
+	_check("saved_if off: loading does not change the value", e.saved_value == "A")
+	_check("saved_if off: the code's value written back", ";testSaved:B" in code and not ";testSaved:A" in code,
+		code.right(60))
+	CharacterCode.apply("mood:Happy", false)
+	_check("saved_if off: a partial code keeps it", ";testSaved:B" in CharacterCode.make(false))
+	CharacterCode.apply(plain, false)
+	code = CharacterCode.make(false)
+	_check("saved_if off: a full code without it: left out, no reset", not "testSaved" in code and e.saved_value == "A",
+		code.right(60))
+	e.set_setting("savefield", true)
+	_check("saved_if on again: her value written", ";testSaved:A" in CharacterCode.make(false))
+	CharacterCode.apply(plain, false)
+	_check("saved_if on: a full code without it resets", e.saved_value == "dflt")
+	CharacterCode.apply(plain + ";testSaved:s0", false)
 
 
 ## The test plugins in tests/plugins (regress.sh copies them into the run's Mods/Plugins and leaves a loading

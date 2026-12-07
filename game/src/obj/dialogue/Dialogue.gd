@@ -173,6 +173,7 @@ func applyCustomFont(fontName: String) -> void:
 
 
 func resetCustomDialogue(clearSave: bool = true) -> void:
+	filePath = ""   # (the picker shows Default)
 	library.resetCustomDialogue()
 	for s in states.values():
 		s.clearPrevPhrases()
@@ -204,6 +205,8 @@ func loadDialogueMod(m) -> void:
 
 
 func setupDialogueMod(n: String, clearAll: bool) -> void:
+	if clearAll:
+		filePath = ""   # port: the mod's dialogue replaces the picker's file (the picker shows Default)
 	library.setupDialogueMod(n, clearAll)
 
 
@@ -214,6 +217,7 @@ func loadCustomDialogue(text: String, save: bool = true) -> void:
 			return
 		text = h.args[0]
 	if text != "":
+		filePath = _choosing   # the picker's file, or "" (from elsewhere: the picker shows Default)
 		library.loadCustomDialogue(text)
 		for s in states.values():
 			s.clearPrevPhrases()
@@ -235,8 +239,11 @@ func setDialogueLibraryName(n: String) -> void:
 # Port extension: the classic menu's custom dialogue name became a picker: Default, then the dialogue files (.txt)
 # in Mods/Dialogue, read again each time. Choosing one loads it like Load…; Default resets like the reset button.
 
-## The file chosen in the picker (an index in dialogueFiles(); -1: Default, or a dialogue from elsewhere).
-var fileIndex := -1
+## The file chosen in the picker (its path, not its place in the list: a file added to the folder moves the others;
+## "": Default, or a dialogue from elsewhere: a character's, a code's, Load…).
+var filePath := ""
+## The file chooseFile is loading: it becomes filePath once its dialogue loads (other loads and resets clear filePath).
+var _choosing := ""
 var _file: FlashFileReference = null
 var _browsing := false
 
@@ -265,7 +272,7 @@ static func fileNames() -> Array:
 
 ## The picker's entry in use (0: Default).
 func fileChoice() -> int:
-	return fileIndex + 1 if fileIndex >= 0 and fileIndex < dialogueFiles().size() else 0
+	return dialogueFiles().find(filePath) + 1 if filePath != "" else 0
 
 
 ## Loads entry i of fileNames() (0: the game's own dialogue); choosing the entry in use does nothing.
@@ -276,16 +283,15 @@ func chooseFile(i: int) -> void:
 	if i == cur:
 		return
 	if i == 0:
-		fileIndex = -1
 		resetCustomDialogue()
 	else:
-		fileIndex = i - 1
+		_choosing = files[i - 1]
 		loadCustomDialogue(Flash.bytes_to_string(FileAccess.get_file_as_bytes(files[i - 1])))
+		_choosing = ""
 
 
 ## Back to the game's own dialogue (the picker shows Default).
 func useDefault() -> void:
-	fileIndex = -1
 	resetCustomDialogue()
 
 

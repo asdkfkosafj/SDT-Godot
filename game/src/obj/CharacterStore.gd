@@ -94,7 +94,8 @@ func populateMods() -> void:
 	if cel.proxyBGPackage:
 		paths.append(ModPath.new("BG", cel.proxyBGPackage))
 	for pkg in cel.getLoadedModPackages():
-		paths.append(ModPath.new("Swf", pkg))
+		if not pkg.loaderCode:   # (Loader code mods are not hers: not stored with her)
+			paths.append(ModPath.new("Swf", pkg))
 	checkPathStatus()
 
 

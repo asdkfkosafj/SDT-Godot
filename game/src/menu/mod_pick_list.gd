@@ -33,6 +33,7 @@ static var _previews: Dictionary = {}
 static var _preview_tex: Dictionary = {}   # mod path -> ImageTexture of _previews (made when first shown)
 static var _preview_lock := Mutex.new()
 static var _preview_task := -1
+static var _preview_next: Array = []   # entries whose previews wait for the running read (_read_previews)
 const PREVIEW_MAX := 220   # px, a preview's longer side in the tooltip
 const PREVIEW_NAMES := [" Preview.png", ".png", " Preview.jpg", ".jpg"]   # next to the mod: "<its name><this>"
 
@@ -446,6 +447,8 @@ static func _refresh(v: Control, tree: Tree, search: LineEdit, undo: Control, ul
 		st["shown"] = -2
 		if st["query"] != "":
 			_filter(tree, st["query"])
+	if not _preview_next.is_empty() and WorkerThreadPool.is_task_completed(_preview_task):
+		_read_previews(_preview_next)
 	_marks(tree, st)
 
 
@@ -587,9 +590,11 @@ static func _letter(c: String) -> bool:
 static func _read_previews(list: Array) -> void:
 	if _preview_task >= 0:
 		if not WorkerThreadPool.is_task_completed(_preview_task):
-			return   # (the next fill reads the rest)
+			_preview_next = list   # (_refresh reads them once the running read ends)
+			return
 		WorkerThreadPool.wait_for_task_completion(_preview_task)
 		_preview_task = -1
+	_preview_next = []
 	var todo: Array = []   # [mod path, its file without the extension]
 	_preview_lock.lock()
 	for e in list:

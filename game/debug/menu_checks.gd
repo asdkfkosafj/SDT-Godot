@@ -43,6 +43,10 @@ func step(_frame: int) -> void:
 				_hotkey_panel_checks()
 				_credits_checks()
 				_characters_panel_checks()
+				_backup_checks()
+				_dialogue_picker_checks()
+				_code_mod_checks()
+				_detached_package_checks()
 				_finish()
 
 
@@ -990,6 +994,148 @@ func _characters_panel_checks() -> void:
 	p.delete(MenuCharacters.stored(base))
 	p.close()
 	_check("characters: closing gives the keys back", not g.controlLocked and not g.inTextField)
+
+
+## The backup file (CharacterBackups): a saved list loads back without doubles, the list order entry is not a
+## character, "overwrite list" puts the file's characters in place of the list; C / X after the list was cleared.
+func _backup_checks() -> void:
+	var cl = g.characterList
+	var base := MenuCharacters.count()
+	var code := CharacterCode.make(false)
+	cl.loadCustomChars([{"name": "Backup One", "data": code}, {"name": "Backup Two", "data": code + ";mood:Happy"}])
+	_check("backup: two stored", g.storedChars.size() == 2 and MenuCharacters.count() == base + 2)
+	var out := []
+	for c in g.storedChars:
+		out.append(c.saveFileObject())
+	out.append(cl.getCharOrderObject())
+	var bytes := AMF3.encode(out)
+	_check("backup: characters without a picture are saved", out.size() == 3 and out[0]["shotBytes"].is_empty())
+	g.overwriteCharList = false
+	_check("backup: loads", CharacterBackups._loaded(bytes, ""), AMF3.lastError)
+	_check("backup: no doubles, order entry not a character", g.storedChars.size() == 2,
+		str(g.storedChars.map(func(c): return c.charName)))
+	MenuCharacters.select(base + 1)
+	_check("backup: last stored one selected", MenuCharacters.index() == base + 1 and cl.lastSelectedID == base + 1)
+	g.overwriteCharList = true
+	_check("backup: overwrite loads", CharacterBackups._loaded(bytes, ""), AMF3.lastError)
+	g.overwriteCharList = false
+	_check("backup: overwrite puts the file's characters in place", g.storedChars.size() == 2
+		and g.storedChars.map(func(c): return c.charName) == ["Backup One", "Backup Two"]
+		and g.storedChars[1].charData == code + ";mood:Happy")
+	_check("backup: saved in the save file", g.saveData._d("customCharNames").size() == 2)
+	MenuCharacters.select(base + 1)
+	cl.clearStoredChars()
+	_check("clear list: the place of C / X stays in the list", cl.lastSelectedID == base - 1, str(cl.lastSelectedID))
+	cl.lastSelectedID = base + 1   # (as a stored one selected before the clear left it)
+	cl.selectPrevCharacter()
+	_check("X after a clear: the last of the game's own", cl.lastSelectedID == base - 1, str(cl.lastSelectedID))
+	cl.selectNextCharacter()
+	_check("C after a clear: back to the first", cl.lastSelectedID == 0, str(cl.lastSelectedID))
+	cl.loadCustomChars([])   # (the save file too)
+	_check("backup: list back to the game's own", MenuCharacters.count() == base
+		and g.saveData._d("customCharNames").is_empty())
+
+
+## Dialogue picker (Dialogue.chooseFile / fileChoice): follows the file, not its place in the folder; other loads,
+## a cancelled load and an empty file. Writes in Mods/Dialogue, so only with the run's own --mods-dir.
+func _dialogue_picker_checks() -> void:
+	if not Array(OS.get_cmdline_user_args()).any(func(a): return a.begins_with("--mods-dir=")):
+		_check("dialogue picker: skipped (needs --mods-dir)", true)
+		return
+	var d = g.dialogueControl
+	var dir := Flash.mods_dir("Dialogue")
+	DirAccess.make_dir_recursive_absolute(dir)
+	var write := func(n: String, text: String):
+		var f := FileAccess.open(dir.path_join(n), FileAccess.WRITE)
+		f.store_string(text)
+		f.close()
+	write.call("m_check.txt", "general:\"Check line\"\n")
+	var names: Array = Dialogue.fileNames()
+	d.chooseFile(names.find("m_check"))
+	_check("dialogue picker: file chosen", d.filePath.ends_with("m_check.txt")
+		and Dialogue.fileNames()[d.fileChoice()] == "m_check")
+	write.call("a_check.txt", "general:\"Other line\"\n")
+	_check("dialogue picker: a new file before it keeps the choice", Dialogue.fileNames()[d.fileChoice()] == "m_check",
+		str(d.fileChoice()))
+	write.call("z_empty.txt", "")
+	d.chooseFile(Dialogue.fileNames().find("z_empty"))
+	_check("dialogue picker: an empty file does not change it", Dialogue.fileNames()[d.fileChoice()] == "m_check")
+	var veto := func(c): c.cancel()
+	Hooks.add_before(&"Dialogue.loadCustomDialogue", veto, "menu_checks")
+	d.chooseFile(Dialogue.fileNames().find("a_check"))
+	Hooks.remove(&"Dialogue.loadCustomDialogue", veto)
+	_check("dialogue picker: a cancelled load does not change it", Dialogue.fileNames()[d.fileChoice()] == "m_check")
+	d.loadCustomDialogue("general:\"From elsewhere\"\n")
+	_check("dialogue picker: a dialogue from elsewhere shows Default", d.fileChoice() == 0 and d.filePath == "")
+	d.chooseFile(Dialogue.fileNames().find("a_check"))
+	_check("dialogue picker: second file chosen", Dialogue.fileNames()[d.fileChoice()] == "a_check")
+	d.setupDialogueMod("check mod", false)
+	_check("dialogue picker: a dialogue mod adding lines keeps the file", Dialogue.fileNames()[d.fileChoice()] == "a_check")
+	d.setupDialogueMod("check mod", true)
+	_check("dialogue picker: a dialogue mod replacing it shows Default", d.fileChoice() == 0)
+	d.chooseFile(Dialogue.fileNames().find("a_check"))
+	d.useDefault()
+	_check("dialogue picker: Default", d.fileChoice() == 0 and d.filePath == "")
+	for n in ["m_check.txt", "a_check.txt", "z_empty.txt"]:
+		DirAccess.remove_absolute(dir.path_join(n))
+
+
+## A Loader code mod (ModCatalog._apply_code: a package with only a placeholder piece) is not hers: not in her code,
+## not a mod to store with her, and clearing her mods keeps it.
+func _code_mod_checks() -> void:
+	var cel = g.customElementLoader
+	var before := CharacterCode.make(false)
+	var pkg := LoadedModPackage.new("swfMod")
+	pkg.loaderCode = true
+	pkg.setFilePath("Code/check_code.swf")
+	pkg.setModDetails("Check code", "")
+	var lm := LoadedMod.new(pkg, {"modType": ModCatalog.CODE_TYPE}, null)
+	cel.loadedModPackages.append(pkg)
+	cel.instancedModElements.append(lm)
+	pkg.addElement(lm)
+	var code := CharacterCode.make(false)
+	_check("code mod: not in her code", code == before, code.right(60))
+	g.characterStore.populateMods()
+	_check("code mod: not a mod to store with her", not g.characterStore.paths.any(func(p): return p.modPackage == pkg)
+		and g.characterStore.allPathsFound)
+	cel.clearInstancedMods()
+	_check("code mod: clearing her mods keeps it", cel.loadedModPackages.has(pkg) and pkg.hasInstancedMods())
+	lm.kill()
+	cel.loadedModPackages.erase(pkg)
+	cel.updateInstancedModElements()
+	for p in g.characterStore.paths:
+		p.kill()
+	g.characterStore.paths = []
+
+
+## A costume-only clear takes a package with other pieces still on out of the list (as the original did); it is
+## disposed (its scripts stop) once its last piece goes, by taking that piece off or by a full clear.
+func _detached_package_checks() -> void:
+	var cel = g.customElementLoader
+	for full in [false, true]:
+		var pkg := LoadedModPackage.new("swfMod")
+		pkg.setFilePath("Clothing/check_detached.swf|0")
+		pkg.filePathOkay = true
+		pkg.modRoot = FlashSprite.new()
+		var pieces := []
+		for t in ["checkCostume", "checkOther"]:
+			var lm := LoadedMod.new(pkg, {"modType": t}, FlashSprite.new())
+			cel.instancedModElements.append(lm)
+			pkg.addElement(lm)
+			pieces.append(lm)
+		cel.loadedModPackages.append(pkg)
+		CharacterCode.onlyLoadCostume = true
+		cel.clearInstancedMods()
+		CharacterCode.onlyLoadCostume = false
+		var tag := "full clear" if full else "last piece off"
+		_check("detached (%s): out of the list, kept apart, still running" % tag, not cel.loadedModPackages.has(pkg)
+			and cel.detachedPackages.has(pkg) and pkg.modRoot != null and not pieces[0].active and pieces[1].active)
+		if full:
+			cel.clearInstancedMods()
+		else:
+			cel.clearModTypes(["checkOther"])
+		_check("detached (%s): disposed" % tag, not cel.detachedPackages.has(pkg) and pkg.modRoot == null
+			and not pieces[1].active)
 
 
 func _hotkey_panel_checks() -> void:
