@@ -4,7 +4,8 @@ extends RefCounted
 ## hairstyle) or an on / off mod list (Body mods, Body pieces). The picker's list button opens it (MenuWidgets._pick,
 ## spec key "list"). Built-in items first, then the mods in a tree of their folders in Mods/ (folders inside folders,
 ## each one opens and closes; in a folder its subfolders first, then its mods by name). A folder with no mods of its
-## own and one subfolder is one row ("CLOTHING › LEGS"). A search field shows only the rows that match (a folder's
+## own and one subfolder is one row ("CLOTHING › LEGS"). A mod's name leaves out the start it shares with one of its
+## folders (_short); its tooltip has the whole name, and its preview picture when the mod has one (_preview). A search field shows only the rows that match (a folder's
 ## name matches all of it). Click a row to put it on; right-click a mod (or the Menu key) for its menu: put on / take
 ## off, "Move to" another list, and "Back to automatic" for a moved one (ModCatalog.move). Right-click a folder to
 ## move all its mods, its subfolders' too (ModCatalog.move_many). After a move, Undo.
@@ -27,6 +28,41 @@ const ARROW_H := 4
 static var _folded: Dictionary = {}    # "<title>|<folder path>" -> true: a folder the player closed (this session)
 static var _icons: Array = []          # [current, none, on, off]
 static var _filtering := false         # a search opens folders: not the player closing or opening them
+# the mods' preview pictures, read by a worker thread (_load_previews): mod path -> Image made smaller, null: none
+static var _previews: Dictionary = {}
+static var _preview_tex: Dictionary = {}   # mod path -> ImageTexture of _previews (made when first shown)
+static var _preview_lock := Mutex.new()
+static var _preview_task := -1
+const PREVIEW_MAX := 220   # px, a preview's longer side in the tooltip
+const PREVIEW_NAMES := [" Preview.png", ".png", " Preview.jpg", ".jpg"]   # next to the mod: "<its name><this>"
+
+
+## The list's Tree: a mod's tooltip shows its preview picture too, when it has one.
+class PreviewTree extends Tree:
+	var _at := Vector2(-1, -1)   # where the pointer last moved over the list (the tooltip's row)
+
+	func _gui_input(ev: InputEvent) -> void:
+		if ev is InputEventMouseMotion:
+			_at = ev.position
+
+	func _make_custom_tooltip(for_text: String) -> Object:
+		var it := get_item_at_position(_at)
+		var md = it.get_metadata(0) if it != null else null
+		if not md is Dictionary or not md.has("entry"):
+			return null
+		var tex := ModPickList._preview(md["entry"])
+		if tex == null:
+			return null
+		var r := TextureRect.new()   # the picture alone, in a thin frame (not the text tooltip's light panel)
+		r.texture = tex
+		r.custom_minimum_size = tex.get_size()
+		r.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		r.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		r.tree_entered.connect(func():   # (its parent: the tooltip's PopupPanel)
+			var p := r.get_parent()
+			if p is Window:
+				p.add_theme_stylebox_override("panel", MenuTheme.box(MenuTheme.LINE, Color(0, 0, 0, 0), 0, 1, 1)))
+		return r
 
 
 ## Shows the page for one picker or list.
@@ -65,7 +101,7 @@ static func build() -> Control:
 	undo.add_child(ul)
 	undo.add_child(ub)
 	v.add_child(undo)
-	var tree := Tree.new()
+	var tree := PreviewTree.new()
 	tree.hide_root = true
 	tree.columns = 2
 	tree.set_column_expand(1, false)
@@ -204,7 +240,9 @@ static func _under(u: Control, tree: Tree) -> void:
 	var m := tree.get_local_mouse_position()
 	if area.has_point(m) and SDTMenu.open_popups == 0:
 		hover = tree.get_item_at_position(m)
-	var marks := [[tree.get_meta("current", null), tree.get_meta("current_box")],
+	# (no current choice: no meta. get_meta with a null default still logs an error)
+	var cur = tree.get_meta("current") if tree.has_meta("current") else null
+	var marks := [[cur, tree.get_meta("current_box")],
 		[tree.get_selected(), tree.get_meta("selected_box")], [hover, tree.get_meta("hover_box")]]
 	for mk in marks:
 		var it = mk[0]
@@ -451,6 +489,7 @@ static func _fill(tree: Tree) -> void:
 	for d in _sorted_dirs(top):
 		_emit(tree, root, d, list, title, rows)
 	tree.set_meta("rows", rows)
+	_read_previews(list)
 	if list.is_empty() and b.is_empty():
 		var it := tree.create_item(root)
 		it.set_text(0, "No mods here. Right-click a mod in another list to move it here.")
@@ -502,7 +541,7 @@ static func _emit(tree: Tree, parent: TreeItem, n: Dictionary, list: Array, titl
 			it.set_editable(0, false)   # the click toggles it (_click), so a row click and the switch do the same
 		else:
 			it.set_icon(0, _icon_set()[1])
-		it.set_text(0, e["title"])
+		it.set_text(0, _short(e["title"], ModCatalog.folder_parts(e)))
 		it.set_expand_right(0, true)   # a long name goes on over the empty right column (_note)
 		var tip: String = e["title"] + "\n" + e["path"]
 		if cat != null and e.get("moved", false):
@@ -511,6 +550,86 @@ static func _emit(tree: Tree, parent: TreeItem, n: Dictionary, list: Array, titl
 		it.set_tooltip_text(0, tip)
 		it.set_tooltip_text(1, tip)
 		rows.append(it)
+
+
+## A mod's name in its folder: without the start it shares with the longest of its folders' names (words in
+## brackets left out), "Lips Red 2" in Lips/Colours: "Red 2". The whole name when nothing would
+## be left, or when the folder's name ends inside a word of it.
+static func _short(title: String, parts: PackedStringArray) -> String:
+	var low := title.to_lower()
+	var best := 0
+	for part in parts:
+		var f := _bare(part).to_lower()
+		if f.length() > best and f.length() < low.length() and low.begins_with(f) and not _letter(low[f.length()]):
+			best = f.length()
+	if best == 0:
+		return title
+	var rest := title.substr(best).lstrip(" -_·.,:")
+	return rest if rest != "" else title
+
+
+static var _brackets: RegEx = null
+
+
+## A folder's name without its tags in brackets ("[2.0] Thick Lips": "Thick Lips").
+static func _bare(name: String) -> String:
+	if _brackets == null:
+		_brackets = RegEx.create_from_string("\\[[^\\]]*\\]|\\([^)]*\\)")
+	return _brackets.sub(name, "", true).replace("_", " ").strip_edges()
+
+
+static func _letter(c: String) -> bool:
+	return c.to_lower() != c.to_upper() or (c >= "0" and c <= "9")
+
+
+## Reads the preview pictures of the mods not read yet, in a worker thread (a picture is a few hundred KB: no hitch
+## in the menu). The tooltip shows one once it is read.
+static func _read_previews(list: Array) -> void:
+	if _preview_task >= 0:
+		if not WorkerThreadPool.is_task_completed(_preview_task):
+			return   # (the next fill reads the rest)
+		WorkerThreadPool.wait_for_task_completion(_preview_task)
+		_preview_task = -1
+	var todo: Array = []   # [mod path, its file without the extension]
+	_preview_lock.lock()
+	for e in list:
+		if not _previews.has(e["path"]) and not e.get("hand", false):
+			todo.append([e["path"], Flash.resolve_content_path(e["path"]).get_basename()])
+	_preview_lock.unlock()
+	if not todo.is_empty():
+		_preview_task = WorkerThreadPool.add_task(_load_previews.bind(todo), false, "mod previews")
+
+
+static func _load_previews(todo: Array) -> void:   # (a worker thread)
+	for m in todo:
+		var img: Image = null
+		for suffix in PREVIEW_NAMES:
+			var f: String = m[1] + suffix
+			if FileAccess.file_exists(f):
+				img = Image.load_from_file(f)
+				if img != null and not img.is_empty():
+					var k := minf(1.0, float(PREVIEW_MAX) / maxf(img.get_width(), img.get_height()))
+					if k < 1.0:
+						img.resize(maxi(1, roundi(img.get_width() * k)), maxi(1, roundi(img.get_height() * k)),
+							Image.INTERPOLATE_LANCZOS)
+				else:
+					img = null
+				break
+		_preview_lock.lock()
+		_previews[m[0]] = img
+		_preview_lock.unlock()
+
+
+## A mod's preview picture, or null (none, or not read yet).
+static func _preview(e: Dictionary) -> Texture2D:
+	_preview_lock.lock()
+	var img = _previews.get(e["path"])
+	_preview_lock.unlock()
+	if img == null:
+		return null
+	if not _preview_tex.has(e["path"]):
+		_preview_tex[e["path"]] = ImageTexture.create_from_image(img)
+	return _preview_tex[e["path"]]
 
 
 ## key: the folder's path (what keeps it closed), mods: the entries in it and its subfolders (its "Move all").
@@ -612,7 +731,8 @@ static func _filter_folder(f: TreeItem, q: String, hit: bool, title: String) -> 
 		if imd is Dictionary and imd.has("folder"):
 			show = _filter_folder(it, q, hit, title)
 		else:
-			show = q == "" or hit or it.get_text(0).to_lower().contains(q)
+			show = q == "" or hit or it.get_text(0).to_lower().contains(q) or (imd is Dictionary and
+				imd.has("entry") and str(imd["entry"]["title"]).to_lower().contains(q))
 			it.visible = show
 		any = any or show
 	f.visible = any or q == ""

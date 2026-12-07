@@ -126,7 +126,8 @@ func _enable() -> void:
 		g.modCatalog.add_picker(LIST, TYPES)
 	menu_control("him", "Body", {"type": "custom", "label": "ExtraModHim mods", "wide": true,
 		"tip": "His body, clothes, head, hair and eye mods made with ExtraModHim, from Mods/Clothing. Several can be on.",
-		"build": func(): return ModSwitchList.build(LIST, _toggle), "keywords": "extramodhim body penis head hair clothes athletic"})
+		"build": func(): return ModSwitchList.build(LIST, _toggle, "None found in Mods/Clothing.",
+			ModSwitchList.page.bind("ExtraModHim mods", LIST, _toggle, "him")), "keywords": "extramodhim body penis head hair clothes athletic"})
 	for k in ["head", "head_type", "head_moves", "head_scale", "clear_clothes", "futa_heels", "hide_left_arm"]:
 		var extra := {}
 		if k in ["head_type", "head_moves", "head_scale"]:

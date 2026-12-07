@@ -162,26 +162,32 @@ func _enable() -> void:
 		g.modCatalog.merge_pickers([LIST, "hair", g.modCatalog.COSTUME], BODY_LIST)
 	menu_control("her", "Face", {"type": "custom", "label": "ExtraMod face and eye mods", "wide": true,
 		"tip": "Face, eye and eyebrow mods made with ExtraMod, from Mods/Clothing. Several can be on: they stack.",
-		"build": func(): return ModSwitchList.build(LIST, _toggle), "keywords": "extramod em emc face eyes eyebrows anime"})
+		"build": func(): return ModSwitchList.build(LIST, _toggle, "None found in Mods/Clothing.",
+			ModSwitchList.page.bind("ExtraMod face and eye mods", LIST, _toggle, "her")), "keywords": "extramod em emc face eyes eyebrows anime"})
 	menu_control("clothes", "Piercings", {"type": "custom", "label": "Brow and nose piercing mods", "wide": true,
 		"tip": "Eyebrow and nose piercings made with ExtraMod, from Mods/Clothing.",
-		"build": func(): return ModSwitchList.build(PIERCING_LIST, _toggle, "None found in Mods/Clothing."),
+		"build": func(): return ModSwitchList.build(PIERCING_LIST, _toggle, "None found in Mods/Clothing.",
+			ModSwitchList.page.bind("Brow and nose piercing mods", PIERCING_LIST, _toggle, "clothes")),
 		"keywords": "extramod piercing brow eyebrow nose"})
 	menu_control("her", "Penis", {"type": "custom", "label": "Penis mods", "wide": true,
 		"tip": "Art for her penis made with ExtraMod (Futa mods), from Mods/Clothing. Shown while she has a penis (Penis above).",
-		"build": func(): return ModSwitchList.build(FUTA_LIST, _toggle, "None found in Mods/Clothing."),
+		"build": func(): return ModSwitchList.build(FUTA_LIST, _toggle, "None found in Mods/Clothing.",
+			ModSwitchList.page.bind("Penis mods", FUTA_LIST, _toggle, "her")),
 		"keywords": "extramod futa penis"})
 	menu_control("her", "Body", {"type": "custom", "label": "ExtraMod body mods", "wide": true,
 		"tip": "Body mods made with ExtraMod (BodyExpanded): arms, hands, chest, breasts, back, hips, legs, from Mods/Clothing. A mod that also brings face parts, hair or clothes is one switch here.",
-		"build": func(): return ModSwitchList.build(BODY_LIST, _toggle, "None found in Mods/Clothing."),
+		"build": func(): return ModSwitchList.build(BODY_LIST, _toggle, "None found in Mods/Clothing.",
+			ModSwitchList.page.bind("ExtraMod body mods", BODY_LIST, _toggle, "her")),
 		"keywords": "extramod body expanded arms hands legs breasts skin"})
 	menu_control("scene", "Overlays", {"type": "custom", "label": "Overlay mods", "wide": true,
 		"tip": "Art over or behind the scene made with ExtraMod (Overlay mods), from Mods/Clothing. Some also change the dialogue box or its text.",
-		"build": func(): return ModSwitchList.build(OVERLAY_LIST, _toggle, "None found in Mods/Clothing."),
+		"build": func(): return ModSwitchList.build(OVERLAY_LIST, _toggle, "None found in Mods/Clothing.",
+			ModSwitchList.page.bind("Overlay mods", OVERLAY_LIST, _toggle, "scene")),
 		"keywords": "extramod overlay screen layer mist frame"})
 	menu_control("dialogue", "Look", {"type": "custom", "label": "Dialogue box mods", "wide": true,
 		"tip": "Dialogue box pictures made with ExtraMod, from Mods/Clothing; some also change the text colour, size or font.",
-		"build": func(): return ModSwitchList.build(DIABOX_LIST, _toggle, "None found in Mods/Clothing."),
+		"build": func(): return ModSwitchList.build(DIABOX_LIST, _toggle, "None found in Mods/Clothing.",
+			ModSwitchList.page.bind("Dialogue box mods", DIABOX_LIST, _toggle, "dialogue")),
 		"keywords": "extramod dialogue box font text colour"})
 	her.updateEyes()
 

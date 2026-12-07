@@ -148,14 +148,6 @@ static func _list_parent(default: String) -> String:
 	return m.section if m.query == "" else default
 
 
-## An on / off mod list's page (ModPickList): Body mods, Body pieces.
-static func _switch_list(label: String, key: String) -> Dictionary:
-	var parent := _list_parent("her")
-	return {"title": label, "parent": parent,
-		"entries": func(): return g.modCatalog.picker_entries.get(key, []) if g.modCatalog else [],
-		"toggle": _toggle_body}
-
-
 ## A costume slot (CharacterElementHelper): the list (built-in items, then clothing mods) and its colours.
 ## How many colours of other slots a slot's row can hold (_guests).
 const GUEST_COLOURS := 6
@@ -377,7 +369,7 @@ static func _her() -> Dictionary:
 			{"type": "custom", "label": "Body mods", "wide": true, "keywords": "body mod thighs breasts shape",
 				"tip": "Mods that change her body (thicker thighs, other breasts...) from Mods/Clothing. Several can be on.",
 				"build": func(): return ModSwitchList.build(ModCatalog.BODY_MODS_LIST, _toggle_body, "None found in Mods/Clothing.",
-					_switch_list.bind("Body mods", ModCatalog.BODY_MODS_LIST))},
+					ModSwitchList.page.bind("Body mods", ModCatalog.BODY_MODS_LIST, _toggle_body, "her"))},
 		]},
 		{"title": "Penis", "controls": element("Penis", "Gives her a penis (futa) or a strapon.",
 				func(): return g.her._penisControl.penisControl, false, [], "herPenis") + [
@@ -485,7 +477,7 @@ static func _clothes() -> Dictionary:
 			{"type": "custom", "label": "Body pieces", "wide": true, "keywords": "moreclothing body armband",
 				"tip": "Clothing worn besides the slots above (MoreClothing's body slot): an armband, a harness... Several can be on. A mod goes here when Mods/Clothing/names.txt names it with \"> body\".",
 				"build": func(): return ModSwitchList.build(ModCatalog.BODY_LIST, _toggle_body, "None (see the tip).",
-					_switch_list.bind("Body pieces", ModCatalog.BODY_LIST))},
+					ModSwitchList.page.bind("Body pieces", ModCatalog.BODY_LIST, _toggle_body, "clothes"))},
 		]},
 		{"title": "Piercings", "controls": pierce},
 		{"title": "Tan lines", "controls": [
@@ -712,7 +704,8 @@ static func _mods() -> Dictionary:
 			{"type": "custom", "label": "", "wide": true, "keywords": "loader code mod script penis",
 				"tip": "Mods made for the Loader that work by code (other art for his penis...), from the Mods folders. "
 					+ "They stay on for every character. One that needs a part of the Loader the game does not have does nothing.",
-				"build": func(): return ModSwitchList.build(ModCatalog.CODE_LIST, _toggle_body, "None in the Mods folders.")},
+				"build": func(): return ModSwitchList.build(ModCatalog.CODE_LIST, _toggle_body, "None in the Mods folders.",
+					ModSwitchList.page.bind("Code mods", ModCatalog.CODE_LIST, _toggle_body, "mods"))},
 		]},
 		{"title": "New characters and codes", "controls": [
 			{"type": "custom", "label": "", "tip": MenuOptOuts.HELP, "build": MenuOptOuts.build, "specs": MenuOptOuts.specs,
