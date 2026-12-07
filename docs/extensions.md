@@ -5,8 +5,8 @@ The game code in `game/src` is a 1:1 port of the original ActionScript. Features
 
 - **Built-in extensions**: `game/src/ext/<name>/`, shipped with the game, each switched on or off in the options.
 - **Plugins**: `Mods/Plugins/<name>/`, installed by the player; loaded automatically at startup, each can be
-  switched off. The repo ships the plugins made for the port there (ports of Loader mods: autoclosemouth,
-  darkenpassout); the rest of `Mods/` is the player's own and not tracked.
+  switched off. The repo ships the plugins made for the port there (ports of Loader mods, the x-ray view, condoms:
+  see the README's Plugins section); the rest of `Mods/` is the player's own and not tracked.
 
 Both use the same API (`SDTExtension`). One switch, **Vanilla mode** (`--vanilla` on the command line), turns every
 extension off and gives the original game.
@@ -15,11 +15,12 @@ Status: hooks, the extension base class, tick callbacks, events, settings, chara
 menu (with generated settings pages and the list of extensions), hotkeys, dialogue
 triggers / variables and plugin loading exist.
 
-Built in, each a reimplementation of the Loader mod of that name (id in brackets), written from its documentation
-and behaviour: DialogueActions (`dialogueactions`), moremoods (`moremoods`), MoreTriggers (`moretriggers`),
-DA_sbyAddons (`dasbyaddons`), dialogpatch (`dialogpatch`), dialogdisplayedit (`dialogdisplayedit`), gaggeddialog
-(`gaggeddialog`), dialogspeed (`dialogspeed`) and monitordialog (`monitordialog`). Defaults are the original game's
-behaviour and look; the extensions add what dialogues use (triggers, styles, line types).
+Built in (one folder each in `game/src/ext`, its script's header says what it is): mostly reimplementations of the
+Loader mod of that name, written from its documentation and behaviour, for example DialogueActions
+(`dialogueactions`), moremoods (`moremoods`), MoreTriggers (`moretriggers`), ExtraMod (`extramod`), ExtraModHim
+(`extramodhim`), animtools (`positions`, `bodycontact`), hairrgb (`hairrgb`), morecumspurts (`morecumspurts`).
+Defaults are the original game's behaviour and look; the dialogue extensions add what dialogues use (triggers,
+styles, line types).
 
 ## Writing an extension
 
@@ -64,6 +65,11 @@ func _passed_out(call: Hooks.Call) -> void:
 | `menu_control(section, group, spec)` | A control in the new in-game menu: `section` is `"her"`, `"clothes"`, `"him"`, `"scene"`, `"positions"` (shown while the positions extension is on; the game runs while it is open), `"behaviour"`, `"effects"`, `"dialogue"`, `"mods"`, `"characters"` (Codes and backups, opened from Her) or `"settings"` (or `"dev_tools"`, `"dev_info"`, `"dev_panel"`: the developer panel, shown only in Developer mode); `group` an existing group of it (e.g. `"Face"`, `"Makeup"`, `"Throat"`, `"Breath and passing out"`) or a new one (a new group goes to the page's end; use one only for three rows or more). `spec` is a control spec (`MenuWidgets`: `type` toggle / choice / slider / actions / ..., `label`, `tip`, `get` / `set`, optional `visible()` / `enabled()`, `wide`, `after` = the label of the row to follow instead of the group's end, `level` = `"detail"` to put it under the card's "Fine-tune" fold, `scope` = `"character"` when each character keeps the value: a small person mark, `swatch` = a color spec (or several) shown at the end of the label line, for a thing's colour on the same row); `MenuSchema.choice(...)` and friends build them. One thing done in two places (as in `"Deep throat and hilt"`) can share a row: `MenuSchema.pair(label, heads, cells)` puts two specs side by side under column names, with `MenuSchema.heads(heads)` (and `heads(heads, "detail")` for the Fine-tune fold) as the line that names the columns. Tagged with the extension's name in the menu; removed when the extension is disabled. Settings declared with `setting()` get a page of their own automatically. |
 | `on_key(keycode, fn, label, id = "")` | `fn()` when a key is pressed during play (Flash key codes; not while typing). It is a rebindable action in Settings › Hotkeys: `keycode` is the default (`\| Hotkeys.SHIFT / CTRL / ALT` for a combination, 0 for none), `label` names it there, `id` (default: the label) keeps the player's key when the label changes. Keys several actions share are marked there; all of them run. |
 | `drive_auto(fn)` / `stop_driving()` | Drives the auto mode, see [Running the scene](#running-the-scene). |
+
+A list of mods with an on / off switch each (as ExtraMod's): `g.modCatalog.add_picker(key, mod_types)` in
+`_enable` makes the catalog list (`remove_picker(key)` in `_disable`), then a `"custom"` spec whose `build` returns `ModSwitchList.build(key, on_toggle, empty_text,
+ModSwitchList.page.bind(title, key, on_toggle, section))`; `on_toggle(on, entry)` puts the mod on or takes it off.
+With more than 8 mods the row shows only those on, and "Choose…" opens the list page (folders, search, Move to).
 
 Objects drawn as an offscreen group (Flash blend mode "layer", filters; him, for one) can be drawn again elsewhere:
 `FlashGroupProxy.of(obj)` is the object's group (or null), `render_texture()` its render (premultiplied alpha) and

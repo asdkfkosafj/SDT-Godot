@@ -25,15 +25,18 @@ The original game is not needed: its art, sounds and fonts are included, already
 
 **Windows:**
 
-1. Download the zip of the latest build from the [Releases page](https://github.com/asdkfkosafj/SDT-Godot/releases/latest).
+1. Download the `-windows` zip of the latest build from the [Releases page](https://github.com/asdkfkosafj/SDT-Godot/releases/latest).
 2. Unzip it into a folder of its own (not into `Program Files`: the game writes to its `Mods` folder).
 3. Run `SDT.exe`.
 
 Windows may warn that the program is from an unknown publisher: the build is not code-signed. Choose "More info",
 then "Run anyway".
 
-**Linux and macOS:** there is no ready-made build yet. Run it from source, see
-[Running from source](#running-from-source).
+**Linux** (x86_64, a graphics driver with Vulkan): download the `-linux` zip, unzip it into a folder of its own and
+run `SDT.x86_64` (if it does not start, make it executable first: `chmod +x SDT.x86_64`). The Linux build is new:
+please report what does not work.
+
+**macOS:** there is no ready-made build yet. Run it from source, see [Running from source](#running-from-source).
 
 ## What is new compared to Flash
 
@@ -54,15 +57,16 @@ Move the mouse to the right edge of the screen: a **MENU** tab shows. Click it t
 
 | Section | What is in it |
 |---|---|
+| Positions | Body positions (shown while the positions extension is on): pick one by folder, favourites, random, the position editor. |
 | Her | Character (with character codes and backups), face, makeup, hair, body, penis, arms. |
-| Clothes | Outfit, clothing by body area, piercings, tan lines. |
+| Clothes | Outfit, clothing by body area, body pieces, piercings, tan lines. |
 | Him | His body, clothes, arms, penis, balls and cum. |
 | Scene | Background, camera, overlays, play (auto mode, controls). |
 | Behaviour | Her mood, resistance, mouth, throat, swallowing, breath and passing out, and more. |
 | Effects | Fluids, makeup wear, x-ray, counters, and cleaning up. |
 | Dialogue | Dialogue files and how they look. |
 | Mods | Loading mods, code mods, and every extension and plugin with its settings. |
-| Settings | Window size, fullscreen, menu, graphics (FPS limit, MSAA), sound, hotkeys. |
+| Settings | Window size, fullscreen, menu, graphics (FPS limit, MSAA, render scale), sound, hotkeys. |
 | Help | Extensions info and the credits. |
 
 Use the search box when you do not know where an option is. Hover over a control to read what it does. A small
@@ -81,9 +85,18 @@ Put mods in the `Mods` folder next to `SDT.exe`:
 | `Mods/Characters` | Character files |
 | `Mods/Dialogue` | Dialogue files |
 | `Mods/Plugins` | Plugins for this port |
+| `Mods/Positions` | Body positions (animtools `.txt` files; the ones the game comes with are in `animtools`) |
 
 New mods show up in the game's pickers by themselves. A `.swf` mod is converted the first time it loads, so it is
 a little slower to load the first time only.
+
+**Mod lists.** A picker with mods opens a page with the mods in their folders (as in `Mods/`) and a search field.
+Lists where several mods can be on (Body mods, ExtraMod's mods) show the mods with a switch each; a long one shows
+only the mods that are on, and **Choose…** opens the page with all of them. Right-click a mod, or a folder for all
+its mods, to move it to another list (**Undo** right after). A picture next to a mod named `<mod> Preview.png` or
+`<mod>.png` shows when you point at the mod on the page. A `names.txt` in a mod's folder renames mods or puts them
+in another slot, one line each: `<file> = <name>` or `<file> = <name> > <slot>` (for example `> earring`, or
+`> body` for **Clothes › Body pieces**); `#` starts a comment.
 
 **What works:**
 
@@ -118,7 +131,7 @@ To write your own plugin or extension, see [docs/extensions.md](docs/extensions.
 
 ## Bringing your characters from Flash or the Loader
 
-In **Mods**:
+In **Her › Character › Codes and backups…**:
 
 - **Load backup…** reads characters from a backup file, or straight from a Flash save (`ChoIrrumatio.sol`, in
   Flash Player's `#SharedObjects` folder under `%APPDATA%\Macromedia\Flash Player`).
@@ -218,10 +231,10 @@ slower GDScript code.
 
 ### Release builds
 
-`GODOT=<Godot 4.7.2 editor> bash tools/make_release.sh` exports a Windows build (Godot's 4.7.2 export templates
-needed) into `release/SDT-Godot-<date>-<commit>-windows/`, with the `Mods` folders, the shipped plugins and a
-readme for players, and zips it. It builds from the working tree: commit first, so the commit in the name matches
-the contents.
+`GODOT=<Godot 4.7.2 editor> bash tools/make_release.sh [windows|linux]` exports a build (default Windows; Godot's
+4.7.2 export templates needed) into `release/SDT-Godot-<date>-<commit>-<platform>/`, with the `Mods` folders, the
+shipped plugins and positions and a readme for players (`tools/release_readme.txt`), and zips it. It builds from
+the working tree: commit first, so the commit in the name matches the contents.
 
 ### Testing
 
@@ -236,9 +249,9 @@ godot --headless --path game --log-file /tmp/sdt-test/godot.log -- --save-dir=/t
 ```
 
 `tools/regress.sh` runs the regression tests (Git Bash or any POSIX shell, with `GODOT` set or `godot` on PATH). It
-plays fixed scenarios headless (`menu`, `idle`, `grab`, `costumes`, `characters`, `cum`; name some of them to run
-only those) with sound and timers following game time, so runs repeat exactly. It compares dumps of the display
-list and character state with the references in `tests/golden/`. It runs without mods, in Vanilla mode (no
+plays fixed scenarios headless (`menu`, `idle`, `grab`, `costumes`, `characters`, `cum`, `positions`; name some
+of them to run only those) with sound and timers following game time, so runs repeat exactly. It compares dumps of
+the display list and character state with the references in `tests/golden/`. It runs without mods, in Vanilla mode (no
 extensions or plugins) and with a throwaway save. On Windows it also takes pictures
 of the same scenarios in a 1280 x 720 window on a hidden desktop (nothing shows on the screen) and compares them
 pixel by pixel with `tests/golden/images/`; a difference leaves a picture of the changed pixels in the work folder.
