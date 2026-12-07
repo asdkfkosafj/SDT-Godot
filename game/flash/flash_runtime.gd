@@ -1136,7 +1136,11 @@ func shape_material(s: FlashShape) -> Material:
 		return pm
 	if blend == "alpha" and s._entry.get("as", false):
 		blend = "alpha_split"   # its image holds the coverage and the fill's alpha apart
-	var key := "%s|%s|%s|%s" % [blend, off, cm if has_cm else "", cm_off if has_cm else ""]
+	# a mod's eraser spreads its coverage (shape_erase.gdshader): 0.75 stage px in texels of its library
+	var spread := 0.0
+	if blend == "erase" and s._library != null and s._library.is_mod:
+		spread = 0.75 * s._library.scale
+	var key := "%s|%s|%s|%s|%s" % [blend, off, cm if has_cm else "", cm_off if has_cm else "", spread]
 	var mat: ShaderMaterial = _material_pool.get(key)
 	if mat != null:
 		return mat
@@ -1151,6 +1155,8 @@ func shape_material(s: FlashShape) -> Material:
 		mat.set_shader_parameter("use_matrix", true)
 		mat.set_shader_parameter("cm", cm)
 		mat.set_shader_parameter("cm_offset", cm_off)
+	if spread > 0.0:
+		mat.set_shader_parameter("spread", spread)
 	_material_pool[key] = mat
 	return mat
 

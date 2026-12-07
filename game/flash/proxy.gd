@@ -17,6 +17,9 @@ const GROUP_FILTERS := ["DropShadow", "Glow", "Blur", "Shader", "Bevel"]
 const DISPLAY_SHADER := preload("res://flash/shaders/mask_display.gdshader")
 const ERASE_SHADER := preload("res://flash/shaders/mask_erase.gdshader")
 const MAX_SIZE := 4096
+## How far a mod's masked eraser's coverage is spread outward (units of the mask's space, at least 2 target pixels;
+## not the game's own art): see mask_erase.gdshader.
+const ERASE_SPREAD := 0.75
 
 var _proxy: CanvasItem = null
 var _container = null                   # FlashSprite whose space the mask is drawn in
@@ -32,6 +35,7 @@ var _mat := ShaderMaterial.new()
 ## (Flash.shape_material leaves that blend to the proxy) and the proxy erases with it, masked, from the group it is
 ## drawn in. 0: no erase, 1: erases, 2: draws nothing (no LAYER group above: Flash draws nothing).
 var _erase := 0
+var _spread := Vector2.ZERO        # the spread last given to mask_erase, in target pixels
 
 
 ## Draws the mask object's shapes (in container space) inside the mask viewport.
@@ -186,6 +190,7 @@ func refresh() -> void:
 		_erase = erase
 		_mat.shader = ERASE_SHADER if erase == 1 else DISPLAY_SHADER
 		_mat.set_shader_parameter("mask_tex", _mask_vp.get_texture())
+		_spread = -Vector2.ONE
 	if erase == 2:
 		on = false
 		_rect = Rect2()
@@ -230,6 +235,13 @@ func refresh() -> void:
 		_vp.size = sz
 		_mask_vp.size = sz
 	_rect = Rect2(b.position, Vector2(_vp.size) / sc)
+	if _erase == 1:
+		var spread := Vector2.ZERO
+		if _wrapped._library != null and _wrapped._library.is_mod:
+			spread = Vector2(maxf(2.0, ERASE_SPREAD * sc.x), maxf(2.0, ERASE_SPREAD * sc.y))
+		if not spread.is_equal_approx(_spread):
+			_spread = spread
+			_mat.set_shader_parameter("spread", spread)
 	var ct := Transform2D(0.0, sc, 0.0, -b.position * sc)
 	_vp.canvas_transform = ct
 	_mask_vp.canvas_transform = ct
