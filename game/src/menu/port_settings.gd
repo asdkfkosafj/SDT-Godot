@@ -95,6 +95,28 @@ static func apply_msaa() -> void:
 			p.refresh_msaa()
 
 
+## Renderer (Settings > Graphics), from the next start: "Standard" (Vulkan) or "OpenGL"
+## (for drivers where the standard one closes the game or draws wrong; no MSAA). Kept in renderer.cfg, not port.cfg:
+## Godot reads it before it starts the renderer (RendererBoot, which also switches to OpenGL by itself).
+const RENDERERS := ["Standard", "OpenGL"]
+const _RendererBoot := preload("res://src/renderer_boot.gd")
+
+
+static func renderer() -> String:
+	return "OpenGL" if _RendererBoot.chosen() == _RendererBoot.OPENGL else "Standard"
+
+
+static func set_renderer(v: String) -> void:
+	_RendererBoot.choose(_RendererBoot.OPENGL if v == "OpenGL" else "")
+
+
+## The renderer this start uses, for the menu: "Vulkan", "Direct3D 12" or "OpenGL".
+static func renderer_now() -> String:
+	var d := RenderingServer.get_current_rendering_driver_name()
+	return {"vulkan": "Vulkan", "d3d12": "Direct3D 12", "opengl3": "OpenGL", "opengl3_es": "OpenGL ES",
+		"opengl3_angle": "OpenGL (ANGLE)", "metal": "Metal"}.get(d, d)
+
+
 ## Render scale (Settings > Graphics): the game drawn at this share of the window's resolution and stretched to it
 ## (RenderScale), for weak graphics cards; the menu and panels stay sharp. --render-scale=<percent> sets the scale a
 ## run starts with (tests), without saving.

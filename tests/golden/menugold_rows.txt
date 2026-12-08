@@ -561,6 +561,7 @@ settings/Menu/See-through menu [toggle] = off  <menualphatoggle>
 settings/Graphics/FPS limit [choice] = Off  of Off, Monitor, 60, 120, 144, 240
 settings/Graphics/MSAA [choice] = 2x  of Off, 2x, 4x, 8x
 settings/Graphics/Render scale [choice] = 100 %  of 100 %, 85 %, 75 %, 60 %, 50 %
+settings/Graphics/Renderer [choice] = Standard  of Standard, OpenGL
 settings/Graphics/Strand shading [toggle] = on
 settings/Graphics/Show the mouse pointer [toggle] = on
 settings/Graphics/Double-size screenshots [toggle] = off

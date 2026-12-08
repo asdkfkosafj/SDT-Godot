@@ -1887,6 +1887,8 @@ settings/Menu/See-through menu := on (was off)
   ext menualphatoggle.see_through: (none) -> on
   rows ext:menualphatoggle/Settings/See-through menu: off -> on
   NOT BACK ext menualphatoggle.see_through: (none) -> off
+settings/Graphics/Renderer := OpenGL (was Standard)
+  now OpenGL
 settings/Graphics/Strand shading := off (was on)
   now off
   save strandShaders

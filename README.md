@@ -32,9 +32,9 @@ The original game is not needed: its art, sounds and fonts are included, already
 Windows may warn that the program is from an unknown publisher: the build is not code-signed. Choose "More info",
 then "Run anyway".
 
-**Linux** (x86_64, a graphics driver with Vulkan): download the `-linux` zip, unzip it into a folder of its own and
-run `SDT.x86_64` (if it does not start, make it executable first: `chmod +x SDT.x86_64`). The Linux build is new:
-please report what does not work.
+**Linux** (x86_64, a graphics driver with Vulkan or OpenGL 3.3): download the `-linux` zip, unzip it into a
+folder of its own and run `SDT.x86_64` (if it does not start, make it executable first: `chmod +x SDT.x86_64`).
+The Linux build is new: please report what does not work.
 
 **macOS:** there is no ready-made build yet. Run it from source, see [Running from source](#running-from-source).
 
@@ -66,7 +66,7 @@ Move the mouse to the right edge of the screen: a **MENU** tab shows. Click it t
 | Effects | Fluids, makeup wear, x-ray, counters, and cleaning up. |
 | Dialogue | Dialogue files and how they look. |
 | Mods | Loading mods, code mods, and every extension and plugin with its settings. |
-| Settings | Window size, fullscreen, menu, graphics (FPS limit, MSAA, render scale), sound, hotkeys. |
+| Settings | Window size, fullscreen, menu, graphics (FPS limit, MSAA, render scale, renderer), sound, hotkeys. |
 | Help | Extensions info and the credits. |
 
 Use the search box when you do not know where an option is. Hover over a control to read what it does. A small
@@ -156,9 +156,16 @@ whether the C++ extension loaded (`SYSTEM` line), gives the frame rate and where
 Things to try first:
 
 - **Settings › Graphics**: set **MSAA** to Off, and set an **FPS limit** (Monitor is a good choice).
-- On weak or integrated graphics, Godot's lighter renderer can be faster: start the game with
-  `--rendering-method gl_compatibility` (for example `SDT.exe --rendering-method gl_compatibility`, or
-  `run_debug.bat --rendering-method gl_compatibility`).
+- On weak or integrated graphics, the OpenGL renderer can be faster: **Settings › Graphics › Renderer** › OpenGL
+  (from the next start).
+
+**The game closes at start.** Some graphics drivers start Vulkan but cannot draw with it. The game checks at start
+whether Vulkan can make its pictures; when it cannot, the game switches to OpenGL and starts again by itself. When a
+start closes before the game appears after errors from the renderer, the next start does the same. The choice is the
+file `renderer.cfg` in the save folder: delete it, or set **Settings › Graphics › Renderer** to Standard, to go
+back. OpenGL has no edge smoothing (MSAA). To choose the renderer for one start, use `--rendering-method
+gl_compatibility` or `--rendering-method forward_plus` (for example `./SDT.x86_64 --rendering-method
+gl_compatibility`).
 
 **A plugin causes errors.** A plugin whose code raises an error is switched off for the rest of the session (the
 reason shows in **Mods › Extensions**). If a plugin crashes the game (Windows), the game switches it off at the next
