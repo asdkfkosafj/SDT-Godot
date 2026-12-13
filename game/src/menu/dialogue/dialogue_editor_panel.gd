@@ -516,7 +516,10 @@ func _build() -> void:
 	_ac_list.add_theme_stylebox_override("hovered", MenuTheme.box(MenuTheme.FIELD, Color(0, 0, 0, 0), 3, 2, 1))
 	_ac_list.add_theme_font_size_override("font_size", MenuTheme.FONT_SIZE)
 	_ac_list.add_theme_color_override("guide_color", Color(0, 0, 0, 0))
-	_ac_list.item_clicked.connect(func(i, _p, _b): _ac_accept(i))
+	# (ItemList reports a wheel turn over an item as a click on it: left clicks only)
+	_ac_list.item_clicked.connect(func(i, _p, b):
+		if b == MOUSE_BUTTON_LEFT:
+			_ac_accept(i))
 	_ac.add_child(_ac_list)
 
 	_file = FlashFileReference.new()

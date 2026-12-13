@@ -22,17 +22,22 @@ static func build_list() -> Control:
 			_refresh_row(s)
 		van.get_meta("switch").set_pressed_no_signal(Extensions.vanilla_mode))
 	var fill := [null]
+	# (weak: the menu can be rebuilt before the next frame, e.g. Vanilla mode switched, and the page freed)
+	var wv: WeakRef = weakref(v)
+	var wvan: WeakRef = weakref(van)
 	fill[0] = func():
-		if not is_instance_valid(v):
+		var page: Control = wv.get_ref()
+		var vrow: Control = wvan.get_ref()
+		if page == null or vrow == null:
 			return
 		var t0 := Time.get_ticks_usec()
 		while not todo.is_empty() and Time.get_ticks_usec() - t0 < FILL_BUDGET_US:
 			var row := _ext_row(todo.pop_front(), switches)
-			v.add_child(row)
-			v.move_child(row, van.get_index())   # above the plugin errors and Vanilla mode
+			page.add_child(row)
+			page.move_child(row, vrow.get_index())   # above the plugin errors and Vanilla mode
 			_refresh_row(switches[-1])
 		if todo.is_empty():
-			_add_plugin_errors(v, van)
+			_add_plugin_errors(page, vrow)
 		else:
 			Flash.get_tree().process_frame.connect(fill[0], CONNECT_ONE_SHOT)
 	Flash.get_tree().process_frame.connect(fill[0], CONNECT_ONE_SHOT)   # from the next frame: v is in the menu then

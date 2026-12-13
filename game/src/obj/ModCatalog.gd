@@ -29,6 +29,13 @@ const BODY_MODS_LIST := "bodymods"
 ## code mods, switches. Their code runs with the Loader stand-in (FlashLoaderStandIn); what it puts into the game
 ## (loadManual) is the package's items, of CODE_TYPE. They stay on across characters (kept in port.cfg).
 const CODE_LIST := "loadercode"
+## Lists a Loader code mod can be moved to (right-click "Move to"), shown in her, his and the scene's menus when
+## they have mods. Code mods move only between CODE_TARGETS, other mods only between MOVE_TARGETS.
+const CODE_HER_LIST := "loadercode_her"
+const CODE_HIM_LIST := "loadercode_him"
+const CODE_SCENE_LIST := "loadercode_scene"
+const CODE_TARGETS := [[CODE_LIST, "Mods: Code mods"], [CODE_HER_LIST, "Her: Code mods"],
+	[CODE_HIM_LIST, "Him: Code mods"], [CODE_SCENE_LIST, "Scene: Code mods"]]
 const CODE_TYPE := "LoaderCode"
 const CODE_CFG := "mod_menus"
 ## Clothes > Head and neck > Leash: dynamic hair strands hanging from her collar (is_leash). One at a time.
@@ -85,7 +92,8 @@ func start() -> void:
 	picker_entries[BODY_LIST] = []
 	picker_entries[BODY_MODS_LIST] = []
 	picker_entries[LEASH_LIST] = []
-	picker_entries[CODE_LIST] = []
+	for t in CODE_TARGETS:
+		picker_entries[t[0]] = []
 	picker_types[ModTypes.LEASH] = LEASH_LIST
 	for sub in SCAN_FOLDERS:
 		_scan(Flash.mods_dir(sub))
@@ -517,12 +525,19 @@ func _add_entries(path: String, cat: Dictionary, only_key = null, remember := tr
 		names.append(g.dataName(named[0]))
 		title = named[0]   # the pickers show the names.txt name
 	if cat.get("code", false):
-		if only_key == null or is_same(only_key, CODE_LIST):
+		var key := CODE_LIST
+		var to := str(_moves_now().get(rel.to_lower(), {}).get(CODE_LIST, ""))
+		if to != CODE_LIST and _is_code_target(to):
+			key = to
+		if only_key == null or is_same(only_key, key):
 			var c := {"path": rel, "items": [], "modTypes": [CODE_TYPE], "title": title, "modName": mod_name,
 				"companions": [], "companionTypes": [], "names": names, "named": named[0] != "", "code": true,
-				"picker": CODE_LIST}
+				"picker": key}
+			if key != CODE_LIST:
+				c["auto"] = CODE_LIST
+				c["moved"] = true
 			entries.append(c)
-			_insert_sorted(picker_entries[CODE_LIST], c, CODE_LIST)
+			_insert_sorted(picker_entries[key], c, key)
 		return
 	var moved = g.characterControl.get(named[1] + "Control") if named[1] != "" else null
 	# one option per picker: the mod's items for that picker are applied together
@@ -534,9 +549,12 @@ func _add_entries(path: String, cat: Dictionary, only_key = null, remember := tr
 	var items: Array = cat.get("items", [])
 	var body_only := items.any(func(it): return it["modType"] == ModTypes.BODY) \
 		and not items.any(func(it): return _picker_key(it) != null)
+	# a mod of pieces no picker shows (a tail of type bottoms on a hair layer, which leaves her bottoms on): its
+	# pieces are worn besides her clothes, as body pieces (they had no entry anywhere)
+	var loose := not body_only and not items.any(func(it): return _picker_key(it) != null)
 	for it in items:
 		if _picker_key(it) == null and it["modType"] != ModTypes.DIALOGUE \
-				and not (body_only and it["modType"] == ModTypes.BODY):
+				and not (body_only and it["modType"] == ModTypes.BODY) and not (loose and _placeable(it)):
 			companions.append(int(it["item"]))
 			if not companion_types.has(it["modType"]):
 				companion_types.append(it["modType"])
@@ -544,6 +562,8 @@ func _add_entries(path: String, cat: Dictionary, only_key = null, remember := tr
 		var key = _picker_key(it)
 		if key == null and body_only and it["modType"] == ModTypes.BODY:
 			key = BODY_MODS_LIST
+		elif key == null and loose and _placeable(it):
+			key = BODY_LIST
 		if key == null:
 			continue
 		if moved is CharacterElementHelper and key is CharacterElementHelper:
@@ -740,7 +760,7 @@ func _moves_now() -> Dictionary:
 ## The picker key of a move target (a costume element helper, or a list key), null if it is not there now (the
 ## over-top slot needs TemplateExtension).
 func target(id: String):
-	if id == "hair" or id == BODY_LIST or id == BODY_MODS_LIST:
+	if id == "hair" or id == BODY_LIST or id == BODY_MODS_LIST or _is_code_target(id):
 		return id
 	if id == "overtop":
 		var h = g.customElementLoader.modTargetHelpers.get("CostumeOverTop") if g.customElementLoader else null
@@ -751,6 +771,8 @@ func target(id: String):
 
 ## The move target id of a picker key ("" for lists a mod cannot be moved from, e.g. ExtraMod's face lists).
 func key_id(key) -> String:
+	if key is String and _is_code_target(key):
+		return key
 	for t in MOVE_TARGETS:
 		if is_same(target(t[0]), key):
 			return t[0]
@@ -758,10 +780,19 @@ func key_id(key) -> String:
 
 
 static func target_label(id: String) -> String:
-	for t in MOVE_TARGETS:
+	for t in MOVE_TARGETS + CODE_TARGETS:
 		if t[0] == id:
 			return t[1]
 	return id
+
+
+static func _is_code_target(id: String) -> bool:
+	return CODE_TARGETS.any(func(t): return t[0] == id)
+
+
+## The lists an entry can be moved to ([id, menu name]): code mods' own lists for a Loader code mod.
+static func targets_for(e: Dictionary) -> Array:
+	return CODE_TARGETS if e.get("code", false) else MOVE_TARGETS
 
 
 ## The list id an entry is in now, and the one the mod's own type puts it in.
@@ -820,7 +851,8 @@ func move_many(moves: Array) -> Array:
 		var e: Dictionary = m[0]
 		var to: String = m[1]
 		var from := auto_id(e)
-		if from == "" or target(to) == null or list_id(e) == to:
+		if from == "" or target(to) == null or list_id(e) == to \
+				or _is_code_target(to) != e.get("code", false):   # (code mods only to code lists, and back)
 			continue
 		var key: String = e["path"].to_lower()
 		var mv: Dictionary = all.get(key, {}).duplicate()
@@ -1021,6 +1053,14 @@ func _picker_key(it: Dictionary):
 	return null
 
 
+## An item the game has a place for (CustomElementLoader.modTargetHelpers, as addStaticModElement looks it up).
+func _placeable(it: Dictionary) -> bool:
+	if it["modType"] == ModTypes.DIALOGUE:
+		return false
+	var key: String = it["targetElement"] if it["targetElement"] != "" else it["modType"]
+	return g.customElementLoader.modTargetHelpers.has(key)
+
+
 static func _relative(path: String) -> String:
 	var root := Flash.content_root().path_join("")
 	return path.substr(root.length()) if path.begins_with(root) else path
@@ -1178,9 +1218,10 @@ func _remember_code(e: Dictionary, on: bool) -> void:
 ## Puts on the Loader code mods that were on last time (after the scan).
 func _apply_remembered_code() -> void:
 	var on_list: Array = PortSettings.get_value(CODE_CFG, "code_on", [])
-	for e in picker_entries[CODE_LIST]:
-		if on_list.has(e["path"].to_lower()) and not is_applied(e):
-			apply(e)
+	for t in CODE_TARGETS:
+		for e in picker_entries[t[0]]:
+			if on_list.has(e["path"].to_lower()) and not is_applied(e):
+				apply(e)
 
 
 ## Frees what an entry's items take the place of, as the hair and clothes pickers do before they put a mod on: her

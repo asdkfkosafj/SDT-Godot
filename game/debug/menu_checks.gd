@@ -46,8 +46,42 @@ func step(_frame: int) -> void:
 				_backup_checks()
 				_dialogue_picker_checks()
 				_code_mod_checks()
+				_mod_list_place_checks()
 				_detached_package_checks()
-				_finish()
+				_phase = 2
+		2:
+			menu.open_menu("clothes")
+			_pick_on_list(false)
+			_phase = 3
+		3:   # (a list page goes back a frame after the pick)
+			_check("modlist: a list without close_on_pick stays open", menu.section == ModPickList.SECTION, menu.section)
+			_pick_on_list(true)
+			_phase = 4
+		4:
+			_check("modlist: a pick on a clothes list goes back to Clothes", menu.section == "clothes", menu.section)
+			menu.close_menu()
+			_finish()
+
+
+var _pick_chosen := [0]
+
+
+## Opens a list page of None / Skirt and picks the other one (close: the clothes slots' close_on_pick).
+func _pick_on_list(close: bool) -> void:
+	var cfg := {"title": "Check list", "parent": "clothes", "builtins": func(): return ["None", "Skirt"],
+		"entries": func(): return [], "index": func(): return _pick_chosen[0],
+		"pick": func(i: int): _pick_chosen[0] = i}
+	if close:
+		cfg["close_on_pick"] = true
+	ModPickList.open(cfg)
+	menu.build_now()
+	var tree := _find_tree(menu._cache.get(ModPickList.SECTION))
+	tree.get_parent().get_meta("refresh").call()
+	var want: int = 1 - int(_pick_chosen[0])
+	var row: TreeItem = tree.get_root().get_child(0) if want == 0 else tree.get_root().get_child(1).get_child(0)
+	ModPickList._choose(row)
+	_check("modlist: a pick on a list puts it on (close_on_pick %s)" % close, _pick_chosen[0] == want,
+		str(_pick_chosen[0]))
 
 
 func _finish() -> void:
@@ -1106,6 +1140,41 @@ func _code_mod_checks() -> void:
 	for p in g.characterStore.paths:
 		p.kill()
 	g.characterStore.paths = []
+
+
+## Where the mod lists put a mod: a mod of pieces without a slot (a bottoms piece on a hair layer) in Body pieces;
+## a Loader code mod in Mods > Code mods, movable only to the other code mods lists (Her, Him, Scene) and back.
+func _mod_list_place_checks() -> void:
+	var cat = g.modCatalog
+	var tail_path := Flash.mods_dir("Clothing").path_join("check_tail.swf")
+	var code_path := Flash.mods_dir("Clothing").path_join("check_code.swf")
+	cat._add_entries(tail_path, {"items": [{"item": 0, "modType": ModTypes.BOTTOMS, "name": "tail",
+		"targetElement": "dynamicHairUnder"}], "modName": "Check tail"})
+	cat._add_entries(code_path, {"items": [], "code": true, "modName": "Check code"})
+	var tail: Dictionary = cat.find(ModCatalog._relative(tail_path), [0])
+	_check("a mod of pieces without a slot is in Body pieces", tail.get("picker") == ModCatalog.BODY_LIST
+		and tail["companions"].is_empty(), str(tail))
+	var code: Dictionary = cat.find(ModCatalog._relative(code_path), [])
+	_check("a code mod is in Mods > Code mods", code.get("picker") == ModCatalog.CODE_LIST, str(code))
+	_check("a code mod moves only to code mods lists", ModCatalog.targets_for(code) == ModCatalog.CODE_TARGETS
+		and ModCatalog.targets_for(tail) == ModCatalog.MOVE_TARGETS)
+	cat.move(code, "bottoms")
+	_check("a code mod does not go to a clothes list", cat.find(code["path"], []).get("picker") == ModCatalog.CODE_LIST)
+	cat.move(code, ModCatalog.CODE_HIM_LIST)
+	var moved: Dictionary = cat.find(code["path"], [])
+	_check("a code mod moves to his code mods", moved.get("picker") == ModCatalog.CODE_HIM_LIST
+		and moved.get("moved", false) and cat.auto_id(moved) == ModCatalog.CODE_LIST
+		and cat.picker_entries[ModCatalog.CODE_LIST].is_empty(), str(moved))
+	cat.move(tail, ModCatalog.CODE_HIM_LIST)
+	_check("other mods do not go to code mods lists", cat.find(tail["path"], [0]).get("picker") == ModCatalog.BODY_LIST)
+	cat.move(moved, ModCatalog.CODE_LIST)
+	_check("back to automatic", cat.find(code["path"], []).get("picker") == ModCatalog.CODE_LIST
+		and not cat._moves_now().has(code["path"].to_lower()))
+	cat._seen = cat._seen.filter(func(s): return s[0] != tail_path and s[0] != code_path)
+	for e in [cat.find(tail["path"], [0]), cat.find(code["path"], [])]:
+		cat.entries.erase(e)
+		for k in cat.picker_entries:
+			cat.picker_entries[k].erase(e)
 
 
 ## A costume-only clear takes a package with other pieces still on out of the list (as the original did); it is

@@ -209,9 +209,11 @@ static func choose_costume() -> void:
 	list.add_theme_color_override("font_selected_color", MenuTheme.INK)
 	for n in names():
 		list.add_item(n)
-	list.item_clicked.connect(func(i: int, _p, _b):
-		load_costume(i)
-		pop.hide())
+	# (ItemList reports a wheel turn over an item as a click on it: left clicks only)
+	list.item_clicked.connect(func(i: int, _p, b: int):
+		if b == MOUSE_BUTTON_LEFT:
+			load_costume(i)
+			pop.hide())
 	v.add_child(list)
 	pop.add_child(v)
 	pop.popup_hide.connect(func(): SDTMenu.open_popups -= 1; pop.queue_free())

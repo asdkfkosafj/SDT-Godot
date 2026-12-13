@@ -176,7 +176,7 @@ func _share_links() -> void:
 func set_skin(skin: int) -> void:
 	var label := g.dataName(CharacterControl.skinNameList[skin]) if skin >= 0 and skin < CharacterControl.skinNameList.size() else ""
 	for s in skinSegments:
-		if s is FlashMovieClip and label != "":
+		if s is FlashMovieClip and label != "" and s.has_label(label):   # (some mods set it on parts without skin frames)
 			s.gotoAndStop(label)
 
 

@@ -16,6 +16,7 @@ extends RefCounted
 ## cfg keys: title, parent (section id for Back), entries() -> Array of catalog entries, and either
 ##   builtins() -> Array of names, index() -> int (built-ins first, then entries), pick(i)   (one choice)
 ##   or toggle(on, entry)                                                                (several can be on)
+##   close_on_pick (one choice): a pick goes back to the parent page (the clothes slots)
 
 const SECTION := "modlist"
 const HELP := "Right-click a mod or a folder: Move to
@@ -775,6 +776,8 @@ static func _choose(it: TreeItem) -> void:
 		i = _builtins().size() + int(md["i"])
 	if i >= 0 and i != _index():
 		_cfg()["pick"].call(i)
+	if i >= 0 and _cfg().get("close_on_pick", false) and SDTMenu.instance != null:
+		SDTMenu.instance.go_back.call_deferred()   # (after the list's own click handling)
 
 
 # ---------------------------------------------------------------- the right-click menu
@@ -805,7 +808,7 @@ static func entry_menu(e: Dictionary, wear: Callable, on: bool, toggles: bool, v
 	if on and not toggles:
 		pop.set_item_disabled(pop.get_item_index(1), true)
 	var ids: Array = []
-	var sub := _targets_menu(here, auto, ids)
+	var sub := _targets_menu(here, auto, ids, ModCatalog.targets_for(e))
 	if auto != "":
 		pop.add_submenu_node_item("Move to", sub, 2)
 		sub.id_pressed.connect(func(i: int): _move([[e, ids[i]]], e["title"], v))
@@ -839,7 +842,7 @@ static func _folder_menu(md: Dictionary, v: Control) -> void:
 		pop.set_item_disabled(pop.item_count - 1, true)
 	else:
 		var ids: Array = []
-		var sub := _targets_menu(cat.list_id(movable[0]), "", ids)
+		var sub := _targets_menu(cat.list_id(movable[0]), "", ids, ModCatalog.targets_for(movable[0]))
 		var what := "all %d" % movable.size() if movable.size() > 1 else "it"
 		pop.add_submenu_node_item("Move %s to" % what, sub, 2)
 		sub.id_pressed.connect(func(i: int):
@@ -857,11 +860,12 @@ static func _mods_text(n: int) -> String:
 	return "%d mod%s" % [n, "" if n == 1 else "s"]
 
 
-## The "Move to" submenu: the lists there are now; ids gets each item's list id. here: disabled.
-static func _targets_menu(here: String, auto: String, ids: Array) -> PopupMenu:
+## The "Move to" submenu: the lists of targets (ModCatalog.targets_for) there are now; ids gets each item's list id.
+## here: disabled.
+static func _targets_menu(here: String, auto: String, ids: Array, targets: Array) -> PopupMenu:
 	var cat = g.modCatalog
 	var sub := PopupMenu.new()
-	for t in ModCatalog.MOVE_TARGETS:
+	for t in targets:
 		if cat.target(t[0]) == null:
 			continue
 		sub.add_item(t[1] + ("  (here)" if t[0] == here else "  (automatic)" if t[0] == auto else ""), ids.size())

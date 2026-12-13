@@ -123,10 +123,10 @@ static func _with(spec: Dictionary, extra: Dictionary) -> Dictionary:
 	return spec
 
 
-## The list page of a costume slot (ModPickList).
+## The list page of a costume slot (ModPickList). Picking an item there goes back to the page it was opened from.
 static func _element_list(label: String, helper: Callable) -> Dictionary:
 	var parent := _list_parent("clothes")
-	return {"title": label, "parent": parent,
+	return {"title": label, "parent": parent, "close_on_pick": true,
 		"builtins": func(): return helper.call().elementNameList,
 		"entries": func(): return helper.call().modEntries,
 		"index": func():
@@ -370,6 +370,7 @@ static func _her() -> Dictionary:
 				"tip": "Mods that change her body (thicker thighs, other breasts...) from Mods/Clothing. Several can be on.",
 				"build": func(): return ModSwitchList.build(ModCatalog.BODY_MODS_LIST, _toggle_body, "None found in Mods/Clothing.",
 					ModSwitchList.page.bind("Body mods", ModCatalog.BODY_MODS_LIST, _toggle_body, "her"))},
+			_code_mods_row(ModCatalog.CODE_HER_LIST, "her"),
 		]},
 		{"title": "Penis", "controls": element("Penis", "Gives her a penis (futa) or a strapon.",
 				func(): return g.her._penisControl.penisControl, false, [], "herPenis") + [
@@ -403,6 +404,16 @@ static func _toggle_body(on: bool, e: Dictionary) -> void:
 		g.modCatalog.apply(e)
 	else:
 		g.modCatalog.remove_entry(e)
+
+
+## The row of the Loader code mods moved to one of her, his or the scene's lists (ModCatalog.CODE_TARGETS); it shows
+## only while that list has mods.
+static func _code_mods_row(key: String, back: String) -> Dictionary:
+	return {"type": "custom", "label": "Code mods", "wide": true, "keywords": "loader code mod script",
+		"tip": "Code mods (Mods > Code mods) moved here with a right-click. They stay on for every character.",
+		"visible": func(): return g.modCatalog != null and not g.modCatalog.picker_entries.get(key, []).is_empty(),
+		"build": func(): return ModSwitchList.build(key, _toggle_body, "None moved here.",
+			ModSwitchList.page.bind("Code mods", key, _toggle_body, back))}
 
 
 ## Leash mods (ModCatalog.is_leash), one at a time; the row shows when the Mods folder has any.
@@ -475,7 +486,7 @@ static func _clothes() -> Dictionary:
 		{"title": "Lower body", "controls": lower},
 		{"title": "Body pieces", "controls": [
 			{"type": "custom", "label": "Body pieces", "wide": true, "keywords": "moreclothing body armband",
-				"tip": "Clothing worn besides the slots above (MoreClothing's body slot): an armband, a harness... Several can be on. A mod goes here when Mods/Clothing/names.txt names it with \"> body\".",
+				"tip": "Clothing worn besides the slots above (MoreClothing's body slot): an armband, a harness... Several can be on. A mod goes here when Mods/Clothing/names.txt names it with \"> body\", or when none of its pieces has a slot (a tail on a hair layer).",
 				"build": func(): return ModSwitchList.build(ModCatalog.BODY_LIST, _toggle_body, "None (see the tip).",
 					ModSwitchList.page.bind("Body pieces", ModCatalog.BODY_LIST, _toggle_body, "clothes"))},
 		]},
@@ -533,6 +544,7 @@ static func _him() -> Dictionary:
 				func(): g.characterControl.removeHisSkinHSL()), {"scope": "character"}),
 			toggle("Show his body", "Off: only his penis shows.", func(): return not g.him.bodyHidden,
 				func(on: bool): g.him.setBodyHidden(not on)),
+			_code_mods_row(ModCatalog.CODE_HIM_LIST, "him"),
 		]},
 		{"title": "Clothes", "controls": clothes},
 		{"title": "Arms", "controls": [
@@ -564,6 +576,7 @@ static func _scene() -> Dictionary:
 			pick("Background", "The game's backgrounds, then background mods and images from Mods/Backgrounds (B toggles the background).",
 				func(): return g.characterControl.backgroundNames(), func(): return g.characterControl.backgroundIndex(),
 				func(i: int): g.characterControl.pickBackground(i), {"id": "background", "scope": "character"}),
+			_code_mods_row(ModCatalog.CODE_SCENE_LIST, "scene"),
 		]},
 		{"title": "Camera", "controls": [
 			_with({"type": "slider", "label": "Zoom", "tip": "", "id": "sceneZoom", "scope": "global", "step": 0.01,
@@ -703,7 +716,8 @@ static func _mods() -> Dictionary:
 		{"title": "Code mods", "controls": [
 			{"type": "custom", "label": "", "wide": true, "keywords": "loader code mod script penis",
 				"tip": "Mods made for the Loader that work by code (other art for his penis...), from the Mods folders. "
-					+ "They stay on for every character. One that needs a part of the Loader the game does not have does nothing.",
+					+ "They stay on for every character. One that needs a part of the Loader the game does not have does nothing. "
+					+ "Right-click one to move it to Her, Him or Scene.",
 				"build": func(): return ModSwitchList.build(ModCatalog.CODE_LIST, _toggle_body, "None in the Mods folders.",
 					ModSwitchList.page.bind("Code mods", ModCatalog.CODE_LIST, _toggle_body, "mods"))},
 		]},

@@ -45,6 +45,7 @@ her/Body/Breast size [slider] = 0.4698  @character
 her/Body/Breast firmness [slider] = 0.2  <breastfirmness>  @character
 her/Body/Breast bounce [slider] = 0.25  <breastfirmness>  @character
 her/Body/Body mods [custom] = -
+her/Body/Code mods [custom] hidden = -
 her/Body/ExtraMod body mods [custom] = -  <extramod>
 her/Penis/Penis [pick] = 0 None  of None, Strapon, Penis A, Penis B  @character
 her/Penis/Penis colours/Penis colour [color] hidden = {a=1, b=147, g=94, r=204}
@@ -286,6 +287,7 @@ him/Body/Skin [pick] = 0 Light  of Light, Dark  @character
 him/Body/Breasts [slider] hidden = 0.8725  @character
 him/Body/Skin tint [hsl] = {c=1, h=0, l=1, s=1}  @character
 him/Body/Show his body [toggle] = on
+him/Body/Code mods [custom] hidden = -
 him/Body/ExtraModHim mods [custom] = -  <extramodhim>
 him/Clothes/Top [pick] = 1 Shirt  of None, Shirt  @character
 him/Clothes/Top colours/Top colour [color] = {a=1, b=245, g=242, r=238}
@@ -344,6 +346,7 @@ him/ExtraModHim/Always take off his own clothes [toggle] = off  <extramodhim>
 him/ExtraModHim/Futa heels [choice] = As the mods say  of As the mods say, Always take off, Keep  <extramodhim>
 him/ExtraModHim/Hide his left arm [toggle] = off  <extramodhim>
 scene/Background/Background [pick] = 2 Classroom  of Lab, Dungeon, Classroom, White  @character
+scene/Background/Code mods [custom] hidden = -
 scene/Camera/Zoom [slider] = 0.45
 scene/Camera/Mirror the scene [toggle] = off
 scene/Overlays/Overlay mods [custom] = -  <extramod>
