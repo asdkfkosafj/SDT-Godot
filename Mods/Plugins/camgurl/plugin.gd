@@ -38,6 +38,8 @@ var showdisp = null           # private / cam-to-cam show screen (newshow)
 var buttons: Dictionary = {}  # name -> stage button
 var sounds: Dictionary = {}   # tipSm / tipMd / tipLg -> FlashSound
 var _missing_note := false
+var _bad_file := ""           # a file that is not a version of the mod this plugin knows: not read again
+var _bad_time := 0            # its modified time then
 
 # chat state (the mod's names)
 var _chat_rich: RichTextLabel = null
@@ -68,6 +70,7 @@ var _weights := {}
 var _fever := 7000.0
 var _shown: Dictionary = {}   # field -> text last set (set only on change)
 var _blur := -1.0
+var _blur_filter: FlashFilter = null   # the blur among the background's filters (only it is taken off again)
 var _stage_press := Callable()   # a press anywhere else ends typing in the send bar
 
 
@@ -127,7 +130,7 @@ func _setting_changed(key: String, _value) -> void:
 		"dof":
 			_blur = -1.0
 			if not get_setting("dof"):
-				g.bg.filters = []   # direct: the mod's background blur off (the game has no blur of its own there)
+				_set_blur(0.0)
 		"channel_name":
 			_update_title()
 		"only_my_users", "only_my_messages":
@@ -136,12 +139,18 @@ func _setting_changed(key: String, _value) -> void:
 
 # ---------------------------------------------------------------- loading
 
-## The mod's file, once the mod scan has found it (or a copy in this plugin's folder).
+## The mod's file, once the mod scan has found it (or a copy in this plugin's folder), but not one that was not a
+## version this plugin knows (_bad_file) while it has not changed.
 func _mod_file() -> String:
 	for f in DirAccess.get_files_at(folder):
-		if f.get_extension().to_lower() == "swf":
+		if f.get_extension().to_lower() == "swf" and not _is_bad(folder.path_join(f)):
 			return folder.path_join(f)
-	return g.modCatalog.ported_file(MOD_NAME) if g.modCatalog != null else ""
+	var p: String = g.modCatalog.ported_file(MOD_NAME) if g.modCatalog != null else ""
+	return "" if p == "" or _is_bad(p) else p
+
+
+func _is_bad(path: String) -> bool:
+	return path == _bad_file and FileAccess.get_modified_time(path) == _bad_time
 
 
 func _try_load() -> void:
@@ -153,10 +162,10 @@ func _try_load() -> void:
 		return
 	var bytes := FileAccess.get_file_as_bytes(path)
 	art = FlashSwfMod.load_mod(bytes, path) if not bytes.is_empty() else null
-	if art == null:
-		return
 	texts = Texts.new()
-	if not texts.read_mod(art):
+	if art == null or not texts.read_mod(art):
+		_bad_file = path   # (_tick asks again every second: not this file again, nor the warning, until it changes)
+		_bad_time = FileAccess.get_modified_time(path)
 		push_warning("CamGurl Live: %s is not a version of the mod this plugin knows" % path.get_file())
 		art = null
 		return
@@ -277,8 +286,8 @@ func _remove_overlay() -> void:
 	_chat_rich = null
 	_user_rich = null
 	_shown.clear()
-	if get_setting("dof") and g.bg != null:
-		g.bg.filters = []   # direct: the mod's background blur off (the game has no blur of its own there)
+	_set_blur(0.0)
+	_blur = -1.0   # (_dof puts it on again when the overlay comes back)
 	art = null
 
 
@@ -459,7 +468,7 @@ func _set_text(field, t: String) -> void:
 
 
 func _update_title() -> void:
-	_set_text(_f("titleBox"), "%s's Channel" % _her_name())
+	_set_text(_f("titleBox"), "%s's Channel" % _html(_her_name()))
 
 
 func _update_goal() -> void:
@@ -623,7 +632,7 @@ func _chat() -> void:
 		var who: Array = texts.users.pick_random()
 		_lines.append("[b][color=#118C4F]☆☆☆%s has tipped %d☆☆☆[/color][/b]" % [_esc(who[0]), _new_tip])
 		if _f("tipbox") != null:
-			_set_text(dopple.tipbox.lasttipper, "%s has tipped %d" % [who[0], _new_tip])
+			_set_text(dopple.tipbox.lasttipper, "%s has tipped %d" % [_html(who[0]), _new_tip])
 		_update_goal()
 		if int(get_setting("overlay")) in [1, 2]:
 			_vis("tipbox", true)
@@ -654,6 +663,11 @@ func _user_tag(u: Array) -> String:
 
 static func _esc(s: String) -> String:
 	return s.replace("[", "[lb]")
+
+
+## A name as text in a field's htmlText.
+static func _html(s: String) -> String:
+	return s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
 
 
 ## A line of the kind the weights pick (general, pleasure, vigour, passed out, cum, position).
@@ -741,7 +755,19 @@ func _dof() -> void:
 		return
 	var z: float = g.sceneLayer.targetZoom
 	var a := 0.0 if z < 0.6 else 1.0 + 10.0 * ((z - 0.6) / (1.4 - 0.6))
-	if absf(a - _blur) < 0.05:
+	# (also when something else set the background's filters and took the blur off)
+	if absf(a - _blur) < 0.05 and (a <= 0.0 or g.bg.filters.has(_blur_filter)):
 		return
 	_blur = a
-	g.bg.filters = [] if a <= 0.0 else [FlashFilter.blur(a, a, 2)]   # direct: the mod's background blur (depth of field)
+	_set_blur(a)
+
+
+## The mod's background blur at `a` (0: none), kept apart from the background's other filters.
+func _set_blur(a: float) -> void:
+	if g.bg == null or (a <= 0.0 and _blur_filter == null):
+		return
+	var fs: Array = g.bg.filters.filter(func(f): return f != _blur_filter)
+	_blur_filter = FlashFilter.blur(a, a, 2) if a > 0.0 else null
+	if _blur_filter != null:
+		fs.append(_blur_filter)
+	g.bg.filters = fs   # direct: the mod's background blur (depth of field); the game has none of its own there

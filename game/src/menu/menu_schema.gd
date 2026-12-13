@@ -203,10 +203,11 @@ static var _guest_cache: Dictionary = {}
 
 
 ## The colours of other `slots` shown in slot x's row: the worn item listed under x uses them (its pieces are there
-## or its code reads them). [[label, helper, fill, alpha], ...], once a tick per slot.
+## or its code reads them). [[label, helper, fill, alpha], ...], once a frame per slot (not a tick: the open menu
+## pauses the game's ticks).
 static func _guests(x: CharacterElementHelper, slots: Array) -> Array:
 	var c = _guest_cache.get(x)
-	if c != null and c[0] == Flash.tick_count:
+	if c != null and c[0] == Engine.get_process_frames():
 		return c[1]
 	var out: Array = []
 	for s in slots:
@@ -216,7 +217,7 @@ static func _guests(x: CharacterElementHelper, slots: Array) -> Array:
 		for f in [["rgbFill", " colour"], ["rgbFill2", " second colour"]]:
 			if _colour_shows(y, f[0]):
 				out.append([s[0] + f[1], y, f[0], s[2] or CharacterElementHelper.all_alpha])
-	_guest_cache[x] = [Flash.tick_count, out]
+	_guest_cache[x] = [Engine.get_process_frames(), out]
 	return out
 
 

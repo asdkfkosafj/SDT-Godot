@@ -21,6 +21,9 @@ const CONVERTER_VERSION := 10
 const STILL_CURRENT := {7: ['"bl":"alpha"', '"bl":"erase"', '"t":"font"'], 8: ['"bl":"erase"', '"t":"font"'],
 	9: ['"t":"font"']}
 const TTF_WRITER := preload("res://flash/ttf_writer.gd")
+## A font entry's mark (library.json) when the native library had no SWFFile.get_font: is_converted then asks for the
+## conversion again once it has.
+const FONT_UNREAD := '"unread":true'
 ## Costume colour fills (the shapes inside sprites named rgbFill / rgbFill2) are rendered twice: grown outward by
 ## this many pixels (at 1x, solid parts only, see SWFFile.render), and as drawn (entry "drawn": the image named with
 ## DRAWN_SUFFIX, same size and position). Shapes drawn with ERASE, which cut those fills, the same way. The game shows
@@ -323,6 +326,9 @@ static func is_converted(dir: String) -> bool:
 	for v in STILL_CURRENT:
 		if not ok and _has_version(text, v):
 			ok = STILL_CURRENT[v].all(func(t: String): return text.find(t) < 0)
+	# fonts converted by a native library that could not read them (_convert_font): again once it can
+	if ok and text.find(FONT_UNREAD) >= 0 and ClassDB.class_has_method(&"SWFFile", &"get_font"):
+		ok = false
 	if ok:
 		_lock.lock()
 		_converted_dirs[dir] = true
@@ -643,7 +649,9 @@ static func convert_swf(bytes: PackedByteArray, out_dir: String, scale: float) -
 ## An embedded font as a font file the game loads (FlashRuntime.get_font): DefineFont2 / 3 glyphs written as TrueType,
 ## DefineFont4's OpenType font as is. A device font (no glyphs) keeps only its name (a system font then).
 static func _convert_font(swf: Object, id: int, out_dir: String) -> Dictionary:
-	var fd: Dictionary = swf.get_font(id) if swf.has_method("get_font") else {}   # (an older native library)
+	if not swf.has_method("get_font"):   # (an older native library: the fonts once it can read them, is_converted)
+		return {"t": "font", "name": "", "unread": true}
+	var fd: Dictionary = swf.get_font(id)
 	var e := {"t": "font", "name": str(fd.get("name", ""))}
 	var bytes: PackedByteArray = fd["otf"] if fd.has("otf") else TTF_WRITER.build(fd)
 	if not bytes.is_empty():

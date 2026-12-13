@@ -119,12 +119,12 @@ var _swatches: Array = []
 var _swatches_tick := -1
 
 
-## The colours the menu offers for the worn body pieces, once a tick: [label, get, set] (get returns the colour, set
-## takes a {r, g, b, a}), one for each fill a piece has parts of.
+## The colours the menu offers for the worn body pieces, once a frame (not a tick: the open menu pauses the game's
+## ticks): [label, get, set] (get returns the colour, set takes a {r, g, b, a}), one for each fill a piece has parts of.
 func body_swatches() -> Array:
-	if _swatches_tick == Flash.tick_count:
+	if _swatches_tick == Engine.get_process_frames():
 		return _swatches
-	_swatches_tick = Flash.tick_count
+	_swatches_tick = Engine.get_process_frames()
 	_swatches = []
 	for e in picker_entries.get(BODY_LIST, []):
 		if not is_applied(e):
@@ -173,14 +173,24 @@ func _colour_body(key: String) -> void:
 			part.colorTransform = ct
 
 
-## The parts named `fill` in the placed pieces of the mod file `key` (_body_key).
+## The parts named `fill` in the placed pieces of the Body pieces entries of the mod file `key` (_body_key): matched
+## by their full path, so a mod of the same file name from another folder (worn in a slot) is not taken.
 func _body_parts(key: String, fill: String) -> Array:
 	var out: Array = []
 	var cel = g.customElementLoader
 	if cel == null:
 		return out
+	var paths: Array = []
+	for e in picker_entries.get(BODY_LIST, []):
+		if _body_key(e["path"]) == key:
+			paths.append(e["path"])
+	if paths.is_empty():
+		return out
 	for lm in cel.instancedModElements:
-		if lm.active and lm.sourcePackage != null and _body_key(lm.sourcePackage.filePath.get_slice("|", 0)) == key:
+		if not lm.active or lm.sourcePackage == null:
+			continue
+		var p: String = lm.sourcePackage.filePath.get_slice("|", 0)
+		if _body_key(p) == key and paths.any(func(x): return _same_path(p, x)):
 			_fill_parts(lm.modElement, fill, out)
 	return out
 

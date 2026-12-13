@@ -389,7 +389,7 @@ var _codeFor := -1
 var _code: Dictionary = {}
 var _home: CharacterElementHelper = null
 var _setByCode: Array = []   # FlashAbc.coloured of the worn packages with code
-var _live: Dictionary = {}    # modFillLive's answers this tick
+var _live: Dictionary = {}    # modFillLive's answers this frame
 
 
 ## Port: the slot whose menu row shows this slot's colours: the one the worn mod's catalog entry is listed under when
@@ -400,13 +400,13 @@ func colourHome() -> CharacterElementHelper:
 	return _home if _home != null else self
 
 
-## What the worn mod packages do with this slot, once a tick: {rgb1, rgb2: a package's code reads that colour
+## What the worn mod packages do with this slot, once a frame: {rgb1, rgb2: a package's code reads that colour
 ## (FlashAbc.watched_reads, noted since setupCodeReads); pieces: a package whose code reads some slot's colour owns a
 ## piece here}, and _home (colourHome).
 func _codeColours() -> Dictionary:
-	if _codeFor == Flash.tick_count:
+	if _codeFor == Engine.get_process_frames():   # (a frame, not a tick: the open menu pauses the ticks)
 		return _code
-	_codeFor = Flash.tick_count
+	_codeFor = Engine.get_process_frames()
 	_code = {}
 	_home = null
 	_setByCode = []

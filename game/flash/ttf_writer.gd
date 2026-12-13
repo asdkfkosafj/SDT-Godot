@@ -6,6 +6,8 @@ extends RefCounted
 ## glyph names.
 
 const UPM := 1024
+## The most SWF glyphs written: with .notdef, 65535, the most a font can count.
+const MAX_GLYPHS := 65534
 
 
 ## The font file, or empty when the font has no glyphs.
@@ -14,6 +16,9 @@ static func build(font: Dictionary) -> PackedByteArray:
 	var glyphs: Array = font.get("glyphs", [])
 	if codes.is_empty() or glyphs.size() != codes.size():
 		return PackedByteArray()
+	if glyphs.size() > MAX_GLYPHS:   # (the glyph count is 16 bits, .notdef included)
+		codes = codes.slice(0, MAX_GLYPHS)
+		glyphs = glyphs.slice(0, MAX_GLYPHS)
 	var k: float = UPM / float(font.get("em", 1024.0))
 	var advances: PackedFloat32Array = font.get("advances", PackedFloat32Array())
 	var bold: bool = font.get("bold", false)
@@ -250,7 +255,9 @@ static func _os2(ascent: int, descent: int, leading: int, bold: bool, italic: bo
 	return b.data_array
 
 
-## Format 4 (the codes are 16-bit): a segment per code, the glyph reached by its delta.
+## Format 4 (the codes are 16-bit): a segment per run of codes whose glyphs follow each other (SWF fonts list their
+## codes in order, so a big font is a few runs), the glyph reached by the run's delta. (A segment per code would
+## overflow the table's 16-bit length past ~8190 codes, a CJK font's.)
 static func _cmap(codes: PackedInt32Array) -> PackedByteArray:
 	var map := {}
 	for i in codes.size():
@@ -258,7 +265,14 @@ static func _cmap(codes: PackedInt32Array) -> PackedByteArray:
 			map[codes[i]] = i + 1
 	var keys := map.keys()
 	keys.sort()
-	var seg := keys.size() + 1
+	var runs: Array = []   # [first code, last code, delta]
+	for c in keys:
+		var d: int = (map[c] - c) & 0xFFFF
+		if not runs.is_empty() and runs[-1][1] == c - 1 and runs[-1][2] == d:
+			runs[-1][1] = c
+		else:
+			runs.append([c, c, d])
+	var seg := runs.size() + 1
 	var p := 1
 	var sel := 0
 	while p * 2 <= seg:
@@ -272,15 +286,15 @@ static func _cmap(codes: PackedInt32Array) -> PackedByteArray:
 	sub.put_u16(p * 2)
 	sub.put_u16(sel)
 	sub.put_u16(seg * 2 - p * 2)
-	for c in keys:
-		sub.put_u16(c)
+	for r in runs:
+		sub.put_u16(r[1])   # end codes
 	sub.put_u16(0xFFFF)
 	sub.put_u16(0)
-	for c in keys:
-		sub.put_u16(c)
+	for r in runs:
+		sub.put_u16(r[0])   # start codes
 	sub.put_u16(0xFFFF)
-	for c in keys:
-		sub.put_u16((map[c] - c) & 0xFFFF)
+	for r in runs:
+		sub.put_u16(r[2])
 	sub.put_u16(1)
 	for i in seg:
 		sub.put_u16(0)
