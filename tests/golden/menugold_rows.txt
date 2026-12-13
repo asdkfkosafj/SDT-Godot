@@ -246,6 +246,16 @@ clothes/Lower body/Ankle cuffs colours/ [color] hidden = <null>
 clothes/Lower body/Ankle cuffs tint [hsl] hidden = {c=1, h=0, l=1, s=1}  @character
 clothes/Lower body/Ankle cuffs opacity [slider] hidden = 1  @character
 clothes/Body pieces/Body pieces [custom] = -
+clothes/Body pieces/Body piece colours/ [color] hidden = <null>
+clothes/Body pieces/Body piece colours/ [color] hidden = <null>
+clothes/Body pieces/Body piece colours/ [color] hidden = <null>
+clothes/Body pieces/Body piece colours/ [color] hidden = <null>
+clothes/Body pieces/Body piece colours/ [color] hidden = <null>
+clothes/Body pieces/Body piece colours/ [color] hidden = <null>
+clothes/Body pieces/Body piece colours/ [color] hidden = <null>
+clothes/Body pieces/Body piece colours/ [color] hidden = <null>
+clothes/Body pieces/Body piece colours/ [color] hidden = <null>
+clothes/Body pieces/Body piece colours/ [color] hidden = <null>
 clothes/Piercings/Tongue [pick] = 0 None  of None, Barbell, Double, Ring  @character
 clothes/Piercings/Tongue colours/Tongue colour [color] hidden = {a=1, b=195, g=187, r=183}
 clothes/Piercings/Tongue colours/Tongue second colour [color] hidden = {a=1, b=0, g=0, r=0}

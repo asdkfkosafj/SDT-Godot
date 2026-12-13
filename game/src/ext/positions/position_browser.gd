@@ -178,10 +178,11 @@ func _build_cells(f: Dictionary) -> void:
 	if f["built"]:
 		return
 	f["built"] = true
-	var grid: GridContainer = f["grid"]
+	var grid_id: int = f["grid"].get_instance_id()   # (an id: a lambda capturing the grid itself errors once it is freed)
 	for n in f["names"]:
 		_jobs.append(func():
-			if not is_instance_valid(grid):
+			var grid := instance_from_id(grid_id) as GridContainer
+			if grid == null:
 				return
 			var cell := _cell(n)
 			grid.add_child(cell)

@@ -1183,7 +1183,8 @@ func _prop_set(obj, key, value) -> void:
 		match str(key):
 			"colorTransform":
 				var o = obj["obj"]
-				o.colorTransform = value
+				if not o.has_meta(&"colourLock"):   # (a colour the player chose, ModCatalog.body_colours)
+					o.colorTransform = value
 				if o.flash_name.begins_with("rgbFill"):   # (an SDT costume's colour parts: rgbFill, rgbFill2)
 					coloured[o] = true
 			"matrix": obj["obj"].matrix = value

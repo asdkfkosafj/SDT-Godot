@@ -414,8 +414,18 @@ func _remove_timeline_child(d: int) -> void:
 	var child: FlashDisplayObject = _timeline_children[d]
 	_timeline_children.erase(d)
 	if child.flash_name != "" and _named.get(child.flash_name) == child:
-		_named.erase(child.flash_name)
-		_bind_property(child.flash_name, null)
+		# another child of that name placed before this one went (a frame that swaps one instance for another
+		# under the same name) takes the name over
+		var n := child.flash_name
+		_named.erase(n)
+		var heir: FlashDisplayObject = null
+		for k in _timeline_children:
+			var c: FlashDisplayObject = _timeline_children[k]
+			if c != child and c.flash_name == n and (heir == null or c._depth < heir._depth):
+				heir = c
+		if heir != null:
+			_named[n] = heir
+		_bind_property(n, heir)
 	if child._flash_parent == self:
 		_detach(child)
 		child._on_removed()

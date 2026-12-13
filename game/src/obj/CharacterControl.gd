@@ -189,7 +189,8 @@ static func tryToSetFillChildren(mc, fillName: String, ct: FlashColorTransform, 
 	for i in mc.numChildren:
 		var c = mc.getChildAt(i)
 		if c.flash_name == fillName:
-			c.colorTransform = ct
+			if not c.has_meta(&"colourLock"):   # (a colour the player chose, ModCatalog.body_colours)
+				c.colorTransform = ct
 			if touched != null:
 				touched[c] = true
 		elif c is FlashSprite:

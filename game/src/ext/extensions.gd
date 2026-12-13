@@ -71,11 +71,13 @@ const CONFIG_FILE := "extensions.cfg"
 ## plugin.cfg api_version, 1 when missing). Raise API_VERSION when adding to it: a plugin that uses the addition
 ## sets that number and an older game refuses it. Raise MIN_API_VERSION when changing or removing something
 ## plugins may use: plugins written for an older API are refused instead of failing during play.
-const API_VERSION := 4   # 2: FlashGroupProxy.of / render_texture / render_rect / set_cut, Presentation.field_fit
+const API_VERSION := 5   # 2: FlashGroupProxy.of / render_texture / render_rect / set_cut, Presentation.field_fit
 	# 3: drive_auto, Him.pleasureMax, DT.mousePressed, add_mouse_blocker, runAction, triggers(), the line gate, muffle
 	# 4: the menu's spec keys level / scope (Callable too) / swatch, row types pair / heads (MenuSchema.pair / heads),
 	# setting info names / optout / part, charcode_field saved_if, scope_if; hook points CharacterControl.shuffle,
 	# CharacterCode.loadData / savedArms, SDTMenu.closeMenu
+	# 5: ModCatalog.port_code / unport_code / ported_file (an extension takes over a Loader code mod),
+	# SDTExtension.settings_shown, SDTMenu.controls_changed
 const MIN_API_VERSION := 4   # 3: SDTExtension.menu_button / menu_add / menu_slider / menu_label and ExtButton,
 	# ExtSlider, ExtList removed (the classic menu is gone)
 	# 4: the classic menu's last names removed: g.inGameMenu, the hook points InGameMenu.shuffle / loadData /

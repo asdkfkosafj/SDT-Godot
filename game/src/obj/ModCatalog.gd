@@ -66,6 +66,9 @@ var picker_entries: Dictionary = {}
 var picker_merge: Dictionary = {}
 const COSTUME := "*costume"
 var _seen: Array = []         # [path, catalog] of every mod looked at, for lists added later
+## Loader code mods an extension ported (port_code): lower-case modName -> the full path of its file ("" until the
+## scan finds it)
+var _ported: Dictionary = {}
 var _queue: Array = []        # paths still to inspect
 var _converting: Dictionary = {}  # cache dir -> [path, bytes] (the conversion runs in FlashSwfMod)
 ## New mods handed to the converter at once (it runs FlashSwfMod.converter_threads of them, her mods first)
@@ -101,6 +104,132 @@ func start() -> void:
 	_show_notice()
 	# MoreClothing's extra body slot (Loader codes): the mod is put on; saving writes it as the port's own mod field
 	CharCode.add_field("moreclothingbody", "port", _no_field, _load_body_slot)
+	CharCode.add_field("bodyColours", "port", _body_colours_field, _load_body_colours,
+		func(_l): _load_body_colours("", _l), true)
+
+
+## Port: the colours of the worn body pieces (the Body pieces list in Clothes): the mod's lower-case file name ->
+## {"rgbFill": {r, g, b, a}, "rgbFill2": ...} (a file name, so a character code carries no folders). Their rgbFill / rgbFill2
+## parts get them as a clothes slot colours its pieces (an offset of the art's colour,
+## CharacterElementHelper.defaultFillFunction), and keep them: the part is marked (meta colourLock), and neither the
+## slot whose layer it is drawn in nor the mod's own code (an armband in the Armwear colour) colours it then. None set
+## leaves the part to them. Saved per character.
+var body_colours: Dictionary = {}
+var _swatches: Array = []
+var _swatches_tick := -1
+
+
+## The colours the menu offers for the worn body pieces, once a tick: [label, get, set] (get returns the colour, set
+## takes a {r, g, b, a}), one for each fill a piece has parts of.
+func body_swatches() -> Array:
+	if _swatches_tick == Flash.tick_count:
+		return _swatches
+	_swatches_tick = Flash.tick_count
+	_swatches = []
+	for e in picker_entries.get(BODY_LIST, []):
+		if not is_applied(e):
+			continue
+		var k := _body_key(e["path"])
+		for f in [["rgbFill", " colour"], ["rgbFill2", " second colour"]]:
+			if not _body_parts(k, f[0]).is_empty():
+				var fill: String = f[0]
+				_swatches.append([e["title"] + f[1], body_colour.bind(e, fill),
+					func(c: Dictionary): set_body_colour(e, fill, c)])
+	return _swatches
+
+
+## The colour of fill ("rgbFill" / "rgbFill2") on the body pieces of `e`; when none is set, the one their first such
+## part has (the colour of the slot it is drawn in, or none: black).
+func body_colour(e: Dictionary, fill: String) -> Dictionary:
+	var k := _body_key(e["path"])
+	if body_colours.get(k, {}).has(fill):
+		return body_colours[k][fill]
+	var parts := _body_parts(k, fill)
+	var ct: FlashColorTransform = parts[0].colorTransform if not parts.is_empty() else FlashColorTransform.new()
+	return {"r": clampi(roundi(ct.redOffset), 0, 255), "g": clampi(roundi(ct.greenOffset), 0, 255),
+		"b": clampi(roundi(ct.blueOffset), 0, 255), "a": ct.alphaMultiplier}
+
+
+func set_body_colour(e: Dictionary, fill: String, c: Dictionary) -> void:
+	var k := _body_key(e["path"])
+	if not body_colours.has(k):
+		body_colours[k] = {}
+	body_colours[k][fill] = c.duplicate()
+	_colour_body(k)
+
+
+static func _body_key(path: String) -> String:
+	return path.get_file().to_lower()
+
+
+## Puts the colours set for the mod file `key` (_body_key) on its placed pieces.
+func _colour_body(key: String) -> void:
+	var cs: Dictionary = body_colours.get(key, {})
+	for fill in cs:
+		var c: Dictionary = cs[fill]
+		var ct := FlashColorTransform.new(1, 1, 1, c["a"], c["r"], c["g"], c["b"])
+		for part in _body_parts(key, fill):
+			part.set_meta(&"colourLock", true)
+			part.colorTransform = ct
+
+
+## The parts named `fill` in the placed pieces of the mod file `key` (_body_key).
+func _body_parts(key: String, fill: String) -> Array:
+	var out: Array = []
+	var cel = g.customElementLoader
+	if cel == null:
+		return out
+	for lm in cel.instancedModElements:
+		if lm.active and lm.sourcePackage != null and _body_key(lm.sourcePackage.filePath.get_slice("|", 0)) == key:
+			_fill_parts(lm.modElement, fill, out)
+	return out
+
+
+static func _fill_parts(mc, fill: String, out: Array) -> void:
+	if not mc is FlashSprite or not is_instance_valid(mc):
+		return
+	for i in mc.numChildren:
+		var c = mc.getChildAt(i)
+		if c.flash_name == fill:
+			out.append(c)
+		_fill_parts(c, fill, out)
+
+
+## "file=r|g|b|a/r|g|b|a,..." (the file name URI-encoded; a colour left empty is not set), for the worn pieces only.
+func _body_colours_field():
+	var out: Array = []
+	for key in body_colours:
+		if not picker_entries.get(BODY_LIST, []).any(func(e): return _body_key(e["path"]) == key and is_applied(e)):
+			continue
+		var fills: Array = []
+		for fill in ["rgbFill", "rgbFill2"]:
+			var c = body_colours[key].get(fill)
+			fills.append("" if c == null else "%d|%d|%d|%s" % [c["r"], c["g"], c["b"], AS3.toString(g.sigRound(3, c["a"]))])
+		out.append(key.uri_encode() + "=" + "/".join(PackedStringArray(fills)))
+	return ",".join(out) if not out.is_empty() else null
+
+
+func _load_body_colours(v: String, _load) -> void:
+	for k in body_colours:   # (given back to the slots and the mods' code)
+		for fill in body_colours[k]:
+			for part in _body_parts(k, fill):
+				part.remove_meta(&"colourLock")
+	body_colours = {}
+	for part in v.split(",", false):
+		var kv := part.split("=")
+		if kv.size() != 2:
+			continue
+		var key := kv[0].uri_decode().to_lower()
+		var fills := kv[1].split("/")
+		var cs := {}
+		for i in mini(fills.size(), 2):
+			var n := fills[i].split("|")
+			if n.size() == 4:
+				cs[["rgbFill", "rgbFill2"][i]] = {"r": clampi(n[0].to_int(), 0, 255), "g": clampi(n[1].to_int(), 0, 255),
+					"b": clampi(n[2].to_int(), 0, 255), "a": clampf(n[3].to_float(), 0.0, 1.0)}
+		if not cs.is_empty():
+			body_colours[key] = cs
+			_colour_body(key)
 
 
 func _no_field():
@@ -490,6 +619,42 @@ func remove_entry(e: Dictionary) -> void:
 	_kill_from(e["path"], [])
 
 
+## An extension ports the Loader code mod whose modName is `mod_name`: the mod leaves the code mod lists (taken off
+## if it is on) and its code does not run; ported_file(mod_name) is its file, for the extension's own use (its art).
+func port_code(mod_name: String) -> void:
+	var k := mod_name.to_lower()
+	if _ported.has(k):
+		return
+	_ported[k] = ""
+	for s in _seen:
+		if s[1].get("code", false) and str(s[1].get("modName", "")).to_lower() == k:
+			_ported[k] = s[0]
+			break
+	for e in entries.duplicate():
+		if e.get("code", false) and str(e.get("modName", "")).to_lower() == k:
+			if is_applied(e):
+				remove_entry(e)
+			entries.erase(e)
+			picker_entries.get(e["picker"], []).erase(e)
+
+
+## Undoes port_code: the mod is in the code mod lists again (off).
+func unport_code(mod_name: String) -> void:
+	var k := mod_name.to_lower()
+	if not _ported.has(k):
+		return
+	var path: String = _ported[k]
+	_ported.erase(k)
+	for s in _seen:
+		if path != "" and s[0] == path:
+			_add_entries(s[0], s[1], null, false)
+
+
+## The file of a ported Loader code mod (port_code), or "" while the scan has not found it (or there is none).
+func ported_file(mod_name: String) -> String:
+	return _ported.get(mod_name.to_lower(), "")
+
+
 ## Adds a mod's items to the pickers they belong to (only_key: just to that extension list).
 func _add(path: String, cat: Dictionary, only_key = null, remember := true) -> void:
 	var first_new := entries.size()
@@ -525,6 +690,10 @@ func _add_entries(path: String, cat: Dictionary, only_key = null, remember := tr
 		names.append(g.dataName(named[0]))
 		title = named[0]   # the pickers show the names.txt name
 	if cat.get("code", false):
+		if _ported.has(mod_name.to_lower()):   # an extension runs it (port_code)
+			if _ported[mod_name.to_lower()] == "":
+				_ported[mod_name.to_lower()] = path
+			return
 		var key := CODE_LIST
 		var to := str(_moves_now().get(rel.to_lower(), {}).get(CODE_LIST, ""))
 		if to != CODE_LIST and _is_code_target(to):
@@ -1166,6 +1335,8 @@ func _apply_now(e: Dictionary, bytes := PackedByteArray(), full := "") -> void:
 	pkg.modRoot = root
 	pkg.modItems = mods.duplicate()
 	cel.updateInstancedModElements()
+	if body_colours.has(_body_key(e["path"])):
+		_colour_body(_body_key(e["path"]))
 
 
 ## The slot whose current choice is `e` (picked, or a saved character's), or null.

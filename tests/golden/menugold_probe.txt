@@ -763,6 +763,26 @@ clothes/Lower body/Ankle cuffs opacity := 0.75 (was 1)
   now (hidden) 0.75
   save lastCharData
   code wholeTint: (none) -> ankleCuffs=0|1|1|1|0.75
+clothes/Body pieces/Body piece colours/ := {a=1, b=0, g=0, r=64} (was {a=1, b=0, g=0, r=0})
+  now (hidden) <null>
+clothes/Body pieces/Body piece colours/ := {a=1, b=0, g=0, r=64} (was {a=1, b=0, g=0, r=0})
+  now (hidden) <null>
+clothes/Body pieces/Body piece colours/ := {a=1, b=0, g=0, r=64} (was {a=1, b=0, g=0, r=0})
+  now (hidden) <null>
+clothes/Body pieces/Body piece colours/ := {a=1, b=0, g=0, r=64} (was {a=1, b=0, g=0, r=0})
+  now (hidden) <null>
+clothes/Body pieces/Body piece colours/ := {a=1, b=0, g=0, r=64} (was {a=1, b=0, g=0, r=0})
+  now (hidden) <null>
+clothes/Body pieces/Body piece colours/ := {a=1, b=0, g=0, r=64} (was {a=1, b=0, g=0, r=0})
+  now (hidden) <null>
+clothes/Body pieces/Body piece colours/ := {a=1, b=0, g=0, r=64} (was {a=1, b=0, g=0, r=0})
+  now (hidden) <null>
+clothes/Body pieces/Body piece colours/ := {a=1, b=0, g=0, r=64} (was {a=1, b=0, g=0, r=0})
+  now (hidden) <null>
+clothes/Body pieces/Body piece colours/ := {a=1, b=0, g=0, r=64} (was {a=1, b=0, g=0, r=0})
+  now (hidden) <null>
+clothes/Body pieces/Body piece colours/ := {a=1, b=0, g=0, r=64} (was {a=1, b=0, g=0, r=0})
+  now (hidden) <null>
 clothes/Piercings/Tongue := 1 (was 0)
   now 1 Barbell
   save lastCharData

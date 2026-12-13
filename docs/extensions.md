@@ -71,6 +71,17 @@ A list of mods with an on / off switch each (as ExtraMod's): `g.modCatalog.add_p
 ModSwitchList.page.bind(title, key, on_toggle, section))`; `on_toggle(on, entry)` puts the mod on or takes it off.
 With more than 8 mods the row shows only those on, and "Choose…" opens the list page (folders, search, Move to).
 
+A plugin that ports a Loader code mod and still needs the mod's file (its art; API version 5):
+`g.modCatalog.port_code(mod_name)` in `_enable` (`mod_name`: the mod's own name, its package's `modName`) takes the
+mod out of the code mod lists (off, if it was on), so its code does not run beside the plugin; `ported_file(mod_name)`
+is the file once the mod scan has found it ("" until then: try again in a tick callback), for
+`FlashSwfMod.load_mod(bytes, path)`; `unport_code(mod_name)` in `_disable` puts it back in the lists. The CamGurl
+Live plugin (`Mods/Plugins/camgurl`) uses them, and reads the mod's default texts by running its code on stand-in
+objects (`FlashAbc.run`). It also shows its options only once it has the mod: an extension overrides
+`settings_shown() -> bool` to hide its settings page (and its Settings button and search results) while they could
+do nothing, and calls `SDTMenu.controls_changed()` when the answer changes (also API version 5); its `menu_control`
+rows it simply adds then.
+
 Objects drawn as an offscreen group (Flash blend mode "layer", filters; him, for one) can be drawn again elsewhere:
 `FlashGroupProxy.of(obj)` is the object's group (or null), `render_texture()` its render (premultiplied alpha) and
 `render_rect()` the area of the object's local space it covers. A group that changes nothing on screen draws its

@@ -240,6 +240,13 @@ func file_path(rel_path: String) -> String:
 
 # ---------------------------------------------------------------- settings
 
+## Whether the menu shows this extension's settings (its page, the Settings button, its options in search). Override
+## to hide them while they can do nothing (a plugin that needs a mod the player does not have); when the answer
+## changes, SDTMenu.controls_changed() (or a menu_control() call) makes the menu ask again.
+func settings_shown() -> bool:
+	return true
+
+
 ## Declares a setting. The default's type is the setting's type (bool, int, float, String). `info` keys, all
 ## optional: "label", "desc", "min", "max", "step" (numbers), "options" (Array of allowed values), "names" (an int
 ## setting's values by name, value 0 first: the menu shows the names), "level"

@@ -81,6 +81,8 @@ public:
 	// a pixel with no pixel above the alpha threshold within the radius is skipped without a search.
 	void fix_alpha_edges(const Ref<Image> &p_image) const;
 	Dictionary get_sound(int p_id) const;
+	// An embedded font for the converter's font writer (FlashSwfMod): see get_font in swf_file.cpp
+	Dictionary get_font(int p_id) const;
 	Dictionary get_edit_text(int p_id) const;
 	PackedByteArray get_binary(int p_id) const;
 	// Deletes the folder at p_path (an absolute OS path) and everything in it; the number of files and folders

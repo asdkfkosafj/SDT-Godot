@@ -975,6 +975,13 @@ static func add_control(spec: Dictionary) -> void:
 		instance._show()
 
 
+## The extensions' controls or settings pages changed (SDTExtension.settings_shown): the menu builds them again.
+static func controls_changed() -> void:
+	_controls_version += 1
+	if instance != null and instance.is_open:
+		instance._show()
+
+
 ## An extension's own panel or window keeps the mouse from the scene while `fn() -> bool` is true (the mouse is over
 ## it): the scene does not follow the mouse or take clicks, as with the menu. Removed with the extension's controls.
 static func add_mouse_blocker(fn: Callable, owner: String) -> void:

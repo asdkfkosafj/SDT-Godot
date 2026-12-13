@@ -135,7 +135,7 @@ static func tryToSetFill(mc, fillName: String, ct: FlashColorTransform) -> void:
 static func tryToSetFillChildren(mc, fillName: String, ct: FlashColorTransform) -> void:
 	for i in mc.numChildren:
 		var c = mc.getChildAt(i)
-		if c.flash_name == fillName:
+		if c.flash_name == fillName and not c.has_meta(&"colourLock"):   # (ModCatalog.body_colours)
 			c.colorTransform = ct
 		if c is FlashSprite:
 			tryToSetFillChildren(c, fillName, ct)

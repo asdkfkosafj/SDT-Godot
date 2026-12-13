@@ -1430,6 +1430,7 @@ void SWFFile::_bind_methods() {
 	ClassDB::bind_method(D_METHOD("get_bitmap", "id"), &SWFFile::get_bitmap);
 	ClassDB::bind_method(D_METHOD("fix_alpha_edges", "image"), &SWFFile::fix_alpha_edges);
 	ClassDB::bind_method(D_METHOD("get_sound", "id"), &SWFFile::get_sound);
+	ClassDB::bind_method(D_METHOD("get_font", "id"), &SWFFile::get_font);
 	ClassDB::bind_method(D_METHOD("get_edit_text", "id"), &SWFFile::get_edit_text);
 	ClassDB::bind_method(D_METHOD("get_binary", "id"), &SWFFile::get_binary);
 	ClassDB::bind_method(D_METHOD("remove_tree", "path"), &SWFFile::remove_tree);
@@ -2448,6 +2449,114 @@ Dictionary SWFFile::get_sound(int p_id) const {
 		memcpy(bytes.ptrw(), d + start, n - start);
 	}
 	out["data"] = bytes;
+	return out;
+}
+
+// The glyphs and metrics of a DefineFont2 / DefineFont3: {name, bold, italic, em (glyph units per em: 1024, DefineFont3
+// 20480), codes (PackedInt32Array, a character code per glyph), glyphs (Array, a PackedFloat32Array per glyph of
+// records: 0 x y = move to, 1 x y = line to, 2 cx cy x y = curve to; y down, as in the SWF)} and, with a layout,
+// ascent, descent, leading, advances (PackedFloat32Array). DefineFont4: {name, bold, italic, otf: its OpenType (CFF)
+// font as is}. {} for the others (DefineFont; a device font has no glyphs: name only, from get_characters' owner).
+Dictionary SWFFile::get_font(int p_id) const {
+	Dictionary out;
+	auto it = chars.find(p_id);
+	if (it == chars.end() || it->second.type != "font") {
+		return out;
+	}
+	const Char &c = it->second;
+	const uint8_t *d = data.data();
+	size_t end = std::min(c.pos + c.len, data.size());
+	Bits b(d, end, c.pos);
+	b.u16();
+	if (c.code == 91) {
+		int flags = b.u8();
+		out["italic"] = (flags & 2) != 0;
+		out["bold"] = (flags & 1) != 0;
+		out["name"] = b.string();
+		if ((flags & 4) && b.pos < end) {
+			PackedByteArray f;
+			f.resize((int64_t)(end - b.pos));
+			memcpy(f.ptrw(), d + b.pos, end - b.pos);
+			out["otf"] = f;
+		}
+		return out;
+	}
+	if (c.code != 48 && c.code != 75) {
+		return out;
+	}
+	int flags = b.u8();
+	bool has_layout = flags & 0x80, wide_offsets = flags & 0x08, wide_codes = flags & 0x04;
+	out["italic"] = (flags & 2) != 0;
+	out["bold"] = (flags & 1) != 0;
+	b.u8();
+	int name_len = b.u8();
+	size_t name_end = std::min(b.pos + name_len, end);
+	size_t name_stop = b.pos;
+	while (name_stop < name_end && d[name_stop] != 0) {
+		name_stop++;
+	}
+	out["name"] = String::utf8((const char *)d + b.pos, (int)(name_stop - b.pos));
+	b.pos = name_end;
+	int n = b.u16();
+	size_t table = b.pos;
+	auto off = [&](int i) -> size_t {
+		size_t p = table + (size_t)i * (wide_offsets ? 4 : 2);
+		if (p + (wide_offsets ? 4 : 2) > end) {
+			return 0;
+		}
+		return wide_offsets ? (d[p] | (d[p + 1] << 8) | (d[p + 2] << 16) | ((size_t)d[p + 3] << 24)) : (d[p] | (d[p + 1] << 8));
+	};
+	out["em"] = c.code == 75 ? 20480.0 : 1024.0;
+	Array glyphs;
+	for (int i = 0; i < n; i++) {
+		PackedFloat32Array g;
+		size_t at = table + off(i);
+		if (off(i) != 0 && at < end) {
+			Bits gb(d, end, at);
+			int fbits = gb.ub(4), lbits = gb.ub(4);
+			std::vector<Rec> recs;
+			read_records(gb, 1, fbits, lbits, recs);
+			for (const Rec &r : recs) {
+				if (r.type == Rec::STYLE) {
+					if (r.has_move) {
+						g.append(0);
+						g.append(r.mx);
+						g.append(r.my);
+					}
+				} else if (r.type == Rec::LINE) {
+					g.append(1);
+					g.append(r.x);
+					g.append(r.y);
+				} else {
+					g.append(2);
+					g.append(r.cx);
+					g.append(r.cy);
+					g.append(r.x);
+					g.append(r.y);
+				}
+			}
+		}
+		glyphs.push_back(g);
+	}
+	out["glyphs"] = glyphs;
+	Bits cb(d, end, table + off(n));
+	PackedInt32Array codes;
+	for (int i = 0; i < n; i++) {
+		codes.append(wide_codes ? cb.u16() : cb.u8());
+	}
+	out["codes"] = codes;
+	if (has_layout && !cb.overflow) {
+		out["ascent"] = (double)cb.u16();
+		out["descent"] = (double)cb.u16();
+		out["leading"] = (double)cb.s16();
+		PackedFloat32Array adv;
+		for (int i = 0; i < n; i++) {
+			adv.append(cb.s16());
+		}
+		if (!cb.overflow) {
+			out["advances"] = adv;
+		}
+	}
 	return out;
 }
 

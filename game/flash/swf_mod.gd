@@ -13,11 +13,14 @@ static var cache_root := "user://modcache"
 ## 6: the colour fills also as drawn (an entry's "drawn" flag: the image <img><DRAWN_SUFFIX>); 7: shapes placed only
 ## as clip masks are rendered from their geometry (_clip_mask_shapes); 8: shapes drawn with the ALPHA blend mode keep
 ## their coverage and their fill's alpha apart (_blend_shapes "alpha", an entry's "as" flag); 9: shapes drawn with the
-## ERASE blend mode are grown like the colour fills they cut (_blend_shapes "erase").
-const CONVERTER_VERSION := 9
+## ERASE blend mode are grown like the colour fills they cut (_blend_shapes "erase"); 10: embedded fonts are written as
+## font files (fonts/<id>.ttf by TTF_WRITER, or DefineFont4's own OpenType font), so text fields use them.
+const CONVERTER_VERSION := 10
 ## Conversions by an older converter that stay current unless their library.json holds one of these texts (what that
 ## version changed matters only for them): version -> texts. Not every mod is converted again for a change few use.
-const STILL_CURRENT := {7: ['"bl":"alpha"', '"bl":"erase"'], 8: ['"bl":"erase"']}
+const STILL_CURRENT := {7: ['"bl":"alpha"', '"bl":"erase"', '"t":"font"'], 8: ['"bl":"erase"', '"t":"font"'],
+	9: ['"t":"font"']}
+const TTF_WRITER := preload("res://flash/ttf_writer.gd")
 ## Costume colour fills (the shapes inside sprites named rgbFill / rgbFill2) are rendered twice: grown outward by
 ## this many pixels (at 1x, solid parts only, see SWFFile.render), and as drawn (entry "drawn": the image named with
 ## DRAWN_SUFFIX, same size and position). Shapes drawn with ERASE, which cut those fills, the same way. The game shows
@@ -510,7 +513,7 @@ static func convert_swf(bytes: PackedByteArray, out_dir: String, scale: float) -
 	if swf.open(bytes) != OK:
 		return false
 	delete_conversion(out_dir)   # an older conversion: nothing of it stays (other names, another format)
-	for sub in ["shapes", "sounds", "bitmaps", "binary"]:
+	for sub in ["shapes", "sounds", "bitmaps", "binary", "fonts"]:
 		DirAccess.make_dir_recursive_absolute(out_dir.path_join(sub))
 	var info: Dictionary = swf.get_info()
 	var lib := {"version": 1, "converterVersion": CONVERTER_VERSION, "width": info["width"], "height": info["height"],
@@ -601,7 +604,7 @@ static func convert_swf(bytes: PackedByteArray, out_dir: String, scale: float) -
 				f.close()
 				chars[str(id)] = {"t": "binary", "file": "binary/%d.bin" % id}
 			"font":
-				chars[str(id)] = {"t": "font", "name": ""}
+				chars[str(id)] = _convert_font(swf, id, out_dir)
 			"button":
 				chars[str(id)] = {"t": "empty"}
 	_save_wait(batch)
@@ -635,6 +638,22 @@ static func convert_swf(bytes: PackedByteArray, out_dir: String, scale: float) -
 	jf.store_string(JSON.stringify(lib))
 	jf.close()
 	return true
+
+
+## An embedded font as a font file the game loads (FlashRuntime.get_font): DefineFont2 / 3 glyphs written as TrueType,
+## DefineFont4's OpenType font as is. A device font (no glyphs) keeps only its name (a system font then).
+static func _convert_font(swf: Object, id: int, out_dir: String) -> Dictionary:
+	var fd: Dictionary = swf.get_font(id) if swf.has_method("get_font") else {}   # (an older native library)
+	var e := {"t": "font", "name": str(fd.get("name", ""))}
+	var bytes: PackedByteArray = fd["otf"] if fd.has("otf") else TTF_WRITER.build(fd)
+	if not bytes.is_empty():
+		var file := "fonts/%d.%s" % [id, "otf" if fd.has("otf") else "ttf"]
+		var f := FileAccess.open(out_dir.path_join(file), FileAccess.WRITE)
+		if f != null:
+			f.store_buffer(bytes)
+			f.close()
+			e["file"] = file
+	return e
 
 
 ## On a save thread: renders one shape (a morph at one ratio), saves its image(s) and puts the render's numbers

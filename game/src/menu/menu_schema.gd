@@ -151,6 +151,27 @@ static func _list_parent(default: String) -> String:
 ## A costume slot (CharacterElementHelper): the list (built-in items, then clothing mods) and its colours.
 ## How many colours of other slots a slot's row can hold (_guests).
 const GUEST_COLOURS := 6
+## The most body piece colour swatches shown (_body_colours).
+const BODY_COLOURS := 10
+
+
+## The worn body pieces' colours (ModCatalog.body_swatches): one swatch for each colour a piece has parts of.
+static func _body_colours() -> Dictionary:
+	var swatches := func() -> Array: return g.modCatalog.body_swatches() if g.modCatalog != null else []
+	var colors: Array = []
+	for i in BODY_COLOURS:
+		var sw := func(): var all: Array = swatches.call(); return all[i] if i < all.size() else null
+		colors.append({"type": "color", "label": "", "release": _save_char, "alpha": CharacterElementHelper.all_alpha,
+			"label_fn": func(): var s = sw.call(); return s[0] if s != null else "",
+			"visible": func(): return sw.call() != null,
+			"get": func(): var s = sw.call(); return s[1].call() if s != null else null,
+			"set": func(c: Dictionary):
+				var s = sw.call()
+				if s != null:
+					s[2].call(c)})
+	return {"type": "colors", "label": "Body piece colours", "keywords": "moreclothing body colour",
+		"tip": "The colours of the body pieces that are on, for the parts their mods made colourable. Point at a swatch to see its piece. A colour chosen here stays over the slot's and over one the mod's own code gives it.",
+		"scope": "character", "visible": func(): return not swatches.call().is_empty(), "colors": colors}
 
 
 ## Whether slot h's colour `fill` ("rgbFill" / "rgbFill2") does something on what she wears there. A worn mod
@@ -489,6 +510,7 @@ static func _clothes() -> Dictionary:
 				"tip": "Clothing worn besides the slots above (MoreClothing's body slot): an armband, a harness... Several can be on. A mod goes here when Mods/Clothing/names.txt names it with \"> body\", or when none of its pieces has a slot (a tail on a hair layer).",
 				"build": func(): return ModSwitchList.build(ModCatalog.BODY_LIST, _toggle_body, "None (see the tip).",
 					ModSwitchList.page.bind("Body pieces", ModCatalog.BODY_LIST, _toggle_body, "clothes"))},
+			_body_colours(),
 		]},
 		{"title": "Piercings", "controls": pierce},
 		{"title": "Tan lines", "controls": [
@@ -864,6 +886,8 @@ static func extension_page(ext_id: String) -> Dictionary:
 
 ## An extension's settings on its own page: not the new-character / character-code switches (MenuOptOuts).
 static func page_settings(ext: SDTExtension) -> Array:
+	if not ext.settings_shown():
+		return []
 	return ext.settings().filter(func(s): return not MenuOptOuts.is_opt_out(s))
 
 

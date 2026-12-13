@@ -266,6 +266,8 @@ func _compute_bounds() -> void:
 	var r := Rect2()
 	for f in _all_fills():
 		for path in f["paths"]:
+			if path.size() < 2:   # a lone pen point (beginFill's, a moveTo) draws nothing: not in Flash's bounds
+				continue
 			for p in path:
 				if first:
 					r = Rect2(p, Vector2.ZERO)
@@ -273,6 +275,8 @@ func _compute_bounds() -> void:
 				else:
 					r = r.expand(p)
 	for l in _lines:
+		if l["points"].size() < 2:
+			continue
 		for p in l["points"]:
 			if first:
 				r = Rect2(p, Vector2.ZERO)
