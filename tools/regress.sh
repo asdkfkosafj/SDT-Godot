@@ -14,7 +14,7 @@
 #
 # Alongside the scenarios (all in parallel): the extension, DialogueActions and menu checks, the defaults checks (the
 # game as players get it: extensions at their defaults and the shipped plugins, game/debug/defaults_checks.gd), the
-# condom checks (the condoms plugin, game/debug/condom_checks.gd), the positions checks (animtools' body positions,
+# condom checks (the condoms plugin, game/debug/condom_checks.gd), the voice checks (game/debug/voice_checks.gd), the positions checks (animtools' body positions,
 # game/debug/positions_checks.gd), the rule checks (tools/rules_checks.sh), FlashBitmapData's fast paths
 # (game/debug/bitmap_test.gd), the fix checks (game/debug/fix_checks.gd) and the menu goldens
 # (game/debug/menu_golden.gd, compared with tests/golden like the scenarios). --stress adds the costume and strand
@@ -131,6 +131,12 @@ mkdir -p "$WORK/save_condom"
 godot --headless --fixed-fps 30 --path game --log-file "$LOGS/godot_condom.log" -- --deterministic --seed=1 --save-dir="$WORK/save_condom" \
 	--mods-dir="$WORK/mods_def" --driver=res://debug/condom_checks.gd > "$WORK/condom_checks.log" 2>&1 &
 condom_pid=$!
+# Her voices (game/debug/voice_checks.gd): small voices it makes itself (one sound, uneven cum sounds, a pack of the Loader
+# mod), read, put in while sounds play, levelled, saved in her code, taken out again.
+mkdir -p "$WORK/save_voice" "$WORK/mods_voice"
+godot --headless --fixed-fps 30 --path game --log-file "$LOGS/godot_voice.log" -- --deterministic --seed=1 --save-dir="$WORK/save_voice" \
+	--mods-dir="$WORK/mods_voice" --driver=res://debug/voice_checks.gd > "$WORK/voice_checks.log" 2>&1 &
+voice_pid=$!
 # Menu goldens (game/debug/menu_golden.gd): every row of the in-game menu with its value for each character and
 # for the codes in tests/menu/codes.txt, each row changed and set back (what it saves, which other rows follow), the
 # codes loaded and made again, and every row changed before a restart. The shipped plugins, its own save; the
@@ -161,6 +167,7 @@ wait "$da_pid"; da_status=$?
 wait "$menu_pid"; menu_status=$?
 wait "$def_pid"; def_status=$?
 wait "$condom_pid"; condom_status=$?
+wait "$voice_pid"; voice_status=$?
 wait "$pos_pid"; pos_status=$?
 wait "$rules_pid"; rules_status=$?
 wait "$bitmap_pid"
@@ -202,7 +209,7 @@ done
 # Script errors fail the checks too, except the deliberate ones (the broken test plugins, a duplicate id).
 script_errors() {   # each error line with the "at:" line after it
 	awk '/SCRIPT ERROR|^ERROR/ { e = $0; getline n; print e " | " n }' "$1" \
-		| grep -v -E "at exit|gdscript://|mods_ext/Plugins|missing or duplicate id|a problem it reports itself|gave no position|already used|contains ';'|has errors|uses class_name" | head -5
+		| grep -v -E "at exit|gdscript://|mods_ext/Plugins|missing or duplicate id|a problem it reports itself|gave no position|already used|contains ';'|has errors|uses class_name|valid mp3 audio file|MP3 decoding failed" | head -5
 }
 if [ -n "$(script_errors "$WORK/ext_checks.log")" ] || [ -n "$(script_errors "$WORK/da_checks.log")" ] \
 		|| [ -n "$(script_errors "$WORK/menu_checks.log")" ] || [ -n "$(script_errors "$WORK/defaults_checks.log")" ] \
@@ -228,6 +235,14 @@ if [ "$condom_status" = 0 ] && grep -q "^CONDOM CHECKS: .* 0 failed" "$WORK/cond
 else
 	echo "FAIL condom checks, exit code $condom_status$(timed_out $condom_status) (see $WORK/condom_checks.log):"
 	grep -E "^CHECK FAIL|SCRIPT ERROR" -A1 "$WORK/condom_checks.log" | head -16
+	fail=1
+fi
+if [ "$voice_status" = 0 ] && grep -q "^VOICE CHECKS: .* 0 failed" "$WORK/voice_checks.log" \
+		&& [ -z "$(script_errors "$WORK/voice_checks.log")" ]; then
+	echo "ok   voice checks ($(grep -c '^CHECK ok' "$WORK/voice_checks.log") passed)"
+else
+	echo "FAIL voice checks, exit code $voice_status$(timed_out $voice_status) (see $WORK/voice_checks.log):"
+	grep -E "^CHECK FAIL|SCRIPT ERROR|^ERROR" -A1 "$WORK/voice_checks.log" | grep -v "at exit" | head -16
 	fail=1
 fi
 if [ "$pos_status" = 0 ] && grep -q "^POSITIONS CHECKS: .* 0 failed" "$WORK/positions_checks.log"; then

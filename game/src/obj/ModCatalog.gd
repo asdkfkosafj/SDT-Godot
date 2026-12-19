@@ -41,7 +41,8 @@ const CODE_CFG := "mod_menus"
 ## Clothes > Head and neck > Leash: dynamic hair strands hanging from her collar (is_leash). One at a time.
 const LEASH_LIST := "leash"
 
-const SCAN_FOLDERS := ["Clothing", "Hair", "Backgrounds"]
+const SCAN_FOLDERS := ["Clothing", "Hair", "Backgrounds", "Voices"]
+const VoicePack := preload("res://src/ext/voices/voice_pack.gd")
 const MOD_EXTENSIONS := ["swf", "mod"]   # .mod: a SWF under the Loader's other name for mods
 const IMAGE_EXTENSIONS := ["png", "jpg", "jpeg", "gif", "bmp"]
 const CATALOG_VERSION := 4   # 2: misspelt mod types normalised (CustomElementLoader.normalModType); 3: leashes;
@@ -65,6 +66,8 @@ var picker_entries: Dictionary = {}
 ## add_picker lists, "hair", "bg", or COSTUME (any clothes picker).
 var picker_merge: Dictionary = {}
 const COSTUME := "*costume"
+## Voices made for the Loader mod audioreplacer (VoicePack.swf_info, with "dir" and "path"), for the voices extension
+var voices: Array = []
 var _seen: Array = []         # [path, catalog] of every mod looked at, for lists added later
 ## Loader code mods an extension ported (port_code): lower-case modName -> the full path of its file ("" until the
 ## scan finds it)
@@ -333,8 +336,9 @@ func _step(path: String) -> bool:
 	var dir := FlashSwfMod.cache_root.path_join(FlashSwfMod._sha256(bytes))
 	var cat := _read_catalog(dir)
 	var cv := int(cat.get("converter", 0)) if not cat.is_empty() else 0
-	# (a catalog without items from before Loader code mods were looked for is inspected again)
-	var complete: bool = cat.has("code") or not cat.get("items", []).is_empty()
+	# (a catalog without items from before Loader code mods were looked for is inspected again,
+	# and one from before voices were)
+	var complete: bool = cat.has("voice") or not cat.get("items", []).is_empty()
 	if cv == FlashSwfMod.CONVERTER_VERSION and complete:
 		_add(path, cat)
 		return true
@@ -433,6 +437,8 @@ static func _read_catalog(dir: String) -> Dictionary:
 	var c = JSON.parse_string(FileAccess.get_file_as_string(p))
 	if c == null or int(c.get("version", 0)) != CATALOG_VERSION:
 		return {}
+	if not c.get("voice", {}).is_empty():
+		c["voice"]["dir"] = dir
 	return c
 
 
@@ -440,12 +446,19 @@ func _inspect(path: String, bytes: PackedByteArray) -> void:
 	var mod := FlashSwfMod.load_mod(bytes, path)
 	if mod == null:
 		return
-	var root = mod.instantiate_root()
-	var cat := catalog_of(root)
-	if root != null:
-		root.queue_free()
+	var voice := VoicePack.swf_info(mod)
+	var cat := {"version": CATALOG_VERSION, "items": [], "code": true}
+	if voice.is_empty():
+		var root = mod.instantiate_root()
+		cat = catalog_of(root)
+		if root != null:
+			root.queue_free()
+	if cat["items"].is_empty():
+		cat["voice"] = voice
 	cat["converter"] = FlashSwfMod.CONVERTER_VERSION
 	_write_catalog(mod.library.path, cat)
+	if not voice.is_empty():
+		voice["dir"] = mod.library.path
 	_add(path, cat)
 
 
@@ -687,6 +700,9 @@ func _answer_wanted(first_new: int) -> void:
 
 
 func _add_entries(path: String, cat: Dictionary, only_key = null, remember := true) -> void:
+	if not cat.get("voice", {}).is_empty():
+		voices.append(cat["voice"].merged({"path": path}))
+		return
 	if only_key == null and remember:
 		_seen.append([path, cat])
 	var rel := _relative(path)

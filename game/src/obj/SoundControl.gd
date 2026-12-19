@@ -72,9 +72,41 @@ var rub: FlashSound
 var rubSC: FlashSoundChannel = null
 var rubST: FlashSoundTransform = null
 var intro: FlashSound
+## The game's sounds by kind, in the game's order (port: a table, so a voice's files find their kind; src/ext/voices)
+static var SOUNDS: Dictionary = {
+	"normalBreath": _range("sfxBreathe", 10, 17) + ["sfxMoanBreathe8", "sfxMoanBreathe9", "sfxBreathe4"],
+	"breatheIn": _range("sfxBreatheIn", 2, 6),
+	"fastBreath": _range("sfxBreathe", 5, 9),
+	"suddenBreath": ["sfxCoughBreathe2", "sfxCoughBreathe6", "sfxCoughBreathe7", "sfxCoughBreathe8",
+		"sfxCoughBreathe10", "sfxBreatheIn1", "sfxMoanBreathe6", "sfxMoanBreathe7"],
+	"quietBreath": _range("sfxQuietBreath", 1, 4),
+	"down": _range("sfxDown", 1, 10),
+	"touch": _range("sfxTouch", 1, 3),
+	"gag": _range("sfxGag", 1, 15),
+	"suck": _range("sfxSuck", 1, 18) + ["sfxMoanSuck1", "sfxMoanSuck2"],
+	"cough": _range("sfxCough", 1, 7),
+	"openCough": _range("sfxOpenCough", 1, 12),
+	"held": _range("sfxHeld", 1, 13),
+	"splat": _range("sfxSplat", 1, 3),
+	"passOut": _range("sfxPassOut", 1, 3),
+	"swallow": _range("sfxSwallow", 1, 12),
+	"lick": _range("sfxLick", 1, 8),
+	"cum": ["sfxCum1", "sfxCum2"],
+	"cumInside": ["sfxCumInside1", "sfxCumInside2"],
+	"grab": ["sfxGrab"],
+	"rub": ["sfxRub"],
+}
+## The kinds that are one sound, not a list
+const SINGLE := ["grab", "rub"]
 ## Port: which of her sounds is asking value point SoundControl.herSoundVolume (&"cough", &"openCough", &"gag",
 ## &"passOut"), for its modifiers
 var herSound: StringName = &""
+## Port: a breath takes as much air back as the game's breaths do in the same time: how long a voice's breaths of a kind
+## (&"normalBreath", &"fastBreath", &"quietBreath") last compared with the game's own (src/ext/voices; none: 1), and
+## that of the current breath
+var breathScales: Dictionary = {}
+var breathScale: float = 1.0
+var _cumStart: int = 0   # port: when the current cum sound started (getTimer)
 
 
 func _init() -> void:
@@ -98,6 +130,11 @@ static func _pick(list: Array, last: int) -> int:
 	while i == last:
 		i = int(floor(randf() * list.size()))
 	return i
+
+
+## Port: a sound by its place in the game's own list (a voice can have fewer sounds of a kind)
+static func nth(list: Array, i: int) -> FlashSound:
+	return list[i % list.size()] if not list.is_empty() else null
 
 
 static func _play(s: FlashSound, vol: float, pan: float, start: float = 0.0) -> FlashSoundChannel:
@@ -337,6 +374,8 @@ func playLick(p: float = 0.0) -> void:
 func startRub() -> void:
 	if rubSC == null:
 		rubSC = rub.play()
+		if rubSC == null:
+			return
 		rubSC.addEventListener(FlashEvent.SOUND_COMPLETE, rubFinished)
 		updateRub()
 
@@ -365,23 +404,30 @@ func rubFinished(_e = null) -> void:
 
 
 func playCum(inside: bool = false) -> void:
-	cumPlaying = int(floor(randf() * cum.size()))
+	cumPlaying = int(floor(randf() * maxi(cum.size(), cumInside.size())))
 	currentCumVolume = 0.8
-	currentCum = _play(cumInside[cumPlaying] if inside else cum[cumPlaying], currentCumVolume, leftPan)
+	_cumStart = getTimer()
+	currentCum = _play(nth(cumInside if inside else cum, cumPlaying), currentCumVolume, leftPan)
 
 
 func switchCumInside() -> void:
-	if currentCum:
-		var p := currentCum.position
-		currentCum.stop()
-		currentCum = _play(cumInside[cumPlaying], currentCumVolume, leftPan, p)
+	_switchCum(cumInside)
 
 
 func switchCumOutside() -> void:
+	_switchCum(cum)
+
+
+## Goes on with the same sound of the other list, from the time it has got to. port: by the time since it started, not
+## the channel's position (0 once it has finished), and nothing past its end (Godot would play it from the start): a
+## sound that is over stays over.
+func _switchCum(list: Array) -> void:
 	if currentCum:
-		var p := currentCum.position
+		var s := nth(list, cumPlaying)
+		var p := getTimer() - _cumStart
 		currentCum.stop()
-		currentCum = _play(cum[cumPlaying], currentCumVolume, leftPan, p)
+		if p < s.length:
+			currentCum = _play(s, currentCumVolume, leftPan, p)
 
 
 func adjustCumVolume(scale: float, base: float) -> void:
@@ -425,17 +471,20 @@ func newRandomBreath() -> void:
 		var i := _pick(fastBreath, lastBreath)
 		lastBreath = i
 		_startBreathSound(fastBreath[i])
-		g.addBreath(-2)
+		breathScale = breathScales.get(&"fastBreath", 1.0)
+		g.addBreath(-2 * breathScale)
 	elif g.breathLevel < quietBreathingLevel:
 		var i := _pick(quietBreath, lastBreath)
 		lastBreath = i
 		_startBreathSound(quietBreath[i])
-		g.addBreath(-0.5)
+		breathScale = breathScales.get(&"quietBreath", 1.0)
+		g.addBreath(-0.5 * breathScale)
 	else:
 		var i := _pick(normalBreath, lastBreath)
 		lastBreath = i
 		_startBreathSound(normalBreath[i])
-		g.addBreath(-1)
+		breathScale = breathScales.get(&"normalBreath", 1.0)
+		g.addBreath(-1 * breathScale)
 	var open := maxf(0.4, g.herMouthOpeness)
 	if Hooks.has_value(&"SoundControl.breathOpenness"):   # HOOK value point: how much her open mouth makes the breath loud (the game: her mouth's openness, at least 0.4)
 		open = Hooks.value(&"SoundControl.breathOpenness", self, open)
@@ -627,26 +676,16 @@ static func _range(prefix: String, from: int, to: int) -> Array:
 	return out
 
 
+## Port: the sounds of one kind (SOUNDS)
+func getSounds(kind: String) -> Array:
+	return [get(kind)] if kind in SINGLE else get(kind)
+
+
+func setSounds(kind: String, list: Array) -> void:
+	set(kind, list[0] if kind in SINGLE else list)
+
+
 func initSoundEffects() -> void:
-	normalBreath = _sounds(_range("sfxBreathe", 10, 17) + ["sfxMoanBreathe8", "sfxMoanBreathe9", "sfxBreathe4"])
-	breatheIn = _sounds(_range("sfxBreatheIn", 2, 6))
-	fastBreath = _sounds(_range("sfxBreathe", 5, 9))
-	suddenBreath = _sounds(["sfxCoughBreathe2", "sfxCoughBreathe6", "sfxCoughBreathe7", "sfxCoughBreathe8",
-		"sfxCoughBreathe10", "sfxBreatheIn1", "sfxMoanBreathe6", "sfxMoanBreathe7"])
-	quietBreath = _sounds(_range("sfxQuietBreath", 1, 4))
-	down = _sounds(_range("sfxDown", 1, 10))
-	touch = _sounds(_range("sfxTouch", 1, 3))
-	gag = _sounds(_range("sfxGag", 1, 15))
-	suck = _sounds(_range("sfxSuck", 1, 18) + ["sfxMoanSuck1", "sfxMoanSuck2"])
-	cough = _sounds(_range("sfxCough", 1, 7))
-	openCough = _sounds(_range("sfxOpenCough", 1, 12))
-	held = _sounds(_range("sfxHeld", 1, 13))
-	splat = _sounds(_range("sfxSplat", 1, 3))
-	passOut = _sounds(_range("sfxPassOut", 1, 3))
-	swallow = _sounds(_range("sfxSwallow", 1, 12))
-	lick = _sounds(_range("sfxLick", 1, 8))
-	cum = _sounds(["sfxCum1", "sfxCum2"])
-	cumInside = _sounds(["sfxCumInside1", "sfxCumInside2"])
-	grab = FlashSound.named("sfxGrab")
-	rub = FlashSound.named("sfxRub")
+	for kind in SOUNDS:
+		setSounds(kind, _sounds(SOUNDS[kind]))
 	intro = FlashSound.named("sfxIntro")

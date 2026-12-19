@@ -224,6 +224,20 @@ The vanilla game has four moods (`Her.currentMood`). Extensions that add moods (
 Everyone else reads `mood()` (or `Moods.current()`): the extended mood while one is active, else the vanilla one.
 The `mood_changed` event reports every change with the mood name.
 
+## Her sounds
+
+`SoundControl.SOUNDS` lists the game's sounds by kind (`"gag"`, `"normalBreath"`, ...), and `g.soundControl` has a list
+of `FlashSound`s per kind (`grab` and `rub`: one sound). The built-in `voices` extension (a replacement of the Loader mod
+audioreplacer, `Mods/Voices`, see the README) puts other sounds in those lists while the game runs, and a voice can have
+fewer or more sounds of a kind than the game. So:
+
+- Read the list when you play from it, and do not keep it. Never assume its length: `SoundControl.nth(list, i)` gives
+  the sound at the game's place `i`, counted round when the list is shorter.
+- `FlashSound.gain` makes every play of a sound louder or quieter, on top of the volume it is played with.
+- A breath takes back `g.soundControl.breathScale` times the air it takes with the game's sounds (how long this voice's
+  breaths last compared with the game's). After `SoundControl.newRandomBreath`, multiply what you add or take per breath
+  by it.
+
 ## Arm positions
 
 `Her.armPositions` starts with the game's five (Back, On Legs, On His Legs, Hand Job, Loose); extensions add more

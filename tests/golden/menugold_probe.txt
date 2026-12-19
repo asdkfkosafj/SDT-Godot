@@ -215,6 +215,14 @@ her/Arms/Restrained := Loose (was Off)
   NOT BACK save lastCharData; code arms: onhislegs,onhislegs -> grippingthigh,grippingthigh; her/Arms/Left arm: 2 On His Legs -> 10 Gripping Thigh; her/Arms/Right arm: 2 On His Legs -> 10 Gripping Thigh
 her/Arms/His leg in front := on (was off)
   now on
+her/Voice/Only for her := on (was off)
+  now on
+  save lastCharData
+  code audioreplacerLibrary: (none) -> vanilla,vanilla,vanilla,vanilla,vanilla,vanilla
+her/Voice/Same loudness as the game := off (was on)
+  now off
+  ext voices.level: (none) -> off
+  NOT BACK ext voices.level: (none) -> on
 clothes/Outfit/Keep colours on items with their own := on (was off)
   now on
   ext removedefaultrgb.keep: (none) -> on

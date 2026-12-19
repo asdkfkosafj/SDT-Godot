@@ -7,7 +7,7 @@ extends RefCounted
 ## Spec keys: type, id, label, tip, owner (extension id: shown as a tag), get / set, and per type:
 ##   toggle   get() -> bool, set(bool)
 ##   choice   options (Array or Callable -> Array of String), get() -> String, set(String). Up to 4 short options
-##            show as buttons, more as a dropdown.
+##            show as buttons, more as a dropdown. side: [text, Callable, tip], a small button beside it
 ##   pick     options, index() -> int, pick(i): a dropdown (costume slots, hair, ...); with list() -> a ModPickList
 ##            config, a button that opens that list page instead
 ##   slider   get() -> float, set(float), min / max (default 0..1), step, release() when let go, reset() for the
@@ -68,6 +68,15 @@ static func build(spec: Dictionary) -> Control:
 			ctl = _toggle(spec, refreshers)
 		"choice":
 			ctl = _choice(spec, refreshers, dropdown)
+			if spec.has("side"):   # a small button beside the list: [text, fn, tip]
+				var h := HBoxContainer.new()
+				h.add_theme_constant_override("separation", 4)
+				ctl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+				h.add_child(ctl)
+				var b := _icon_button(spec["side"][0], spec["side"][2])
+				b.pressed.connect(spec["side"][1])
+				h.add_child(b)
+				ctl = h
 		"pick":
 			ctl = _pick(spec, refreshers, wide)
 		"slider":

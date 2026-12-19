@@ -41,10 +41,10 @@ rm -f "$INFO"
 [ -f "$OUT/SDT.pck" ] || { echo "export failed" >&2; exit 1; }
 
 # the Mods folder: the game's folders, with the plugins and positions the repository ships (tracked files only)
-for d in Clothing Hair Backgrounds Characters Dialogue Plugins Positions; do
+for d in Clothing Hair Backgrounds Characters Dialogue Plugins Positions Voices; do
 	mkdir -p "$OUT/Mods/$d"
 done
-git ls-files -z Mods/Plugins Mods/Positions | while IFS= read -r -d '' f; do
+git ls-files -z Mods/Plugins Mods/Positions Mods/Voices | while IFS= read -r -d '' f; do
 	mkdir -p "$OUT/$(dirname "$f")"
 	cp "$f" "$OUT/$f"
 done

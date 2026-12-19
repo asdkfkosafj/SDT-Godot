@@ -36,6 +36,10 @@ __pycache__/
 !/Mods/Positions/
 /Mods/Positions/*
 !/Mods/Positions/animtools/
+# how to install voices; the player's own voices stay local
+!/Mods/Voices/
+/Mods/Voices/*
+!/Mods/Voices/README.txt
 
 # Local, machine-specific files and private working notes
 /notes/

@@ -3,6 +3,8 @@ extends RefCounted
 ## flash.media.Sound: a library sound (by AS3 class name or character id) or an external file.
 
 var stream: AudioStream = null
+## Port: every play of this sound is this much louder (1: as it is), on top of its channel's volume
+var gain := 1.0
 
 ## Length in milliseconds.
 var length: float:

@@ -1518,7 +1518,7 @@ func content_root() -> String:
 ## Mods/ next to the game, organised by purpose. The folders only decide where file dialogs open: what a mod
 ## does is read from the file itself, so a mod works from any folder. Plugins/ is reserved for mods that change
 ## the game (loaded automatically at startup once supported).
-const MOD_FOLDERS := ["Clothing", "Hair", "Backgrounds", "Characters", "Dialogue", "Plugins"]
+const MOD_FOLDERS := ["Clothing", "Hair", "Backgrounds", "Characters", "Dialogue", "Plugins", "Voices"]
 
 ## --mods-dir=<folder> on the command line: use that folder instead of Mods/ (tests run against a fixed mod set).
 var mods_dir_override := ""

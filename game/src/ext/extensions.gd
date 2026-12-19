@@ -36,6 +36,7 @@ const BUILTIN: Array[String] = [
 	"res://src/ext/clearallshortcut/clearallshortcut.gd",
 	"res://src/ext/loadershortcuts/loadershortcuts.gd",
 	"res://src/ext/throatsoundcontrol/throatsoundcontrol.gd",
+	"res://src/ext/voices/voices.gd",
 	"res://src/ext/wincecontrol/wincecontrol.gd",
 	"res://src/ext/himnotletgo/himnotletgo.gd",
 	"res://src/ext/pulloff/pulloff.gd",

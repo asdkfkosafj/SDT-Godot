@@ -418,6 +418,7 @@ static func _her() -> Dictionary:
 				func(i: int): g.her.chooseRightArmPosition(Her.armPositions.find(Her.armPositionsFor(false)[i])),
 				{"id": "herRightArm", "scope": "character"}),
 		]},
+		{"title": "Voice", "controls": []},   # (the voices extension's rows)
 	]}
 
 

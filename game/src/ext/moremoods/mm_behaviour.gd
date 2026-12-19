@@ -4,6 +4,7 @@ extends RefCounted
 ## ENTER_FRAME work) plus hooks before / after the game functions the Loader mod wrapped or replaced.
 ## Numbers follow moremoods v18. The vomiting feature is left out (it is switched off in moremoods itself).
 
+## Places in the game's list of gags (with a voice of fewer gags: counted round, SoundControl.nth)
 const QUIET_GAGS := [2, 5, 7, 10]
 const LOUD_GAGS := [0, 1, 3, 4, 6, 8, 9, 11, 12, 13, 14]
 
@@ -169,11 +170,11 @@ func _restore_breath() -> void:
 func _lowered_breath_step() -> void:
 	if lowered_breath and _breath_spent and g.breathing:
 		if g.breathLevel > _prev_out_of_breath and not g.her.passedOut:
-			g.addBreath(-1.5)
+			g.addBreath(-1.5 * g.soundControl.breathScale)
 		elif g.breathLevel < _prev_quiet:
 			pass
 		else:
-			g.addBreath(-0.5)
+			g.addBreath(-0.5 * g.soundControl.breathScale)
 
 
 ## Her pull-off by her mood (MOOD modifier of Her.pullOff, after the game's update each tick): `po` is {pull, power}
@@ -323,7 +324,7 @@ func _check_bite() -> void:
 			40:
 				if her.held:
 					var choices := [2, 6, 7, 8, 9]
-					var snd = g.soundControl.down[choices[int(randf() * choices.size()) % choices.size()]]
+					var snd := SoundControl.nth(g.soundControl.down, choices[int(randf() * choices.size()) % choices.size()])
 					if snd != null:
 						snd.play()
 			38:
@@ -581,10 +582,8 @@ func _play_gag(indexes: Array, quiet: bool, pos: float) -> void:
 		_last_quiet_gag = j
 	else:
 		_last_loud_gag = j
-	var idx: int = indexes[j]
-	if idx >= sc.gag.size():
-		return
-	var ch = sc.gag[idx].play()
+	var snd := SoundControl.nth(sc.gag, indexes[j])
+	var ch = snd.play() if snd != null else null
 	if ch:
 		ch.soundTransform = FlashSoundTransform.new(0.3 + randf() * 0.1, clampf(pos * 2 - 1, sc.leftPan, sc.rightPan))
 

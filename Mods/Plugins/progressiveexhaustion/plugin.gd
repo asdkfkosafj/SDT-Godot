@@ -564,7 +564,7 @@ func _spent(her: Her) -> void:
 			1:
 				sc.playGag(0.5)
 			2:
-				_play([sc.gag[2], sc.gag[5], sc.gag[7], sc.gag[10]],
+				_play([2, 5, 7, 10].map(func(i): return SoundControl.nth(sc.gag, i)),
 					minf(1.0, 0.2 + randf() * (1.0 - E["cough_volume"])) if scaled else 0.3 + randf() * 0.1, 0.0)
 			3:
 				sc.playSwallow(0.5)

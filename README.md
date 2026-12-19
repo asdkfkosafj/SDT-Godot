@@ -58,7 +58,7 @@ Move the mouse to the right edge of the screen: a **MENU** tab shows. Click it t
 | Section | What is in it |
 |---|---|
 | Positions | Body positions (shown while the positions extension is on): pick one by folder, favourites, random, the position editor. |
-| Her | Character (with character codes and backups), face, makeup, hair, body, penis, arms. |
+| Her | Character (with character codes and backups), face, makeup, hair, body, penis, arms, voice. |
 | Clothes | Outfit, clothing by body area, body pieces, piercings, tan lines. |
 | Him | His body, clothes, arms, penis, balls and cum. |
 | Scene | Background, camera, overlays, play (auto mode, controls). |
@@ -86,6 +86,7 @@ Put mods in the `Mods` folder next to `SDT.exe`:
 | `Mods/Dialogue` | Dialogue files |
 | `Mods/Plugins` | Plugins for this port |
 | `Mods/Positions` | Body positions (animtools `.txt` files; the ones the game comes with are in `animtools`) |
+| `Mods/Voices` | Other sounds for her (see [Voices](#voices)) |
 
 New mods show up in the game's pickers by themselves. A `.swf` mod is converted the first time it loads, so it is
 a little slower to load the first time only.
@@ -106,6 +107,31 @@ in another slot, one line each: `<file> = <name>` or `<file> = <name> > <slot>` 
 
 **What does not work:** Loader *code* mods (mods that change how the game behaves) do not run directly. Many of
 them are reimplemented in the game or ported as plugins; the others are skipped when the game loads mods.
+
+### Voices
+
+A voice replaces her sounds. Choose one in **Her › Voice**: for all characters, or for this character (**Only for
+her**; it is then saved in her character code). **Fine-tune** has a voice for each group of sounds, so voices can be
+combined. The **▶** buttons play a sound. The game comes with no voices.
+
+- Packs made for the Loader mod audioreplacer (`.swf`) work: put them in `Mods/Voices`. Character codes that name
+  one keep working too.
+- To make a voice, make a folder in `Mods/Voices` with a folder for each kind of sound, and put any number of `.mp3`,
+  `.ogg` or `.wav` files in those. Their names do not matter. Kinds you leave out keep the game's sounds. Press
+  **Rescan** under **Fine-tune** when you change files while the game runs.
+
+| Group | Folders |
+|---|---|
+| Breathing | `normalBreath`, `breatheIn`, `fastBreath` (out of breath), `suddenBreath` (the first gasp), `quietBreath` |
+| Gagging | `gag` |
+| Coughing | `cough` (with him in her mouth), `openCough` |
+| Throat | `down` (going in), `held` (held deep), `swallow`, `passOut` |
+| Cum | `cum`, `cumInside` (in her mouth) |
+| Contact | `suck` (going out), `touch` (entering her mouth), `lick`, `splat`, and `grab` (his hand, her tapping hands) and `rub` (handjobs): one file each |
+
+A text file `voice.cfg` in the voice's folder can set `name = ...`, `author = ...` and `volume = ...` (1 is normal).
+Each kind of sound is played about as loud as the game's own; switch that off with **Same loudness as the game**. Long
+or short breaths do not make the game harder or easier.
 
 ### Plugins
 
