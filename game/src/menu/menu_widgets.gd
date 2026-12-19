@@ -38,7 +38,9 @@ const ROW_GAP := 7   # between a card's option rows (a thin line in its middle: 
 const CONTROL_W := 120
 
 
-static func build(spec: Dictionary, on_hover: Callable) -> Control:
+## A row: its meta "spec" is what the menu's help line describes while the mouse is over it (SDTMenu._help_hovered), so
+## it has no tooltip of its own; buttons and marks in it have one for what that line does not say.
+static func build(spec: Dictionary) -> Control:
 	var t: String = spec.get("type", "note")
 	var row: BoxContainer
 	# (a slider or a dropdown: its label always on a line of its own, the control below at full width; all alike, short
@@ -56,12 +58,6 @@ static func build(spec: Dictionary, on_hover: Callable) -> Control:
 	row.add_theme_constant_override("separation", 3 if wide else 6)
 	row.custom_minimum_size.y = ROW_H
 	row.mouse_filter = Control.MOUSE_FILTER_PASS
-	row.tooltip_text = spec.get("tip", "")
-	if spec.get("owner", "") != "":
-		row.tooltip_text += ("\n" if row.tooltip_text != "" else "") + "From the extension " + spec["owner"]
-	if per_character(spec):
-		row.tooltip_text += ("\n" if row.tooltip_text != "" else "") + CHARACTER_TIP
-	row.mouse_entered.connect(func(): on_hover.call(spec))
 	var label_text: String = spec.get("label", "")
 	var refreshers: Array = []
 	if label_text != "" and t != "note":
@@ -82,6 +78,8 @@ static func build(spec: Dictionary, on_hover: Callable) -> Control:
 			ctl = _text(spec, refreshers)
 		"color":
 			ctl = _color(spec, refreshers)
+			if label_text != "":
+				ctl.tooltip_text = ""   # (its label is beside it)
 		"colors":
 			var h := HBoxContainer.new()
 			h.add_theme_constant_override("separation", 3)
@@ -107,7 +105,7 @@ static func build(spec: Dictionary, on_hover: Callable) -> Control:
 			if ctl.has_meta("refresh"):
 				refreshers.append(ctl.get_meta("refresh"))
 		"pair":
-			ctl = _pair(spec, refreshers, on_hover)
+			ctl = _pair(spec, refreshers)
 			if label_text != "" and spec.has("restore"):
 				var r := _icon_button("↺", "Back to the defaults (both)")
 				r.pressed.connect(func():
@@ -198,7 +196,7 @@ static func _label_row(spec: Dictionary, expand: bool, refreshers: Array) -> Con
 		if spec.get("scope") is Callable:   # (comes and goes with the setting)
 			refreshers.append(func(): mark.visible = per_character(spec))
 	if spec.get("owner", "") != "" and not spec.get("tagless", false):
-		h.add_child(marker())   # a dot, so the label keeps its width; the tooltip and help line name the extension
+		h.add_child(marker())   # a dot, so the label keeps its width; the help line names the extension
 	for sw in swatches(spec):   # (after the marks, as a colour row's button)
 		var b := _color(sw, refreshers)
 		b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -228,7 +226,8 @@ static func person_mark() -> Control:
 	var m := Control.new()
 	m.custom_minimum_size = Vector2(7, 8)
 	m.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	m.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	m.mouse_filter = Control.MOUSE_FILTER_PASS
+	m.tooltip_text = CHARACTER_TIP
 	m.draw.connect(func():
 		var c := MenuTheme.MUTED
 		m.draw_circle(Vector2(3.5, 2.0), 2.0, c, true, -1.0, true)
@@ -501,7 +500,7 @@ static func _slider(spec: Dictionary, refreshers: Array) -> Control:
 
 ## A pair row's controls: one per column, each half the row. A cell's tooltip names its column; pointing at it shows
 ## its own description in the help line.
-static func _pair(spec: Dictionary, refreshers: Array, on_hover: Callable) -> Control:
+static func _pair(spec: Dictionary, refreshers: Array) -> Control:
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override("separation", 12)
 	var heads: Array = spec.get("heads", [])
@@ -525,8 +524,9 @@ static func _pair(spec: Dictionary, refreshers: Array, on_hover: Callable) -> Co
 		cell.custom_minimum_size.x = 40
 		cell.mouse_filter = Control.MOUSE_FILTER_PASS
 		var head: String = str(heads[i]) if i < heads.size() else ""
-		cell.tooltip_text = head + (": " if head != "" else "") + str(sub.get("tip", ""))
-		cell.mouse_entered.connect(func(): on_hover.call(sub))
+		if head != "":
+			sub["label"] = "%s, %s" % [spec.get("label", ""), head.to_lower()]
+		cell.set_meta("help", sub)   # (the help line describes the cell, not the row)
 		if c is OptionButton:
 			c.custom_minimum_size.x = 0
 		c.size_flags_horizontal = Control.SIZE_EXPAND_FILL if sub.get("type") != "toggle" else Control.SIZE_SHRINK_BEGIN

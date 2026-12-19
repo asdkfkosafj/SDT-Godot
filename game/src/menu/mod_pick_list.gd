@@ -16,7 +16,6 @@ extends RefCounted
 ## cfg keys: title, parent (section id for Back), entries() -> Array of catalog entries, and either
 ##   builtins() -> Array of names, index() -> int (built-ins first, then entries), pick(i)   (one choice)
 ##   or toggle(on, entry)                                                                (several can be on)
-##   close_on_pick (one choice): a pick goes back to the parent page (the clothes slots)
 
 const SECTION := "modlist"
 const HELP := "Right-click a mod or a folder: Move to
@@ -776,8 +775,6 @@ static func _choose(it: TreeItem) -> void:
 		i = _builtins().size() + int(md["i"])
 	if i >= 0 and i != _index():
 		_cfg()["pick"].call(i)
-	if i >= 0 and _cfg().get("close_on_pick", false) and SDTMenu.instance != null:
-		SDTMenu.instance.go_back.call_deferred()   # (after the list's own click handling)
 
 
 # ---------------------------------------------------------------- the right-click menu

@@ -123,10 +123,10 @@ static func _with(spec: Dictionary, extra: Dictionary) -> Dictionary:
 	return spec
 
 
-## The list page of a costume slot (ModPickList). Picking an item there goes back to the page it was opened from.
+## The list page of a costume slot (ModPickList).
 static func _element_list(label: String, helper: Callable) -> Dictionary:
 	var parent := _list_parent("clothes")
-	return {"title": label, "parent": parent, "close_on_pick": true,
+	return {"title": label, "parent": parent,
 		"builtins": func(): return helper.call().elementNameList,
 		"entries": func(): return helper.call().modEntries,
 		"index": func():

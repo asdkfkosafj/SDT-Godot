@@ -33,6 +33,7 @@ var _content: VBoxContainer
 var _scroll: ScrollContainer
 var _search: LineEdit
 var _help: Label
+var _hovered := 0             # the control last under the mouse (_help_hovered; its instance id)
 var _heading: Label
 var _back: Button
 var _tab: Button
@@ -54,8 +55,10 @@ const REFRESH_SECONDS := 0.1
 var _refresh_t := 0.0
 var _paused_by_menu := false
 var _return_to: Array = []   # [section, scroll position]: the page a sub-page (a list, settings) was opened from
-var _restore_scroll := -1    # go_back: the position the page goes back to (-1: none) ...
-var _restore_section := ""   # ... on this page
+var _closed_at: Array = []   # [section, query, scroll position] when the menu closed: opened there again, it is kept
+var _restore_scroll := -1    # _scroll_back: the position the page goes back to (-1: none) ...
+var _restore_page: Array = []   # ... on this page ([section, query])
+var _restore_serial := 0
 
 
 # ---------------------------------------------------------------- setup
@@ -451,7 +454,8 @@ func open_menu(sec := "") -> void:
 	_hover_opened = false   # (opened some other way, or again: it stays open)
 	if sec != "":
 		section = sec
-	if not is_open:
+	var opened := not is_open
+	if opened:
 		is_open = true
 		_dock.visible = true
 		_paused_by_menu = _pauses()
@@ -459,12 +463,15 @@ func open_menu(sec := "") -> void:
 			g.gamePaused = true
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	_show()
+	if opened and _closed_at.slice(0, 2) == [section, query]:   # the page it was closed on: where it was
+		_scroll_back(_closed_at[2])
 
 
 func close_menu() -> void:
 	if not is_open:
 		return
 	is_open = false
+	_closed_at = [section, query, _scroll.scroll_vertical]
 	_hover_opened = false
 	_hover_t = 0.0
 	Hotkeys.cancel_capture()   # a key button still waiting
@@ -509,18 +516,26 @@ func go_back() -> void:
 	var ret := _return_to
 	_return_to = []
 	show_section(parent)
-	if ret.size() != 2 or ret[0] != parent:
-		return
+	if ret.size() == 2 and ret[0] == parent:
+		_scroll_back(ret[1])
+
+
+## Scrolls the page just shown to where it was.
+func _scroll_back(to: int) -> void:
 	# the page's height reaches the scroll bar only when the containers sort (at the end of the frame, the first time
 	# with a height that is still too small): the position is set each time the bar changes, for a moment
-	_restore_scroll = ret[1]
-	_restore_section = parent
-	_scroll.scroll_vertical = ret[1]
-	Flash.get_tree().create_timer(0.25).timeout.connect(func(): _restore_scroll = -1)
+	_restore_scroll = to
+	_restore_page = [section, query]
+	_restore_serial += 1
+	var n := _restore_serial
+	_scroll.scroll_vertical = to
+	Flash.get_tree().create_timer(0.25).timeout.connect(func():
+		if n == _restore_serial:
+			_restore_scroll = -1)
 
 
 func _on_scroll_bar_changed() -> void:
-	if _restore_scroll >= 0 and query == "" and section == _restore_section:
+	if _restore_scroll >= 0 and _restore_page == [section, query]:
 		_scroll.scroll_vertical = _restore_scroll
 
 
@@ -728,7 +743,7 @@ func _pump(view: Control, budget: int) -> bool:
 			item[1]["_fine"][0] = box
 			rows.append(box.get_meta("line"))   # (refreshed with the rows: it counts the shown ones)
 			continue
-		var row := MenuWidgets.build(item[1], _show_help)
+		var row := MenuWidgets.build(item[1])
 		item[0][0].add_child(row)
 		rows.append(row)
 		row.get_meta("refresh").call()
@@ -836,6 +851,22 @@ func _refresh_rows() -> void:
 const DEFAULT_HELP := "Point at an option to see what it does. Search finds options in every section; orange dots and tags mark options added by an extension; a small person marks what each character keeps."
 
 
+## The help line describes the row (or a pair's cell) under the mouse, also over its slider or buttons (those take the
+## mouse: the row gets no mouse_entered there); it stays until the mouse is over another one.
+func _help_hovered() -> void:
+	var c: Control = get_viewport().gui_get_hovered_control()
+	var id := c.get_instance_id() if c != null else 0
+	if id == _hovered:
+		return
+	_hovered = id
+	while c != null and c != _root:
+		for k in ["help", "spec"]:
+			if c.has_meta(k):
+				_show_help(c.get_meta(k))
+				return
+		c = c.get_parent() as Control
+
+
 func _show_help(spec) -> void:
 	if spec == null:
 		_help.text = _default_help()
@@ -857,6 +888,7 @@ func _process(delta: float) -> void:
 	_frame += 1
 	if is_open:
 		_pump_frame()
+		_help_hovered()
 		_refresh_t += delta
 		if _refresh_t >= REFRESH_SECONDS:
 			_refresh_t = 0.0

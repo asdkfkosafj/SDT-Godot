@@ -51,37 +51,100 @@ func step(_frame: int) -> void:
 				_phase = 2
 		2:
 			menu.open_menu("clothes")
-			_pick_on_list(false)
+			_pick_clothes()
 			_phase = 3
-		3:   # (a list page goes back a frame after the pick)
-			_check("modlist: a list without close_on_pick stays open", menu.section == ModPickList.SECTION, menu.section)
-			_pick_on_list(true)
+		3:   # (a frame later)
+			_check("modlist: a clothes list stays open after a pick", menu.section == ModPickList.SECTION, menu.section)
+			menu.show_section("clothes")
+			menu.build_now()
+			_t0 = Flash.tick_count
 			_phase = 4
-		4:
-			_check("modlist: a pick on a clothes list goes back to Clothes", menu.section == "clothes", menu.section)
-			menu.close_menu()
+		4, 5, 6, 7, 8, 9:   # (a few frames each: the containers sort, the page's height reaches the scroll bar)
+			if Flash.tick_count > _t0 + 3:
+				_t0 = Flash.tick_count
+				_scroll_checks(_phase)
+				_phase += 1
+		10:
 			_finish()
 
 
-var _pick_chosen := [0]
+## The menu closed and opened again is on the same page, scrolled to where it was; another page starts at its top.
+func _scroll_checks(part: int) -> void:
+	match part:
+		4:
+			menu._scroll.scroll_vertical = 300
+			menu.close_menu()
+			menu.open_menu()
+		5:
+			_check("opened again: scrolled to where it was", menu.section == "clothes" and menu._scroll.scroll_vertical == 300,
+				str(menu._scroll.scroll_vertical))
+			menu.close_menu()
+			menu.invalidate()   # (its rows are made again)
+			menu.open_menu("clothes")
+			menu.build_now()
+		6:
+			_check("opened again with its rows made again: the same place", menu._scroll.scroll_vertical == 300,
+				str(menu._scroll.scroll_vertical))
+			menu.close_menu()
+			menu.open_menu("her")
+		7:
+			_check("opened on another page: at its top", menu._scroll.scroll_vertical == 0, str(menu._scroll.scroll_vertical))
+			menu.show_section("clothes")
+		8:
+			_check("a page chosen in the menu: at its top", menu._scroll.scroll_vertical == 0, str(menu._scroll.scroll_vertical))
+			menu.show_section("behaviour")
+			menu.build_now()
+		9:
+			_help_checks()
+			menu.close_menu()
 
 
-## Opens a list page of None / Skirt and picks the other one (close: the clothes slots' close_on_pick).
-func _pick_on_list(close: bool) -> void:
-	var cfg := {"title": "Check list", "parent": "clothes", "builtins": func(): return ["None", "Skirt"],
-		"entries": func(): return [], "index": func(): return _pick_chosen[0],
-		"pick": func(i: int): _pick_chosen[0] = i}
-	if close:
-		cfg["close_on_pick"] = true
+## The help line describes the row under the mouse, also over its slider; no tooltip repeats it.
+func _help_checks() -> void:
+	menu.build_now()
+	var repeated: Array = []
+	var rows := 0
+	for v in menu._cache.values():
+		for row in v.get_meta("rows"):
+			if not row.has_meta("spec") or row.get_meta("spec").get("type") == "colors":   # (a name per button)
+				continue
+			rows += 1
+			menu._show_help(row.get_meta("spec"))
+			for c in [row] + row.find_children("*", "Control", true, false):
+				if c.tooltip_text != "" and not c is OptionButton and menu._help.text.contains(c.tooltip_text):
+					repeated.append([row.get_meta("spec").get("label", ""), c.tooltip_text])
+	_check("no tooltip repeats the help line (%d rows)" % rows, rows > 100 and repeated.is_empty(), str(repeated))
+	for s in menu._cache["behaviour"].find_children("*", "HSlider", true, false):
+		if not s.is_visible_in_tree():
+			continue
+		menu._show_help(null)
+		var ev := InputEventMouseMotion.new()
+		ev.position = s.get_global_transform_with_canvas() * (s.size / 2.0)
+		ev.global_position = ev.position
+		if not menu._scroll.get_global_rect().has_point(s.get_global_rect().get_center()):
+			continue
+		menu.get_viewport().push_input(ev, true)
+		menu._help_hovered()
+		var row: Node = s
+		while not row.has_meta("spec"):
+			row = row.get_parent()
+		_check("the help line describes the row of the slider under the mouse",
+			menu._help.text.begins_with(row.get_meta("spec")["label"]), menu._help.text)
+		return
+	_check("a slider to point at", false)
+
+
+## Opens the list page of her panties and picks another of the game's own.
+func _pick_clothes() -> void:
+	var cfg := MenuSchema._element_list("Panties", func(): return g.characterControl.pantiesControl)
 	ModPickList.open(cfg)
 	menu.build_now()
 	var tree := _find_tree(menu._cache.get(ModPickList.SECTION))
 	tree.get_parent().get_meta("refresh").call()
-	var want: int = 1 - int(_pick_chosen[0])
-	var row: TreeItem = tree.get_root().get_child(0) if want == 0 else tree.get_root().get_child(1).get_child(0)
+	var before: int = cfg["index"].call()
+	var row: TreeItem = tree.get_root().get_child(0) if before != 0 else tree.get_root().get_child(1).get_child(0)
 	ModPickList._choose(row)
-	_check("modlist: a pick on a list puts it on (close_on_pick %s)" % close, _pick_chosen[0] == want,
-		str(_pick_chosen[0]))
+	_check("modlist: a pick on a clothes list puts it on", cfg["index"].call() != before, str(before))
 
 
 func _finish() -> void:
@@ -257,7 +320,7 @@ func _control_checks() -> void:
 
 	# the character code field: Load (a button that takes no focus) reads what was pasted while the field still has
 	# focus; Generate shows its code in the focused field, so losing focus does not write the old text back
-	var code_row := MenuWidgets.build(_spec("characters", "Code"), func(_s): pass)
+	var code_row := MenuWidgets.build(_spec("characters", "Code"))
 	menu.add_child(code_row)
 	var le: LineEdit = code_row.find_children("*", "LineEdit", true, false)[0]
 	le.grab_focus()
@@ -282,7 +345,7 @@ func _control_checks() -> void:
 			{"type": "text", "label": "Short", "get": func(): return "", "set": func(_v): pass},
 			{"type": "text", "label": "A long text field label that cannot fit", "get": func(): return "", "set": func(_v): pass},
 			{"type": "toggle", "label": "A long toggle label that cannot fit at all", "get": func(): return true, "set": func(_v): pass}]:
-		var r := MenuWidgets.build(spec, func(_s): pass)
+		var r := MenuWidgets.build(spec)
 		menu.add_child(r)
 		r.size = Vector2(200, MenuWidgets.ROW_H)
 		if not r is VBoxContainer:   # (a row of two lines from the start fits as it is)
@@ -398,8 +461,8 @@ func _fold_checks() -> void:
 		fine.pressed.emit()
 		_check("fine-tune: the line opens it, and it is kept", probe_row.is_visible_in_tree() and fine.text == "▾ Fine-tune"
 			and PortSettings.get_value("menu_fine_tune", "behaviour/Throat", false) == true)
-		_check("scope: a per-character row has the mark and says so", probe_row.tooltip_text.contains(MenuWidgets.CHARACTER_TIP)
-			and probe_row.get_child(0).get_child_count() == 2)
+		_check("scope: a per-character row has the mark and says so", probe_row.get_child(0).get_child_count() == 2
+			and probe_row.get_child(0).get_child(1).tooltip_text == MenuWidgets.CHARACTER_TIP)
 		fine.pressed.emit()
 	menu.query = "fine-tune probe"
 	menu._show()
@@ -833,16 +896,17 @@ func _extension_checks() -> void:
 	menu.show_section("her")
 	var found := _spec("her", "Test toggle")
 	_check("extension control in a vanilla group", not found.is_empty())
-	# its row is marked by a dot, not the full tag, so the label keeps its width; the tooltip names the extension
-	var ext_row := MenuWidgets.build(found, func(_s): pass)
+	# its row is marked by a dot, not the full tag, so the label keeps its width; the help line names the extension
+	var ext_row := MenuWidgets.build(found)
 	_check("extension row: a dot, the label whole", ext_row.find_children("*", "Panel", true, false).size() == 1
-		and ext_row.find_children("*", "Label", true, false).size() == 1 and ext_row.tooltip_text.contains("moremoods"),
-		ext_row.tooltip_text)
+		and ext_row.find_children("*", "Label", true, false).size() == 1)
 	ext_row.free()
+	menu._show_help(found)
+	_check("extension row: the help line names the extension", menu._help.text.contains("(moremoods)"), menu._help.text)
 	Extensions.set_enabled("moremoods", false)
 	menu.show_section("her")
 	menu.build_now()
-	var shown := menu._rows.any(func(r): return r.get_meta("spec").get("label", "") == "Test toggle")
+	var shown := menu._rows.any(func(r): return r.get_meta("spec", {}).get("label", "") == "Test toggle")
 	_check("extension off: its controls are hidden", not shown)
 	Extensions.set_enabled("moremoods", true)
 	SDTMenu.remove_owner("moremoods")
