@@ -148,9 +148,13 @@ func tryModLoadingInitHandler(e: FlashEvent) -> void:
 			updateInstancedModElements()
 			if g.modCatalog:
 				g.modCatalog.mark_selected(loadingModPackage.filePath.get_slice("|", 0), loadingModPackage.items)
+	elif onlyLoadingCostume and _onlyDialogue(content):   # port: another character's dialogue is no part of her costume
+		loadedModPackages.erase(loadingModPackage)
+		loadingModPackage.dispose_root()
 	elif _p(content, "MOD_VERSION"):
 		var cat := ModCatalog.catalog_of(content) if g.modCatalog != null else {}
 		parseMod(content)
+		_keepDialoguePackage(content)
 		loadingModPackage.applyStatusString()
 		updateInstancedModElements()
 		if g.modCatalog != null:   # port: its pickers show it (ModCatalog.mark_whole)
@@ -212,6 +216,7 @@ func modDataInit(e: FlashEvent) -> void:
 		loadingModPackage.filePathOkay = loadingModPackage.filePath != ""
 		var cat := ModCatalog.catalog_of(content) if g.modCatalog != null else {}
 		parseMod(content)
+		_keepDialoguePackage(content)
 		updateInstancedModElements()
 		if g.modCatalog != null:   # port: its pickers show it and offer its colours (ModCatalog.mark_whole)
 			g.modCatalog.mark_whole(loadingModPackage.filePath, cat)
@@ -238,7 +243,7 @@ func parseMod(m) -> void:
 				CharCode.loading_mod_chardata = true   # HOOK port extension: a mod's code is not a full character
 				CharacterCode.apply(m.charData)
 				CharCode.loading_mod_chardata = false
-			if m.hasOwnProperty("dialogueName"):
+			if m.hasOwnProperty("dialogueName") and not onlyLoadingCostume:   # (port: a costume leaves her dialogue)
 				g.dialogueControl.setupDialogueMod(str(m.dialogueName), _b(_p(m, "clearAllDialogue")))
 			var children = _p(m, "mods")
 			if children != null:
@@ -367,8 +372,10 @@ func clearInstancedMods() -> void:
 	updateInstancedModElements()
 	for fn in resets:
 		fn.call()
+	# port: (a costume-only clear leaves her dialogue, so its mod stays)
+	var stays := func(p): return p.loaderCode or (p.dialogue and CharacterCode.onlyLoadCostume)
 	for pkg in loadedModPackages + detachedPackages:   # port: mods taken off stop their scripts (costume-only clears keep the others')
-		if not pkg.hasInstancedMods():
+		if not pkg.hasInstancedMods() and not stays.call(pkg):
 			pkg.dispose_root()
 	# port: packages with pieces still on (a costume-only clear) leave the list as in the original, but are kept apart
 	# so that they are disposed once their last piece goes (their scripts and kept game state end then)
@@ -376,7 +383,7 @@ func clearInstancedMods() -> void:
 		if not pkg.loaderCode and pkg.hasInstancedMods() and not detachedPackages.has(pkg):
 			detachedPackages.append(pkg)
 	detachedPackages = detachedPackages.filter(func(p): return p.hasInstancedMods())
-	loadedModPackages = loadedModPackages.filter(func(p): return p.loaderCode)
+	loadedModPackages = loadedModPackages.filter(stays)
 	if Hooks.has(&"CustomElementLoader.clearInstancedMods"):   # HOOK
 		Hooks.after(&"CustomElementLoader.clearInstancedMods", self, [])
 
@@ -423,7 +430,7 @@ func _noop() -> void:
 func checkLoadedModPackages() -> void:
 	_dropCodePieces()
 	var gone := (loadedModPackages + detachedPackages).filter(func(p): return not p.hasInstancedMods() \
-			and p != loadingModPackage)
+			and p != loadingModPackage and not p.dialogue)
 	for p in gone:
 		loadedModPackages.erase(p)
 		detachedPackages.erase(p)
@@ -588,9 +595,62 @@ func addDynamicHairMod(m) -> void:
 
 func addDialogueMod(m) -> void:
 	if m.hasOwnProperty("lineType") and m.hasOwnProperty("dialogueLine"):
-		g.dialogueControl.loadDialogueMod({"lineType": m.lineType, "dialogueLine": m.dialogueLine,
-			"audio": _p(m, "audio"), "volume": _p(m, "volume")} if m.hasOwnProperty("audio") \
-			else {"lineType": m.lineType, "dialogueLine": m.dialogueLine})
+		var line := {"lineType": m.lineType, "dialogueLine": m.dialogueLine}
+		if m.hasOwnProperty("audio"):
+			line["audio"] = _p(m, "audio")
+			line["volume"] = _p(m, "volume")
+		if m.hasOwnProperty("settings"):
+			line["settings"] = _p(m, "settings")
+		g.dialogueControl.loadDialogueMod(line)
+
+
+## Port: puts on the dialogue of a mod file chosen in the dialogue list (Dialogue.chooseFile), in place of the current
+## one. The file is read (or converted) on a thread first; `wanted` says then whether it is still the choice.
+func loadDialogueFile(path: String, wanted: Callable) -> void:
+	var pkg := LoadedModPackage.new("swfMod")
+	pkg.tryToLoadFilePath(ModCatalog._relative(path), func(_e): g.dialogueControl.modLoaded(path, false),
+		func(e: FlashEvent):
+			var content = e.target.content
+			var mods = _p(content, "mods")
+			if not wanted.call() or not mods is Array:
+				e.target.loader.unload()
+				Flash.dispose_later(content)
+				g.dialogueControl.modLoaded(path, false)
+				return
+			pkg.modRoot = content
+			pkg.setModDetails(_p(content, "modName"), _p(content, "modCreator"))
+			g.dialogueControl.resetCustomDialogue()
+			g.dialogueControl.setupDialogueMod(str(content.dialogueName), _b(_p(content, "clearAllDialogue")))
+			for m in mods:
+				if normalModType(str(_p(m, "modType"))) == ModTypes.DIALOGUE:
+					addDialogueMod(m)
+			pkg.dialogue = true
+			loadedModPackages.append(pkg)
+			g.dialogueControl.modLoaded(path, true))
+
+
+## Port: a whole package that holds only dialogue was put on (a saved character's, Mods > Load): it stays on as the
+## dialogue in use, and the dialogue list shows it.
+func _keepDialoguePackage(content) -> void:
+	if loadingModPackage == null or not _onlyDialogue(content):
+		return
+	loadingModPackage.dialogue = true
+	g.dialogueControl.showModFile(Flash.resolve_content_path(loadingModPackage.filePath), _b(_p(content, "clearAllDialogue")))
+
+
+static func _onlyDialogue(content) -> bool:
+	var mods = _p(content, "mods")
+	return mods is Array and not mods.is_empty() and mods.all(func(m): return m is DialogueMod)
+
+
+## Port: another dialogue took the place of the mods' (Dialogue): their packages go, so her code no longer names them.
+## True if there was one.
+func dropDialoguePackages() -> bool:
+	var gone := loadedModPackages.filter(func(p): return p.dialogue and p != loadingModPackage)
+	for p in gone:
+		loadedModPackages.erase(p)
+		p.dispose_root()
+	return not gone.is_empty()
 
 
 func cancelLoading() -> void:

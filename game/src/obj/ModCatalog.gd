@@ -41,7 +41,7 @@ const CODE_CFG := "mod_menus"
 ## Clothes > Head and neck > Leash: dynamic hair strands hanging from her collar (is_leash). One at a time.
 const LEASH_LIST := "leash"
 
-const SCAN_FOLDERS := ["Clothing", "Hair", "Backgrounds", "Voices"]
+const SCAN_FOLDERS := ["Clothing", "Hair", "Backgrounds", "Voices", "Dialogue"]
 const VoicePack := preload("res://src/ext/voices/voice_pack.gd")
 const MOD_EXTENSIONS := ["swf", "mod"]   # .mod: a SWF under the Loader's other name for mods
 const IMAGE_EXTENSIONS := ["png", "jpg", "jpeg", "gif", "bmp"]
@@ -68,6 +68,8 @@ var picker_merge: Dictionary = {}
 const COSTUME := "*costume"
 ## Voices made for the Loader mod audioreplacer (VoicePack.swf_info, with "dir" and "path"), for the voices extension
 var voices: Array = []
+## Mods that hold only dialogue, for the dialogue list (Dialogue.choices): {"path" (full), "voiced"}
+var dialogues: Array = []
 var _seen: Array = []         # [path, catalog] of every mod looked at, for lists added later
 ## Loader code mods an extension ported (port_code): lower-case modName -> the full path of its file ("" until the
 ## scan finds it)
@@ -338,7 +340,9 @@ func _step(path: String) -> bool:
 	var cv := int(cat.get("converter", 0)) if not cat.is_empty() else 0
 	# (a catalog without items from before Loader code mods were looked for is inspected again,
 	# and one from before voices were)
-	var complete: bool = cat.has("voice") or not cat.get("items", []).is_empty()
+	# and a mod with no items from before dialogue mods were listed)
+	var complete: bool = not cat.get("items", []).is_empty() or (cat.has("voice")
+		and (cat.has("dialogue") or cat.get("code", false) or not cat["voice"].is_empty()))
 	if cv == FlashSwfMod.CONVERTER_VERSION and complete:
 		_add(path, cat)
 		return true
@@ -503,7 +507,12 @@ static func catalog_of(root) -> Dictionary:
 			elif it["modType"] == ModTypes.DYNAMIC_HAIR \
 					and (it["name"].begins_with("SHARED_") or it["name"].begins_with("CONSTRAINT_")):
 				it["strap"] = true
-	if cat["items"].is_empty():   # a Loader code mod: CODE_LIST
+	if cat["items"].is_empty():
+		# only dialogue: "voiced" (lines with sounds), "text", or "" (none)
+		var lines: Array = root.get("mods").filter(func(m): return m is DialogueMod) \
+			if root != null and root.get("mods") is Array else []
+		cat["dialogue"] = "" if lines.is_empty() else "voiced" if lines.any(func(m): return m.audio != null) else "text"
+		# a Loader code mod: CODE_LIST
 		var a = root.get_meta(&"abc") if root != null and root.has_meta(&"abc") else null
 		cat["code"] = a != null and not a.find_method(str(root.get_meta(&"abc_class", "")), "initl").is_empty()
 	return cat
@@ -705,6 +714,8 @@ func _add_entries(path: String, cat: Dictionary, only_key = null, remember := tr
 		return
 	if only_key == null and remember:
 		_seen.append([path, cat])
+		if cat.get("dialogue", "") != "" and not cat.get("code", false):
+			dialogues.append({"path": path, "voiced": cat["dialogue"] == "voiced"})
 	var rel := _relative(path)
 	var title: String = cat.get("modName", "")
 	if title == "":
@@ -1219,7 +1230,7 @@ func forget_named(picker) -> void:
 ## A dynamic hair item hanging from her collar. Its own mod type, as in dynamicHairExtender: it is worn with her hair,
 ## and a new leash replaces only the leash. The mod's other strands (the end in his hand) go with it.
 static func is_leash(m) -> bool:
-	return str(m.get("modType")) == ModTypes.DYNAMIC_HAIR and str(m.get("anchorContainer")).begins_with("her.collarContainer")
+	return m != null and str(m.get("modType")) == ModTypes.DYNAMIC_HAIR and str(m.get("anchorContainer")).begins_with("her.collarContainer")
 
 
 static func _file_title(path: String) -> String:

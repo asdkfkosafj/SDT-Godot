@@ -174,6 +174,7 @@ func applyCustomFont(fontName: String) -> void:
 
 func resetCustomDialogue(clearSave: bool = true) -> void:
 	filePath = ""   # (the picker shows Default)
+	_replaced(clearSave)
 	library.resetCustomDialogue()
 	for s in states.values():
 		s.clearPrevPhrases()
@@ -195,6 +196,7 @@ func getCurrentLibraryName() -> String:
 
 
 func loadFromDialogueEditor(lines: Array, save: bool = true) -> void:
+	_replaced(save)
 	library.loadFromDialogueEditor(lines)
 	if save:
 		g.saveData.saveCustomDialogue(library.exportLibrary())
@@ -207,6 +209,7 @@ func loadDialogueMod(m) -> void:
 func setupDialogueMod(n: String, clearAll: bool) -> void:
 	if clearAll:
 		filePath = ""   # port: the mod's dialogue replaces the picker's file (the picker shows Default)
+		_replaced(false)
 	library.setupDialogueMod(n, clearAll)
 
 
@@ -218,6 +221,7 @@ func loadCustomDialogue(text: String, save: bool = true) -> void:
 		text = h.args[0]
 	if text != "":
 		filePath = _choosing   # the picker's file, or "" (from elsewhere: the picker shows Default)
+		_replaced(save)
 		library.loadCustomDialogue(text)
 		for s in states.values():
 			s.clearPrevPhrases()
@@ -237,13 +241,17 @@ func setDialogueLibraryName(n: String) -> void:
 
 # ---------------------------------------------------------------- dialogue files (the menu's Dialogue picker)
 # Port extension: the classic menu's custom dialogue name became a picker: Default, then the dialogue files (.txt)
-# in Mods/Dialogue, read again each time. Choosing one loads it like Load…; Default resets like the reset button.
+# in Mods/Dialogue, read again each time, and the mods (.swf) in the Mods folders that hold only dialogue, with or
+# without recorded lines (ModCatalog.dialogues). Choosing one loads it like Load…; Default resets like the reset button.
+# A dialogue mod is kept in her code like her other mods, not as text: its sounds are in its file.
 
 ## The file chosen in the picker (its path, not its place in the list: a file added to the folder moves the others;
 ## "": Default, or a dialogue from elsewhere: a character's, a code's, Load…).
 var filePath := ""
 ## The file chooseFile is loading: it becomes filePath once its dialogue loads (other loads and resets clear filePath).
 var _choosing := ""
+## The dialogue mod chosen in the picker while its file is read: the choice already shown ("": none).
+var _loadingMod := ""
 var _file: FlashFileReference = null
 var _browsing := false
 
@@ -265,29 +273,68 @@ static func dialogueFiles(dir: String = "") -> Array:
 	return out
 
 
+## What the picker offers after Default: the dialogue files, then the dialogue mods (full paths).
+static func choices() -> Array:
+	var mods: Array = g.modCatalog.dialogues.map(func(d): return d["path"]) if g.modCatalog != null else []
+	mods.sort()
+	return dialogueFiles() + mods
+
+
 ## The picker's entries: Default, then the files' names.
 static func fileNames() -> Array:
-	return ["Default"] + dialogueFiles().map(func(f): return f.get_file().get_basename())
+	var voiced := {}
+	for d in g.modCatalog.dialogues if g.modCatalog != null else []:
+		voiced[d["path"]] = d["voiced"]
+	return ["Default"] + choices().map(func(f):
+		return f.get_file().get_basename() + (" (voiced)" if voiced.get(f, false) else ""))
 
 
 ## The picker's entry in use (0: Default).
 func fileChoice() -> int:
-	return dialogueFiles().find(filePath) + 1 if filePath != "" else 0
+	var now := _loadingMod if _loadingMod != "" else filePath
+	return choices().find(now) + 1 if now != "" else 0
 
 
 ## Loads entry i of fileNames() (0: the game's own dialogue); choosing the entry in use does nothing.
 func chooseFile(i: int) -> void:
-	var files := dialogueFiles()
+	var files := choices()
 	var cur := fileChoice()
 	i = clampi(i, 0, files.size())
 	if i == cur:
 		return
 	if i == 0:
 		resetCustomDialogue()
+	elif files[i - 1].get_extension().to_lower() in ModCatalog.MOD_EXTENSIONS:
+		var path: String = files[i - 1]
+		_loadingMod = path
+		g.customElementLoader.loadDialogueFile(path, func(): return _loadingMod == path)
 	else:
 		_choosing = files[i - 1]
 		loadCustomDialogue(Flash.bytes_to_string(FileAccess.get_file_as_bytes(files[i - 1])))
 		_choosing = ""
+
+
+## The dialogue mod `path` is on (ok), or could not be read or is not wanted any more.
+func modLoaded(path: String, ok: bool) -> void:
+	if _loadingMod == path:
+		_loadingMod = ""
+	if ok:
+		filePath = path
+		g.saveData.saveCharData()   # (her code names the mod)
+
+
+## A dialogue mod came on outside the picker (a saved character's, Mods > Load): the picker shows it, unless it only
+## added its lines to a chosen file's.
+func showModFile(path: String, replaced: bool) -> void:
+	if replaced or filePath == "":
+		filePath = path
+
+
+## Another dialogue is in use now: a dialogue mod goes, also one still being read. `save`: from her saved code too.
+func _replaced(save: bool) -> void:
+	_loadingMod = ""
+	if g.customElementLoader != null and g.customElementLoader.dropDialoguePackages() and save:
+		g.saveData.saveCharData.call_deferred()
 
 
 ## Back to the game's own dialogue (the picker shows Default).

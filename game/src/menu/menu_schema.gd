@@ -708,7 +708,7 @@ static func _dialogue() -> Dictionary:
 	return {"id": "dialogue", "name": "Dialogue", "groups": [
 		{"title": "Dialogue", "controls": [
 			option("Show dialogue", "", "dialogue"),
-			pick("Dialogue", "Default, or a dialogue file from Mods/Dialogue (loading one replaces the current dialogue).",
+			pick("Dialogue", "Default, a dialogue file from Mods/Dialogue, or a dialogue mod (.swf) from the Mods folders, some with recorded lines (voiced). Loading one replaces the current dialogue.",
 				func(): return Dialogue.fileNames(), func(): return g.dialogueControl.fileChoice(),
 				func(i: int): g.dialogueControl.chooseFile(i), {"id": "dialogueFile", "scope": "character"}),
 			actions("", "", [["Load…", func(): g.dialogueControl.browseFile(), "Loads a dialogue file from anywhere."],

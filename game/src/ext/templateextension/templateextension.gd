@@ -5,8 +5,8 @@ extends SDTExtension
 ##   CostumeAnkleCuffs, the hair layer dynamicHairOverExtended (over the other hair, under his arm) and more parts
 ##   for CostumeBra (chest, back strap, shoulder strap).
 ## Plus its fixes: armwear gloves follow her hands (grip / free) and take the armwear colour on the hands too; the
-## over-top layer takes her breast size and moves with her right breast; dialogue mods with line settings. Written
-## from its behaviour (the game already has the parts these types go on).
+## over-top layer takes her breast size and moves with her right breast. (Dialogue mods with line settings:
+## DialogueLibrary.loadDialogueMod.) Written from its behaviour (the game already has the parts these types go on).
 ##
 ## Port: over-tops (a shibari top) have a slot of their own, "Over top" in the new menu's Clothes, with
 ## their own colour (saved in the character code), so they go over her top instead of replacing it (the original
@@ -105,7 +105,6 @@ func _enable() -> void:
 	hook_after(&"Her.updateBreathingScaledElements", func(_c): _follow_chest())
 	hook_after(&"CharacterControl.applyHairHSL", func(_c): _hair_filters())
 	hook_after(&"CharacterControl.removeHairHSL", func(_c): _hair_filters())
-	hook_before(&"DialogueLibrary.loadDialogueMod", _dialogue_mod)
 	_hair_filters()
 
 
@@ -364,28 +363,3 @@ func _follow_chest() -> void:
 	var chest = _node("torso.chestUnderCostume")
 	if _layers.has("chest") and chest != null:
 		_layers["chest"].transform = chest.transform
-
-
-# ---------------------------------------------------------------- dialogue mods
-
-## Dialogue mods made with the alternate template can give a line settings (a JSON object, like a dialogue file's).
-func _dialogue_mod(c: Hooks.Call) -> void:
-	var m = c.args[0]
-	var s = m.get("settings") if m is Object else (m.get("settings") if m is Dictionary else null)
-	if s == null or str(s) == "":
-		return
-	var settings = JSON.parse_string(str(s))
-	if not settings is Dictionary:
-		return
-	c.cancel()
-	var lib = c.obj
-	var t := str(m.get("lineType"))
-	var line := str(m.get("dialogueLine"))
-	if not lib.customLibrary.has(t):
-		lib.customLibrary[t] = []
-	lib.customLibrary[t].append(DialogueLine.new(line, settings))
-	if m.get("audio") != null:
-		var a := AudioMod.new(m.get("audio"), float(m.get("volume")))
-		lib.customAudio[line] = a
-		if t == "cough":
-			g.soundControl.loadAudioMod("cough", a)

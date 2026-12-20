@@ -83,7 +83,7 @@ Put mods in the `Mods` folder next to `SDT.exe`:
 | `Mods/Hair` | Hair mods and hair images |
 | `Mods/Backgrounds` | Background mods and images |
 | `Mods/Characters` | Character files |
-| `Mods/Dialogue` | Dialogue files |
+| `Mods/Dialogue` | Dialogue files, and dialogue mods (`.swf`), also with recorded lines: choose them in **Dialogue** |
 | `Mods/Plugins` | Plugins for this port |
 | `Mods/Positions` | Body positions (animtools `.txt` files; the ones the game comes with are in `animtools`) |
 | `Mods/Voices` | Other sounds for her (see [Voices](#voices)) |

@@ -269,6 +269,38 @@ func slot_defaults(cls: String) -> Dictionary:
 	return out
 
 
+## Instance variables that start as a class (`public var line1:Class = ModPackage_line1`, how a mod built with Flex
+## names its embedded sounds): variable -> class name. Such a value is no constant of the variable: the constructor,
+## which is not run, sets it (getlocal0, getlex <class>, initproperty <variable>).
+var _class_vars: Dictionary = {}
+
+func class_vars(cls: String) -> Dictionary:
+	if _class_vars.has(cls):
+		return _class_vars[cls]
+	var out := {}
+	if class_by_name.has(cls):
+		var inst: Dictionary = instances[class_by_name[cls]]
+		var vars := {}
+		for t in inst["traits"]:
+			if t["kind"] == 0 or t["kind"] == 6:
+				vars[t["name"]] = true
+		var code: PackedByteArray = bodies.get(inst["iinit"], {}).get("code", PackedByteArray())
+		var pc := code.find(0xD0) if not vars.is_empty() else -1
+		while pc >= 0:
+			if pc + 1 < code.size() and code[pc + 1] == 0x60:
+				var value := _read_u30(code, pc + 2)
+				if value[1] < code.size() and (code[value[1]] == 0x68 or code[value[1]] == 0x61):
+					var into: int = _read_u30(code, value[1] + 1)[0]
+					if value[0] < multinames.size() and into < multinames.size():
+						var n := String(multinames[into].get("name", ""))
+						var c := find_class(String(multinames[value[0]].get("name", "")))
+						if vars.has(n) and c != "":
+							out[n] = c
+			pc = code.find(0xD0, pc + 1)
+	_class_vars[cls] = out
+	return out
+
+
 ## True if cls or a superclass in this ABC declares the instance variable n (with or without a default).
 func declares(cls: String, n: String) -> bool:
 	var c := cls
@@ -1073,6 +1105,8 @@ static func _is_type(v, t) -> bool:
 			return true
 		"Dictionary":
 			return v is Dictionary
+		"Sound":
+			return v is FlashSound
 	if v is Object and v.has_meta(&"abc_class"):
 		var a: FlashAbc = v.get_meta(&"abc")
 		return a.extends_class(String(v.get_meta(&"abc_class")), n)

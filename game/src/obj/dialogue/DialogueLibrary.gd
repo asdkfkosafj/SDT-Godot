@@ -138,13 +138,14 @@ func setDialogueLibraryName(n: String) -> void:
 
 
 func setupDialogueMod(n: String, clearAll: bool) -> void:
-	setLibraryName(n)
 	if clearAll:
 		resetCustomDialogue()
 		allCleared = true
+	setLibraryName(n)   # port: last (the reset gave the name Default)
 
 
-## A dialogue element from a mod: {lineType, dialogueLine, [audio: FlashSound, volume]}.
+## A dialogue element from a mod: {lineType, dialogueLine, [audio: FlashSound, volume], [settings]}. settings: a JSON
+## object as a dialogue file's line can have (mods made with the alternate template).
 func loadDialogueMod(m) -> void:
 	if Hooks.has(&"DialogueLibrary.loadDialogueMod"):   # HOOK
 		var h := Hooks.before(&"DialogueLibrary.loadDialogueMod", self, [m])
@@ -155,7 +156,8 @@ func loadDialogueMod(m) -> void:
 		var line := str(m["dialogueLine"])
 		if not customLibrary.has(t):
 			customLibrary[t] = []
-		customLibrary[t].append(DialogueLine.new(line))
+		var settings = AS3JSON.decode(str(m["settings"]), false) if m.has("settings") else null
+		customLibrary[t].append(DialogueLine.new(line, settings if settings is Dictionary else null))
 		if m.has("audio") and m.has("volume"):
 			var a := AudioMod.new(m["audio"], float(m["volume"]))
 			customAudio[line] = a

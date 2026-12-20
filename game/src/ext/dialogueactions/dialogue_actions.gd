@@ -33,6 +33,7 @@ var _descriptions: Dictionary = {}   # "name/arg_count" -> what the trigger does
 var _owner := ""                 # extension whose additions are being registered (run_addon)
 var _line_listeners: Array = []
 var _current_line := ""          # line type being chosen by sayRandomPhrase
+var _mod_lines := false      # a dialogue mod's lines came in since the last tick
 var _start_pending := false
 var _start_delay := 0
 var _clean_delay := CLEAN_INTERVAL
@@ -65,6 +66,7 @@ func _enable() -> void:
 	hook_after(&"Dialogue.sayRandomPhrase", func(_c): _current_line = "")
 	hook_before(&"Dialogue.loadCustomDialogue", func(_c): _before_dialogue_load())
 	hook_after(&"Dialogue.loadCustomDialogue", func(_c): _setup_line_types())
+	hook_after(&"DialogueLibrary.loadDialogueMod", func(_c): _mod_lines = true)   # (line by line: once they are all in)
 	on_late_tick(_tick)
 	_setup_line_types()
 	_owned.clear()
@@ -242,6 +244,9 @@ func _setup_line_types() -> void:
 
 func _tick() -> void:
 	game.tick()
+	if _mod_lines:
+		_mod_lines = false
+		_setup_line_types()
 	if g.gamePaused:
 		return
 	var dc = g.dialogueControl

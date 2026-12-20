@@ -1174,8 +1174,65 @@ func _dialogue_picker_checks() -> void:
 	d.chooseFile(Dialogue.fileNames().find("a_check"))
 	d.useDefault()
 	_check("dialogue picker: Default", d.fileChoice() == 0 and d.filePath == "")
+	_dialogue_mod_checks(d, dir)
 	for n in ["m_check.txt", "a_check.txt", "z_empty.txt"]:
 		DirAccess.remove_absolute(dir.path_join(n))
+
+
+## Mods with only dialogue (recorded lines, line settings): in the dialogue list, kept while in use, gone from her code
+## when another dialogue takes their place, no part of a costume.
+func _dialogue_mod_checks(d, dir: String) -> void:
+	var cel = g.customElementLoader
+	var path := dir.path_join("spoken.swf")
+	var root := ModPackage.new()
+	root.setupDialogue("Spoken")
+	var sound := FlashSound.new()
+	root.registerMod(DialogueMod.new("held", "One", sound, 1.0, "{\"mood\":\"Happy\"}"))
+	root.registerMod(DialogueMod.new("held", "Two", sound, 1.0, ""))
+	root.registerMod(DialogueMod.new("start", "Three"))
+	var cat := ModCatalog.catalog_of(root)
+	_check("dialogue mod: known as voiced", cat.get("dialogue") == "voiced" and cat["items"].is_empty(), str(cat))
+	g.modCatalog._add(path, cat)
+	_check("dialogue mod: in the list", "spoken (voiced)" in Dialogue.fileNames(), str(Dialogue.fileNames()))
+	var put_on := func():
+		var pkg := LoadedModPackage.new("swfMod")
+		pkg.setFilePath(path)
+		pkg.filePathOkay = true
+		cel.loadedModPackages.append(pkg)
+		cel.loadingModPackage = pkg
+		cel.parseMod(root)
+		cel._keepDialoguePackage(root)
+		cel.loadingModPackage = null
+	put_on.call()
+	var held: Array = d.library.getPhrases("held")
+	_check("dialogue mod: lines, sounds and moods", held.map(func(l): return l.mood) == ["Happy", ""]
+		and d.library.customAudio.size() == 2 and d.library.allCleared and d.getCurrentLibraryName() == "Spoken")
+	_check("dialogue mod: the list shows it", Dialogue.fileNames()[d.fileChoice()] == "spoken (voiced)")
+	cel.checkLoadedModPackages()
+	_check("dialogue mod: stays in her code", cel.getSwfModsDataString().contains("spoken.swf"))
+	d.chooseFile(Dialogue.fileNames().find("a_check"))
+	_check("dialogue mod: a file takes its place", not cel.getSwfModsDataString().contains("spoken.swf")
+		and d.library.customAudio.is_empty() and Dialogue.fileNames()[d.fileChoice()] == "a_check")
+	cel.loadingModPackage = LoadedModPackage.new("swfMod")
+	cel.onlyLoadingCostume = true
+	cel.parseMod(root)
+	cel.onlyLoadingCostume = false
+	cel.loadingModPackage = null
+	cel.instancedModElements = cel.instancedModElements.filter(func(m): return m.modType != ModTypes.DIALOGUE)
+	_check("dialogue mod: a costume leaves her dialogue", Dialogue.fileNames()[d.fileChoice()] == "a_check"
+		and d.library.getPhrases("held").all(func(l): return l.phrase != "One"))
+	g.modCatalog.dialogues = g.modCatalog.dialogues.filter(func(x): return x["path"] != path)
+	g.modCatalog._seen = g.modCatalog._seen.filter(func(x): return x[0] != path)
+	d.useDefault()
+	root.free()
+	# a variable that starts as a class (an embedded sound): set in the constructor only
+	var a := FlashAbc.new()
+	a.multinames = [{}, {"name": "Pack_line1"}, {"name": "line1"}, {"name": "other"}]
+	a.class_by_name = {"Pack": 0, "Pack_line1": 1}
+	a.instances = [{"name": "Pack", "super": "", "iinit": 0, "traits": [{"kind": 0, "name": "line1"}]},
+		{"name": "Pack_line1", "super": "", "iinit": 1, "traits": []}]
+	a.bodies = {0: {"code": PackedByteArray([0xD0, 0x30, 0xD0, 0x60, 1, 0x68, 2, 0xD0, 0x60, 1, 0x68, 3, 0xD0, 0x49, 0, 0x47])}}
+	_check("dialogue mod: embedded sounds by variable", a.class_vars("Pack") == {"line1": "Pack_line1"}, str(a.class_vars("Pack")))
 
 
 ## A Loader code mod (ModCatalog._apply_code: a package with only a placeholder piece) is not hers: not in her code,

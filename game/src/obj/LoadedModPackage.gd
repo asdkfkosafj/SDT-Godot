@@ -33,6 +33,9 @@ var loaderStandIn: FlashLoaderStandIn = null
 var modItems: Array = []
 ## Port: a Loader code mod (ModCatalog.CODE_LIST): it stays on when her mods are cleared (a character loaded).
 var loaderCode := false
+## Port: a package with only dialogue, whose dialogue is in use. It has no pieces to keep it: it stays until another
+## dialogue takes its place (CustomElementLoader.dropDialoguePackages).
+var dialogue := false
 
 
 func _init(pDataName: String, src: FlashFileReference = null) -> void:

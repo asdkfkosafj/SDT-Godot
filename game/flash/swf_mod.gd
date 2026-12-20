@@ -954,6 +954,10 @@ func instantiate(id: int, parent = null, place: Dictionary = {}, pidx: int = -1,
 		for k in defaults:
 			if not own.has(k) and mc.get(k) == null:
 				mc.set(k, defaults[k])
+		var class_vars := a.class_vars(cls)
+		for k in class_vars:
+			if not own.has(k) and _class_id(class_vars[k]) >= 0 and mc.get(k) == null:
+				mc.set(k, {"__class__": class_vars[k]})
 		mc.set_meta(&"abc", a)
 		mc.set_meta(&"abc_class", cls)
 		var scripts := a.frame_scripts(cls)
@@ -1109,6 +1113,14 @@ func abc_construct(n: String, args: Array):
 				for x in args[0]:
 					m.append(FlashAbc._num(x))
 			return FlashFilter.colorMatrix(m)
+		"DialogueMod", "DialogueMod2":
+			# the dialogue lines of packages whose template registers them itself: (type, line, sound, volume, settings),
+			# the second one without a sound: (type, line, settings)
+			var sound = args[2] if n == "DialogueMod" and args.size() > 2 and args[2] is FlashSound else null
+			var at := 4 if n == "DialogueMod" else 2
+			return DialogueMod.new(FlashAbc._str(args[0]), FlashAbc._str(args[1]), sound,
+				FlashAbc._num(args[3]) if n == "DialogueMod" and args.size() > 3 else 0.8,
+				str(args[at]) if args.size() > at and args[at] != null else "") if args.size() > 1 else null
 	var id := _class_id(n)
 	if id < 0 and FlashLoaderStandIn.GAME_CLASSES.has(n):   # the game's class, from the Loader's eDOM
 		return FlashLoaderStandIn.construct(n, args)
