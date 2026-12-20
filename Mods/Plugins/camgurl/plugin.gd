@@ -38,6 +38,8 @@ var showdisp = null           # private / cam-to-cam show screen (newshow)
 var buttons: Dictionary = {}  # name -> stage button
 var sounds: Dictionary = {}   # tipSm / tipMd / tipLg -> FlashSound
 var _missing_note := false
+var _waiting := false         # the mod's file is there, but the stream is off: not read until it is switched on
+var _card := false            # the card on the Mods page is there
 var _bad_file := ""           # a file that is not a version of the mod this plugin knows: not read again
 var _bad_time := 0            # its modified time then
 
@@ -81,6 +83,8 @@ func _init() -> void:
 
 
 func _setup() -> void:
+	setting("on", true, {"label": "Cam stream", "desc": "Shows the stream over the scene. Off: only the game; "
+		+ "the chat and the tips wait."})
 	setting("channel_name", "", {"label": "Channel name", "desc": "Empty: her name."})
 	setting("overlay", 0, {"label": "Overlay", "names": OVERLAYS, "min": 0, "max": OVERLAYS.size() - 1})
 	setting("background", 0, {"label": "Background", "names": _bg_names(), "min": 0, "max": 13})
@@ -104,16 +108,18 @@ func _enable() -> void:
 	Texts = load_script("chat_text.gd")
 	g.modCatalog.port_code(MOD_NAME)
 	on_tick(_tick)
-	hook_after(&"Her.cumOnFace", func(_c): _facial_ticks = 240)   # (8 s, the mod's timer)
+	hook_after(&"Her.cumOnFace", func(_c): _facial_ticks = 240 if get_setting("on") else 0)   # (8 s, the mod's timer)
 	_try_load()
 
 
 ## The options only with the mod: without its file the plugin has nothing to show.
 func settings_shown() -> bool:
-	return art != null
+	return art != null or _waiting
 
 
 func _disable() -> void:
+	_waiting = false
+	_card = false   # (removed with the extension's controls)
 	_remove_overlay()
 	if g.modCatalog != null:
 		g.modCatalog.unport_code(MOD_NAME)
@@ -121,8 +127,12 @@ func _disable() -> void:
 
 func _setting_changed(key: String, _value) -> void:
 	if dopple == null:
+		if key == "on" and get_setting("on") and enabled:
+			_try_load()
 		return
 	match key:
+		"on":
+			_show_stream()
 		"overlay":
 			_apply_skin()
 		"background":
@@ -160,6 +170,11 @@ func _try_load() -> void:
 			_missing_note = true
 			push_warning("CamGurl Live: the mod's .swf is not in Mods: nothing to show")
 		return
+	if not get_setting("on"):   # (the switch and the options are there; the file is read when it is switched on)
+		_waiting = true
+		_add_card()
+		return
+	_waiting = false
 	var bytes := FileAccess.get_file_as_bytes(path)
 	art = FlashSwfMod.load_mod(bytes, path) if not bytes.is_empty() else null
 	texts = Texts.new()
@@ -173,7 +188,15 @@ func _try_load() -> void:
 	for s in ["tipSm", "tipMd", "tipLg"]:
 		sounds[s] = art.abc_construct(s, [])
 	_build_overlay()
-	# the options from now on (adding a control also makes the menu ask settings_shown() again)
+	_add_card()
+
+
+## The card on the Mods page, and with it the options (adding a control makes the menu ask settings_shown() again).
+func _add_card() -> void:
+	if _card:
+		return
+	_card = true
+	menu_control("mods", "CamGurl Live", MenuSchema.setting_control(self, "on"))
 	menu_control("mods", "CamGurl Live", MenuSchema.actions("", "Your CamGurlUserList.txt and "
 		+ "CamGurlMessageList.txt go in this folder (the mod's format, see its readme).",
 		[["Open the folder", func(): OS.shell_open(ProjectSettings.globalize_path(data_dir()))]]))
@@ -293,9 +316,21 @@ func _remove_overlay() -> void:
 
 # ---------------------------------------------------------------- overlay
 
+## The stream on or off (the "on" setting). Off it is only hidden: the chat, tips and goal go on from there.
+func _show_stream() -> void:
+	var on: bool = get_setting("on")
+	if not on:
+		_end_typing()
+		_set_blur(0.0)
+		_facial_ticks = 0
+	_blur = -1.0   # (_dof puts the blur on again)
+	layer.visible = on
+	_apply_bg()
+
+
 func _apply_bg() -> void:
 	var b: int = get_setting("background")
-	greybg.visible = b < 13
+	greybg.visible = b < 13 and get_setting("on")
 	greybg.gotoAndStop(clampi(b + 1, 1, greybg.totalFrames))
 
 
@@ -540,8 +575,10 @@ func _toggle_show(cam: bool) -> void:
 
 func _tick() -> void:
 	if dopple == null:
-		if Flash.tick_count % 30 == 0:
+		if not _waiting and Flash.tick_count % 30 == 0:
 			_try_load()
+		return
+	if not get_setting("on"):
 		return
 	_fit_layer()
 	_update_stats()

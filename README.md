@@ -140,7 +140,7 @@ The game comes with these plugins in `Mods/Plugins`. Each one can be switched of
 - Ports of Loader mods: `armoverhaul`, `autocloseeye`, `autoclosemouth`, `breastfirmness`, `darkenpassout`,
   `deepthroatactions`, `eyemakeup`, `ffbehavior`, `ignoreherclothingpenis`, `progressiveexhaustion`,
   `spankanywhere`; `camgurl` (CamGurl Live: the scene as a cam stream with a chat; it needs the mod's own .swf
-  somewhere in `Mods`, and takes its art and texts from it).
+  somewhere in `Mods`, and takes its art and texts from it; **Mods › CamGurl Live › Cam stream** turns it off).
 - New: `xray`, a cutaway view inside her; `condoms` (below).
 
 **Condoms.** He can wear a condom (**Him › Condom**, or the **Q** key); it rolls on while he is out of her mouth.
