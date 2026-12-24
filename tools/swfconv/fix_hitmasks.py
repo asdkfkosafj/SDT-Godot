@@ -87,13 +87,30 @@ def main():
     lib = json.load(open(lib_json, encoding='utf-8'))
     scale = lib.get('scale', 2)
     chars = lib['chars']
-    todo = {}
+    todo = {}      # id in the synthetic swf -> shape
+    entries = {}   # id in the synthetic swf -> library entry whose mask it makes
+    # morph shapes at their used ratios get ids past the SWF's own (e.g. her breast's hit area: a morph for her
+    # breast size, filled with alpha 0)
+    next_id = max(swf.chars) + 1
     for cid, ch in swf.chars.items():
-        if ch['type'] != 'shape' or str(cid) not in chars or 'hm' not in chars[str(cid)]:
+        entry = chars.get(str(cid))
+        if entry is None:
             continue
-        sh = shapes.read_shape(swf.data, ch['pos'], ch['code'])
-        if _has_transparency(sh):
-            todo[cid] = sh
+        if ch['type'] == 'shape' and 'hm' in entry:
+            sh = shapes.read_shape(swf.data, ch['pos'], ch['code'])
+            if _has_transparency(sh):
+                todo[cid] = sh
+                entries[cid] = entry
+        elif ch['type'] == 'morph' and entry.get('t') == 'morph':
+            m = shapes.read_morph(swf.data, ch['pos'], ch['code'])
+            for ratio, re_ in entry['ratios'].items():
+                if not re_ or 'hm' not in re_:
+                    continue
+                st = shapes.morph_at(m, int(ratio))
+                if _has_transparency(st):
+                    todo[next_id] = st
+                    entries[next_id] = re_
+                    next_id += 1
     print('shapes with transparency:', len(todo))
     if not todo:
         return
@@ -110,8 +127,8 @@ def main():
         s = int(round(scale))
         changed = appended = 0
         for f in os.listdir(out):
-            cid = int(f.split('.')[0])
-            entry = chars[str(cid)]
+            cid = int(f.split('.')[0].split('_')[0])   # FFDec adds _ClassName to a shape with a class
+            entry = entries[cid]
             alpha = np.asarray(Image.open(os.path.join(out, f)).convert('RGBA'))[:, :, 3].astype(np.float32) / 255.0
             off, w, h = entry['hm']
             hh = max(1, int(np.ceil(alpha.shape[0] / scale)))
